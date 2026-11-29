@@ -49,3 +49,4 @@
 - 29 Nov 12:01 overseer: nightly grid 29 Nov GREEN (10:29-10:39, head 87bfb79). Owner saw pictures; asked about Operator button (answered: demo = fake data; real Operator needs login + role). Links given.
 - 29 Nov 12:13 overseer: idle, all green; waiting on owner (demo comments, skills answer).
 - 29 Nov 15:13 overseer: idle, no events since 12:01; waiting on owner.
+- 29 Nov 18:13 overseer: idle, no events; waiting on owner.
