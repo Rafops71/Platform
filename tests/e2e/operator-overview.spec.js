@@ -178,8 +178,11 @@ test.describe.serial('operator workload overview', () => {
     // an empty table means the reload never returned, a table of other rows
     // means a filter is still being applied, and the stale row alone means the
     // predicate outlived the note being hidden.
+    // The WHOLE table is searched; a failure shows the whole table. The first version cut the text to
+    // 400 characters BEFORE the search, so the fresh listing (created two days ago, so far down a newest-first table)
+    // was 'absent' whenever another spec on the other worker had posted listings meanwhile (CI run 46221584652).
     await expect
-      .poll(async () => (await page.locator('#listings-table').innerText()).replace(/\s+/g, ' ').slice(0, 400), {
+      .poll(async () => (await page.locator('#listings-table').innerText()).replace(/\s+/g, ' '), {
         timeout: 15_000,
         message:
           `The listings table never showed the fresh listing ${freshRef} after a ` +

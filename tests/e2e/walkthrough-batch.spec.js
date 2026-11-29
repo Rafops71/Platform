@@ -127,9 +127,14 @@ test.describe.serial('the walkthrough batch', () => {
     await expect(page.locator('#browse-sort')).toHaveValue('newest');
 
     // Which of this test's three rows come first, read from the screen (other rows may exist; only these matter).
+    // Rows are recognised by REFERENCE, read from the database for this test's own poster, never by commodity name:
+    // other spec files running at the same moment on the other worker (and the leftovers of a cancelled run) also post
+    // Antimony, and a name match counted them (CI run 46221584652, attempt 1: two extra 'Antimony').
+    const { rows: ownRows } = await query('select reference_number, commodity from public.listings where user_id = $1', [poster.profileId]);
+    const commodityOf = new Map(ownRows.map((r) => [r.reference_number, r.commodity]));
     const mine = async () => {
       const titles = await page.locator('#browse-list .list-row-title').allTextContents();
-      return titles.map((t) => POSTS.find((p) => t.includes(p.commodity))).filter(Boolean).map((p) => p.commodity);
+      return titles.map((t) => commodityOf.get(t.split(' — ')[0].trim())).filter(Boolean);
     };
     await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 20_000 });
     await expect.poll(mine, { timeout: 15_000 }).toEqual(['Iron Ore', 'Antimony', 'Zinc Ingots']);
