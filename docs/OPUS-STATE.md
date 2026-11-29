@@ -46,3 +46,4 @@
 - 29 Nov 08:13 overseer: queue done. Demos live and checked; 22 live pictures sent to owner by Builder 3 (in its chat). Live CI for 87bfb79 still being read by Supervisor 2. Waiting on owner: picture comments + skills answer. Nothing idle.
 - 29 Nov 09:13 overseer: idle by design; waiting on owner (picture comments, skills answer). Supervisor 2 watching nightly grid (check after 11:00).
 - 29 Nov 10:14 overseer: idle, waiting on owner. Check moved to every 3 h (13 */3) while idle; supervisor + builder still copy me on every event.
+- 29 Nov 12:01 overseer: nightly grid 29 Nov GREEN (10:29-10:39, head 87bfb79). Owner saw pictures; asked about Operator button (answered: demo = fake data; real Operator needs login + role). Links given.
