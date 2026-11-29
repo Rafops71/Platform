@@ -45,3 +45,4 @@
 - 29 Nov 08:10 overseer: demos LIVE (87bfb79). Verified myself: 0 input/form/video/password on both start pages; /terms.html 302 to start on both. Builder 3 ordered: live-demo pictures, EN, batches of 5.
 - 29 Nov 08:13 overseer: queue done. Demos live and checked; 22 live pictures sent to owner by Builder 3 (in its chat). Live CI for 87bfb79 still being read by Supervisor 2. Waiting on owner: picture comments + skills answer. Nothing idle.
 - 29 Nov 09:13 overseer: idle by design; waiting on owner (picture comments, skills answer). Supervisor 2 watching nightly grid (check after 11:00).
+- 29 Nov 10:14 overseer: idle, waiting on owner. Check moved to every 3 h (13 */3) while idle; supervisor + builder still copy me on every event.
