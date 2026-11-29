@@ -44,6 +44,12 @@ test('entering as the Operator opens the console, with no Supabase contact and n
   expect(seen.errors, 'no console or page errors').toEqual([]);
 });
 
+// Text the app writes into a page when a database call fails. Seeing any of it means a tab is broken even though no script threw.
+const ERROR_TEXT = [
+  'Could not find the function', 'does not exist', 'permission denied', 'JSON object requested',
+  'Your account is not active', 'violates', 'Failed to fetch',
+];
+
 test('every Operator tab renders, with no error shown', async ({ page }) => {
   const seen = watch(page);
   await page.goto('/index.html');
@@ -59,6 +65,12 @@ test('every Operator tab renders, with no error shown', async ({ page }) => {
     await page.click(`nav.tabs button[data-screen="${name}"]`);
     await expect(page.locator(`#screen-${name}`), `tab ${name} opens its screen`).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.toast-error'), `tab ${name} shows no error`).toHaveCount(0);
+    // An error a tab writes INTO the page (not as a toast) is just as much a broken tab: the Invitations tab showed
+    // 'Could not find the function public.operator_list_candidate_recommendations' inside its table for as long as the
+    // demo mock lacked that call, and nothing looked for it. Same words the member demo's test looks for.
+    await page.waitForTimeout(500);
+    const bodyText = await page.locator('body').innerText();
+    expect(ERROR_TEXT.filter((x) => bodyText.includes(x)), `tab ${name} shows an error line on the page`).toEqual([]);
   }
   expect(seen.contacted, 'the tabs must not contact Supabase').toEqual([]);
   expect(seen.errors, 'no console or page errors while going through the tabs').toEqual([]);

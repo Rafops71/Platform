@@ -405,6 +405,9 @@ const myplatform = (function () {
       if (p) db.activity_log.push({ id: uuid(), user_id: p.id, action: a.p_action, details: a.p_details || null, created_at: nowIso() });
       return null;
     },
+    // The Operator's list of candidate recommendations (sql/054). The demo has none: an empty list shows an empty table
+    // instead of the 'Could not find the function' error line the Invitations tab showed without this call.
+    operator_list_candidate_recommendations() { return []; },
     get_invitation_by_token(a) {
       return db.invitations.filter((i) => i.token === a.p_token)
         .map((i) => ({ id: i.id, email: i.email, expires_at: i.expires_at, used_at: i.used_at }));
