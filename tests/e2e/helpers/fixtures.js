@@ -410,8 +410,18 @@ async function cleanup() {
     // Deliberately not wrapped in a catch: an earlier version swallowed the
     // error here and reported a clean teardown while leaving every test
     // account behind in the live database.
+    //
+    // One answer is NOT an error: 404 user_not_found. The sweep of orphans (accounts older than ORPHAN_AGE, left by a
+    // cancelled run) is done by EVERY spec file's cleanup, on both workers, and the first one in a run to find them gets
+    // there at the same moment as the other: both list the same accounts and the second DELETE finds them gone (CI run
+    // 46221584652, attempt 2: the first run after a cancelled one's accounts turned two hours old). Gone is what was
+    // asked for. Any other answer still throws, and the check below still fails if an account of THIS run is left.
     for (const id of userIds) {
-      await admin(`/users/${id}`, { method: 'DELETE' });
+      try {
+        await admin(`/users/${id}`, { method: 'DELETE' });
+      } catch (e) {
+        if (!/ 404 /.test(String(e.message)) || !/user_not_found/.test(String(e.message))) throw e;
+      }
     }
 
     // Checks THIS run's tag only. Asserting on the whole myplatform-e2e- prefix
