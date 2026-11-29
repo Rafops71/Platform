@@ -14,6 +14,12 @@ branch `demo-one-member-2026-11-23`, which had not been merged; this pull reques
 film"): today's decision overrides it, on both demos. Everything else in the 23 Nov file stands: one member (the seeded Member A),
 the button text "Enter the demo" (English only), no trailer or film, the language switch on the member demo, the "DEMO" ribbon.
 
+**Owner's answer on the tagline and the walkthrough film (29 Nov 2026, about 03:40 UTC, by button, relayed by the Overseer): "Remove both".**
+So the demo's first page is the name "MyPlatform" plus the "Enter the demo" button only (the Operator demo: its one enter button).
+Of the 23 Nov file this keeps answers 1 (button "Enter the demo", one member), 3 (the visitor chooses the member type on the posting
+form: proven by the posting-form tests) and 4 (no film or trailer in the demo); it replaces answer 2 (the sign-in form, the tagline
+and the walkthrough film stay) with today's removal of all three.
+
 ## What changes (member demo and Operator demo)
 1. **Start page**: only the logo ("MyPlatform"), the language switch (member demo; the Operator demo stays English with no
    switch) and the ONE enter button ("Enter the demo"; the Operator demo: "Enter as Operator"). Taken out of the demo copy of
