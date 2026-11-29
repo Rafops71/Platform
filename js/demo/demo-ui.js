@@ -3,9 +3,10 @@
 // Two things, both for the demo only:
 //   1. The fixed ribbon at the foot of every page, saying the data is example
 //      data and is not saved.
-//   2. On the start page, the button(s) that enter the demo as a seeded member
-//      (or, in the Operator demo, as the Operator), and in the member demo the
-//      trailer. There is no login form on that page.
+//   2. On the start page, ONE button that enters the demo as the one seeded
+//      member (the Operator demo: one button as the Operator), with no
+//      password and no login form on the page (owner, 23 and 29 Nov 2026).
+//      No film in the panel.
 
 (function () {
   'use strict';
@@ -39,7 +40,7 @@
   if (!logoRow) return;
 
   // The Operator demo (window.DEMO_KIND set by scripts/build-demo.js) has its
-  // own single button and no member film; the member demo is unchanged.
+  // own single button; the member demo has one button too (no film in the panel).
   const OPERATOR_DEMO = window.DEMO_KIND === 'operator';
   // English only: the Operator demo has no language switch (owner's rule for the
   // Operator side). The member demo keeps its switch.
@@ -52,44 +53,9 @@
   panel.className = 'card';
   panel.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
-  if (!OPERATOR_DEMO) {
-    // The trailer, at the top of the sign-in panel. Same file as the front page;
-    // no autoplay, so nothing plays until someone presses play.
-    const trailer = document.createElement('video');
-    trailer.controls = true;
-    trailer.setAttribute('playsinline', '');
-    trailer.preload = 'metadata';
-    trailer.poster = 'films/trailer-en-poster.jpg';
-    trailer.setAttribute('aria-label', 'MyPlatform trailer');
-    trailer.style.cssText = 'display:block;width:100%;border-radius:8px;';
-    panel.appendChild(trailer);
-
-    // The film follows the language: English or Spanish, with its own poster.
-    // Set only when it changes, so switching again does not restart the film.
-    function setTrailer() {
-      const lang = typeof currentLang === 'function' && currentLang() === 'es' ? 'es' : 'en';
-      const next = 'films/trailer-' + lang + '.mp4';
-      if (trailer.getAttribute('src') !== next) {
-        trailer.setAttribute('poster', 'films/trailer-' + lang + '-poster.jpg');
-        trailer.setAttribute('src', next);
-      }
-    }
-    setTrailer();
-    // Keep whatever the page already does on a language change (auth.js sets it),
-    // and run the trailer's own swap after it.
-    const previousOnLanguageChange = window.onLanguageChange;
-    window.onLanguageChange = function () {
-      if (typeof previousOnLanguageChange === 'function') previousOnLanguageChange();
-      setTrailer();
-    };
-  }
-
   const buttons = OPERATOR_DEMO
     ? [['operator', 'Enter as Operator', 'btn-primary']]
-    : [
-      ['member-a', 'Enter as Member A', 'btn-primary'],
-      ['member-b', 'Enter as Member B', 'btn-primary'],
-    ];
+    : [['member', 'Enter the demo', 'btn-primary']];
   buttons.forEach(([key, label, cls]) => {
     const btn = document.createElement('button');
     btn.type = 'button';

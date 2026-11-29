@@ -28,7 +28,27 @@ if (!fs.existsSync(path.join(ROOT, 'index.html'))) {
   process.exit(1);
 }
 
+// Cloudflare Pages reads a `_redirects` file from the output folder (one rule per line: source, destination, optional
+// code, default 302; docs: developers.cloudflare.com/pages/configuration/redirects). The demo builds carry one, so that
+// the removed login/Terms pages send a visitor to the start page; this server applies the same STATIC rules, exact path
+// match only, so the browser tests see what the published demo does. Redirects are applied before any file is looked for.
+function loadRedirects() {
+  const file = path.join(ROOT, '_redirects');
+  if (!fs.existsSync(file)) return new Map();
+  const rules = new Map();
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const s = line.trim();
+    if (!s || s.startsWith('#')) continue;
+    const [from, to, code] = s.split(/\s+/);
+    if (from && to && !rules.has(from)) rules.set(from, { to, code: Number(code) || 302 });
+  }
+  return rules;
+}
+const REDIRECTS = loadRedirects();
+
 http.createServer((req, res) => {
+  const hit = REDIRECTS.get(new URL(req.url, 'http://x').pathname);
+  if (hit) { res.writeHead(hit.code, { Location: hit.to }); return res.end(); }
   let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(ROOT, rel));

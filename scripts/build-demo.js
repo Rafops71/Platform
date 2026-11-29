@@ -13,8 +13,7 @@
 //   3. The Supabase script from the CDN is removed from every page, so the
 //      demo never asks the CDN for it.
 //   4. js/demo/demo-ui.js is added to every page: the "example data" ribbon,
-//      and on the start page the demo's enter button(s) (and, in the member
-//      demo, the trailer).
+//      and on the start page the demo's one enter button.
 //   5. NO LOGIN, NO SIGN-UP, NO PASSWORD PAGES (owner, 29 Nov 2026: "no login and
 //      password on the first page", "a pure demo of the app", "the terms and
 //      conditions not on the demo"). terms.html, register.html and reset.html are
@@ -94,7 +93,7 @@ function cutBetween(text, from, to, what) {
 
 /** The demo's start page: no email box, no password box, no "forgotten password" link or panel, no notice area, no
  *  walkthrough film under the sign-in box, no "access is by invitation only" line. What stays: the logo row, the language
- *  switch (member demo) and, added by js/demo/demo-ui.js, the enter button(s) and the trailer. */
+ *  switch (member demo) and, added by js/demo/demo-ui.js, the one enter button. */
 function startPage(html) {
   let out = html;
   // The tagline says "Sign in to continue", which is not true of a demo with no sign-in: out too.
@@ -151,6 +150,16 @@ function build() {
     fs.writeFileSync(path.join(OUT, page), rewritePage(html, page));
   }
 
+  // The removed pages, opened by hand, send the visitor to the demo's start page (not a 404): a Cloudflare Pages `_redirects`
+  // file in the output folder (one rule per line: source, destination, status; docs:
+  // developers.cloudflare.com/pages/configuration/redirects). Both spellings: the page file and the address without .html.
+  const rules = ['# Opened by hand, the login, sign-up and password pages are not in this demo: send the visitor to the start page.'];
+  for (const f of NO_LOGIN_PAGES) {
+    const name = f.replace(/\.html$/, '');
+    rules.push(`/${f} /index.html 302`, `/${name} /index.html 302`);
+  }
+  fs.writeFileSync(path.join(OUT, '_redirects'), rules.join('\n') + '\n');
+
   let revision = process.env.GITHUB_SHA || 'unknown';
   try { revision = process.env.GITHUB_SHA || execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { /* not a checkout */ }
   fs.writeFileSync(path.join(OUT, 'REVISION'), revision + ' (demo build)\n');
@@ -188,6 +197,7 @@ function check(pages) {
       const html = fs.readFileSync(path.join(OUT, page), 'utf8');
       if (/js\/operator\.js/.test(html)) problems.push(`${page} loads the Operator console script`);
     }
+    if (/data-i18n="login\.noAccount"/.test(fs.readFileSync(path.join(OUT, 'index.html'), 'utf8'))) problems.push('index.html (member demo) still has the invitation-only line');
   } else {
     // The Operator demo has no member pages, and no member film on its pages.
     for (const page of ['app.html', 'register.html', 'reset.html']) {
@@ -204,6 +214,12 @@ function check(pages) {
   // login form on the start page.
   for (const f of NO_LOGIN_PAGES) {
     if (fs.existsSync(path.join(OUT, f))) problems.push(`${f} was copied into ${path.basename(OUT)} (no login, sign-up or password page may be in a demo)`);
+  }
+  const redirects = fs.existsSync(path.join(OUT, '_redirects')) ? fs.readFileSync(path.join(OUT, '_redirects'), 'utf8') : '';
+  for (const f of NO_LOGIN_PAGES) {
+    for (const src of [`/${f}`, `/${f.replace(/\.html$/, '')}`]) {
+      if (!new RegExp(`^${src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+/index\\.html\\s+302\\s*$`, 'm').test(redirects)) problems.push(`_redirects has no rule sending ${src} to /index.html`);
+    }
   }
   const start = fs.existsSync(path.join(OUT, 'index.html')) ? fs.readFileSync(path.join(OUT, 'index.html'), 'utf8') : '';
   for (const [re, what] of [

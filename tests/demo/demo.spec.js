@@ -3,7 +3,9 @@
 //   npm run test:demo
 //
 // The demo is for members only (owner's correction, 3 Nov): there is no
-// Operator entry and no Operator console in it.
+// Operator entry and no Operator console in it. Since 23 Nov 2026 it has ONE example member and
+// ONE entry button, "Enter the demo", and no trailer in the entry panel
+// (docs/AGREED-2026-11-23-demo-one-member.md).
 //
 // What these prove:
 //   1. Every demo page carries the "example data, nothing is saved" ribbon.
@@ -72,9 +74,13 @@ async function errorTextOn(page) {
   return ERROR_TEXT.filter((t) => text.includes(t));
 }
 
-async function signInAs(page, label) {
+const ENTER = 'Enter the demo';
+/** The one entry button of the member demo. */
+async function enter(page) {
   await page.goto('/index.html');
-  await page.getByRole('button', { name: label, exact: true }).click();
+  await page.getByRole('button', { name: ENTER, exact: true }).click();
+  await page.waitForURL('**/app.html');
+  await page.waitForTimeout(800);
 }
 
 async function clickNav(page, label) {
@@ -122,46 +128,44 @@ test.describe('demo build', () => {
       await expect(page.locator('#demo-ribbon'), p).toBeVisible();
     }
     // The signed-in member page needs a signed-in tab.
-    await signInAs(page, 'Enter as Member A');
-    await page.waitForURL('**/app.html');
+    await enter(page);
     await expect(page.locator('#demo-ribbon')).toHaveText(RIBBON);
   });
 
-  test('the sign-in page offers the two member buttons and no Operator entry', async ({ page }) => {
+  test('the sign-in page offers ONE entry button, "Enter the demo", no second member and no Operator entry', async ({ page }) => {
     await page.goto('/index.html');
-    for (const label of ['Enter as Member A', 'Enter as Member B']) {
-      await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible();
-    }
+    await expect(page.getByRole('button', { name: ENTER, exact: true })).toHaveCount(1);
+    await expect(page.locator('#demo-enter button'), 'one button in the entry panel').toHaveCount(1);
+    await expect(page.getByRole('button', { name: /Member A|Member B|Enter as/ }), 'no member letters, no old wording').toHaveCount(0);
     await expect(page.getByRole('button', { name: /Operator/ }), 'no Operator button').toHaveCount(0);
+    await expect(page.locator('#lang-toggle .lang-btn'), 'the EN / ES switch stays').toHaveCount(2);
+    await expect(page.locator('#demo-ribbon')).toHaveText(RIBBON);
   });
 
-  test('the sign-in page has the trailer at its top, with no autoplay, and the files are served', async ({ page, baseURL }) => {
+  test('the line "Access is by invitation only." is gone from the demo\'s first page, in both languages', async ({ page }) => {
     await page.goto('/index.html');
-    const video = page.locator('#demo-enter video');
-    await expect(video, 'one trailer on the sign-in page').toHaveCount(1);
-    expect(await video.getAttribute('autoplay'), 'no autoplay').toBeNull();
-    const first = await page.locator('#demo-enter').evaluate((el) => el.firstElementChild && el.firstElementChild.tagName);
-    expect(first, 'the trailer is the first thing above the sign-in buttons').toBe('VIDEO');
-
-    const trailer = await page.request.get(new URL('films/trailer-en.mp4', baseURL).href);
-    expect(trailer.status(), 'the trailer file resolves').toBe(200);
-    const poster = await page.request.get(new URL('films/trailer-en-poster.jpg', baseURL).href);
-    expect(poster.status(), 'the poster resolves').toBe(200);
-  });
-
-  test('the sign-in trailer follows the language: English, then Spanish after ES', async ({ page, baseURL }) => {
-    await page.goto('/index.html');
-    const video = page.locator('#demo-enter video');
-    const src = () => video.evaluate((v) => v.getAttribute('src'));
-    expect(await src(), 'English by default').toBe('films/trailer-en.mp4');
-    expect((await page.request.get(new URL('films/trailer-en.mp4', baseURL).href)).status()).toBe(200);
-    expect(await video.getAttribute('autoplay'), 'no autoplay').toBeNull();
-
+    await expect(page.locator('body')).not.toContainText('Access is by invitation only');
     await page.getByRole('button', { name: 'ES', exact: true }).click();
-    await expect.poll(src, { message: 'Spanish after ES' }).toBe('films/trailer-es.mp4');
-    expect((await page.request.get(new URL('films/trailer-es.mp4', baseURL).href)).status()).toBe(200);
-    expect((await page.request.get(new URL('films/trailer-es-poster.jpg', baseURL).href)).status()).toBe(200);
-    expect(await video.getAttribute('autoplay'), 'no autoplay after the swap').toBeNull();
+    await page.waitForTimeout(500);
+    await expect(page.locator('body')).not.toContainText('Solo se accede por invitación');
+    await expect(page.locator('[data-i18n="login.noAccount"]')).toHaveCount(0);
+    await expect(page.locator('body'), 'the real page is untouched: its own file still has the line').toBeVisible();
+    expect(fs.readFileSync(path.resolve(__dirname, '..', '..', 'index.html'), 'utf8')).toContain('data-i18n="login.noAccount"');
+  });
+
+  test('the entry panel has no trailer: no video in it, nothing above the button, no trailer file asked for', async ({ page }) => {
+    const requested = [];
+    page.on('request', (r) => { if (/trailer-/.test(r.url())) requested.push(r.url()); });
+    await page.goto('/index.html');
+    await expect(page.locator('#demo-enter video'), 'no trailer in the entry panel').toHaveCount(0);
+    const first = await page.locator('#demo-enter').evaluate((el) => el.firstElementChild && el.firstElementChild.tagName);
+    expect(first, 'the button is the first thing in the panel').toBe('BUTTON');
+    await page.getByRole('button', { name: 'ES', exact: true }).click();
+    await page.waitForTimeout(500);
+    await expect(page.locator('#demo-enter video')).toHaveCount(0);
+    expect(requested, 'no trailer file was requested, in either language').toEqual([]);
+    // The film FILES stay (the walkthrough under the sign-in form still uses its own).
+    expect(fs.readdirSync(path.resolve(__dirname, '..', '..', 'films')).length).toBeGreaterThan(0);
   });
 
   test('the Operator console is absent: its page is missing and there is no form to sign it in', async ({ page, baseURL }) => {
@@ -175,31 +179,37 @@ test.describe('demo build', () => {
     expect(page.url(), 'the start page stays the start page').toMatch(/index\.html$/);
   });
 
-  test('the start page has no login: no email box, no password box, no forgotten-password link, no Sign In, no film but the trailer', async ({ page }) => {
+  test('the start page has no login: no email box, no password box, no sign-in form, no forgotten-password link, only the one enter button', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('input[type="password"]'), 'no password box').toHaveCount(0);
     await expect(page.locator('input[type="email"]'), 'no email box').toHaveCount(0);
     await expect(page.locator('input:not([type="hidden"])'), 'no input of any kind on the start page').toHaveCount(0);
+    await expect(page.locator('form'), 'no form at all on the start page').toHaveCount(0);
     await expect(page.locator('#forgot-link, #forgot-panel, #forgot-form'), 'no forgotten-password link or panel').toHaveCount(0);
     await expect(page.getByText(/forgotten/i), 'no forgotten-password words').toHaveCount(0);
     await expect(page.locator('#login-form, #login-btn'), 'no login form or Sign In button').toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Sign In$/ }), 'no Sign In button').toHaveCount(0);
-    await expect(page.locator('video'), 'the trailer is the only film').toHaveCount(1);
-    await expect(page.locator('#demo-enter video'), 'and it is the trailer').toHaveCount(1);
+    await expect(page.locator('video'), 'no film on the start page').toHaveCount(0);
     const buttons = await page.locator('main button').allInnerTexts();
-    expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only buttons are the enter buttons (and the language switch)')
-      .toEqual(['Enter as Member A', 'Enter as Member B']);
+    expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only button besides the language switch is the enter button')
+      .toEqual(['Enter the demo']);
   });
 
-  test('the login, sign-up and password pages are not in the demo: no file, a 404 when asked for, and no link to them', async ({ page, request, baseURL }) => {
-    for (const p of ['terms.html', 'register.html', 'reset.html']) {
-      expect(fs.existsSync(path.join(DIST, p)), `${p} must not be in dist-demo`).toBe(false);
-      const r = await request.get(new URL(p, baseURL).href);
-      expect(r.status(), `${p} is not served`).toBe(404);
+  test('the login, sign-up and password pages are not in the demo: no file, and opened by hand they send you to the start page', async ({ page, request, baseURL }) => {
+    for (const p of ['terms', 'register', 'reset']) {
+      expect(fs.existsSync(path.join(DIST, `${p}.html`)), `${p}.html must not be in dist-demo`).toBe(false);
+      for (const src of [`/${p}.html`, `/${p}`, `/${p}.html?token=abc`]) {
+        const r = await request.get(new URL(src, baseURL).href, { maxRedirects: 0 });
+        expect(r.status(), `${src} is a redirect, not a 404 or a page`).toBe(302);
+        expect(r.headers().location, `${src} goes to the start page`).toBe('/index.html');
+      }
+      // In a browser: the visitor ends on the start page and sees the enter button.
+      await page.goto(`/${p}.html`);
+      await expect(page, `${p}.html lands on the start page`).toHaveURL(/\/index\.html$/);
+      await expect(page.getByRole('button', { name: 'Enter the demo', exact: true })).toBeVisible();
     }
     // No page of the demo points at one of them: the start page, and the signed-in app with its footer and Terms gate.
-    await page.goto('/index.html');
-    await signInAs(page, 'Enter as Member A');
+    await enter(page);
     await page.waitForURL('**/app.html');
     for (const html of [fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), fs.readFileSync(path.join(DIST, 'app.html'), 'utf8')]) {
       expect(html).not.toMatch(/(?:href|src|action)="[^"]*(?:terms|register|reset)\.html/);
@@ -210,23 +220,17 @@ test.describe('demo build', () => {
   test('the whole walk through the demo contacts no host but its own and the fonts', async ({ page, baseURL }) => {
     const w = watch(page);
 
-    // Member A: every tab, then sign out.
-    await signInAs(page, 'Enter as Member A');
-    await page.waitForURL('**/app.html');
-    await page.waitForTimeout(800);
+    // The one member: every tab, then sign out.
+    await enter(page);
     for (const label of await navLabels(page)) {
       if (label === 'Sign out') continue;
       await clickNav(page, label);
     }
+    // Browse shows the other side's offers and requests.
+    await clickNav(page, 'Browse');
+    await expect(page.getByText('BUY-26-001').first(), 'Browse shows the other side\'s copper request').toBeVisible();
     await page.getByText('Sign out', { exact: true }).first().click();
     await page.waitForURL('**/index.html');
-
-    // Member B: the Browse list shows the other side's listings.
-    await signInAs(page, 'Enter as Member B');
-    await page.waitForURL('**/app.html');
-    await page.waitForTimeout(800);
-    await clickNav(page, 'Browse');
-    await expect(page.getByText('SELL-26-001').first(), 'Browse shows the copper offer').toBeVisible();
 
     expect(unexpectedHosts(w.hosts, baseURL), 'hosts the demo contacted').toEqual([]);
   });
@@ -239,9 +243,7 @@ test.describe('demo build', () => {
     // Member A cannot contact its own copper sell offer, so it contacts the
     // copper request posted by Member B (BUY-26-001).
     const body = 'Demo click-through: is the copper cathode request still open for CIF Rotterdam?';
-    await signInAs(page, 'Enter as Member A');
-    await page.waitForURL('**/app.html');
-    await page.waitForTimeout(800);
+    await enter(page);
     await clickNav(page, 'Browse');
     const copper = page.locator('div', { hasText: 'BUY-26-001' })
       .filter({ has: page.getByRole('button', { name: 'Contact', exact: true }) }).last();
@@ -268,47 +270,67 @@ test.describe('demo build', () => {
     const w = watch(page);
     const failures = [];
 
-    for (const who of ['Enter as Member A', 'Enter as Member B']) {
-      await signInAs(page, who);
-      await page.waitForURL('**/app.html');
-      await page.waitForTimeout(800);
-      for (const label of await navLabels(page)) {
-        if (label === 'Sign out') continue;
-        const before = w.errors.length;
-        await clickNav(page, label);
-        if (w.errors.length > before) failures.push(`${who}, ${label}: ${w.errors.slice(before).join(' | ')}`);
-        const shown = await errorTextOn(page);
-        if (shown.length) failures.push(`${who}, ${label}: shows "${shown.join('", "')}"`);
-      }
-      await page.getByText('Sign out', { exact: true }).first().click();
-      await page.waitForURL('**/index.html');
+    await enter(page);
+    for (const label of await navLabels(page)) {
+      if (label === 'Sign out') continue;
+      const before = w.errors.length;
+      await clickNav(page, label);
+      if (w.errors.length > before) failures.push(`${label}: ${w.errors.slice(before).join(' | ')}`);
+      const shown = await errorTextOn(page);
+      if (shown.length) failures.push(`${label}: shows "${shown.join('", "')}"`);
     }
+    await page.getByText('Sign out', { exact: true }).first().click();
+    await page.waitForURL('**/index.html');
 
     expect(failures).toEqual([]);
   });
 
   test('a member sees only their own listings and mailbox', async ({ page }) => {
-    // Member A posted SELL-26-001 (copper offer) and the Wheat sell offer;
-    // Member B posted BUY-26-001 (copper request). Each must not see the other's.
-    await signInAs(page, 'Enter as Member A');
-    await page.waitForURL('**/app.html');
-    await page.waitForTimeout(800);
+    // The one member posted SELL-26-001 (copper offer) and the Wheat sell offer; the other member's copper
+    // request (BUY-26-001) is theirs to browse, not to see among their own.
+    await enter(page);
     await clickNav(page, 'My Listings');
     // Match listing titles ("SELL-26-001 — ..."), not any text: the Help copy on this page
     // gives SELL-26-001 as an example.
     await expect(page.getByText(/^SELL-26-001 —/).first()).toBeVisible();
-    await expect(page.getByText(/^BUY-26-001 —/), 'A must not see B\'s copper request').toHaveCount(0);
+    await expect(page.getByText(/^BUY-26-001 —/), 'the member must not see the other member\'s copper request among their own').toHaveCount(0);
     await clickNav(page, 'Mailbox');
     await expect(page.getByText('Can you confirm the protein and Hagberg figures'),
-      'A must not see B\'s private message').toHaveCount(0);
-    await page.getByText('Sign out', { exact: true }).first().click();
-    await page.waitForURL('**/index.html');
+      'the member must not see the other member\'s private message').toHaveCount(0);
+  });
 
-    await signInAs(page, 'Enter as Member B');
-    await page.waitForURL('**/app.html');
-    await page.waitForTimeout(800);
+  test('the posting form offers the role choices for a Sell offer and for a Buy request', async ({ page }) => {
+    await enter(page);
+    await clickNav(page, 'New Listing');
+    await page.check('input[name="type"][value="sell"]');
+    const roles = await page.locator('#poster_role option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
+    expect(roles.sort(), 'principal, mandated and broker are all offered').toEqual(['broker', 'mandated', 'principal']);
+    await page.selectOption('#poster_role', 'principal');
+    await expect(page.locator('#kind-row'), 'a principal on a Sell offer says producer or trader').toBeVisible();
+    const kinds = await page.locator('#principal_kind option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
+    expect(kinds.sort()).toEqual(['producer', 'trader']);
+    await page.selectOption('#poster_role', 'mandated');
+    await expect(page.locator('#mandate-row')).toBeVisible();
+    await page.selectOption('#poster_role', 'broker');
+    await expect(page.locator('#broker-row')).toBeVisible();
+    await page.check('input[name="type"][value="buy"]');
+    await page.selectOption('#poster_role', 'principal');
+    await expect(page.locator('#kind-row'), 'a Buy request is not asked producer or trader').toBeHidden();
+  });
+
+  test('the member can post a buy request and then finds it among their own listings', async ({ page }) => {
+    await enter(page);
+    await clickNav(page, 'New Listing');
+    await page.check('input[name="type"][value="buy"]');
+    await page.selectOption('#commodity-select', { index: 1 });
+    await page.fill('#quantity', '250');
+    await page.selectOption('#unit', { index: 1 });
+    await page.selectOption('#incoterm', 'CIF');
+    await page.selectOption('#location', { index: 1 });
+    await page.selectOption('#poster_role', 'principal');
+    await page.check('#truth-confirm');
+    await page.click('#listing-submit-btn');
     await clickNav(page, 'My Listings');
-    await expect(page.getByText(/^BUY-26-001 —/).first()).toBeVisible();
-    await expect(page.getByText(/^SELL-26-001 —/), 'B must not see A\'s copper offer in My Listings').toHaveCount(0);
+    await expect(page.getByText(/^BUY-26-\d+ —/).first(), 'the new buy request is listed').toBeVisible({ timeout: 10_000 });
   });
 });

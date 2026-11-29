@@ -90,8 +90,24 @@ test('every Operator tab renders, with no error shown', async ({ page }) => {
 });
 
 test('no member page is served by the Operator demo', async ({ request, baseURL }) => {
-  for (const page of ['app.html', 'register.html', 'reset.html', 'terms.html']) {
-    const r = await request.get(new URL(page, baseURL).href);
-    expect(r.status(), `${page} is not in the Operator demo`).toBe(404);
+  // The member app is simply not there.
+  const app = await request.get(new URL('app.html', baseURL).href, { maxRedirects: 0 });
+  expect(app.status(), 'app.html is not in the Operator demo').toBe(404);
+});
+
+test('the login, sign-up and password pages are not in the Operator demo: no file, and opened by hand they send you to the start page', async ({ page, request, baseURL }) => {
+  const fs = require('fs');
+  const path = require('path');
+  const DIST = path.resolve(__dirname, '..', '..', 'dist-demo-operator');
+  for (const p of ['terms', 'register', 'reset']) {
+    expect(fs.existsSync(path.join(DIST, `${p}.html`)), `${p}.html must not be in dist-demo-operator`).toBe(false);
+    for (const src of [`/${p}.html`, `/${p}`, `/${p}.html?token=abc`]) {
+      const r = await request.get(new URL(src, baseURL).href, { maxRedirects: 0 });
+      expect(r.status(), `${src} is a redirect, not a 404 or a page`).toBe(302);
+      expect(r.headers().location, `${src} goes to the start page`).toBe('/index.html');
+    }
+    await page.goto(`/${p}.html`);
+    await expect(page, `${p}.html lands on the start page`).toHaveURL(/\/index\.html$/);
+    await expect(page.getByRole('button', { name: 'Enter as Operator', exact: true })).toBeVisible();
   }
 });
