@@ -3,9 +3,9 @@
 // Two things, both for the demo only:
 //   1. The fixed ribbon at the foot of every page, saying the data is example
 //      data and is not saved.
-//   2. On the sign-in page, two buttons that enter the demo as a seeded
-//      member, with no password. They sit above the normal form. The demo is
-//      for members only: there is no Operator entry.
+//   2. On the start page, the button(s) that enter the demo as a seeded member
+//      (or, in the Operator demo, as the Operator), and in the member demo the
+//      trailer. There is no login form on that page.
 
 (function () {
   'use strict';
@@ -33,8 +33,10 @@
   document.body.appendChild(ribbon);
   document.body.style.paddingBottom = (ribbon.offsetHeight + 8) + 'px';
 
-  const form = document.getElementById('login-form');
-  if (!form) return;
+  // The start page is the one with the logo row; scripts/build-demo.js has taken the real login form out of it (no email
+  // box, no password box, no forgotten-password link: owner, 29 Nov 2026), so the enter button(s) go under the logo row.
+  const logoRow = document.querySelector('.auth-shell .logo-row');
+  if (!logoRow) return;
 
   // The Operator demo (window.DEMO_KIND set by scripts/build-demo.js) has its
   // own single button and no member film; the member demo is unchanged.
@@ -97,6 +99,5 @@
     panel.appendChild(btn);
   });
 
-  const card = form.closest('.card') || form;
-  card.parentNode.insertBefore(panel, card);
+  logoRow.parentNode.insertBefore(panel, logoRow.nextSibling);
 })();

@@ -116,7 +116,7 @@ test.describe('demo build', () => {
   });
 
   test('every member page shows the example-data ribbon, signed in or not', async ({ page }) => {
-    for (const p of ['index.html', 'register.html', 'reset.html', 'terms.html']) {
+    for (const p of ['index.html']) {
       await page.goto('/' + p);
       await expect(page.locator('#demo-ribbon'), p).toHaveText(RIBBON);
       await expect(page.locator('#demo-ribbon'), p).toBeVisible();
@@ -164,20 +164,47 @@ test.describe('demo build', () => {
     expect(await video.getAttribute('autoplay'), 'no autoplay after the swap').toBeNull();
   });
 
-  test('the Operator console is absent: its page is missing and its e-mail does not sign in', async ({ page, baseURL }) => {
+  test('the Operator console is absent: its page is missing and there is no form to sign it in', async ({ page, baseURL }) => {
     // The page itself: a direct visit must not show the console.
     const response = await page.goto('/operator.html');
     expect(response.status(), 'a direct visit to /operator.html').toBe(404);
 
-    // The normal sign-in form, typed with the Operator's address: it must not
-    // sign in or move the tab to any Operator page.
+    // There is no sign-in form to type the Operator's address into: the start page has none (owner, 29 Nov 2026).
     await page.goto('/index.html');
-    await page.locator('#email').fill(OPERATOR_EMAIL);
-    await page.locator('#password').fill('anything-at-all');
-    await page.locator('#login-btn').click();
-    await page.waitForTimeout(1500);
-    expect(page.url(), 'the Operator address must not reach an Operator page').not.toMatch(/operator\.html|app\.html/);
-    await expect(page.locator('#login-form'), 'the sign-in form stays up').toBeVisible();
+    await expect(page.locator('#email'), 'no email box on the start page').toHaveCount(0);
+    expect(page.url(), 'the start page stays the start page').toMatch(/index\.html$/);
+  });
+
+  test('the start page has no login: no email box, no password box, no forgotten-password link, no Sign In, no film but the trailer', async ({ page }) => {
+    await page.goto('/index.html');
+    await expect(page.locator('input[type="password"]'), 'no password box').toHaveCount(0);
+    await expect(page.locator('input[type="email"]'), 'no email box').toHaveCount(0);
+    await expect(page.locator('input:not([type="hidden"])'), 'no input of any kind on the start page').toHaveCount(0);
+    await expect(page.locator('#forgot-link, #forgot-panel, #forgot-form'), 'no forgotten-password link or panel').toHaveCount(0);
+    await expect(page.getByText(/forgotten/i), 'no forgotten-password words').toHaveCount(0);
+    await expect(page.locator('#login-form, #login-btn'), 'no login form or Sign In button').toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Sign In$/ }), 'no Sign In button').toHaveCount(0);
+    await expect(page.locator('video'), 'the trailer is the only film').toHaveCount(1);
+    await expect(page.locator('#demo-enter video'), 'and it is the trailer').toHaveCount(1);
+    const buttons = await page.locator('main button').allInnerTexts();
+    expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only buttons are the enter buttons (and the language switch)')
+      .toEqual(['Enter as Member A', 'Enter as Member B']);
+  });
+
+  test('the login, sign-up and password pages are not in the demo: no file, a 404 when asked for, and no link to them', async ({ page, request, baseURL }) => {
+    for (const p of ['terms.html', 'register.html', 'reset.html']) {
+      expect(fs.existsSync(path.join(DIST, p)), `${p} must not be in dist-demo`).toBe(false);
+      const r = await request.get(new URL(p, baseURL).href);
+      expect(r.status(), `${p} is not served`).toBe(404);
+    }
+    // No page of the demo points at one of them: the start page, and the signed-in app with its footer and Terms gate.
+    await page.goto('/index.html');
+    await signInAs(page, 'Enter as Member A');
+    await page.waitForURL('**/app.html');
+    for (const html of [fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), fs.readFileSync(path.join(DIST, 'app.html'), 'utf8')]) {
+      expect(html).not.toMatch(/(?:href|src|action)="[^"]*(?:terms|register|reset)\.html/);
+    }
+    await expect(page.locator('a[href*="terms.html"], a[href*="register.html"], a[href*="reset.html"]'), 'no link to a removed page on the live page').toHaveCount(0);
   });
 
   test('the whole walk through the demo contacts no host but its own and the fonts', async ({ page, baseURL }) => {

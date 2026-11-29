@@ -31,6 +31,19 @@ test('the sign-in page offers one button, and it is the Operator', async ({ page
   await expect(page.locator('#demo-ribbon')).toContainText('example data, nothing is saved');
 });
 
+test('the start page has no login: no email box, no password box, no forgotten-password link, no Sign In, no film', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('input[type="password"]'), 'no password box').toHaveCount(0);
+  await expect(page.locator('input[type="email"]'), 'no email box').toHaveCount(0);
+  await expect(page.locator('input:not([type="hidden"])'), 'no input of any kind on the start page').toHaveCount(0);
+  await expect(page.locator('#forgot-link, #forgot-panel, #forgot-form'), 'no forgotten-password link or panel').toHaveCount(0);
+  await expect(page.getByText(/forgotten/i), 'no forgotten-password words').toHaveCount(0);
+  await expect(page.locator('#login-form, #login-btn'), 'no login form or Sign In button').toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Sign In$/ }), 'no Sign In button').toHaveCount(0);
+  await expect(page.locator('video'), 'no film on the Operator start page').toHaveCount(0);
+  await expect(page.locator('main button'), 'the only button is the enter button').toHaveText(['Enter as Operator']);
+});
+
 test('entering as the Operator opens the console, with no Supabase contact and no errors', async ({ page }) => {
   const seen = watch(page);
   await page.goto('/index.html');
@@ -77,7 +90,7 @@ test('every Operator tab renders, with no error shown', async ({ page }) => {
 });
 
 test('no member page is served by the Operator demo', async ({ request, baseURL }) => {
-  for (const page of ['app.html', 'register.html', 'reset.html']) {
+  for (const page of ['app.html', 'register.html', 'reset.html', 'terms.html']) {
     const r = await request.get(new URL(page, baseURL).href);
     expect(r.status(), `${page} is not in the Operator demo`).toBe(404);
   }

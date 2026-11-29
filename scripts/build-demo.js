@@ -13,7 +13,15 @@
 //   3. The Supabase script from the CDN is removed from every page, so the
 //      demo never asks the CDN for it.
 //   4. js/demo/demo-ui.js is added to every page: the "example data" ribbon,
-//      and on the sign-in page the three demo sign-in buttons.
+//      and on the start page the demo's enter button(s) (and, in the member
+//      demo, the trailer).
+//   5. NO LOGIN, NO SIGN-UP, NO PASSWORD PAGES (owner, 29 Nov 2026: "no login and
+//      password on the first page", "a pure demo of the app", "the terms and
+//      conditions not on the demo"). terms.html, register.html and reset.html are
+//      not copied into either demo, the start page keeps only its logo, the
+//      language switch (member demo) and the demo's own enter button(s), and the
+//      links the app pages had to the removed pages are taken out of the demo
+//      copy. check() fails the build if any of this slips back.
 //
 // WHY THE REAL CONFIG IS READ, NOT COPIED
 //
@@ -39,7 +47,9 @@ const ROOT = path.resolve(__dirname, '..');
 const KIND = process.env.DEMO_KIND === 'operator' ? 'operator' : 'member';
 const OUT = path.join(ROOT, KIND === 'operator' ? 'dist-demo-operator' : 'dist-demo');
 // The Operator demo carries only these pages. Nothing member-only is copied.
-const OPERATOR_PAGES = ['index.html', 'operator.html', 'terms.html'];
+const OPERATOR_PAGES = ['index.html', 'operator.html'];
+// Pages that belong to the real login, sign-up and password flows. NEITHER demo carries them (owner, 29 Nov 2026).
+const NO_LOGIN_PAGES = ['terms.html', 'register.html', 'reset.html'];
 
 const SUPABASE_CDN_TAG = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]*"><\/script>\r?\n?/g;
 const REAL_CONFIG_TAG = /<script src="js\/supabase-config\.js"><\/script>/g;
@@ -49,7 +59,7 @@ const DEMO_UI_TAG = '<script src="js/demo/demo-ui.js"></script>';
 // The demo is for members only. The Operator console is not part of it at all:
 // not its page, not its script, and no way into it from the demo's sign-in.
 // (Owner's correction, 3 Nov: no Operator entry in the demo.)
-const EXCLUDED_PAGES = KIND === 'operator' ? [] : ['operator.html'];
+const EXCLUDED_PAGES = KIND === 'operator' ? [...NO_LOGIN_PAGES] : ['operator.html', ...NO_LOGIN_PAGES];
 const EXCLUDED_FILES = KIND === 'operator' ? ['js/app.js'] : ['js/operator.js'];
 
 // ------------------------------------------------ the values that must not ship
@@ -74,8 +84,38 @@ function copyDir(from, to, skip) {
   }
 }
 
+/** Cut `from` up to (not including) `to` out of `text`; both must be found, so a changed page cannot slip past silently. */
+function cutBetween(text, from, to, what) {
+  const a = text.indexOf(from);
+  const b = a === -1 ? -1 : text.indexOf(to, a);
+  if (a === -1 || b === -1) throw new Error(`build-demo: could not find ${what} in index.html to remove it from the demo`);
+  return text.slice(0, a) + text.slice(b);
+}
+
+/** The demo's start page: no email box, no password box, no "forgotten password" link or panel, no notice area, no
+ *  walkthrough film under the sign-in box, no "access is by invitation only" line. What stays: the logo row, the language
+ *  switch (member demo) and, added by js/demo/demo-ui.js, the enter button(s) and the trailer. */
+function startPage(html) {
+  let out = html;
+  // The tagline says "Sign in to continue", which is not true of a demo with no sign-in: out too.
+  out = cutBetween(out, '<p data-i18n="login.tagline">', '</div>\n\n  <div id="notice"', 'the sign-in tagline'); 
+  out = cutBetween(out, '<div id="notice" class="card hidden"></div>', '<div class="card">\n    <form id="login-form">', 'the notice area');
+  out = cutBetween(out, '<div class="card">\n    <form id="login-form">', '<!-- The member walkthrough', 'the sign-in form card');
+  out = cutBetween(out, '<!-- The member walkthrough', '</main>', 'the walkthrough film and the invitation line');
+  return out;
+}
+
+/** The app pages' links to the removed pages (the Terms page): taken out of the demo copy, so no link leads to a missing page. */
+function withoutRemovedLinks(html) {
+  return html
+    .replace(/<footer class="app-footer">\s*<a href="terms\.html"[^>]*id="footer-terms-link"[^>]*>[^<]*<\/a>\s*<\/footer>\r?\n?/g, '')
+    .replace(/[ \t]*<p><a href="terms\.html"[^>]*>[^<]*<\/a><\/p>\r?\n?/g, '');
+}
+
 function rewritePage(html, file) {
   let out = html.replace(SUPABASE_CDN_TAG, '');
+  if (file === 'index.html') out = startPage(out);
+  out = withoutRemovedLinks(out);
   if (KIND === 'operator') {
     // Before any other script, so the demo's seed and sign-in panel can read it.
     out = out.replace('<head>', '<head>\n<script>window.DEMO_KIND = "operator";</script>');
@@ -159,6 +199,19 @@ function check(pages) {
         problems.push(`${page} does not declare the Operator demo`);
       }
     }
+  }
+  // NO LOGIN in either demo (owner, 29 Nov 2026): none of the login, sign-up and password pages, and nothing of the real
+  // login form on the start page.
+  for (const f of NO_LOGIN_PAGES) {
+    if (fs.existsSync(path.join(OUT, f))) problems.push(`${f} was copied into ${path.basename(OUT)} (no login, sign-up or password page may be in a demo)`);
+  }
+  const start = fs.existsSync(path.join(OUT, 'index.html')) ? fs.readFileSync(path.join(OUT, 'index.html'), 'utf8') : '';
+  for (const [re, what] of [
+    [/type="password"/i, 'a password box'], [/type="email"/i, 'an email box'], [/id="login-form"/, 'the login form'],
+    [/forgot/i, 'the forgotten-password link or panel'], [/walkthrough-video/, 'the walkthrough film'],
+    [/id="login-btn"/, 'the Sign In button'],
+  ]) {
+    if (re.test(start)) problems.push(`the demo's start page still has ${what}`);
   }
   if (fs.existsSync(path.join(OUT, 'js', 'supabase-config.js'))) {
     problems.push('js/supabase-config.js was copied into dist-demo (it holds the real project address)');
