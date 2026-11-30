@@ -286,7 +286,7 @@ test.describe('demo build', () => {
   });
 
   test('a member sees only their own listings and mailbox', async ({ page }) => {
-    // The one member posted SELL-26-001 (copper offer) and the Wheat sell offer; the other member's copper
+    // The one member posted SELL-26-001 (copper offer) and the zinc concentrate sell offer; the other member's copper
     // request (BUY-26-001) is theirs to browse, not to see among their own.
     await enter(page);
     await clickNav(page, 'My Listings');
@@ -295,7 +295,7 @@ test.describe('demo build', () => {
     await expect(page.getByText(/^SELL-26-001 —/).first()).toBeVisible();
     await expect(page.getByText(/^BUY-26-001 —/), 'the member must not see the other member\'s copper request among their own').toHaveCount(0);
     await clickNav(page, 'Mailbox');
-    await expect(page.getByText('Can you confirm the protein and Hagberg figures'),
+    await expect(page.getByText('Can you confirm the zinc content for the zinc concentrate'),
       'the member must not see the other member\'s private message').toHaveCount(0);
   });
 

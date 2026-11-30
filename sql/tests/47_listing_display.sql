@@ -15,6 +15,9 @@
 \echo
 \echo '=========== THE LISTING DISPLAY AND THE DOCUMENT LIST ==========='
 
+-- The suite applies every migration first, so a later migration (077) may already have widened the feed. 076 puts the
+-- feed back to its own 21 columns with create or replace, which cannot change a return type; so the feed is dropped first.
+drop function if exists public.get_public_listings();
 \i sql/076_listing_display.sql
 
 select public.test_invite('ld-a@example.invalid');

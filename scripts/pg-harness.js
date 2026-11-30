@@ -109,6 +109,7 @@ const SETUP = [
   'sql/074_activity_log_tidy.sql',
   'sql/075_documents_wording.sql',
   'sql/076_listing_display.sql',
+  'sql/077_reference_price.sql',
   'sql/seed_commodities.sql',
 ];
 
