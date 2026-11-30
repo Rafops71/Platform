@@ -101,7 +101,7 @@ test.describe.serial('bilingual participant interface', () => {
     await page.fill('#price_conditions', '1250');
     await page.selectOption('#currency', 'USD');
     await page.selectOption('#price_unit', 'Metric tons');
-    await page.check('#doc-checklist input[value="Assay Report"]');
+    await page.check('#doc-checklist input[value="Certificate of Analysis (COA) / Assay Report"]');
     await submitListing(page);
 
     await expect.poll(async () => {
@@ -125,7 +125,7 @@ test.describe.serial('bilingual participant interface', () => {
           and listing_id in (select id from public.listings where user_id = (select id from public.profiles where email = $1))`,
       [participant.email]
     );
-    expect(docs.map(d => d.doc_type)).toContain('Assay Report');
+    expect(docs.map(d => d.doc_type)).toContain('Certificate of Analysis (COA) / Assay Report');
   });
 
   test('dates render as DD/MM/YYYY in both languages', async ({ page }) => {

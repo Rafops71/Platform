@@ -48,7 +48,10 @@ test.describe('parity: what Browse shows and what the Operator can read', () => 
       ...fieldsRead(fn(app, 'statementsLine')), ...fieldsRead(fn(app, 'statementsDateLine')),
     ]);
     // Sanity: the scan found the fields it should (if Browse is rewritten and this finds nothing, say so).
-    for (const known of ['reference_number', 'commodity', 'specification', 'price_conditions', 'notes', 'region', 'has_documents', 'created_at']) {
+    // 'has_documents' is no longer in this list: since 30 Nov 2026 (item 2) Browse does not show the "documents indicated"
+    // line any more, so there is nothing of it for the Operator's panel to match. The documents status Browse DOES show is
+    // the member's claim (listingHasDocsClaim), which the panel uses through the same function.
+    for (const known of ['reference_number', 'commodity', 'specification', 'price_conditions', 'notes', 'region', 'created_at']) {
       expect(browse.has(known), `the scan of Browse no longer finds "${known}"`).toBe(true);
     }
     const operator = new Set([
@@ -143,7 +146,8 @@ test.describe('the screen', () => {
     await expect(panel).toContainText(`Specification / Grade: ${SPEC}`);
     await expect(panel).toContainText('Price: 13,850 USD per Metric tons');
     await expect(panel).toContainText(`Notes: ${NOTES}`);
-    await expect(panel).toContainText('Documents indicated');
+    // The documents status is shown once (owner, 30 Nov 2026): this listing carries the member's claim, so only the claim.
+    await expect(panel).not.toContainText('No supporting documentation stated');
     await expect(panel).toContainText('Supporting documentation: Documentation held and available');
     // Read again closes the panel; nothing was changed in the database.
     await row.locator('[data-read-listing]').click();

@@ -387,9 +387,7 @@ function posterDetail(l) {
 const READ_DOCS_LABELS = { yes: 'Documents sighted', no: 'Documents not sighted', source_says: 'Documents not sighted; availability advised by source',
   held: 'Documentation held and available', not_held: 'Documentation not currently held' };
 function operatorDocsPart(role, answer) {
-  const fits = (role === 'principal' && ['held', 'not_held'].includes(answer))
-    || (['broker', 'mandated'].includes(role) && ['yes', 'source_says', 'no'].includes(answer));
-  if (!fits) return '';
+  if (!listingHasDocsClaim({ type: 'sell', poster_role: role, docs_seen: answer })) return '';
   return ` · ${role === 'principal' ? 'Supporting documentation' : 'Supporting documentation status'}: ${READ_DOCS_LABELS[answer]}`;
 }
 const LISTINGS_BY_ID = new Map();
@@ -426,7 +424,7 @@ function listingReadHtml(l, withTranslate = true) {
     ${l.price_conditions ? field('price_conditions', 'Price', operatorPriceLine(l)) : ''}
     ${l.notes ? field('notes', 'Notes', l.notes) : ''}
     <div class="list-row-meta">Listing member: ${escapeHtml(posterDetail(l))}${l.type === 'sell' ? escapeHtml(operatorDocsPart(l.poster_role, l.docs_seen)) : ''}</div>
-    <div class="list-row-meta">${l.has_documents ? 'Documents indicated' : '<strong>No documents indicated</strong>'} · Posted ${escapeHtml(formatDate(l.created_at))}</div>
+    <div class="list-row-meta">${listingShowsNoClaimLine(l) ? '<strong>No supporting documentation stated</strong> · ' : ''}Posted ${escapeHtml(formatDate(l.created_at))}</div>
     ${anyWords && withTranslate ? `<div data-read-translate>${translateControlHtml()}</div>` : ''}`;
 }
 

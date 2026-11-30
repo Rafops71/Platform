@@ -105,6 +105,7 @@ const DEFAULT_ORDER = [
   '073_forward_translation.sql',
   '074_activity_log_tidy.sql',
   '075_documents_wording.sql',
+  '076_listing_display.sql',
   'seed_commodities.sql',
 ];
 

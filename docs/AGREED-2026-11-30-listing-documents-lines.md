@@ -1,0 +1,41 @@
+# AGREED 30 Nov 2026: listing document lines and Translate button (owner's words, from a demo screenshot)
+
+Owner, 30 Nov: "Translate button needs to be on same line as contact button and on the other side."
+Owner, 30 Nov: "Documents exchange sentence should not be there at all, and it is redundant to say the person holds documentation and then below your write documents indicated."
+Owner, 30 Nov: "In the terms. I cannot force people to share documents ... if both are willing to work without documents [it is not] my [place] to push them to share documents."
+
+Decisions (Browse listings, member app and demo; Operator Read panel follows the same rule):
+1. Remove the fixed line "Document exchange: after the introduction, subject to agreement between the parties." from listings.
+2. CORRECTED by owner 30 Nov ("2, no"): the documents status is shown ONCE, never twice. If the member made a claim (held / sighted / etc.), show only that claim line; do not add "Documents indicated" below it. If the member made NO claim, the listing must still say so (e.g. the existing "No documents indicated" notice). Exact wording of that notice: unchanged unless the owner says otherwise. "Posted {date}" stays.
+3. Translate button moves onto the same line as Contact, on the opposite side.
+4. Terms: the point belongs in the Terms only: document exchange is up to the parties; the platform does not require or push it. The exact Terms wording is the owner's choice: draft it and show him before any change. Not yet drafted.
+Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.md. Waits for BATCH GO.
+5. Owner 30 Nov chose A: the no-claim line reads "No supporting documentation stated" (replaces "No documents indicated"). Spanish: per the 23 Nov route (Builder 3 writes, back-translation check, owner sees only drifted lines).
+6. Owner 30 Nov chose B: closed listings never appear in Browse (member app and demo); only the owner sees them, in "My listings". Remove "Closed" from the Browse status filter. Record kept (not deleted). The Operator console is unchanged unless the owner says otherwise.
+7. Owner 30 Nov, New listing form: the poster's role field moves to the top, directly below the listing type (Sell offer / Buy request).
+8. Owner 30 Nov: on a SELL listing the Principal option wrongly also says "/ I purchase as the contracting party" (the combined text from stmt.role.principal; Buy already has its own principalBuy text). Fix: Sell shows only "Principal - I produce the goods or hold legal title to them"; Buy keeps "Principal - I purchase as the contracting party". Both halves are the owner's existing approved words, split; no new wording.
+9. Owner 30 Nov, pricing on New listing (research: docs/RESEARCH-2026-11-30-reference-prices.md):
+   - "Price type": Fixed / Reference price (owner's word: "Reference price", not "Benchmark").
+   - Fixed: amount + currency + unit (as today).
+   - Reference price: drop-down, exactly: LME; LBMA (gold); Brent; WTI; Shanghai exchange (SHFE); Platts; Other (write it).
+     Then Premium or Discount; then Amount (currency per unit) or %.
+   - Listing reads e.g. "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%". Exact display wording to show owner before merge.
+   - Not decided: per-commodity suggestions and "minus treatment charges" for concentrates (not approved; do not build unless owner says).
+10. Owner 30 Nov: remove food and food-related commodities. Found ONLY in the demo (js/demo/seed.js): Wheat, Sugar, Soybeans (and the demo listings using them). The real list (sql/seed_commodities.sql) has none. Urea (fertiliser): asked owner whether it counts.
+11. Owner 30 Nov: add Gold, Silver, Platinum, Palladium to the commodity drop-down (real site and demo; additive database change).
+12. Owner 30 Nov: remove "Bushels" from the units list (existing stored values still display). Urea (fertiliser) STAYS in the demo list.
+13. Owner 30 Nov: the member chooses the unit and the reference price themselves. NO pre-selected/suggested reference per commodity. No "Troy ounces" unit added (owner: members choose among existing units; many trade in kilos or metric tons).
+14. Owner 30 Nov (worked out with ChatGPT, passed on by owner): SELL form document checklist.
+   Heading "Documents you have" -> "Documentation Available". Exactly 13 items in 3 sections:
+   MATERIAL / PRODUCT DOCUMENTATION: 1 Certificate of Analysis (COA) / Assay Report; 2 Certificate of Origin; 3 Proof of Title / Ownership Documentation;
+   4 Warehouse Receipt, where applicable; 5 Bill of Lading / Shipping Documentation, where applicable; 6 Packing List, where applicable;
+   7 Export / Import Permits or Licences, where applicable; 8 Other Relevant Product / Material Documentation.
+   MEDIA: 9 Photographs; 10 Videos.
+   COMPANY / COMPLIANCE & SUPPORTING DOCUMENTATION: 11 Company Registration / Corporate Documents; 12 KYC Documentation; 13 Written Mandate / Authorisation.
+   Removed: "CIS (Customer Information Sheet)", company-section "Other". Merged: COA + Assay Report. New: Proof of Title, Export/Import Permits, Written Mandate.
+   Keep design/layout; no unrelated changes. Spanish per the 23 Nov route.
+   EXISTING LISTINGS (members' data, needs owner yes): stored ticks are keyed by item name. Proposed: old COA or Assay tick shows as the merged item; old Photos shows as Photographs; ticks for removed items stay stored, not shown; nothing deleted.
+   Owner 30 Nov amendment: KEEP "CIS (Customer Information Sheet)" directly below KYC Documentation (14 items). Only the company-section "Other" is removed.
+   Owner 30 Nov: no real member listings exist yet (development / demo test-drive). No migration of old ticks needed; just apply the new list.
+15. Owner 30 Nov chose A: a BUY request shows no documents line at all (neither a claim nor "No supporting documentation stated").
+16. Owner 30 Nov: never ask him about Spanish. All four drifted Spanish lines in PR A: keep.

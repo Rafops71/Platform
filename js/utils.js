@@ -262,7 +262,8 @@ function getQueryParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
-/** The "Documents you have" checklist, in two fixed categories.
+/** The "Documentation Available" checklist (owner, 30 Nov 2026, docs/AGREED-2026-11-30-listing-documents-lines.md item 14),
+ *  in three fixed sections.
  *
  *  Scope (set 2026-08-26): this records what the seller/broker actually holds
  *  about the *material* and about the *legitimacy/compliance* of the offering.
@@ -275,17 +276,24 @@ const DOCUMENT_GROUPS = [
     title: 'Material / Product Documentation',
     titleKey: 'docs.groupMaterial',
     docs: [
-      'Certificate of Analysis (COA)',
-      'Assay Report',
+      'Certificate of Analysis (COA) / Assay Report',
       'Certificate of Origin',
-      'Photos',
-      'Videos',
+      'Proof of Title / Ownership Documentation',
       // Shipping paperwork sits here rather than under Compliance: it evidences
       // the goods themselves — that they exist, are stored, and are in transit.
       'Warehouse Receipt, where applicable',
       'Bill of Lading / Shipping Documentation, where applicable',
       'Packing List, where applicable',
-      'Other relevant product/material documentation',
+      'Export / Import Permits or Licences, where applicable',
+      'Other Relevant Product / Material Documentation',
+    ],
+  },
+  {
+    title: 'Media',
+    titleKey: 'docs.groupMedia',
+    docs: [
+      'Photographs',
+      'Videos',
     ],
   },
   {
@@ -295,7 +303,7 @@ const DOCUMENT_GROUPS = [
       'Company Registration / Corporate Documents',
       'KYC Documentation',
       'CIS (Customer Information Sheet)',
-      'Other',
+      'Written Mandate / Authorisation',
     ],
   },
 ];
@@ -312,6 +320,13 @@ const DOCUMENT_TYPES = DOCUMENT_GROUPS.flatMap(g => g.docs);
 
 /** Canonical doc_type -> translation key. Storage never changes language. */
 const DOCUMENT_TYPE_KEYS = {
+  'Certificate of Analysis (COA) / Assay Report': 'docs.coaAssay',
+  'Proof of Title / Ownership Documentation': 'docs.proofOfTitle',
+  'Export / Import Permits or Licences, where applicable': 'docs.exportImport',
+  'Other Relevant Product / Material Documentation': 'docs.otherMaterialRelevant',
+  'Photographs': 'docs.photographs',
+  'Written Mandate / Authorisation': 'docs.writtenMandate',
+  // Older stored values (a listing saved before 30 Nov 2026 keeps them; the database still accepts them, sql/076).
   'Certificate of Analysis (COA)': 'docs.certificateOfAnalysis',
   'Assay Report': 'docs.assayReport',
   'Certificate of Origin': 'docs.certificateOfOrigin',
@@ -328,6 +343,23 @@ const DOCUMENT_TYPE_KEYS = {
   'Past performance record': 'docs.pastPerformance',
   'COAs from previous shipments': 'docs.previousCoas',
 };
+
+/** True when the member made a claim about supporting documentation on this listing: the answer to the role's
+ *  question (a principal states whether it HOLDS the documentation, a broker or mandated intermediary whether it has
+ *  SIGHTED it). A Buy request is never asked, and an answer that does not belong to the role's question (a principal's
+ *  older yes / no) is not a claim. The listing then reads "No supporting documentation stated" (owner, 30 Nov 2026,
+ *  items 2 and 5): the documents status is shown ONCE, either the claim or that sentence, never both. */
+function listingHasDocsClaim(l) {
+  if (!l || l.type !== 'sell') return false;
+  return (l.poster_role === 'principal' && ['held', 'not_held'].includes(l.docs_seen))
+    || (['broker', 'mandated'].includes(l.poster_role) && ['yes', 'source_says', 'no'].includes(l.docs_seen));
+}
+
+/** Does this listing carry the sentence "No supporting documentation stated"? Only a SELL offer can (item 15, owner 30 Nov
+ *  2026: a Buy request shows no documents line at all, neither a claim nor that sentence), and only when it has no claim. */
+function listingShowsNoClaimLine(l) {
+  return !!l && l.type === 'sell' && !listingHasDocsClaim(l);
+}
 
 /** Display label for a stored doc_type. English (the stored value) wherever
  *  i18n is not loaded, so operator.html is unaffected. */

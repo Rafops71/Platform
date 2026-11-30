@@ -278,7 +278,8 @@ async function loadMyListings() {
         ${escapeHtml(listing.incoterm)} ·
         ${t('listings.updated', { date: formatDate(listing.updated_at) })}
       </div>
-      <div class="list-row-meta">${count > 0 ? escapeHtml(t('listings.docsIndicated', { count })) : `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong>`}</div>
+      ${listing.type !== 'sell' ? '' : (count > 0 ? `<div class="list-row-meta">${escapeHtml(t('listings.docsIndicated', { count }))}</div>`
+        : (listingHasDocsClaim(listing) ? '' : `<div class="list-row-meta"><strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong></div>`))}
       ${isStaleListing(listing) ? `
       <div class="stale-notice">
         ${escapeHtml(t('listings.staleNotice', { days: STALE_LISTING_DAYS }))}
@@ -458,8 +459,7 @@ function statementsLine(l) {
   // The documentation part depends on the role (owner, 23 Nov 2026): a principal states whether it HOLDS the supporting
   // documentation, a broker or mandated intermediary whether it has SIGHTED it. An answer that does not belong to the
   // role's question (a principal's older yes / no) is not shown: nothing is mapped, nothing is guessed.
-  const fitsRole = (l.poster_role === 'principal' && ['held', 'not_held'].includes(l.docs_seen))
-    || (['broker', 'mandated'].includes(l.poster_role) && ['yes', 'source_says', 'no'].includes(l.docs_seen));
+  const fitsRole = listingHasDocsClaim(l);
   if (!fitsRole) return `${t('stmt.browse.role')}: ${role}`;
   const label = t(l.poster_role === 'principal' ? 'stmt.browse.docsPrincipal' : 'stmt.browse.docs');
   return `${t('stmt.browse.role')}: ${role} · ${label}: ${t(`stmt.browse.docs.${l.docs_seen}`)}`;
@@ -826,17 +826,16 @@ async function loadBrowseListings() {
       ${l.specification ? `<div class="list-row-meta">${escapeHtml(t('browse.specification', { value: l.specification }))}</div>` : ''}
       ${l.price_conditions ? `<div class="list-row-meta">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
       ${l.notes ? `<div class="list-row-meta">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
-      ${hasTranslatableText(l) ? `<div class="row" style="margin-top:4px;"><button class="btn btn-secondary btn-small" data-translate-btn>${escapeHtml(t('translate.button'))}</button></div>
-      <div data-translation hidden></div>` : ''}
       <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}
-      ${l.type === 'sell' ? `<div class="list-row-meta" data-docs-line>${escapeHtml(t('stmt.browse.docsLine'))}</div>` : ''}
       <div class="list-row-meta">
-        ${l.has_documents ? escapeHtml(t('listings.documentsIndicated')) : `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong>`} · ${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
+        ${listingShowsNoClaimLine(l) ? `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · ` : ''}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
       </div>
-      <div class="row" style="margin-top:4px;">
+      <div class="row" style="margin-top:4px;justify-content:space-between;">
         <button class="btn btn-secondary btn-small" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t('browse.contact'))}</button>
+        ${hasTranslatableText(l) ? `<button class="btn btn-secondary btn-small" data-translate-btn>${escapeHtml(t('translate.button'))}</button>` : ''}
       </div>
+      ${hasTranslatableText(l) ? '<div data-translation hidden></div>' : ''}
     `;
     container.appendChild(row);
     wireTranslate(row, l);
