@@ -109,7 +109,10 @@
       specification: 'Pipeline-quality LNG', price_conditions: 'Index-linked', poster_role: 'principal',
       principal_kind: 'trader', docs_seen: 'no' }),
     L(8, { type: 'sell', commodity: 'Aluminum Ingots — A7/A8', quantity: 250, incoterm: 'CIF', origin: 'Oman',
-      specification: 'A7E, 99.7% aluminium', price_conditions: 'LME cash settlement plus premium' }),
+      specification: 'A7E, 99.7% aluminium', price_conditions: 'LME cash settlement plus premium',
+      // A principal's older yes (from before the 23 Nov question by role) is not a claim: this listing reads "No supporting
+      // documentation stated", as a real older listing does.
+      docs_seen: 'yes' }),
     L(9, { type: 'sell', commodity: 'Thermal Coal', quantity: 20000, incoterm: 'FOB', origin: 'Colombia',
       specification: '6000 kcal/kg NAR, sulphur maximum 0.6%', price_conditions: 'Fixed price per ton',
       status: 'closed', poster_role: 'principal', principal_kind: 'producer' }),
