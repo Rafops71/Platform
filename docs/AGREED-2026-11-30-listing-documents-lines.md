@@ -12,3 +12,4 @@ Decisions (Browse listings, member app and demo; Operator Read panel follows the
 Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.md. Waits for BATCH GO.
 5. Owner 30 Nov chose A: the no-claim line reads "No supporting documentation stated" (replaces "No documents indicated"). Spanish: per the 23 Nov route (Builder 3 writes, back-translation check, owner sees only drifted lines).
 6. Owner 30 Nov chose B: closed listings never appear in Browse (member app and demo); only the owner sees them, in "My listings". Remove "Closed" from the Browse status filter. Record kept (not deleted). The Operator console is unchanged unless the owner says otherwise.
+7. Owner 30 Nov, New listing form: the poster's role field moves to the top, directly below the listing type (Sell offer / Buy request).
