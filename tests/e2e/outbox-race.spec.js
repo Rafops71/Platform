@@ -1,5 +1,5 @@
 // The test teardown leaves no mail addressed to its accounts, even when another worker posts a listing in the middle of it
-// (docs/AGREED-2026-11-30-outbox-race.md). Test infrastructure: it proves no function on docs/CHECKLIST.md.
+// (docs/AGREED-2026-11-30-cancel-leaves-nothing.md, follow-up: the outbox race). Test infrastructure: it proves no function on docs/CHECKLIST.md.
 //
 // The race (CI run 46400360530, attempt 2, mailbox-flow test 6): cleanup() deletes the email_outbox rows addressed to its
 // accounts early and deletes the accounts last. trg_queue_listing_emails() (sql/008) queues a row for EVERY approved profile
