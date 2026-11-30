@@ -62,3 +62,4 @@
 - 30 Nov 07:14 hourly: #164 merged (7e3b2e4, all green). #165 re-run after staging cleanup. Builder warned: no pushes mid-run. Demos republish after both merged; then tell owner.
 - 30 Nov 08:14 hourly: batch done. #164+#165 merged, live+both demos on 86b2784, all green. Owner test-driving. Waiting on owner: yes/no for cleanup PR + handover docs PR; keep/rename/remove the Browse country filter. Builder preparing cleanup locally (not pushed).
 - 30 Nov 09:13 hourly: idle by design, waiting on owner (yes/no for cleanup+docs PRs; country filter). Live serves 86b2784.
+- 30 Nov 10:13 hourly: live 86b278415850da83b1d7e58e271c8c28861e5fb1. Still waiting on owner (2 questions). No other work open.
