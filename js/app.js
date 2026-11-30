@@ -41,6 +41,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   adoptProfileLanguage();
   applyTranslations();
+  // applyTranslations() rewrites every data-i18n text, and that includes the Principal option, whose words showRoleQuestions()
+  // sets by listing type. A member who had already switched the form to Buy before the commodities arrived would otherwise
+  // be left with the Sell words, and nothing else would set them again.
+  showRoleQuestions();
   renderLanguageToggle('lang-toggle');
 
   await loadMyListings();
@@ -60,6 +64,7 @@ async function showWelcomeOnce() {
   hidden.forEach(el => el.classList.add('hidden'));
   adoptProfileLanguage();
   applyTranslations();
+  showRoleQuestions();
   renderLanguageToggle('lang-toggle');
   gate.classList.remove('hidden');
   await new Promise(release => {

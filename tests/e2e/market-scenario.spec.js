@@ -23,7 +23,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive names, so a "not visible" assertion that fails means a real leak
@@ -214,16 +214,29 @@ test.describe.serial('a market with two deals in flight at once', () => {
   test('the reply comes back through the Operator, to the right buyer only', async ({ page }) => {
     await signIn(page, sellerOne, 'app.html');
     await openScreen(page, 'mailbox');
+    await expect(page.locator('#mailbox-list .list-row', { hasText: ENQUIRY_ONE })).toBeVisible({ timeout: 15_000 });
+    await waitForListSettled(page, '#mailbox-list');   // the list is drawn again as the page finishes loading; press Reply on the final one
     await page.locator('#mailbox-list .list-row', { hasText: ENQUIRY_ONE })
       .locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', REPLY_ONE);
     await page.click('#contact-send-btn');
 
-    await expect.poll(async () => {
-      const r = await query('select count(*)::int n from public.messages where body = $1', [REPLY_ONE]);
-      return r.rows[0].n;
-    }, { timeout: 20_000 }).toBe(1);
+    // This count stayed at 0 once (CI run 46363352164) with nothing to say why: no trace is kept. So a failure now says what
+    // the screen showed: whether the modal closed (the send went through), any error toast, and any page error.
+    try {
+      await expect.poll(async () => {
+        const r = await query('select count(*)::int n from public.messages where body = $1', [REPLY_ONE]);
+        return r.rows[0].n;
+      }, { timeout: 20_000 }).toBe(1);
+    } catch (e) {
+      const toasts = await page.locator('.toast-error').allTextContents().catch(() => []);
+      const modalOpen = await page.locator('#contact-modal:not(.hidden)').count().catch(() => -1);
+      const sendDisabled = await page.locator('#contact-send-btn').isDisabled().catch(() => null);
+      const bodyNow = await page.locator('#contact-body').inputValue().catch(() => null);
+      throw new Error(`${e.message}\nThe reply never reached the database. Screen: modal open=${modalOpen}, send button disabled=${sendDisabled}, `
+        + `box holds the reply=${bodyNow === REPLY_ONE}, error toasts=${JSON.stringify(toasts)}`);
+    }
 
     await signOut(page);
 
