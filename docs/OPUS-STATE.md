@@ -65,3 +65,4 @@
 - 30 Nov 10:13 hourly: live 86b278415850da83b1d7e58e271c8c28861e5fb1. Still waiting on owner (2 questions). No other work open.
 - 30 Nov 11:13 hourly: #166 merged (8c5b912), #167 merged. Builder doing outbox-race follow-up (same cleanup job). Owner: keep country filter.
 - 30 Nov: item 4 (Terms sentence) cancelled by owner. Batch fully closed.
+- 30 Nov 12:13 hourly: live 680885650337fa80c24822eff3a2488d09829996. All PRs today merged.
