@@ -37,3 +37,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
    EXISTING LISTINGS (members' data, needs owner yes): stored ticks are keyed by item name. Proposed: old COA or Assay tick shows as the merged item; old Photos shows as Photographs; ticks for removed items stay stored, not shown; nothing deleted.
    Owner 30 Nov amendment: KEEP "CIS (Customer Information Sheet)" directly below KYC Documentation (14 items). Only the company-section "Other" is removed.
    Owner 30 Nov: no real member listings exist yet (development / demo test-drive). No migration of old ticks needed; just apply the new list.
+15. Owner 30 Nov chose A: a BUY request shows no documents line at all (neither a claim nor "No supporting documentation stated").
