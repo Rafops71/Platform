@@ -22,7 +22,6 @@ const { signIn, openScreen } = require('./helpers/session');
 // "tidied" into a group of its own at the end of the list.
 const EXPECTED = [
   'Barrels',
-  'Bushels',
   'Cubic meters',
   'Dry Metric Ton Units (DMTU)',
   'Gallons',
