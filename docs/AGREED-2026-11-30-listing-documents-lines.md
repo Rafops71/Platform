@@ -25,3 +25,13 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 11. Owner 30 Nov: add Gold, Silver, Platinum, Palladium to the commodity drop-down (real site and demo; additive database change).
 12. Owner 30 Nov: remove "Bushels" from the units list (existing stored values still display). Urea (fertiliser) STAYS in the demo list.
 13. Owner 30 Nov: the member chooses the unit and the reference price themselves. NO pre-selected/suggested reference per commodity. No "Troy ounces" unit added (owner: members choose among existing units; many trade in kilos or metric tons).
+14. Owner 30 Nov (worked out with ChatGPT, passed on by owner): SELL form document checklist.
+   Heading "Documents you have" -> "Documentation Available". Exactly 13 items in 3 sections:
+   MATERIAL / PRODUCT DOCUMENTATION: 1 Certificate of Analysis (COA) / Assay Report; 2 Certificate of Origin; 3 Proof of Title / Ownership Documentation;
+   4 Warehouse Receipt, where applicable; 5 Bill of Lading / Shipping Documentation, where applicable; 6 Packing List, where applicable;
+   7 Export / Import Permits or Licences, where applicable; 8 Other Relevant Product / Material Documentation.
+   MEDIA: 9 Photographs; 10 Videos.
+   COMPANY / COMPLIANCE & SUPPORTING DOCUMENTATION: 11 Company Registration / Corporate Documents; 12 KYC Documentation; 13 Written Mandate / Authorisation.
+   Removed: "CIS (Customer Information Sheet)", company-section "Other". Merged: COA + Assay Report. New: Proof of Title, Export/Import Permits, Written Mandate.
+   Keep design/layout; no unrelated changes. Spanish per the 23 Nov route.
+   EXISTING LISTINGS (members' data, needs owner yes): stored ticks are keyed by item name. Proposed: old COA or Assay tick shows as the merged item; old Photos shows as Photographs; ticks for removed items stay stored, not shown; nothing deleted.
