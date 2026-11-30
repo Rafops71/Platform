@@ -262,7 +262,10 @@ jobs:
         # has a self-test of exactly which addresses match), so another live run's accounts can never be touched.
         # continue-on-error: a failed clean-up is a warning, never a red run; the two-hour sweep is still behind it. The
         # timeout is under the 5 minutes GitHub allows a cancelled job.
-        if: always()
+        # PULL REQUESTS ONLY, which means STAGING only (TARGET_* above): a push to main runs on LIVE, where this step is skipped
+        # and the suite's own afterAll stays the only clean-up, exactly as today. The script also refuses any database that is
+        # not the staging project.
+        if: ${{ always() && github.event_name == 'pull_request' }}
         continue-on-error: true
         timeout-minutes: 4
         env:
@@ -413,7 +416,10 @@ jobs:
         # has a self-test of exactly which addresses match), so another live run's accounts can never be touched.
         # continue-on-error: a failed clean-up is a warning, never a red run; the two-hour sweep is still behind it. The
         # timeout is under the 5 minutes GitHub allows a cancelled job.
-        if: always()
+        # PULL REQUESTS ONLY, which means STAGING only (TARGET_* above): a push to main runs on LIVE, where this step is skipped
+        # and the suite's own afterAll stays the only clean-up, exactly as today. The script also refuses any database that is
+        # not the staging project.
+        if: ${{ always() && github.event_name == 'pull_request' }}
         continue-on-error: true
         timeout-minutes: 4
         env:

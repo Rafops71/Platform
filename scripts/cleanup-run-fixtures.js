@@ -38,6 +38,12 @@ function likeToRegex(pattern) {
   return new RegExp(`^${body}$`);
 }
 
+/** The staging Supabase project (the same address ci.yml's TARGET_URL names for a pull request). */
+const STAGING_REF = 'pqxlfgvjoowawzgoszna';
+function isStaging(url) {
+  return url === `https://${STAGING_REF}.supabase.co`;
+}
+
 function selfTest() {
   const pats = runPatterns('46363352164', '1').map(likeToRegex);
   const hit = (email) => pats.some((r) => r.test(email));
@@ -67,6 +73,16 @@ function selfTest() {
   const same = used === E2E_PREFIX && RUN_PREFIX.startsWith(E2E_PREFIX);
   console.log(`${same ? 'ok  ' : 'FAIL'}  the prefix is the one the test fixtures use`);
   if (!same) bad++;
+  for (const [url, want, why] of [
+    [`https://${STAGING_REF}.supabase.co`, true, 'the staging project'],
+    ['https://coarclhafggkakmpggfh.supabase.co', false, 'the live project'],
+    [`https://${STAGING_REF}.supabase.co.evil.example`, false, 'a look-alike address'],
+    ['', false, 'no address'],
+  ]) {
+    const got = isStaging(url);
+    console.log(`${got === want ? 'ok  ' : 'FAIL'}  ${want ? 'is' : 'is not'} treated as staging: ${why}`);
+    if (got !== want) bad++;
+  }
   let threw = 0;
   for (const [id, att] of [['', '1'], ['12;3', '1'], ['123', ''], ['123', '1 or 1=1'], [undefined, '1']]) {
     try { runPatterns(id, att); } catch { threw++; }
@@ -74,7 +90,7 @@ function selfTest() {
   const ok = threw === 5;
   console.log(`${ok ? 'ok  ' : 'FAIL'}  refuses a run id or attempt that is not a plain number (${threw} of 5)`);
   if (!ok) bad++;
-  console.log(bad ? `\n${bad} self-test case(s) failed` : `\nAll ${cases.length + 2} self-test checks passed`);
+  console.log(bad ? `\n${bad} self-test case(s) failed` : `\nAll ${cases.length + 6} self-test checks passed`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -86,6 +102,13 @@ async function main() {
     return;
   }
   const patterns = runPatterns(runId, attempt);
+  // STAGING ONLY. ci.yml skips this step on a push (which runs on LIVE); this is the second lock, so that no mistake in a
+  // workflow can point it at the live project.
+  const url = process.env.SUPABASE_URL || '';
+  if (!isStaging(url)) {
+    console.log(`Not the staging project (${url ? 'the address is not staging' : 'no address set'}): nothing is removed. This step only ever cleans up staging.`);
+    return;
+  }
   const { cleanup, assertConfigured } = require('../tests/e2e/helpers/fixtures');
   assertConfigured();
   const label = `ci${runId}x${attempt}`;
