@@ -6,7 +6,7 @@ Owner, 30 Nov: "In the terms. I cannot force people to share documents ... if bo
 
 Decisions (Browse listings, member app and demo; Operator Read panel follows the same rule):
 1. Remove the fixed line "Document exchange: after the introduction, subject to agreement between the parties." from listings.
-2. Remove "Documents indicated" / "No documents indicated" from the listing card (redundant with the "Supporting documentation" line). The "Posted {date}" stays.
+2. CORRECTED by owner 30 Nov ("2, no"): the documents status is shown ONCE, never twice. If the member made a claim (held / sighted / etc.), show only that claim line; do not add "Documents indicated" below it. If the member made NO claim, the listing must still say so (e.g. the existing "No documents indicated" notice). Exact wording of that notice: unchanged unless the owner says otherwise. "Posted {date}" stays.
 3. Translate button moves onto the same line as Contact, on the opposite side.
 4. Terms: the point belongs in the Terms only: document exchange is up to the parties; the platform does not require or push it. The exact Terms wording is the owner's choice: draft it and show him before any change. Not yet drafted.
 Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.md. Waits for BATCH GO.
