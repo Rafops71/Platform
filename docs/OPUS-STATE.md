@@ -53,3 +53,4 @@
 - 29 Nov 21:13 overseer: idle, no events; waiting on owner.
 - 30 Nov 00:13 overseer: idle, no events; waiting on owner.
 - 30 Nov 03:13 overseer: idle, no events; waiting on owner.
+- 30 Nov 05:40 overseer: owner decisions recorded in docs/AGREED-2026-11-30-listing-documents-lines.md (remove Document exchange line + Documents indicated from listings; Translate beside Contact; Terms wording to draft). Waits for BATCH GO. Lesson: ask WHERE wording goes, not only the words.
