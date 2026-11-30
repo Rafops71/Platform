@@ -164,8 +164,8 @@ test.describe.serial('full participant lifecycle', () => {
     await page.selectOption('#price_unit', LISTING.priceUnit);
     await page.fill('#notes', LISTING.notes);
 
-    // One document from each of the two checklist groups.
-    await page.check('#doc-checklist input[value="Certificate of Analysis (COA)"]');
+    // One document from the material section and one from the company section.
+    await page.check('#doc-checklist input[value="Certificate of Analysis (COA) / Assay Report"]');
     await page.check('#doc-checklist input[value="KYC Documentation"]');
 
     await submitListing(page);

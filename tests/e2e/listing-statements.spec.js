@@ -156,9 +156,8 @@ test.describe.serial('listing statements', () => {
       .toHaveText('Listing member: Principal (Trader) · Supporting documentation: Documentation held and available', { timeout: 15_000 });
     await expect(page.locator('.list-row', { hasText: buy[0].reference_number }).locator('[data-statements]'))
       .toHaveText('Listing member: Principal', { timeout: 15_000 });
-    // Every Sell listing shows the one fixed documents line; a Buy request shows none.
-    await expect(page.locator('.list-row', { hasText: sellRef }).locator('[data-docs-line]'))
-      .toHaveText('Document exchange: after the introduction, subject to agreement between the parties.');
+    // No listing carries the fixed "Document exchange" line any more (owner, 30 Nov 2026, item 1; Item102).
+    await expect(page.locator('.list-row', { hasText: sellRef }).locator('[data-docs-line]')).toHaveCount(0);
     await expect(page.locator('.list-row', { hasText: buy[0].reference_number }).locator('[data-docs-line]')).toHaveCount(0);
   });
   // Readiness ticks (sql/066): optional, Principal only, for the Operator's eyes only.
@@ -214,8 +213,8 @@ test.describe.serial('listing statements', () => {
     await expect(page.locator('#readiness-row input')).toHaveCount(5);
     await page.check('input[name="type"][value="sell"]');
     await expect(page.locator('#poster_role option[value="principal"]'),
-      'the seller keeps today\'s Principal wording').toHaveText(
-      'Principal - I produce the goods or hold legal title to them / I purchase as the contracting party');
+      'the seller\'s Principal wording is only the seller\'s half (owner, 30 Nov 2026, item 8)').toHaveText(
+      'Principal - I produce the goods or hold legal title to them');
     await signOut(page);
 
     // PROHIBITION: another member never sees a tick, in Browse or anywhere else they can reach.

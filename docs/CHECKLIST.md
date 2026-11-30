@@ -129,6 +129,11 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 99 | There is no download of a member's activity any more: no button, no link, no code that makes a file | MUST NOT |
 | 100 | The profile screen shows everything the member's activity record holds, newest first, the latest 50, with a Show more button for older ones | does |
 | 101 | The language a member chooses is saved on their profile in order: pressing language buttons quickly leaves the profile on the last choice, so notification emails come in the language last chosen | does |
+| 102 | A listing's documents status is shown once: the member's claim, or "No supporting documentation stated" when there is none, never both; there is no fixed "Document exchange" line | MUST NOT |
+| 103 | In Browse the Translate button sits on the same line as Contact, on the other side | does |
+| 104 | A closed listing never appears in Browse, for anyone; the member who posted it still sees it in My listings and the record is kept | MUST NOT |
+| 105 | On New listing the role question comes directly below the listing type, and a Sell offer's Principal option carries only the seller's half of its words | does |
+| 106 | The Documentation Available list on the Sell form is the owner's fourteen items in three sections, with CIS directly below KYC | does |
 
 ## Open questions on this list
 

@@ -44,7 +44,6 @@ const APPROVED = {
   'stmt.browse.docs.held': 'Documentation held and available',
   'stmt.browse.docs.not_held': 'Documentation not currently held',
   'stmt.browse.stated': 'Stated by the listing member on {date}',
-  'stmt.browse.docsLine': 'Document exchange: after the introduction, subject to agreement between the parties.',
   'stmt.docsSeen.q': 'Have you sighted supporting documentation for this offer?',
   'stmt.docsHeld.q': 'Do you hold the supporting documentation for this offer?',
   'stmt.docsSeen.yes': 'Documents sighted',
@@ -154,8 +153,8 @@ test.describe('the screens', () => {
     await expect(line(refBroker)).toHaveText('Listing member: Broker · Supporting documentation status: Documents not sighted; availability advised by source');
     await expect(line(refLegacy)).toHaveText('Listing member: Principal (Trader)');
     await expect(page.locator('.list-row', { hasText: refHeld }).locator('[data-statements-date]')).toContainText('Stated by the listing member on');
-    await expect(page.locator('.list-row', { hasText: refHeld }).locator('[data-docs-line]'))
-      .toHaveText('Document exchange: after the introduction, subject to agreement between the parties.');
+    // The fixed "Document exchange" line is gone (owner, 30 Nov 2026, item 1; Item102 proves it for every listing).
+    await expect(page.locator('.list-row', { hasText: refHeld }).locator('[data-docs-line]')).toHaveCount(0);
   });
 
   test('Item96 the Operator\'s Read panel shows the same words as Browse', async ({ page }) => {

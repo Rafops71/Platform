@@ -318,6 +318,34 @@ test.describe('demo build', () => {
     await expect(page.locator('#kind-row'), 'a Buy request is not asked producer or trader').toBeHidden();
   });
 
+  test('Browse in the demo reads as the real site does: documents status once, Translate beside Contact, no closed listing, role first, the new document list', async ({ page }) => {
+    // docs/AGREED-2026-11-30-listing-documents-lines.md items 1, 2, 3, 5, 6, 7, 8 and 14: the demo runs the same app code.
+    await enter(page);
+    await clickNav(page, 'Browse');
+    await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 10_000 });
+    const all = await page.locator('#browse-list').innerText();
+    expect(all, 'the fixed Document exchange line is gone').not.toContain('Document exchange');
+    expect(all, 'the old sentences are gone').not.toMatch(/No documents indicated|Documents indicated/);
+    expect(all, 'a listing with no claim says so').toContain('No supporting documentation stated');
+    await expect(page.locator('#browse-list .list-row', { hasText: 'Thermal Coal' }), 'the closed listing is not in Browse').toHaveCount(0);
+    await expect(page.locator('#browse-filter-status option[value="closed"]')).toHaveCount(0);
+    const claimRow = page.locator('#browse-list .list-row', { hasText: 'Supporting documentation' }).first();
+    expect(await claimRow.innerText(), 'a listing with a claim does not also say there is none').not.toContain('No supporting documentation stated');
+    const row = page.locator('#browse-list .list-row').filter({ has: page.locator('[data-translate-btn]') }).first();
+    const c = await row.locator('[data-contact]').boundingBox();
+    const t = await row.locator('[data-translate-btn]').boundingBox();
+    expect(Math.abs((c.y + c.height / 2) - (t.y + t.height / 2)), 'Translate is on the Contact line').toBeLessThan(4);
+    expect(t.x, 'on the other side').toBeGreaterThan(c.x + c.width);
+    await clickNav(page, 'New Listing');
+    const y = (sel) => page.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel);
+    expect(await y('#poster_role')).toBeGreaterThan(await y('input[name="type"]'));
+    expect(await y('#poster_role')).toBeLessThan(await y('#commodity-select'));
+    await page.check('input[name="type"][value="sell"]');
+    await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I produce the goods or hold legal title to them');
+    await expect(page.locator('#listing-form legend[data-i18n="form.documentsYouHave"]')).toHaveText('Documentation Available');
+    await expect(page.locator('#doc-checklist input[type="checkbox"]')).toHaveCount(14);
+  });
+
   test('the member can post a buy request and then finds it among their own listings', async ({ page }) => {
     await enter(page);
     await clickNav(page, 'New Listing');

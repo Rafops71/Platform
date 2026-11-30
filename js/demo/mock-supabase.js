@@ -440,7 +440,7 @@ const myplatform = (function () {
       if (!viewer || (!isOperator(viewer) && viewer.status !== 'approved')) {
         throw err('permission denied for function get_public_listings', '42501');
       }
-      return db.listings.filter((l) => l.status !== 'archived').map((l) => ({
+      return db.listings.filter((l) => !['archived', 'closed'].includes(l.status)).map((l) => ({
         id: l.id, reference_number: l.reference_number, type: l.type, commodity: l.commodity,
         quantity: l.quantity, unit: l.unit, incoterm: l.incoterm,
         region: l.type === 'sell' ? l.origin : l.destination,

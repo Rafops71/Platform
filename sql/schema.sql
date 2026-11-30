@@ -121,7 +121,13 @@ create table if not exists public.document_checklist (
                  'Other relevant product/material documentation',
                  -- B) Company / Compliance & Supporting Documentation
                  'Company Registration / Corporate Documents','KYC Documentation',
-                 'CIS (Customer Information Sheet)','Other')),
+                 'CIS (Customer Information Sheet)','Other',
+                 -- the list of 30 Nov 2026 (sql/076 widens the check; the names above stay valid)
+                 'Certificate of Analysis (COA) / Assay Report',
+                 'Proof of Title / Ownership Documentation',
+                 'Export / Import Permits or Licences, where applicable',
+                 'Other Relevant Product / Material Documentation',
+                 'Photographs','Written Mandate / Authorisation')),
   indicated    boolean not null default false,
   updated_at   timestamptz not null default now(),
   unique (listing_id, doc_type)

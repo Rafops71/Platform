@@ -143,7 +143,8 @@ test.describe('the screen', () => {
     await expect(panel).toContainText(`Specification / Grade: ${SPEC}`);
     await expect(panel).toContainText('Price: 13,850 USD per Metric tons');
     await expect(panel).toContainText(`Notes: ${NOTES}`);
-    await expect(panel).toContainText('Documents indicated');
+    // The documents status is shown once (owner, 30 Nov 2026): this listing carries the member's claim, so only the claim.
+    await expect(panel).not.toContainText('No supporting documentation stated');
     await expect(panel).toContainText('Supporting documentation: Documentation held and available');
     // Read again closes the panel; nothing was changed in the database.
     await row.locator('[data-read-listing]').click();
