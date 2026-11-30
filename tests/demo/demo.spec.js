@@ -329,6 +329,13 @@ test.describe('demo build', () => {
     expect(all, 'a listing with no claim says so').toContain('No supporting documentation stated');
     await expect(page.locator('#browse-list .list-row', { hasText: 'Thermal Coal' }), 'the closed listing is not in Browse').toHaveCount(0);
     await expect(page.locator('#browse-filter-status option[value="closed"]')).toHaveCount(0);
+    // A Buy request shows no documents line at all (item 15): every Buy row in the demo, whatever its answers.
+    const buyRows = page.locator('#browse-list .list-row', { hasText: 'Buy Request' });
+    expect(await buyRows.count(), 'the demo has Buy requests to check').toBeGreaterThan(0);
+    for (const text of await buyRows.allInnerTexts()) {
+      expect(text).not.toContain('No supporting documentation stated');
+      expect(text).not.toContain('Supporting documentation');
+    }
     const claimRow = page.locator('#browse-list .list-row', { hasText: 'Supporting documentation' }).first();
     expect(await claimRow.innerText(), 'a listing with a claim does not also say there is none').not.toContain('No supporting documentation stated');
     const row = page.locator('#browse-list .list-row').filter({ has: page.locator('[data-translate-btn]') }).first();

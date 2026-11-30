@@ -278,8 +278,8 @@ async function loadMyListings() {
         ${escapeHtml(listing.incoterm)} ·
         ${t('listings.updated', { date: formatDate(listing.updated_at) })}
       </div>
-      ${count > 0 ? `<div class="list-row-meta">${escapeHtml(t('listings.docsIndicated', { count }))}</div>`
-        : (listingHasDocsClaim(listing) ? '' : `<div class="list-row-meta"><strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong></div>`)}
+      ${listing.type !== 'sell' ? '' : (count > 0 ? `<div class="list-row-meta">${escapeHtml(t('listings.docsIndicated', { count }))}</div>`
+        : (listingHasDocsClaim(listing) ? '' : `<div class="list-row-meta"><strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong></div>`))}
       ${isStaleListing(listing) ? `
       <div class="stale-notice">
         ${escapeHtml(t('listings.staleNotice', { days: STALE_LISTING_DAYS }))}
@@ -829,7 +829,7 @@ async function loadBrowseListings() {
       <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}
       <div class="list-row-meta">
-        ${listingHasDocsClaim(l) ? '' : `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · `}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
+        ${listingShowsNoClaimLine(l) ? `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · ` : ''}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
       </div>
       <div class="row" style="margin-top:4px;justify-content:space-between;">
         <button class="btn btn-secondary btn-small" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t('browse.contact'))}</button>
