@@ -55,3 +55,4 @@
 - 30 Nov 03:13 overseer: idle, no events; waiting on owner.
 - 30 Nov 05:40 overseer: owner decisions recorded in docs/AGREED-2026-11-30-listing-documents-lines.md (remove Document exchange line + Documents indicated from listings; Translate beside Contact; Terms wording to draft). Waits for BATCH GO. Lesson: ask WHERE wording goes, not only the words.
 - 30 Nov BATCH GO: owner approved items 1-14 of docs/AGREED-2026-11-30-listing-documents-lines.md. Sent to Supervisor 2. Overseer check back to hourly. Owner previews pending: price-line wording, Terms sentence draft.
+- 30 Nov owner rule: NO demo pictures to the owner unless he asks. He test-drives the demo himself.
