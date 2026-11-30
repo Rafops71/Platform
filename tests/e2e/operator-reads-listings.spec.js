@@ -48,7 +48,10 @@ test.describe('parity: what Browse shows and what the Operator can read', () => 
       ...fieldsRead(fn(app, 'statementsLine')), ...fieldsRead(fn(app, 'statementsDateLine')),
     ]);
     // Sanity: the scan found the fields it should (if Browse is rewritten and this finds nothing, say so).
-    for (const known of ['reference_number', 'commodity', 'specification', 'price_conditions', 'notes', 'region', 'has_documents', 'created_at']) {
+    // 'has_documents' is no longer in this list: since 30 Nov 2026 (item 2) Browse does not show the "documents indicated"
+    // line any more, so there is nothing of it for the Operator's panel to match. The documents status Browse DOES show is
+    // the member's claim (listingHasDocsClaim), which the panel uses through the same function.
+    for (const known of ['reference_number', 'commodity', 'specification', 'price_conditions', 'notes', 'region', 'created_at']) {
       expect(browse.has(known), `the scan of Browse no longer finds "${known}"`).toBe(true);
     }
     const operator = new Set([
