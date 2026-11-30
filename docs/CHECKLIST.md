@@ -134,6 +134,9 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 104 | A closed listing never appears in Browse, for anyone; the member who posted it still sees it in My listings and the record is kept | MUST NOT |
 | 105 | On New listing the role question comes directly below the listing type, and a Sell offer's Principal option carries only the seller's half of its words | does |
 | 106 | The Documentation Available list on the Sell form is the owner's fourteen items in three sections, with CIS directly below KYC | does |
+| 107 | A listing can carry a reference price (a benchmark, a premium or discount, an amount or a percentage) and is worded exactly "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%" / fixed "9,500 USD per metric ton" in Browse, the Operator's Read panel and Spanish; a half-filled price is never stored | does |
+| 108 | Gold, Silver, Platinum and Palladium are in the commodity drop-down | does |
+| 109 | The member chooses the reference price and the unit themselves: nothing is pre-selected or suggested, Bushels is no longer offered, and a listing that already stores it still shows it | does |
 
 ## Open questions on this list
 

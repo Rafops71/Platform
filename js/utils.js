@@ -434,9 +434,34 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'ZAR'];
  *  and its "Price per" unit, which are deliberately independent — ore is
  *  quantified in metric tons but priced per DMTU, for instance. */
 const UNITS = [
-  'Barrels', 'Bushels', 'Cubic meters', 'Dry Metric Ton Units (DMTU)', 'Gallons', 'Grams',
+  // 'Bushels' was removed from this list on 30 Nov 2026 (owner, item 12). A listing that already stores it still shows it:
+  // unitLabel() falls back to the stored word and 'unit.Bushels' is still translated.
+  'Barrels', 'Cubic meters', 'Dry Metric Ton Units (DMTU)', 'Gallons', 'Grams',
   'Kilograms', 'Liters', 'Metric tons', 'Ounces', 'Pounds',
 ];
+
+/** The unit as the PRICE line words it: lower case and singular, "per metric ton" (owner, 30 Nov 2026, item 9: "Price: LME
+ *  + 120 USD per metric ton", fixed "9,500 USD per metric ton"). The quantity line keeps the stored plural label. English
+ *  here; the Spanish words are the 'unit1.*' strings in js/i18n.js. A unit this table does not know falls back to its
+ *  lower-cased stored word (an older listing may store a unit that is no longer offered). */
+const UNIT_PRICE_WORD = {
+  'Barrels': 'barrel', 'Bushels': 'bushel', 'Cubic meters': 'cubic meter',
+  'Dry Metric Ton Units (DMTU)': 'dry metric ton unit (DMTU)', 'Gallons': 'gallon', 'Grams': 'gram',
+  'Kilograms': 'kilogram', 'Liters': 'liter', 'Metric tons': 'metric ton', 'Ounces': 'ounce', 'Pounds': 'pound',
+};
+function priceUnitWord(unit) {
+  const key = 'unit1.' + unit;
+  if (typeof t === 'function') {
+    const translated = t(key);
+    if (translated !== key) return translated;
+  }
+  return UNIT_PRICE_WORD[unit] || String(unit).toLowerCase();
+}
+
+/** The reference prices a member may name (owner, 30 Nov 2026, item 9), in the owner's order; "Other (write it)" is a
+ *  separate choice, and nothing is chosen for the member. Stored value = the English label; a stored value that is not
+ *  in this list is a written "Other". */
+const REFERENCE_PRICES = ['LME', 'LBMA (gold)', 'Brent', 'WTI', 'Shanghai exchange (SHFE)', 'Platts'];
 
 // ISO 3166-1, all 249 entries, plus Kosovo (no ISO code yet, but a country
 // members trade from). Read on 2026-10-25 from the Debian iso-codes project's

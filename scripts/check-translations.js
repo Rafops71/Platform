@@ -67,6 +67,9 @@ const SAME_IN_BOTH = new Set([
   'lang.name.es',
   'stmt.browse.role.principal', // "Principal" is the Spanish word too (owner's Spanish: 'Principal (Productor)')
   'unit.Bushels',   // see the note below
+  'unit1.Bushels',  // the same word, singular, for the price line; same note
+  'ref.Brent',      // reference prices are proper names of benchmarks and keep their own names in Spanish
+  'ref.Platts',
 ]);
 
 // unit.Bushels is the one entry here that was NOT verified. Every other unit

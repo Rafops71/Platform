@@ -140,7 +140,7 @@ test.describe('the screens', () => {
     await expect(panel).toContainText(`Notes: ${BUY_NOTES}`);
     await expect(panel).toContainText('Sell offer');
     await expect(panel).toContainText('Buy request');
-    await expect(panel).toContainText('13,850 USD per Metric tons');
+    await expect(panel).toContainText('13,850 USD per metric ton');
     await expect(panel.locator('[data-translate-btn]')).toHaveCount(1);
     // At the very bottom: after the last listing's Posted line.
     const bottom = await panel.evaluate((el) => {
@@ -173,7 +173,7 @@ test.describe('the screens', () => {
     await clickUntilPanel(row.locator('[data-read-deal]'), panel);
     await expect(panel).toBeVisible();
     await expect(panel).toContainText(`Specification / Grade: ${SELL_SPEC}`);
-    await expect(panel).toContainText('13,850 USD per Metric tons');
+    await expect(panel).toContainText('13,850 USD per metric ton');
     await expect(panel.locator('[data-translate-btn]')).toHaveCount(1);
     await panel.locator('[data-translate-btn]').click();
     await expect(panel.locator('[data-read-translation="specification"]')).toHaveText(`Specification / Grade: [es>en] ${SELL_SPEC}`);

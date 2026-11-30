@@ -139,6 +139,24 @@ test.describe('listing display', () => {
     await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I purchase as the contracting party');
   });
 
+  test('Item105 the Buy wording of the Principal option survives a page that finishes loading after the type was chosen', async ({ page }) => {
+    // The commodities arrive last in the page's start-up and applyTranslations() runs after them, rewriting every data-i18n text.
+    // Held back 3 s here so the member chooses Buy first; without showRoleQuestions() after it the Sell words came back.
+    await page.route(/\/rest\/v1\/commodities/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await route.continue();
+    });
+    await signIn(page, poster, 'app.html');
+    await openScreen(page, 'new-listing');
+    await page.check('input[name="type"][value="buy"]');
+    await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I purchase as the contracting party');
+    // The start-up finishes: the commodity list is there, and the page has had its translations applied.
+    await expect.poll(async () => (await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value))).includes('Antimony'),
+      { timeout: 20_000 }).toBe(true);
+    await waitForListSettled(page, '#my-listings-list');
+    await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I purchase as the contracting party');
+  });
+
   test('Item106 the Documentation Available list is the owner\'s fourteen items in three sections, CIS directly below KYC', async ({ page }) => {
     await signIn(page, poster, 'app.html');
     await openScreen(page, 'new-listing');

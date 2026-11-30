@@ -286,7 +286,7 @@ test.describe('demo build', () => {
   });
 
   test('a member sees only their own listings and mailbox', async ({ page }) => {
-    // The one member posted SELL-26-001 (copper offer) and the Wheat sell offer; the other member's copper
+    // The one member posted SELL-26-001 (copper offer) and the zinc concentrate sell offer; the other member's copper
     // request (BUY-26-001) is theirs to browse, not to see among their own.
     await enter(page);
     await clickNav(page, 'My Listings');
@@ -295,7 +295,7 @@ test.describe('demo build', () => {
     await expect(page.getByText(/^SELL-26-001 —/).first()).toBeVisible();
     await expect(page.getByText(/^BUY-26-001 —/), 'the member must not see the other member\'s copper request among their own').toHaveCount(0);
     await clickNav(page, 'Mailbox');
-    await expect(page.getByText('Can you confirm the protein and Hagberg figures'),
+    await expect(page.getByText('Can you confirm the zinc content for the zinc concentrate'),
       'the member must not see the other member\'s private message').toHaveCount(0);
   });
 
@@ -351,6 +351,50 @@ test.describe('demo build', () => {
     await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I produce the goods or hold legal title to them');
     await expect(page.locator('#listing-form legend[data-i18n="form.documentsYouHave"]')).toHaveText('Documentation Available');
     await expect(page.locator('#doc-checklist input[type="checkbox"]')).toHaveCount(14);
+  });
+
+  test('the demo prices, commodities and units follow the real site: reference prices worded as fixed, four metals added, no food, no Bushels', async ({ page }) => {
+    // docs/AGREED-2026-11-30-listing-documents-lines.md items 9 to 13.
+    await enter(page);
+    await clickNav(page, 'Browse');
+    await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 10_000 });
+    const all = await page.locator('#browse-list').innerText();
+    expect(all).toContain('Price: LME + 120 USD per metric ton');
+    expect(all).toContain('Price: Platts + 15 USD per metric ton');
+    expect(all).toContain('Price: LBMA (gold) - 1%');
+    expect(all, 'no unit word of the old plural form in a price').not.toMatch(/per Metric tons/);
+    for (const food of ['Wheat', 'Sugar', 'Soybeans']) {
+      expect(all, `${food} is not in the demo's listings`).not.toContain(food);
+    }
+    await clickNav(page, 'New Listing');
+    await page.check('input[name="type"][value="sell"]');
+    const commodities = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
+    for (const name of ['Gold', 'Silver', 'Platinum', 'Palladium']) expect(commodities, name).toContain(name);
+    for (const food of ['Wheat', 'Sugar', 'Soybeans']) expect(commodities, `${food} is not offered`).not.toContain(food);
+    for (const id of ['unit', 'price_unit']) {
+      expect(await page.locator(`#${id} option`).evaluateAll((os) => os.map((o) => o.value)), `#${id}`).not.toContain('Bushels');
+    }
+    await page.check('input[name="price_type"][value="reference"]');
+    await expect(page.locator('#price_reference')).toHaveValue('');
+    expect(await page.locator('#price_reference option').evaluateAll((os) => os.map((o) => o.value)))
+      .toEqual(['', 'LME', 'LBMA (gold)', 'Brent', 'WTI', 'Shanghai exchange (SHFE)', 'Platts', '__other__']);
+    // A reference-priced listing can be posted in the demo and reads the same way among the member's own listings and in Browse.
+    await page.selectOption('#commodity-select', 'Gold');
+    await page.fill('#quantity', '5');
+    await page.selectOption('#unit', 'Kilograms');
+    await page.selectOption('#incoterm', 'CIF');
+    await page.selectOption('#location', { index: 1 });
+    await page.selectOption('#price_reference', 'Brent');
+    await page.selectOption('#price_direction', 'discount');
+    await page.check('input[name="price_adjust_kind"][value="percent"]');
+    await page.fill('#price_adjust', '3');
+    await page.selectOption('#poster_role', 'principal');
+    await page.selectOption('#principal_kind', 'producer');
+    await page.selectOption('#docs_held', 'held');
+    await page.check('#truth-confirm');
+    await page.click('#listing-submit-btn');
+    await clickNav(page, 'Browse');
+    await expect(page.locator('#browse-list')).toContainText('Price: Brent - 3%', { timeout: 10_000 });
   });
 
   test('the member can post a buy request and then finds it among their own listings', async ({ page }) => {

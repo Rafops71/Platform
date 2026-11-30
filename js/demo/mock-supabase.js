@@ -450,6 +450,8 @@ const myplatform = (function () {
         created_at: l.created_at, updated_at: l.updated_at,
         poster_role: l.poster_role, docs_seen: l.docs_seen, principal_kind: l.principal_kind,
         truth_confirmed_at: l.truth_confirmed_at ?? null,
+        price_type: l.price_type ?? 'fixed', price_reference: l.price_reference ?? null, price_direction: l.price_direction ?? null,
+        price_adjust_kind: l.price_adjust_kind ?? null, price_adjust: l.price_adjust ?? null,
       }));
     },
     deal_analytics(a) {

@@ -183,12 +183,48 @@
         <label id="location-label" for="location">Origin</label>
         <select id="location"></select>
 
+        <!-- Price (owner, 30 Nov 2026, docs/AGREED-2026-11-30-listing-documents-lines.md item 9): Fixed, or a Reference price.
+             Nothing in the reference drop-down is chosen for the member (item 13). js/app.js showPriceFields() shows what applies. -->
+        <label><span data-i18n="form.priceType">Price type</span></label>
+        <div class="row">
+          <label class="checkbox-row"><input type="radio" name="price_type" value="fixed" checked> <span data-i18n="form.priceFixed">Fixed</span></label>
+          <label class="checkbox-row"><input type="radio" name="price_type" value="reference"> <span data-i18n="form.priceReference">Reference price</span></label>
+        </div>
+
+        <div id="reference-block" class="hidden">
+          <label for="price_reference" class="sr-only" data-i18n="form.refChoose">Reference price</label>
+          <select id="price_reference">
+            <option value="" data-i18n="stmt.choose">Choose…</option>
+            <option value="LME" data-i18n="ref.LME">LME</option>
+            <option value="LBMA (gold)" data-i18n="ref.LBMA (gold)">LBMA (gold)</option>
+            <option value="Brent" data-i18n="ref.Brent">Brent</option>
+            <option value="WTI" data-i18n="ref.WTI">WTI</option>
+            <option value="Shanghai exchange (SHFE)" data-i18n="ref.Shanghai exchange (SHFE)">Shanghai exchange (SHFE)</option>
+            <option value="Platts" data-i18n="ref.Platts">Platts</option>
+            <option value="__other__" data-i18n="form.refOther">Other (write it)</option>
+          </select>
+          <input type="text" id="price_reference_other" maxlength="60" class="hidden" style="margin-top:8px;" data-i18n-placeholder="form.refOtherPlaceholder" placeholder="Write the reference price">
+
+          <label for="price_direction" data-i18n="form.premiumOrDiscount">Premium or Discount</label>
+          <select id="price_direction">
+            <option value="" data-i18n="stmt.choose">Choose…</option>
+            <option value="premium" data-i18n="form.premium">Premium</option>
+            <option value="discount" data-i18n="form.discount">Discount</option>
+          </select>
+
+          <div class="row" style="margin-top:8px;">
+            <label class="checkbox-row"><input type="radio" name="price_adjust_kind" value="amount"> <span data-i18n="form.adjustAmount">Amount (currency per unit)</span></label>
+            <label class="checkbox-row"><input type="radio" name="price_adjust_kind" value="percent"> <span data-i18n="form.adjustPercent">%</span></label>
+          </div>
+          <input type="number" id="price_adjust" step="any" min="0" aria-label="Price amount" data-i18n-aria-label="form.priceAmount">
+        </div>
+
         <div class="grid-2">
-          <div>
+          <div id="price-amount-wrap">
             <label for="price_conditions" data-i18n="form.priceAmount">Price amount</label>
             <input type="text" id="price_conditions">
           </div>
-          <div>
+          <div id="price-currency-wrap">
             <label for="currency" data-i18n="form.currency">Currency</label>
             <select id="currency">
               <option value="">—</option>
@@ -196,8 +232,10 @@
           </div>
         </div>
 
-        <label for="price_unit" data-i18n="form.pricePer">Price per</label>
-        <select id="price_unit"></select>
+        <div id="price-per-wrap">
+          <label for="price_unit" data-i18n="form.pricePer">Price per</label>
+          <select id="price_unit"></select>
+        </div>
 
         <label for="notes" data-i18n="form.notes">Notes</label>
         <textarea id="notes"></textarea>

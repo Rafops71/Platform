@@ -41,6 +41,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   adoptProfileLanguage();
   applyTranslations();
+  // applyTranslations() rewrites every data-i18n text, and that includes the Principal option, whose words showRoleQuestions()
+  // sets by listing type. A member who had already switched the form to Buy before the commodities arrived would otherwise
+  // be left with the Sell words, and nothing else would set them again.
+  showRoleQuestions();
   renderLanguageToggle('lang-toggle');
 
   await loadMyListings();
@@ -60,6 +64,7 @@ async function showWelcomeOnce() {
   hidden.forEach(el => el.classList.add('hidden'));
   adoptProfileLanguage();
   applyTranslations();
+  showRoleQuestions();
   renderLanguageToggle('lang-toggle');
   gate.classList.remove('hidden');
   await new Promise(release => {
@@ -311,13 +316,28 @@ async function loadMyListings() {
     b.addEventListener('click', () => removeListing(b.dataset.remove)));
 }
 
-/** "13.850 USD por Toneladas métricas" / "13,850 USD per Metric tons".
- *  Assembled here rather than inline so the number formatting and the "per"
- *  join word both follow the active language. */
+/** The price as Browse words it (owner, 30 Nov 2026, item 9; the exact shapes are the owner's):
+ *    fixed      "9,500 USD per metric ton"
+ *    reference  "LME + 120 USD per metric ton"   /   "Brent - 3%"
+ *  The number formatting and the "per" join word follow the active language; the unit is lower case and singular. */
+function referenceLabel(name) {
+  const key = `ref.${name}`;
+  return t(key) === key ? name : t(key);   // a written "Other" is shown as written
+}
+function hasPriceToShow(l) {
+  return l.price_type === 'reference' || !!l.price_conditions;
+}
 function priceLine(l, text) {
+  const per = currentLang() === 'es' ? 'por' : 'per';
+  if (l.price_type === 'reference') {
+    const sign = l.price_direction === 'discount' ? '-' : '+';
+    const n = formatNumber(l.price_adjust);
+    if (l.price_adjust_kind === 'percent') return `${referenceLabel(l.price_reference)} ${sign} ${n}%`;
+    return `${referenceLabel(l.price_reference)} ${sign} ${n}${l.currency ? ` ${l.currency}` : ''}${l.price_unit ? ` ${per} ${priceUnitWord(l.price_unit)}` : ''}`;
+  }
   let out = text !== undefined ? text : (formatNumber(l.price_conditions) || l.price_conditions || '');
   if (l.currency) out += ` ${l.currency}`;
-  if (l.price_unit) out += currentLang() === 'es' ? ` por ${unitLabel(l.price_unit)}` : ` per ${unitLabel(l.price_unit)}`;
+  if (l.price_unit) out += ` ${per} ${priceUnitWord(l.price_unit)}`;
   return out;
 }
 
@@ -445,6 +465,9 @@ function wireListingForm() {
 
   document.getElementById('poster_role').addEventListener('change', showRoleQuestions);
   document.getElementById('principal_kind').addEventListener('change', showRoleQuestions);
+  document.querySelectorAll('input[name="price_type"], input[name="price_adjust_kind"]').forEach(r =>
+    r.addEventListener('change', showPriceFields));
+  document.getElementById('price_reference').addEventListener('change', showPriceFields);
 
   document.getElementById('listing-form').addEventListener('submit', submitListingForm);
 }
@@ -562,7 +585,63 @@ function resetListingForm() {
   populateSelect('price_unit', UNITS, true, unitLabel);
   populateSelect('location', COUNTRIES, true, countryLabel);
   showRoleQuestions();
+  showPriceFields();
   renderDocChecklist();
+}
+
+/** The price part of the form (owner, 30 Nov 2026, item 9). Fixed: amount, currency, unit as before. Reference price:
+ *  the reference drop-down (nothing chosen for the member), Premium or Discount, Amount (currency per unit) or %, and the
+ *  number; an amount also uses Currency and Price per, a percentage does not. What does not apply is hidden AND emptied,
+ *  so it can never be saved; what does apply is marked required so the browser asks for it. */
+function showPriceFields() {
+  const reference = document.querySelector('input[name="price_type"]:checked')?.value === 'reference';
+  const kind = document.querySelector('input[name="price_adjust_kind"]:checked')?.value || '';
+  const refChoice = document.getElementById('price_reference').value;
+  const other = reference && refChoice === '__other__';
+  const needsMoney = !reference || kind === 'amount';
+  const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+  show('reference-block', reference);
+  show('price_reference_other', other);
+  show('price-amount-wrap', !reference);
+  show('price-currency-wrap', needsMoney);
+  show('price-per-wrap', needsMoney);
+  if (!reference) {
+    document.getElementById('price_reference').value = '';
+    document.getElementById('price_reference_other').value = '';
+    document.getElementById('price_direction').value = '';
+    document.getElementById('price_adjust').value = '';
+    document.querySelectorAll('input[name="price_adjust_kind"]').forEach(r => { r.checked = false; });
+  } else {
+    document.getElementById('price_conditions').value = '';
+    if (!other) document.getElementById('price_reference_other').value = '';
+  }
+  if (!needsMoney) { document.getElementById('currency').value = ''; document.getElementById('price_unit').value = ''; }
+  const need = (id, on) => { document.getElementById(id).required = on; };
+  need('price_reference', reference);
+  need('price_reference_other', other);
+  need('price_direction', reference);
+  need('price_adjust', reference);
+  document.querySelector('input[name="price_adjust_kind"][value="amount"]').required = reference;
+  need('currency', reference && kind === 'amount');
+  need('price_unit', reference && kind === 'amount');
+}
+
+/** The five reference-price columns for the payload (sql/077). A fixed price sends all five as null, so editing a listing
+ *  from reference back to fixed clears them. showPriceFields() has already emptied every field that does not apply. */
+function priceReferenceValues() {
+  const reference = document.querySelector('input[name="price_type"]:checked')?.value === 'reference';
+  if (!reference) {
+    return { price_type: 'fixed', price_reference: null, price_direction: null, price_adjust_kind: null, price_adjust: null };
+  }
+  const choice = document.getElementById('price_reference').value;
+  const kind = document.querySelector('input[name="price_adjust_kind"]:checked')?.value || null;
+  return {
+    price_type: 'reference',
+    price_reference: choice === '__other__' ? document.getElementById('price_reference_other').value.trim() : choice,
+    price_direction: document.getElementById('price_direction').value || null,
+    price_adjust_kind: kind,
+    price_adjust: document.getElementById('price_adjust').value === '' ? null : Number(document.getElementById('price_adjust').value),
+  };
 }
 
 async function editListing(id) {
@@ -591,6 +670,17 @@ async function editListing(id) {
   document.getElementById('price_conditions').value = listing.price_conditions ?? '';
   setSelectValue('price_unit', listing.price_unit);
   document.getElementById('currency').value = listing.currency ?? '';
+  const isReference = listing.price_type === 'reference';
+  document.querySelector(`input[name="price_type"][value="${isReference ? 'reference' : 'fixed'}"]`).checked = true;
+  const knownReference = REFERENCE_PRICES.includes(listing.price_reference);
+  document.getElementById('price_reference').value = !isReference ? '' : (knownReference ? listing.price_reference : '__other__');
+  document.getElementById('price_reference_other').value = isReference && !knownReference ? (listing.price_reference ?? '') : '';
+  document.getElementById('price_direction').value = isReference ? (listing.price_direction ?? '') : '';
+  const kindRadio = isReference && listing.price_adjust_kind
+    ? document.querySelector(`input[name="price_adjust_kind"][value="${listing.price_adjust_kind}"]`) : null;
+  document.querySelectorAll('input[name="price_adjust_kind"]').forEach(r => { r.checked = r === kindRadio; });
+  document.getElementById('price_adjust').value = isReference ? (listing.price_adjust ?? '') : '';
+  showPriceFields();
   document.getElementById('notes').value = listing.notes ?? '';
   // The statements are filled back in; the truth box never is. Saving an edit
   // is a new statement and has to be ticked again (sql/033).
@@ -646,6 +736,7 @@ async function submitListingForm(e) {
     price_conditions: document.getElementById('price_conditions').value.trim() || null,
     price_unit: document.getElementById('price_unit').value || null,
     currency: document.getElementById('currency').value || null,
+    ...priceReferenceValues(),
     notes: document.getElementById('notes').value.trim() || null,
   };
 
@@ -824,7 +915,7 @@ async function loadBrowseListings() {
         ${l.type === 'sell' ? escapeHtml(t('browse.originLabel')) : escapeHtml(t('browse.destinationLabel'))}: ${escapeHtml(l.region ? countryLabel(l.region) : t('browse.na'))}
       </div>
       ${l.specification ? `<div class="list-row-meta">${escapeHtml(t('browse.specification', { value: l.specification }))}</div>` : ''}
-      ${l.price_conditions ? `<div class="list-row-meta">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
+      ${hasPriceToShow(l) ? `<div class="list-row-meta">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
       ${l.notes ? `<div class="list-row-meta">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
       <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}

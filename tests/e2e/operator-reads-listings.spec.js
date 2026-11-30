@@ -144,7 +144,7 @@ test.describe('the screen', () => {
     await expect(panel).toContainText('FOB');
     await expect(panel).toContainText('Origin: Peru');
     await expect(panel).toContainText(`Specification / Grade: ${SPEC}`);
-    await expect(panel).toContainText('Price: 13,850 USD per Metric tons');
+    await expect(panel).toContainText('Price: 13,850 USD per metric ton');
     await expect(panel).toContainText(`Notes: ${NOTES}`);
     // The documents status is shown once (owner, 30 Nov 2026): this listing carries the member's claim, so only the claim.
     await expect(panel).not.toContainText('No supporting documentation stated');
@@ -229,7 +229,7 @@ test.describe('the screen', () => {
   test('Item89 a listing whose only text is a bare price has no Translate control at all', async ({ page }) => {
     await stubEcho(page);
     const { panel } = await openRead(page, refPriceOnly);
-    await expect(panel).toContainText('Price: 9,100 USD per Metric tons');
+    await expect(panel).toContainText('Price: 9,100 USD per metric ton');
     await expect(panel.locator('[data-translate-btn], [data-translate-to], [data-translation]')).toHaveCount(0);
   });
 });

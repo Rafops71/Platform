@@ -395,11 +395,18 @@ const READ_TEXT_CUT = 2000;   // the same cut members' translations use
 // The free-text fields, in the order Browse shows them, with the labels the panel gives them.
 const READ_TEXT_FIELDS = [['specification', 'Specification / Grade'], ['price_conditions', 'Price'], ['notes', 'Notes']];
 
-/** "13,850 USD per Metric tons": the price line as Browse builds it (the unit names are stored in English). */
+/** "13,850 USD per metric ton" / "LME + 120 USD per metric ton" / "Brent - 3%": the price line as Browse builds it, in English
+ *  (owner, 30 Nov 2026, item 9; the unit names are stored in English and worded by priceUnitWord() in js/utils.js). */
 function operatorPriceLine(l) {
+  if (l.price_type === 'reference') {
+    const sign = l.price_direction === 'discount' ? '-' : '+';
+    const n = formatNumber(l.price_adjust);
+    if (l.price_adjust_kind === 'percent') return `${l.price_reference} ${sign} ${n}%`;
+    return `${l.price_reference} ${sign} ${n}${l.currency ? ` ${l.currency}` : ''}${l.price_unit ? ` per ${priceUnitWord(l.price_unit)}` : ''}`;
+  }
   let out = formatNumber(l.price_conditions) || l.price_conditions || '';
   if (l.currency) out += ` ${l.currency}`;
-  if (l.price_unit) out += ` per ${l.price_unit}`;
+  if (l.price_unit) out += ` per ${priceUnitWord(l.price_unit)}`;
   return out;
 }
 
@@ -421,7 +428,7 @@ function listingReadHtml(l, withTranslate = true) {
   return `
     <div class="list-row-meta">${l.type === 'sell' ? 'Sell offer' : 'Buy request'} · ${qty} · ${escapeHtml(l.incoterm || '')} · ${where}</div>
     ${l.specification ? field('specification', 'Specification / Grade', l.specification) : ''}
-    ${l.price_conditions ? field('price_conditions', 'Price', operatorPriceLine(l)) : ''}
+    ${l.price_type === 'reference' ? `<div class="list-row-meta" data-read-price>Price: ${escapeHtml(operatorPriceLine(l))}</div>` : (l.price_conditions ? field('price_conditions', 'Price', operatorPriceLine(l)) : '')}
     ${l.notes ? field('notes', 'Notes', l.notes) : ''}
     <div class="list-row-meta">Listing member: ${escapeHtml(posterDetail(l))}${l.type === 'sell' ? escapeHtml(operatorDocsPart(l.poster_role, l.docs_seen)) : ''}</div>
     <div class="list-row-meta">${listingShowsNoClaimLine(l) ? '<strong>No supporting documentation stated</strong> · ' : ''}Posted ${escapeHtml(formatDate(l.created_at))}</div>
