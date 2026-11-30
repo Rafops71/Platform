@@ -59,7 +59,7 @@ function selfTest() {
     ['myplatform-e2e-ci46363352165x1w0-expmine-0a1b2c3d@example.invalid', false, 'the run after it'],
     ['myplatform-e2e-locala1b2c3d4w0-expmine-0a1b2c3d@example.invalid', false, 'a local test account'],
     ['jericho-e2e-ci46363352164x1w0-expmine-0a1b2c3d@example.invalid', false, 'the legacy prefix'],
-    ['rafael@myplatform.trade', false, 'a real member'],
+    ['member-example@example.invalid', false, 'a real member (any address that is not a test account)'],
     ['myplatform-e2e-ci46363352164x1@example.invalid', false, 'no label and no dash after the tag'],
   ];
   let bad = 0;
