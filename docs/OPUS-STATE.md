@@ -66,3 +66,4 @@
 - 30 Nov 11:13 hourly: #166 merged (8c5b912), #167 merged. Builder doing outbox-race follow-up (same cleanup job). Owner: keep country filter.
 - 30 Nov: item 4 (Terms sentence) cancelled by owner. Batch fully closed.
 - 30 Nov 12:13 hourly: live 680885650337fa80c24822eff3a2488d09829996. All PRs today merged.
+- 30 Nov 15:12: #169 merged (12c9ad3). Security grid on 12c9ad3 GREEN (speed+pictures). CI green, backup green, live 12c9ad3. All clear.
