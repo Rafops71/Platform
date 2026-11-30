@@ -39,3 +39,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
    Owner 30 Nov: no real member listings exist yet (development / demo test-drive). No migration of old ticks needed; just apply the new list.
 15. Owner 30 Nov chose A: a BUY request shows no documents line at all (neither a claim nor "No supporting documentation stated").
 16. Owner 30 Nov: never ask him about Spanish. All four drifted Spanish lines in PR A: keep.
+17. Owner 30 Nov: KEEP the Browse origin/destination filter unchanged. Owner said yes to the cleanup PR and the handover docs PR.
