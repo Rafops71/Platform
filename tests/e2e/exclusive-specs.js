@@ -3,7 +3,7 @@
 //
 // Why a list. With more than one worker, Playwright runs different spec files at the same moment against the one shared
 // database. Almost every file only reads and writes rows it made itself (its accounts, its listings, found by id, email
-// or message text), so they can overlap safely. These five cannot, because what they assert is about the WHOLE database,
+// or message text), so they can overlap safely. These six cannot, because what they assert is about the WHOLE database,
 // so a neighbour's rows or a neighbour's moment makes them wrong:
 //
 //   operator-overview     each Operator tile (pending approvals, messages, matches, stale listings) is compared with a
@@ -12,6 +12,8 @@
 //   saved-searches        a saved search's match count is compared with the count of every listing of that commodity.
 //   browse-at-volume      seeds hundreds of listings (and an email and a feed row for each) and counts them.
 //   operator-at-volume    seeds listings, messages, matches and feed rows, and counts the Operator's whole screens.
+//   outbox-race           posts a listing on purpose, which queues a mail row for EVERY approved account, a neighbour's included
+//                         (sql/008): a neighbour counting its own mail at that moment would see rows it did not cause.
 //
 // They run in their own project, "chromium-exclusive", after the parallel one has finished and on ONE worker, so each is
 // alone with the database exactly as before. npm run checklist (scripts/checklist-report.js) runs the two projects one after
@@ -25,6 +27,7 @@ module.exports = [
   'saved-searches.spec.js',
   'browse-at-volume.spec.js',
   'operator-at-volume.spec.js',
+  'outbox-race.spec.js',
 ];
 // A new spec that counts a whole shared table without being listed above fails the build: npm run check:exclusive
 // (scripts/check-exclusive-specs.js, run by npm run prepush and by CI). It looks for a SELECT with count/sum/avg/min/max

@@ -290,7 +290,12 @@ async function cleanup(options = {}) {
     // invitation only', and deleting their mail emptied counts a test was reading.
     const mine = likes;
     const emails = profiles.map(p => p.email);
-    if (!ids.length) return { profiles: 0 };
+    if (!ids.length) {
+      // No account is left, but mail may still be addressed to one that was: another worker's listing queues a row for every
+      // approved account, and a row queued after this function's outbox delete outlives the account (see the second delete below).
+      await client.query('delete from public.email_outbox where to_email like any($1)', [likes]);
+      return { profiles: 0 };
+    }
 
     const listings = 'select id from public.listings where user_id = any($1)';
 
@@ -349,6 +354,9 @@ async function cleanup(options = {}) {
         where related_listing_id in (${listings}) or to_email like any($2) or to_email = any($3)`,
       [ids, mine, emails]
     );
+    // Test seam, used by tests/e2e/outbox-race.spec.js and by nothing else: runs right after the outbox rows were deleted, to
+    // reproduce the moment another worker's listing is posted. Not set, nothing happens.
+    if (options.afterOutboxDelete) await options.afterOutboxDelete();
     await client.query(
       `delete from public.message_forward_log
         where operator_id = any($1) or to_user_id = any($1)
@@ -429,6 +437,14 @@ async function cleanup(options = {}) {
         if (!/ 404 /.test(String(e.message)) || !/user_not_found/.test(String(e.message))) throw e;
       }
     }
+
+    // The mail addressed to these accounts, a SECOND time, now that the accounts are gone. The first delete is early, and
+    // trg_queue_listing_emails() (sql/008) queues one row for EVERY approved profile whenever ANY listing is posted, linked to
+    // THAT listing: a listing another worker posted between the first delete and the account delete queued a row for an account
+    // of this worker, and nothing of this worker removed it (CI run 46400360530, attempt 2: mailbox-flow test 6 found three).
+    // After the account delete nothing can be queued for the address any more (the trigger joins profiles), so this one is final.
+    // sql/tests/49_outbox_race.sql shows the mechanism in the database; tests/e2e/outbox-race.spec.js shows it through cleanup().
+    await client.query('delete from public.email_outbox where to_email = any($1) or to_email like any($2)', [emails, mine]);
 
     // Checks THIS run's tag only. Asserting on the whole myplatform-e2e- prefix
     // would fail whenever another run is legitimately in flight, which is a
