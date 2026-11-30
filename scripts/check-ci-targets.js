@@ -20,6 +20,10 @@
 //      are not on any pull request and not on any push. ci.yml must have none of those jobs and no crowd
 //      scan; security-grid.yml must have a schedule, a manual trigger and all three jobs, and the crowd scan.
 //      Staging still takes turns inside a pull request: Safari waits for the checklist.
+//   6. only a pull request that changes documents alone may skip the browser chain (docs/ROADMAP-2026-11-22.md 0.6, step 2).
+//   7. CANCEL LEAVES NOTHING (30 Nov 2026): both browser jobs end with a step that runs scripts/cleanup-run-fixtures.js
+//      under `if: always() && pull request` (so also when the run was cancelled, and never on a push, which runs on LIVE), with continue-on-error, so a cancelled run's test accounts
+//      do not stay on the shared staging database for two hours.
 // It also evaluates the rule for both events and prints what each one resolves to.
 //   node scripts/check-ci-targets.js            check the real file
 //   node scripts/check-ci-targets.js --self-test   break a copy several ways and require a failure each time
@@ -144,6 +148,16 @@ function check(text, gridText) {
     if (ifOf(checklistJob) !== "${{ needs.changes.outputs.browser == 'true' }}") problems.push(`the checklist job's "if" must be exactly: \${{ needs.changes.outputs.browser == 'true' }} (it is: ${ifOf(checklistJob) || 'missing'})`);
     if (!/\bchanges\b/.test(needsOf(checklistJob))) problems.push('the checklist job must wait for "changes"');
   }
+  // 7. cancel leaves nothing: both browser jobs remove their own run's accounts, also when cancelled
+  for (const [name, blk] of [['checklist', checklistJob], ['safari', safariJob]]) {
+    if (!blk) continue;
+    const m = /^      - name: Remove this run's test accounts[^\n]*\n([\s\S]*?)(?=^      - |^  [A-Za-z][\w-]*:\s*$|(?![\s\S]))/m.exec(blk);
+    if (!m) { problems.push(`the ${name} job has no "Remove this run's test accounts" step: a cancelled run would leave its test accounts on staging for two hours`); continue; }
+    const body = m[1].split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+    if (!/^\s+if: \$\{\{ always\(\) && github\.event_name == 'pull_request' \}\}\s*$/m.test(body)) problems.push(`the ${name} job's clean-up step must run under "if: \${{ always() && github.event_name == 'pull_request' }}": always() so it runs when the run is cancelled, and pull requests only because a push runs on LIVE and this step must never touch live`);
+    if (!/^\s+continue-on-error: true\s*$/m.test(body)) problems.push(`the ${name} job's clean-up step must be continue-on-error: a failed clean-up is a warning, not a red run`);
+    if (!/run: node scripts\/cleanup-run-fixtures\.js\s*$/m.test(body)) problems.push(`the ${name} job's clean-up step must run scripts/cleanup-run-fixtures.js`);
+  }
   // staging still takes turns inside a pull request: Safari waits for the checklist
   if (safariJob && !/\bchecklist\b/.test(needsOf(safariJob))) problems.push('the safari job must wait for "checklist": staging jobs take turns');
   return problems;
@@ -177,6 +191,11 @@ if (process.argv.includes('--self-test')) {
     'the pictures come back as a job of ci.yml': (t) => t.replace('\n  package:\n', '\n  pictures:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n\n  package:\n'),
     'stress comes back as a job of ci.yml': (t) => t.replace('\n  package:\n', '\n  stress:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm run stress\n\n  package:\n'),
     'the crowd scan appears in ci.yml': (t) => t.replace('\n  package:\n', '\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/crowd-scan.js\n\n  package:\n'),
+    'the checklist job loses its clean-up step': (t) => t.replace(/      - name: Remove this run's test accounts[^\n]*\n[\s\S]*?run: node scripts\/cleanup-run-fixtures\.js\n(?=\n  package:)/, ''),
+    'the Safari job loses its clean-up step': (t) => t.replace(/(  safari:[\s\S]*?)      - name: Remove this run's test accounts[^\n]*\n[\s\S]*?run: node scripts\/cleanup-run-fixtures\.js\n/, '$1'),
+    'a clean-up step stops running when cancelled': (t) => t.replace("        if: ${{ always() && github.event_name == 'pull_request' }}\n        continue-on-error: true", "        if: ${{ failure() && github.event_name == 'pull_request' }}\n        continue-on-error: true"),
+    'a clean-up step would also run on a push, on LIVE': (t) => t.replace("        if: ${{ always() && github.event_name == 'pull_request' }}\n        continue-on-error: true", '        if: always()\n        continue-on-error: true'),
+    'a clean-up failure turns the run red': (t) => t.replace("        continue-on-error: true\n        timeout-minutes: 4", '        timeout-minutes: 4'),
     'the test server override stays set on a push': (t) => t.replace(`SERVE_SUPABASE_URL: \${{ github.event_name == 'pull_request' && env.TARGET_URL || '' }}`, `SERVE_SUPABASE_URL: \${{ env.TARGET_URL }}`),
   };
   for (const [what, mutate] of Object.entries(mutations)) {

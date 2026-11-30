@@ -265,16 +265,22 @@ async function createAccount({ label, role = 'participant', status = 'approved',
  *  them is cleared first. activity_log is the one that bites, because
  *  handle_new_user() writes a 'user_registered' row for every account the
  *  moment it is created. */
-async function cleanup() {
+async function cleanup(options = {}) {
+  // Normally: this worker's own tag (RUN_PREFIX), plus the orphan sweep below. With { prefixes }, the whole of one CI run, all
+  // its workers, by LIKE patterns, and NO orphan sweep: that is scripts/cleanup-run-fixtures.js, the step that runs after a CI
+  // job (also a cancelled one) and removes only what that run's own tag names.
+  const likes = options.prefixes || [`${RUN_PREFIX}%`];
+  const sweepOrphans = !options.prefixes;
+  const label = options.label || RUN_TAG;
   const client = await connect();
   try {
     // This run's accounts, plus orphans an earlier run left behind and is far
     // too old to still be using. Never another live run's accounts.
     const { rows: profiles } = await client.query(
       `select id, user_id, email from public.profiles
-        where email like $1
-           or (email like any($2) and created_at < now() - interval '${ORPHAN_AGE}')`,
-      [`${RUN_PREFIX}%`, E2E_LIKE_PATTERNS]
+        where email like any($1)
+           ${sweepOrphans ? `or (email like any($2) and created_at < now() - interval '${ORPHAN_AGE}')` : ''}`,
+      sweepOrphans ? [likes, E2E_LIKE_PATTERNS] : [likes]
     );
     const ids = profiles.map(p => p.id);
     const userIds = profiles.map(p => p.user_id);
@@ -282,7 +288,7 @@ async function cleanup() {
     // never on the whole myplatform-e2e- prefix: with several workers (E2E_WORKERS) another worker's accounts exist at
     // the same moment, and deleting their invitations made their createAccount() fail with 'Registration is by
     // invitation only', and deleting their mail emptied counts a test was reading.
-    const mine = [`${RUN_PREFIX}%`];
+    const mine = likes;
     const emails = profiles.map(p => p.email);
     if (!ids.length) return { profiles: 0 };
 
@@ -428,12 +434,12 @@ async function cleanup() {
     // would fail whenever another run is legitimately in flight, which is a
     // false alarm about someone else's accounts rather than a real leak.
     const { rows: left } = await client.query(
-      'select count(*)::int n from public.profiles where email like $1',
-      [`${RUN_PREFIX}%`]
+      'select count(*)::int n from public.profiles where email like any($1)',
+      [likes]
     );
     if (left[0].n > 0) {
       throw new Error(
-        `Teardown incomplete: ${left[0].n} test profile(s) tagged ${RUN_TAG} still in the database`
+        `Teardown incomplete: ${left[0].n} test profile(s) tagged ${label} still in the database`
       );
     }
 
@@ -442,13 +448,13 @@ async function cleanup() {
     // as their traces being gone, and only one of those was ever checked.
     const { rows: trail } = await client.query(
       `select count(*)::int n from public.activity_log
-        where details->>'email' like $1
+        where details->>'email' like any($1)
            or (jsonb_exists(details, 'profile_id') and (details->>'profile_id')::uuid = any($2))`,
-      [`${RUN_PREFIX}%`, ids]
+      [likes, ids]
     );
     if (trail[0].n > 0) {
       throw new Error(
-        `Teardown incomplete: ${trail[0].n} activity row(s) from run ${RUN_TAG} left in the log`
+        `Teardown incomplete: ${trail[0].n} activity row(s) from run ${label} left in the log`
       );
     }
 
@@ -462,7 +468,7 @@ async function cleanup() {
     );
     if (feed[0].n > 0) {
       throw new Error(
-        `Teardown incomplete: ${feed[0].n} notification(s) from run ${RUN_TAG} left in the Operator feed`
+        `Teardown incomplete: ${feed[0].n} notification(s) from run ${label} left in the Operator feed`
       );
     }
 

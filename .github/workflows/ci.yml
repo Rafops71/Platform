@@ -171,6 +171,7 @@ jobs:
           node scripts/check-applied-live.js --self-test
           node scripts/layout-changed.js --self-test
           node scripts/live-smoke.js --self-test
+          node scripts/cleanup-run-fixtures.js --self-test
           node scripts/browser-suites-needed.js --self-test
           node scripts/superseded-runs.js --self-test
           node scripts/check-cancel-workflow.js
@@ -251,6 +252,28 @@ jobs:
           path: test-results/
           retention-days: 5
           if-no-files-found: ignore
+
+      - name: Remove this run's test accounts (also when the run was cancelled)
+        # Every push to a pull request cancels the previous run, and a cancelled job never reaches its spec files' afterAll:
+        # its accounts, messages and notifications stayed on the shared staging database until the two-hour orphan sweep, and
+        # a spec that looks a message up by its text found the cancelled run's copy as well (Item 27 and mailbox-flow, twice
+        # on 30 Nov 2026). GitHub runs an `always()` step "even when canceled" (docs.github.com, expressions page). This
+        # removes ONLY the accounts whose address carries THIS run's id and attempt (scripts/cleanup-run-fixtures.js, which
+        # has a self-test of exactly which addresses match), so another live run's accounts can never be touched.
+        # continue-on-error: a failed clean-up is a warning, never a red run; the two-hour sweep is still behind it. The
+        # timeout is under the 5 minutes GitHub allows a cancelled job.
+        # PULL REQUESTS ONLY, which means STAGING only (TARGET_* above): a push to main runs on LIVE, where this step is skipped
+        # and the suite's own afterAll stays the only clean-up, exactly as today. The script also refuses any database that is
+        # not the staging project.
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          SUPABASE_URL: ${{ env.TARGET_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ env.TARGET_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.TARGET_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ env.TARGET_DB_URL }}
+        run: node scripts/cleanup-run-fixtures.js
 
   checklist:
     name: Function checklist
@@ -383,6 +406,28 @@ jobs:
             test-results/
           retention-days: 5
           if-no-files-found: ignore
+
+      - name: Remove this run's test accounts (also when the run was cancelled)
+        # Every push to a pull request cancels the previous run, and a cancelled job never reaches its spec files' afterAll:
+        # its accounts, messages and notifications stayed on the shared staging database until the two-hour orphan sweep, and
+        # a spec that looks a message up by its text found the cancelled run's copy as well (Item 27 and mailbox-flow, twice
+        # on 30 Nov 2026). GitHub runs an `always()` step "even when canceled" (docs.github.com, expressions page). This
+        # removes ONLY the accounts whose address carries THIS run's id and attempt (scripts/cleanup-run-fixtures.js, which
+        # has a self-test of exactly which addresses match), so another live run's accounts can never be touched.
+        # continue-on-error: a failed clean-up is a warning, never a red run; the two-hour sweep is still behind it. The
+        # timeout is under the 5 minutes GitHub allows a cancelled job.
+        # PULL REQUESTS ONLY, which means STAGING only (TARGET_* above): a push to main runs on LIVE, where this step is skipped
+        # and the suite's own afterAll stays the only clean-up, exactly as today. The script also refuses any database that is
+        # not the staging project.
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          SUPABASE_URL: ${{ env.TARGET_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ env.TARGET_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.TARGET_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ env.TARGET_DB_URL }}
+        run: node scripts/cleanup-run-fixtures.js
 
   package:
     name: Build artifact
