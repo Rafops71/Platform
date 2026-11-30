@@ -61,3 +61,4 @@
 - 30 Nov 06:14 hourly: #164 head 47d739c: demo, operator demo, purpose, second opinion green; main CI checklist not yet listed (running). #165 stacked. 076+077 applied live (additive). Owner rules added: no Spanish questions; Buy shows no docs line. Nothing idle >30 min.
 - 30 Nov 07:14 hourly: #164 merged (7e3b2e4, all green). #165 re-run after staging cleanup. Builder warned: no pushes mid-run. Demos republish after both merged; then tell owner.
 - 30 Nov 08:14 hourly: batch done. #164+#165 merged, live+both demos on 86b2784, all green. Owner test-driving. Waiting on owner: yes/no for cleanup PR + handover docs PR; keep/rename/remove the Browse country filter. Builder preparing cleanup locally (not pushed).
+- 30 Nov 09:13 hourly: idle by design, waiting on owner (yes/no for cleanup+docs PRs; country filter). Live serves 86b2784.
