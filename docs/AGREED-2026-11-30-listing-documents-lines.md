@@ -21,3 +21,5 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
      Then Premium or Discount; then Amount (currency per unit) or %.
    - Listing reads e.g. "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%". Exact display wording to show owner before merge.
    - Not decided: per-commodity suggestions and "minus treatment charges" for concentrates (not approved; do not build unless owner says).
+10. Owner 30 Nov: remove food and food-related commodities. Found ONLY in the demo (js/demo/seed.js): Wheat, Sugar, Soybeans (and the demo listings using them). The real list (sql/seed_commodities.sql) has none. Urea (fertiliser): asked owner whether it counts.
+11. Owner 30 Nov: add Gold, Silver, Platinum, Palladium to the commodity drop-down (real site and demo; additive database change).
