@@ -14,3 +14,10 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 6. Owner 30 Nov chose B: closed listings never appear in Browse (member app and demo); only the owner sees them, in "My listings". Remove "Closed" from the Browse status filter. Record kept (not deleted). The Operator console is unchanged unless the owner says otherwise.
 7. Owner 30 Nov, New listing form: the poster's role field moves to the top, directly below the listing type (Sell offer / Buy request).
 8. Owner 30 Nov: on a SELL listing the Principal option wrongly also says "/ I purchase as the contracting party" (the combined text from stmt.role.principal; Buy already has its own principalBuy text). Fix: Sell shows only "Principal - I produce the goods or hold legal title to them"; Buy keeps "Principal - I purchase as the contracting party". Both halves are the owner's existing approved words, split; no new wording.
+9. Owner 30 Nov, pricing on New listing (research: docs/RESEARCH-2026-11-30-reference-prices.md):
+   - "Price type": Fixed / Reference price (owner's word: "Reference price", not "Benchmark").
+   - Fixed: amount + currency + unit (as today).
+   - Reference price: drop-down, exactly: LME; LBMA (gold); Brent; WTI; Shanghai exchange (SHFE); Platts; Other (write it).
+     Then Premium or Discount; then Amount (currency per unit) or %.
+   - Listing reads e.g. "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%". Exact display wording to show owner before merge.
+   - Not decided: per-commodity suggestions and "minus treatment charges" for concentrates (not approved; do not build unless owner says).
