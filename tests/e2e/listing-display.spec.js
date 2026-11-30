@@ -2,7 +2,7 @@
 // docs/AGREED-2026-11-30-listing-documents-lines.md, items 1, 2, 3, 5, 6, 7, 8 and 14).
 //
 //   Item102 The documents status is shown ONCE: the member's claim, or "No supporting documentation stated" when there is
-//           none, never both; the fixed "Document exchange" line is gone (MUST NOT)
+//           none, never both; a Buy request shows no documents line at all; the fixed "Document exchange" line is gone (MUST NOT)
 //   Item103 The Translate button is on the same line as Contact, on the other side
 //   Item104 A closed listing never appears in Browse; its owner still sees it in My listings (MUST NOT)
 //   Item105 On New listing the role question comes directly below the listing type, and a Sell offer's Principal option
@@ -63,11 +63,18 @@ test.describe('listing display', () => {
     await expect(claim).not.toContainText('No supporting documentation stated');
     await expect(claim).not.toContainText('Documents indicated');
     await expect(claim).toContainText('Posted ');
-    for (const r of [ref.none, ref.buy]) {
-      const text = await row(page, r).innerText();
-      expect(text.split('No supporting documentation stated').length - 1, `${r} says it once`).toBe(1);
+    {
+      const text = await row(page, ref.none).innerText();
+      expect(text.split('No supporting documentation stated').length - 1, 'a Sell offer with no claim says it once').toBe(1);
       expect(text).toContain('Posted ');
       expect(text).not.toContain('No documents indicated');
+    }
+    // A Buy request shows NO documents line at all (owner, 30 Nov 2026, item 15): neither a claim nor the sentence.
+    {
+      const text = await row(page, ref.buy).innerText();
+      expect(text).toContain('Posted ');
+      expect(text).not.toContain('No supporting documentation stated');
+      expect(text).not.toMatch(/No documents indicated|Documents indicated|Supporting documentation/);
     }
     // A broker's listing with no answer carries no claim line either, so the sentence is the only status.
     await expect(row(page, ref.none).locator('[data-statements]')).not.toContainText('Supporting documentation');

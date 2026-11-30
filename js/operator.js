@@ -431,7 +431,7 @@ function listingReadHtml(l, withTranslate = true) {
     ${l.price_type === 'reference' ? `<div class="list-row-meta" data-read-price>Price: ${escapeHtml(operatorPriceLine(l))}</div>` : (l.price_conditions ? field('price_conditions', 'Price', operatorPriceLine(l)) : '')}
     ${l.notes ? field('notes', 'Notes', l.notes) : ''}
     <div class="list-row-meta">Listing member: ${escapeHtml(posterDetail(l))}${l.type === 'sell' ? escapeHtml(operatorDocsPart(l.poster_role, l.docs_seen)) : ''}</div>
-    <div class="list-row-meta">${listingHasDocsClaim(l) ? '' : '<strong>No supporting documentation stated</strong> · '}Posted ${escapeHtml(formatDate(l.created_at))}</div>
+    <div class="list-row-meta">${listingShowsNoClaimLine(l) ? '<strong>No supporting documentation stated</strong> · ' : ''}Posted ${escapeHtml(formatDate(l.created_at))}</div>
     ${anyWords && withTranslate ? `<div data-read-translate>${translateControlHtml()}</div>` : ''}`;
 }
 

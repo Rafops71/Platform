@@ -355,6 +355,12 @@ function listingHasDocsClaim(l) {
     || (['broker', 'mandated'].includes(l.poster_role) && ['yes', 'source_says', 'no'].includes(l.docs_seen));
 }
 
+/** Does this listing carry the sentence "No supporting documentation stated"? Only a SELL offer can (item 15, owner 30 Nov
+ *  2026: a Buy request shows no documents line at all, neither a claim nor that sentence), and only when it has no claim. */
+function listingShowsNoClaimLine(l) {
+  return !!l && l.type === 'sell' && !listingHasDocsClaim(l);
+}
+
 /** Display label for a stored doc_type. English (the stored value) wherever
  *  i18n is not loaded, so operator.html is unaffected. */
 function docTypeLabel(docType) {
