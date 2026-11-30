@@ -10,3 +10,4 @@ Decisions (Browse listings, member app and demo; Operator Read panel follows the
 3. Translate button moves onto the same line as Contact, on the opposite side.
 4. Terms: the point belongs in the Terms only: document exchange is up to the parties; the platform does not require or push it. The exact Terms wording is the owner's choice: draft it and show him before any change. Not yet drafted.
 Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.md. Waits for BATCH GO.
+5. Owner 30 Nov chose A: the no-claim line reads "No supporting documentation stated" (replaces "No documents indicated"). Spanish: per the 23 Nov route (Builder 3 writes, back-translation check, owner sees only drifted lines).
