@@ -35,3 +35,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
    Removed: "CIS (Customer Information Sheet)", company-section "Other". Merged: COA + Assay Report. New: Proof of Title, Export/Import Permits, Written Mandate.
    Keep design/layout; no unrelated changes. Spanish per the 23 Nov route.
    EXISTING LISTINGS (members' data, needs owner yes): stored ticks are keyed by item name. Proposed: old COA or Assay tick shows as the merged item; old Photos shows as Photographs; ticks for removed items stay stored, not shown; nothing deleted.
+   Owner 30 Nov amendment: KEEP "CIS (Customer Information Sheet)" directly below KYC Documentation (14 items). Only the company-section "Other" is removed.
