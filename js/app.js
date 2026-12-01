@@ -191,7 +191,7 @@ window.onLanguageChange = function (lang) {
   // first drawn in.
   if (screen === 'my-listings') { loadMyListings(); loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
-  if (screen === 'mailbox') loadMailbox();
+  if (screen === 'mailbox') loadMailbox({ keep: true });   // a language change redraws; it must not close the message being read
   if (screen === 'notifications') loadNotifications();
   if (screen === 'profile') loadMyActivity();
   if (screen === 'help') renderHelp(document.getElementById('help-list'));
@@ -1114,13 +1114,18 @@ async function removeSavedSearch(id) {
 // ------------------------------------------------------------- MAILBOX ----
 // The list is on the left and the opened message on the right (docs/AGREED-2026-11-30-listing-documents-lines.md items 30, 31).
 // A message counts as read when the member opens it, and only then: one record per message in message_reads (sql/078).
-let MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null };
+let MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: false };
 
-async function loadMailbox() {
+/** `keep`: draw again but leave the message the member is reading open (a language change, a reply just sent). Entering the
+ *  Mailbox from the menu starts from the list, with the search box empty. */
+async function loadMailbox({ keep = false } = {}) {
   const fresh = renderToken('app:loadMailbox');
   const container = document.getElementById('mailbox-list');
+  const keepId = keep ? MAILBOX.selectedId : null;
+  MAILBOX.loaded = false;   // the search box does nothing until the list below has been read
+  if (!keep) document.getElementById('mailbox-search').value = '';
   container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
-  document.getElementById('screen-mailbox').classList.remove('reading');
+  if (!keepId) document.getElementById('screen-mailbox').classList.remove('reading');
 
   const { data: messages, error } = await myplatform
     .from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false });
@@ -1128,7 +1133,7 @@ async function loadMailbox() {
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
   if (!messages.length) {
-    MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null };
+    MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: true };
     container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`;
     document.getElementById('mailbox-reader').innerHTML = '';
     renderMailboxCount();
@@ -1161,9 +1166,11 @@ async function loadMailbox() {
   if (readError) console.error('Could not read which messages were opened.');
   (reads || []).forEach(r => read.add(r.message_id));
 
-  MAILBOX = { messages, refByListing, translationByMessage, read, selectedId: null };
+  MAILBOX = { messages, refByListing, translationByMessage, read, selectedId: null, loaded: true };
   renderMailboxList();
   document.getElementById('mailbox-reader').innerHTML = '';
+  document.getElementById('screen-mailbox').classList.remove('reading');
+  if (keepId && messages.some(m => m.id === keepId)) openMailboxMessage(keepId, { moveFocus: false });
   renderMailboxCount();
   refreshMailboxCount();
 }
@@ -1185,6 +1192,7 @@ function mailboxSearchText(m) {
 
 /** Draw the list, narrowed by what is typed in the search box. Opening a message never redraws it, so a click cannot be lost. */
 function renderMailboxList() {
+  if (!MAILBOX.loaded) return;
   const container = document.getElementById('mailbox-list');
   const needle = document.getElementById('mailbox-search').value.trim().toLowerCase();
   const shown = MAILBOX.messages.filter(m => !needle || mailboxSearchText(m).includes(needle));
@@ -1219,7 +1227,7 @@ function renderMailboxList() {
 }
 
 /** Show one message on the right (full screen on a phone) and record that this member has opened it. */
-function openMailboxMessage(id) {
+function openMailboxMessage(id, { moveFocus = true } = {}) {
   const m = MAILBOX.messages.find(x => x.id === id);
   if (!m) return;
   MAILBOX.selectedId = id;
@@ -1240,6 +1248,8 @@ function openMailboxMessage(id) {
     ${!mine ? `<div class="row" style="margin-top:8px;"><button class="btn btn-secondary btn-small" data-reply="${m.listing_id || ''}">${escapeHtml(t('common.reply'))}</button></div>` : ''}`;
   reader.querySelector('[data-mailbox-back]').addEventListener('click', () => {
     document.getElementById('screen-mailbox').classList.remove('reading');
+    const row = document.querySelector(`#mailbox-list .mail-row[data-message-id="${id}"]`);
+    if (row) row.focus();   // the keyboard returns to the message it left
   });
   if (!mine) {
     // Passing the message being answered is what lets the operator route
@@ -1249,6 +1259,11 @@ function openMailboxMessage(id) {
       openContactModal(m.listing_id, refLabel || t('mailbox.listingFallback'), m.id));
   }
   document.getElementById('screen-mailbox').classList.add('reading');
+  if (moveFocus) {
+    window.scrollTo(0, 0);   // on a phone the message replaces the list: start at its top
+    reader.tabIndex = -1;
+    reader.focus({ preventScroll: true });
+  }
   document.querySelectorAll('#mailbox-list .mail-row').forEach(r => r.classList.toggle('selected', r.dataset.messageId === id));
   if (!mine && !MAILBOX.read.has(id)) markMessageRead(id);
 }
@@ -1256,8 +1271,7 @@ function openMailboxMessage(id) {
 /** Record one message as read (sql/078). Only the member's own row can be written, and a row already there is left as it is. */
 async function markMessageRead(id) {
   MAILBOX.read.add(id);
-  const row = document.querySelector(`#mailbox-list .mail-row[data-message-id="${id}"]`);
-  if (row) row.classList.remove('unread');
+  renderMailboxList();   // drawn from MAILBOX.read, so a redraw by the search box in the meantime cannot disagree with it
   renderMailboxCount();
   const { error } = await myplatform.from('message_reads')
     .upsert([{ user_id: CURRENT_PROFILE.id, message_id: id }], { onConflict: 'user_id,message_id', ignoreDuplicates: true });
@@ -1265,7 +1279,7 @@ async function markMessageRead(id) {
     // Not recorded: it is unread again, so the number never claims more than the database knows.
     console.error('Could not record the message as read.');
     MAILBOX.read.delete(id);
-    if (row) row.classList.add('unread');
+    renderMailboxList();
     renderMailboxCount();
   }
   refreshMailboxCount();
@@ -1303,7 +1317,7 @@ async function sendContactMessageNow() {
   if (error) { showError(errorMessage(error)); return; }
   showSuccess(t('contact.sent'));
   closeContactModal();
-  loadMailbox();
+  loadMailbox({ keep: true });
 }
 
 // --------------------------------------------------------- NOTIFICATIONS ----

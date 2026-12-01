@@ -220,7 +220,9 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     await expect(row).toContainText(listingRef);
 
     // Brokered in both directions: the owner is not told who is asking.
-    const mailbox = await page.locator('#mailbox-list').innerText();
+    // The list shows the words and the opened message shows them in full, with any translation: read both.
+    await openMailboxMessage(page, ENQUIRY);
+    const mailbox = await page.locator('#screen-mailbox').innerText();
     for (const [field, secret] of Object.entries({ ...ENQUIRER_ID, email: enquirer.email })) {
       expect(mailbox, `mailbox leaked the enquirer's ${field}: "${secret}"`).not.toContain(secret);
     }
@@ -317,7 +319,8 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     // Their own enquiry is still there too - this is a conversation now.
     await expect(page.locator('#mailbox-list')).toContainText(ENQUIRY);
 
-    const mailbox = await page.locator('#mailbox-list').innerText();
+    await openMailboxMessage(page, REPLY);
+    const mailbox = await page.locator('#screen-mailbox').innerText();
     for (const [field, secret] of Object.entries({ ...OWNER_ID, email: owner.email })) {
       expect(mailbox, `the reply leaked the owner's ${field}: "${secret}"`).not.toContain(secret);
     }

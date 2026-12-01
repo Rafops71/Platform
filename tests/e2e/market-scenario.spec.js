@@ -182,7 +182,8 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await expect(page.locator('#mailbox-list')).toContainText(ENQUIRY_ONE, { timeout: 15_000 });
 
     // The whole page, not just the row: a leak in a header, a tooltip or a
-    // debug line counts.
+    // debug line counts. The message is opened first, so what the member reads in full is on the page too.
+    await openMailboxMessage(page, ENQUIRY_ONE);
     const body = await page.locator('body').innerText();
     expect(body).not.toContain(BUYER_ONE.last_name);
     expect(body).not.toContain(BUYER_ONE.company);
