@@ -106,6 +106,14 @@ test.describe('trade board', () => {
     await expect(win.locator('.badge')).toHaveText('Available');
     await expect(win.locator('[data-contact]')).toHaveText('Contact seller');
     expect(await win.innerText(), 'the window never speaks of the Operator').not.toMatch(/Operator/);
+    // The keyboard stays inside the window: Tab goes round its own controls and never reaches the page behind it.
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.getElementById('listing-detail').contains(document.activeElement)),
+        `Tab ${i + 1} left the listing window`).toBe(true);
+    }
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => document.getElementById('listing-detail').contains(document.activeElement)), 'Shift+Tab left the window').toBe(true);
     // Escape closes it, and so does a press outside it.
     await page.keyboard.press('Escape');
     await expect(page.locator('#listing-modal')).toBeHidden();

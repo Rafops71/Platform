@@ -800,7 +800,20 @@ function wireBrowse() {
   }));
   const modal = document.getElementById('listing-modal');
   modal.addEventListener('click', (e) => { if (e.target === modal) closeListingDetail(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeListingDetail(); });
+  document.addEventListener('keydown', (e) => {
+    if (modal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') { closeListingDetail(); return; }
+    // A window that covers the page keeps the keyboard inside it: Tab and Shift+Tab go round its own controls.
+    if (e.key === 'Tab') {
+      const focusable = [...modal.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (!modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 }
 
 /** The order Browse shows (owner, 18 Nov 2026): newest first (the default), oldest
