@@ -93,3 +93,4 @@
 - 1 Dec 12:14 overseer: no open PRs, live 12c9ad3, nothing idle. Decision 20 (code+security review every PR) in force; security-review skill fixed for Builder 3 (origin/HEAD). Item 5 (github.io redirect entry): owner gave me permission; needs a Supabase access token (MCP cannot edit auth config) — credential form interrupted, pending.
 - 1 Dec 12:30 Item 5 DONE: owner saved Supabase access token on the environment. Removed https://rafops71.github.io/Platform/reset.html from live auth uri_allow_list (re-read confirms; remaining: platform-84i.pages.dev/reset.html, app.myplatform.trade/reset.html; site_url unchanged). Old value saved in scratchpad allowlist-before.txt.
 - 1 Dec 13:14 overseer: 0 open PRs, live 12c9ad3, nothing idle. Owner decisions 21-24 recorded (all wait for BATCH GO).
+- 1 Dec 14:14 overseer: 0 open PRs, live 12c9ad3, nothing idle. UI talk in progress: decisions 27-32 recorded (My Listings, Mailbox, pictures rule).
