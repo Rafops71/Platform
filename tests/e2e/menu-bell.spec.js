@@ -80,14 +80,20 @@ test.describe('menu and bell', () => {
     await expect(page.locator('nav.tabs button[data-screen="notifications"]'), 'no Notifications button in the bar').toHaveCount(0);
     await expect(page.locator('nav.tabs button[data-screen="profile"]'), 'no Profile button in the bar').toHaveCount(0);
 
-    // The bell and the name are side by side in the header, the bell first.
-    const bell = await page.locator('header.site-header #bell').boundingBox();
-    const name = await page.locator('header.site-header #user-name').boundingBox();
-    expect(bell && name, 'the bell and the name are both shown').toBeTruthy();
+    // The bell and the name are side by side in the header, the bell first. The header is right-aligned and fills in late (the name,
+    // then the EN / ES buttons), so everything to its left moves while it fills: wait until it has settled, then read BOTH
+    // rectangles in one call, from the same moment (a read of one, an await, then a read of the other compares two layouts).
+    await expect(page.locator('#user-name')).toHaveText('Linus Loneford');
+    await expect(page.locator('#lang-toggle .lang-btn')).toHaveCount(2);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const { bell, name } = await page.evaluate(() => {
+      const box = (id) => { const r = document.querySelector(`header.site-header ${id}`).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+      return { bell: box('#bell'), name: box('#user-name') };
+    });
+    expect(bell.width > 0 && name.width > 0, 'the bell and the name are both shown').toBe(true);
     expect(bell.x, 'the bell is to the left of the name').toBeLessThan(name.x);
     expect(Math.abs((bell.y + bell.height / 2) - (name.y + name.height / 2)), 'on the same line').toBeLessThan(20);
     expect(name.x - (bell.x + bell.width), 'right next to each other').toBeLessThan(40);
-    await expect(page.locator('#user-name')).toHaveText('Linus Loneford');
 
     await page.click('#user-name');
     await expect(page.locator('#screen-profile')).toBeVisible();
