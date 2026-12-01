@@ -515,7 +515,7 @@ const myplatform = (function () {
       const ids = new Set(db.message_forward_log.filter((f) => f.to_user_id === p.id).map((f) => f.message_id));
       return db.messages.filter((m) => ids.has(m.id) && m.status !== 'denied' && !read.has(m.id)).length;
     },
-    // Mirrors sql/079: the sign-in before the newest one, from the caller's own 'login' rows (none in the demo's seed: no time).
+    // Mirrors sql/080: the sign-in before the newest one, from the caller's own 'login' rows (none in the demo's seed: no time).
     my_previous_login() {
       const p = me();
       if (!p) return null;

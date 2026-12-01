@@ -10,7 +10,9 @@
 --   than two recorded sign-ins gets NULL.
 --   LIMIT, by design: the platform records a sign-in when a password is entered (js/auth.js), not when a session resumes. So "the
 --   sign-in before the newest" is the previous password sign-in, from whichever device; a sign-in made on a second device after
---   this session started would be counted as the newest.
+--   this session started would be counted as the newest. If the platform's own record of a sign-in fails to be written (js/auth.js
+--   logs it after the password is accepted and does not stop the sign-in if that write fails), the newest row is the PREVIOUS sign-in and
+--   this function skips it: Home then shows the one before, or nothing.
 begin;
 
 create or replace function public.my_previous_login()
