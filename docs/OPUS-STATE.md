@@ -103,3 +103,4 @@
 - 1 Dec 20:14 overseer: #172 head 81d4f4f checks 7 green, 1 running (fix pushed 20:02: Item112 test corrected, staging pool blip). #173 match notification stacked. Live 58c7746. Supervisor 20-min watch active.
 - 1 Dec 20:45 #172 merged e2463ce. Owner agreed CI sharding job after UI batch (decision 48).
 - 1 Dec 21:14 overseer: live e2463ce (#172 step 1 verified on live REVISION). #173 idle 55 min -> order sent to Builder 3 (merge main, push; then open (b) PR).
+- 1 Dec 22:14 overseer: live 7a8a716 (#173 match notification). #174 Home finishing; (c) branch ready. Owner owes Last Login A/B/C.
