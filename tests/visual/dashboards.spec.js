@@ -20,7 +20,7 @@ const SUPABASE_PUBLISHABLE_KEY = ${JSON.stringify(process.env.SUPABASE_ANON_KEY)
 const myplatform = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 `;
 const STEADY = path.join(__dirname, 'steady.css');
-const DATA = '#user-name, input, textarea, select, .stat-value, .badge, [id$="-list"], [id$="-table"], [id$="-count"], [id$="-updated"], tbody, #doc-checklist, time';
+const DATA = '#user-name, input, textarea, select, .stat-value, .home-value, .badge, [id$="-list"], [id$="-table"], [id$="-count"], [id$="-updated"], tbody, #doc-checklist, time';
 
 let world;
 test.beforeAll(async () => { guardNotLive(); world = await buildWorld(); });
@@ -28,7 +28,7 @@ test.afterAll(async () => { await cleanup(); });
 
 const DASHBOARDS = [
   { who: 'operator', file: 'operator.html', tabs: ['overview', 'approvals', 'users', 'invitations', 'listings', 'matches', 'deals', 'mailbox', 'commodities', 'analytics', 'scorecard', 'activity', 'help'] },
-  { who: 'A', file: 'app.html', tabs: ['browse', 'new-listing', 'my-listings', 'mailbox', 'notifications', 'profile', 'help'] },
+  { who: 'A', file: 'app.html', tabs: ['home', 'browse', 'new-listing', 'my-listings', 'mailbox', 'notifications', 'profile', 'help'] },
 ];
 
 for (const d of DASHBOARDS) {

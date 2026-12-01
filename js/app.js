@@ -51,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadSavedSearches();
   await refreshNotificationDot();
   await refreshMailboxCount();
+  await loadHome();
 });
 
 /** The welcome page, once. A member who has never pressed continue sees it
@@ -190,6 +191,8 @@ window.onLanguageChange = function (lang) {
   // which are built at render time precisely so they follow the language - so
   // they have to be rebuilt here, or they stay in whichever language they were
   // first drawn in.
+  refreshNotificationDot();   // the language pass resets the bell's spoken name; this puts its number back
+  if (screen === 'home') loadHome();
   if (screen === 'my-listings') { loadMyListings(); loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
   if (screen === 'mailbox') loadMailbox();
@@ -221,6 +224,7 @@ function showScreen(name) {
   const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name}"]`);
   if (tabBtn) tabBtn.classList.add('active');
 
+  if (name === 'home') loadHome();
   if (name === 'my-listings') { loadMyListings(); loadSavedSearches(); }
   if (name === 'browse') loadBrowseListings();
   if (name === 'mailbox') loadMailbox();
@@ -1372,6 +1376,7 @@ function matchDetailLine(l) {
 /** The bell's red number: the member's unread notifications of the four kinds the Notifications page shows (owner, 1 Dec:
  *  item 26). Nothing is shown when there are none. */
 async function refreshNotificationDot() {
+  if (!CURRENT_PROFILE) return;
   const fresh = renderToken('app:refreshNotificationDot');
   const { count } = await myplatform
     .from('notifications').select('id', { count: 'exact', head: true })
@@ -1386,10 +1391,35 @@ async function refreshNotificationDot() {
 
 /** The number beside "Mailbox" in the menu: messages forwarded to the member that they have not opened yet (sql/078). */
 async function refreshMailboxCount() {
+  if (!CURRENT_PROFILE) return;
   const fresh = renderToken('app:refreshMailboxCount');
   const { data, error } = await myplatform.rpc('my_unread_message_count');
   if (!fresh()) return;
   setCountBadge('mail-count', error ? 0 : data);
+  setCountBadge('home-mail-count', error ? 0 : data);
+}
+
+// ----------------------------------------------------------------- HOME ----
+// The page a member lands on (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 45). "Your Activity" holds three numbers:
+// the member's listings that are still live (available, under review, in negotiation - the statuses the listing reminders
+// treat as live), the messages forwarded to them that they have not opened (sql/078), and the time of their previous sign-in
+// (sql/080; the newest sign-in is the one in progress, so it is not the "last" one).
+async function loadHome() {
+  if (!CURRENT_PROFILE) return;   // a language change can arrive before sign-in has finished
+  const fresh = renderToken('app:loadHome');
+  const [listings, unread, previous] = await Promise.all([
+    myplatform.from('listings').select('id', { count: 'exact', head: true })
+      .eq('user_id', CURRENT_PROFILE.id).in('status', ['available', 'under_review', 'negotiation']),
+    myplatform.rpc('my_unread_message_count'),
+    myplatform.rpc('my_previous_login'),
+  ]);
+  if (!fresh()) return;
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  // One fallback for every failure (an em dash, no words), so a failed read is never mistaken for a real zero.
+  set('home-active-listings', listings.error || listings.count == null ? '\u2014' : String(listings.count));
+  set('home-unread-messages', unread.error || unread.data == null ? '\u2014' : String(unread.data));
+  // No earlier sign-in is not a failure: the member is told so in words (owner decision 49). Only a failed read is the em dash.
+  set('home-last-login', previous.error ? '\u2014' : !previous.data ? t('home.firstLogin') : formatDateTime(previous.data));
 }
 
 /** Show a count in a red badge, or hide the badge when the count is zero. */
