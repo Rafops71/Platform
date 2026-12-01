@@ -110,6 +110,7 @@ const SETUP = [
   'sql/075_documents_wording.sql',
   'sql/076_listing_display.sql',
   'sql/077_reference_price.sql',
+  'sql/078_message_reads.sql',
   'sql/seed_commodities.sql',
 ];
 

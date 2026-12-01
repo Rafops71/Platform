@@ -26,7 +26,7 @@ with actual as (
   ('activity_log'), ('candidate_recommendations'), ('commodities'), ('deal_history'), ('deals'), ('document_checklist'),
   ('document_requests'), ('email_outbox'), ('email_phrases'), ('email_templates'),
   ('invitations'), ('listing_translations'), ('listings'), ('matches'), ('member_translate_usage'),
-  ('message_forward_log'), ('messages'),
+  ('message_forward_log'), ('message_reads'), ('messages'),
   ('notifications'), ('profiles'), ('reference_counters'), ('saved_searches'),
   ('terms_acceptances'), ('terms_change_emails'), ('terms_versions'), ('translate_daily_budget')
 ), diff as (
@@ -83,7 +83,7 @@ with actual as (
   ('submit_candidate_recommendation(p_candidate_name text, p_candidate_company text, p_candidate_email text, p_how_known text, p_commodities text, p_agreed_contact boolean, p_own_experience text)'),
   ('deal_analytics(p_bucket text, p_periods integer)'), ('get_listing_texts(p_listing_id uuid)'), ('get_public_listings()'),
   ('has_accepted_current_terms()'), ('looks_like_po_box(p text)'), ('mark_invitation_used(p_token text)'),
-  ('member_scorecard(p_profile_id uuid)'), ('my_activity_export()'), ('next_reference(p_type text)'),
+  ('member_scorecard(p_profile_id uuid)'), ('my_activity_export()'), ('my_unread_message_count()'), ('next_reference(p_type text)'),
   ('operator_analytics(p_bucket text, p_periods integer)'), ('operator_decline_candidate_recommendation(p_id uuid)'),
   ('operator_invite_from_recommendation(p_id uuid, p_token text, p_link text, p_lang text, p_privacy_link text)'),
   ('operator_list_candidate_recommendations()'), ('purge_orphaned_activity()'),

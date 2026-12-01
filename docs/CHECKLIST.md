@@ -137,6 +137,9 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 107 | A listing can carry a reference price (a benchmark, a premium or discount, an amount or a percentage) and is worded exactly "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%" / fixed "9,500 USD per metric ton" in Browse, the Operator's Read panel and Spanish; a half-filled price is never stored | does |
 | 108 | Gold, Silver, Platinum and Palladium are in the commodity drop-down | does |
 | 109 | The member chooses the reference price and the unit themselves: nothing is pre-selected or suggested, Bushels is no longer offered, and a listing that already stores it still shows it | does |
+| 110 | The member's menu bar reads Home, Trade Board, My Listings, New Listing, Mailbox, Help, with no Notifications or Profile button; the bell and the member's name sit together in the header, the name opens the Profile and the bell opens Notifications | does |
+| 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening the Mailbox clears it, and one member's reads never touch another's | does |
+| 112 | The Notifications page shows only the four kinds (a match, a reminder, a status change, an approved registration) and never mail; the bell's red number counts only the unread ones of those four | does |
 
 ## Open questions on this list
 

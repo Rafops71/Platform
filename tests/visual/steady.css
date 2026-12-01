@@ -32,7 +32,7 @@ table { table-layout: fixed !important; width: 100% !important; }
 
 /* Counts change with the data ("23" or "24" commodities), and with them
    the width of their mask (PR 38, Commodities, 2,600 pixels). One width. */
-[id$="-count"] { display: inline-block !important; width: 8em !important; overflow: hidden !important; white-space: nowrap !important; }
+[id$="-count"]:not(.count-badge) { display: inline-block !important; width: 8em !important; overflow: hidden !important; white-space: nowrap !important; }
 
 /* An empty count is as tall as a filled one. The Operator's Activity tab fills
    #activity-count only once its rows have loaded (and leaves it empty when the
@@ -42,4 +42,8 @@ table { table-layout: fixed !important; width: 100% !important; }
    One invisible character gives an empty count the same line as a filled one,
    so nothing moves whichever it is - and the approved pictures, taken with the
    count filled, are unchanged. */
-[id$="-count"]:empty::before { content: "\200b"; }
+[id$="-count"]:not(.count-badge):empty::before { content: "\200b"; }
+
+/* The red numbers on the bell and beside Mailbox (docs/AGREED-2026-11-30-listing-documents-lines.md items 25, 26) hold data: they
+   come and go with the member's unread mail and notifications, so the pictures never show them. */
+.count-badge { display: none !important; }

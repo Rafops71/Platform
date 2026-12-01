@@ -207,13 +207,15 @@
       created_at: ago(1), expires_at: new Date(NOW + 4 * DAY).toISOString(), used_at: null, used_by: null },
   ];
 
+  // The four kinds a member's Notifications page shows (js/app.js MEMBER_NOTIFICATION_TYPES), worded as the database writes them
+  // (sql/002). Mail is never in this list.
   const notifications = [
-    { id: uid(8001), user_id: IDS.memberA, type: 'message_forwarded', is_read: false, created_at: ago(2),
-      message: 'A message was forwarded to you regarding ' + listings[0].reference_number + '.', related_id: listings[0].id },
-    { id: uid(8002), user_id: IDS.memberA, type: 'listing_status', is_read: true, created_at: ago(5),
-      message: 'Your listing ' + listings[8].reference_number + ' was marked closed.', related_id: listings[8].id },
-    { id: uid(8004), user_id: IDS.memberB, type: 'message_reply', is_read: true, created_at: ago(4),
-      message: 'The Operator replied to your message.', related_id: null },
+    { id: uid(8001), user_id: IDS.memberA, type: 'listing_reminder', is_read: false, created_at: ago(2),
+      message: 'Your listing ' + listings[0].reference_number + ' is over 30 days old \u2014 please confirm it is still valid or remove it.', related_id: listings[0].id },
+    { id: uid(8002), user_id: IDS.memberA, type: 'listing_status_changed', is_read: true, created_at: ago(5),
+      message: 'Status of ' + listings[8].reference_number + ' changed to closed.', related_id: listings[8].id },
+    { id: uid(8003), user_id: IDS.memberA, type: 'registration_approved', is_read: true, created_at: ago(30),
+      message: 'Your registration has been approved. You can now sign in.', related_id: IDS.memberA },
   ];
 
   const saved_searches = [
@@ -252,7 +254,7 @@
     IDS,
     enterAs,
     tables: {
-      profiles, listings, document_checklist, messages, message_forward_log,
+      profiles, listings, document_checklist, messages, message_forward_log, message_reads: [],
       activity_log, matches, notifications, invitations, commodities, reference_counters,
       saved_searches, deals, deal_history, terms_versions, email_outbox: [],
     },
