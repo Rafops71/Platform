@@ -74,6 +74,7 @@ test.describe('my listings', () => {
     await showMyTab(page, 'all');
     const row = myRow(page, ref.avail1);
     await expect(row.locator('td[data-label="Price"]')).toHaveText('LME + 120 USD per metric ton');
+    await expect(myRow(page, ref.avail2).locator('td[data-label="Price"]'), 'no price: an em dash, not an empty cell').toHaveText('\u2014');
     await expect(row.locator('td[data-label="Type"] .my-tag')).toHaveText('SELL');
     await expect(myRow(page, ref.avail2).locator('td[data-label="Type"] .my-tag')).toHaveText('BUY');
     await expect(row.locator('td[data-label="Status"]')).toHaveText('Available');

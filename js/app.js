@@ -354,7 +354,7 @@ function renderMyListings() {
         ${cell('listings.col.commodity', escapeHtml(listing.commodity) + (docsNote ? `<div class="list-row-meta">${docsNote}</div>` : ''))}
         ${cell('listings.col.qty', listing.quantity ? escapeHtml(formatNumber(listing.quantity)) + ' ' + escapeHtml(unitLabel(listing.unit || '')) : escapeHtml(t('listings.qtyNa')))}
         ${cell('listings.col.incoterm', escapeHtml(listing.incoterm || ''))}
-        ${cell('listings.col.price', hasPriceToShow(listing) ? escapeHtml(priceLine(listing)) : '')}
+        ${cell('listings.col.price', hasPriceToShow(listing) ? escapeHtml(priceLine(listing)) : '\u2014')}
         ${cell('listings.col.status', `<span class="status-dot status-dot-${escapeHtml(listing.status)}"></span>${escapeHtml(statusLabel(listing.status))}`)}
         ${cell('listings.col.updated', escapeHtml(formatDate(listing.updated_at)))}
         <td class="row-menu-cell">
