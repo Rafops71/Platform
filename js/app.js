@@ -189,7 +189,7 @@ window.onLanguageChange = function (lang) {
   // which are built at render time precisely so they follow the language - so
   // they have to be rebuilt here, or they stay in whichever language they were
   // first drawn in.
-  if (screen === 'my-listings') { loadMyListings(); loadSavedSearches(); }
+  if (screen === 'my-listings') { loadMyListings(); if (MY_TAB === 'saved') loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
   if (screen === 'mailbox') loadMailbox();
   if (screen === 'notifications') loadNotifications();
@@ -220,7 +220,7 @@ function showScreen(name) {
   const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name}"]`);
   if (tabBtn) tabBtn.classList.add('active');
 
-  if (name === 'my-listings') { loadMyListings(); loadSavedSearches(); }
+  if (name === 'my-listings') { MY_TAB = 'all'; renderMyListings(); loadMyListings(); }
   if (name === 'browse') loadBrowseListings();
   if (name === 'mailbox') loadMailbox();
   if (name === 'notifications') loadNotifications();
@@ -249,9 +249,34 @@ function wireMyListings() {
     renderMyListings();
     if (MY_TAB === 'saved') loadSavedSearches();
   }));
-  // A press anywhere else closes an open row menu.
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.row-menu')) document.querySelectorAll('.row-menu-list').forEach(m => m.classList.add('hidden'));
+  // A press anywhere else, or Escape, closes an open row menu.
+  const closeRowMenus = () => {
+    document.querySelectorAll('.row-menu-list').forEach(m => m.classList.add('hidden'));
+    document.querySelectorAll('.row-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  };
+  document.addEventListener('click', (e) => { if (!e.target.closest('.row-menu')) closeRowMenus(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector('.row-menu-list:not(.hidden)');
+    if (!open) return;
+    const button = open.parentElement.querySelector('.row-menu-btn');
+    closeRowMenus();
+    button.focus();
+  });
+  renderMyTabs();   // the tabs show at once, with zero counts, before anything has been fetched
+}
+
+/** The tab buttons: their words and their counts, and which one is chosen. */
+function renderMyTabs() {
+  document.querySelectorAll('.my-tab').forEach(b => {
+    const tab = b.dataset.myTab;
+    if (tab !== 'saved') {
+      const name = tab === 'all' ? t('listings.tab.all') : statusLabel(tab);
+      b.textContent = t('listings.tabLabel', { label: name, count: MY_LISTINGS.filter(l => myTabHolds(tab, l)).length });
+    }
+    const on = tab === MY_TAB;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 }
 
@@ -267,7 +292,7 @@ async function loadMyListings() {
     .order('created_at', { ascending: false });
   if (!fresh()) return;
 
-  if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
+  if (error) { MY_LISTINGS = []; renderMyTabs(); container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
   // How many documents each listing indicates, batched rather than one
   // head-count per row.
@@ -289,7 +314,7 @@ async function loadMyListings() {
       .eq('indicated', true)
       .in('listing_id', part);
     if (!fresh()) return;
-    if (docError) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(docError))}</p>`; return; }
+    if (docError) { MY_LISTINGS = []; renderMyTabs(); container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(docError))}</p>`; return; }
     (ticked || []).forEach(d => docCounts.set(d.listing_id, (docCounts.get(d.listing_id) || 0) + 1));
   }
   MY_LISTINGS = data.map(l => ({ ...l, _docCount: docCounts.get(l.id) || 0 }));
@@ -300,19 +325,7 @@ async function loadMyListings() {
 function renderMyListings() {
   const container = document.getElementById('my-listings-list');
   const savedPanel = document.getElementById('my-saved-panel');
-  const label = (tab) => {
-    if (tab === 'all') return t('listings.tab.all');
-    return statusLabel(tab);
-  };
-  document.querySelectorAll('.my-tab').forEach(b => {
-    const tab = b.dataset.myTab;
-    if (tab !== 'saved') {
-      b.textContent = t('listings.tabLabel', { label: label(tab), count: MY_LISTINGS.filter(l => myTabHolds(tab, l)).length });
-    }
-    const on = tab === MY_TAB;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
+  renderMyTabs();
   const showingSaved = MY_TAB === 'saved';
   savedPanel.classList.toggle('hidden', !showingSaved);
   container.classList.toggle('hidden', showingSaved);
