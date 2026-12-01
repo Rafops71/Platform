@@ -115,9 +115,11 @@ test.describe('home', () => {
 
     // A read that fails is not "first login": the cell shows the em dash. The one call is made to fail, in this page only.
     const failing = await page.context().newPage();
-    await failing.route(/\/rest\/v1\/rpc\/my_previous_login/, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"stub"}' }));
+    let stubbed = 0;
+    await failing.route(/\/rest\/v1\/rpc\/my_previous_login/, (route) => { stubbed += 1; return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"stub"}' }); });
     await failing.goto(page.url());
     await expect(failing.locator('#home-last-login')).toHaveText('\u2014', { timeout: 20_000 });
+    expect(stubbed, 'the em dash is from the stubbed failure, not from something else').toBeGreaterThan(0);
     await failing.close();
   });
 });
