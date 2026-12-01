@@ -43,3 +43,5 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 18. Owner 30 Nov: item 4 CANCELLED. No Terms sentence about document sharing ("redundant"). Nothing to draft.
 19. Owner 30 Nov: YES to replacing the approved New-listing screenshots (desktop+phone) with the new look. No picture shown to him.
 20. Owner 1 Dec: YES to code-review AND security-review on every pull request, before merge.
+21. Owner 1 Dec: Operator silent copy, Terms sentence B (exact): "After an introduction, the Operator receives a copy of the messages the two parties exchange through the Platform, so that the Operator can confirm the introduction and its commission entitlement." Goes in Privacy, "Who can see it". New Terms version + build of the silent copy. BATCH GO needed before build/push.
+22. Owner rule 1 Dec: every question to him comes with a simple example. Multiple-choice format.
