@@ -339,7 +339,7 @@
   </section>
 
   <!-- HOME: the page a member lands on after signing in (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 44, 45;
-       docs/style-ref/dashboard-chatgpt.jpg). A blue banner, four icon buttons on a light ground, and the "Your Activity" box.
+       docs/style-ref/dashboard-chatgpt.jpg). A blue banner, five icon buttons on a light ground (Trade Board, My Listings, New Listing, Mailbox, Help), and the "Your Activity" box.
        Nothing else is on it. The tagline is for the live site only: the demo build removes every element marked for the live site only. -->
   <section id="screen-home" class="screen active">
     <div class="home-banner">
@@ -362,6 +362,10 @@
       <button type="button" class="home-button" data-goto="mailbox">
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zm0 0 9 7 9-7"/></svg>
         <span><span data-i18n="nav.mailbox">Mailbox</span><span id="home-mail-count" class="count-badge hidden"></span></span>
+      </button>
+      <button type="button" class="home-button" data-goto="help">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm0-4.2h.01M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7"/></svg>
+        <span data-i18n="nav.help">Help</span>
       </button>
     </div>
     <div class="card home-activity">

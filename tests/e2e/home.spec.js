@@ -1,7 +1,7 @@
 // The Home page (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 43, 44, 45; docs/style-ref/dashboard-chatgpt.jpg).
 //
-//   Item113 A member lands on Home after signing in: the banner "Welcome, Member" with the tagline, four icon buttons that open
-//           Trade Board, My Listings, New Listing and Mailbox, and the "Your Activity" box; and nothing else (no Quick Links,
+//   Item113 A member lands on Home after signing in: the banner "Welcome, Member" with the tagline, five icon buttons that open
+//           Trade Board, My Listings, New Listing, Mailbox and Help, and the "Your Activity" box; and nothing else (no Quick Links,
 //           Platform Info, Key Features or Market Snapshot) (MUST NOT)
 //   Item114 "Your Activity" is right: Active Listings counts only the member's listings that are available, under review or in
 //           negotiation (never closed or archived); Unread Messages is what was forwarded to the member and not yet opened; Last
@@ -54,7 +54,7 @@ test.describe('home', () => {
 
   test.afterAll(async () => { await cleanup(); });
 
-  test('Item113 a member lands on Home: banner, four icon buttons, Your Activity, and nothing else', async ({ page }) => {
+  test('Item113 a member lands on Home: banner, five icon buttons, Your Activity, and nothing else', async ({ page }) => {
     await signIn(page, member, 'app.html', { landing: true });
     await expect(page.locator('#screen-home')).toBeVisible();
     await expect(page.locator('nav.tabs button[data-screen="home"]')).toHaveClass(/active/);
@@ -65,14 +65,15 @@ test.describe('home', () => {
     for (const label of ['Active Listings', 'Unread Messages', 'Last Login']) {
       await expect(home.locator('.home-activity-rows dt', { hasText: label })).toHaveCount(1);
     }
-    // four icon buttons, each opens its page
-    const targets = [['Trade Board', 'browse'], ['My Listings', 'my-listings'], ['New Listing', 'new-listing'], ['Mailbox', 'mailbox']];
+    // five icon buttons, each opens its page; the bell (not a button here) covers Notifications
+    const targets = [['Trade Board', 'browse'], ['My Listings', 'my-listings'], ['New Listing', 'new-listing'], ['Mailbox', 'mailbox'], ['Help', 'help']];
     await expect(home.locator('.home-button')).toHaveCount(targets.length);
     for (const [label, screen] of targets) {
       await openScreen(page, 'home');
       await home.locator('.home-button', { hasText: label }).click();
       await expect(page.locator(`#screen-${screen}`), `the ${label} button opens its page`).toBeVisible();
     }
+    await expect(home.locator('.home-button', { hasText: 'Notifications' }), 'no Notifications button: the bell covers it').toHaveCount(0);
     // nothing else is on Home
     await openScreen(page, 'home');
     const text = await home.innerText();

@@ -600,16 +600,21 @@ body.member-look nav.tabs { background: var(--surface); }
 
 /* Home */
 .home-banner {
-  background: linear-gradient(135deg, #0f3b78 0%, #1557c0 100%);
+  /* picture 1 of docs/style-ref/dashboard-chatgpt.jpg: the blue banner with a faint world map behind it and a thin gold line */
+  background: url('world-map.svg') center / cover no-repeat, linear-gradient(135deg, #0f3b78 0%, #1557c0 100%);
   color: #fff;
   border-radius: var(--radius-block);
-  padding: 36px 16px;
+  padding: 36px 16px 30px;
   text-align: center;
   margin-bottom: 14px;
 }
-body.member-look .home-banner h2 { color: #fff; font-size: var(--text-2xl); margin: 0; }
-.home-banner .home-tagline { margin: 8px 0 0; font-style: italic; font-size: var(--text-lg); color: #fff; }
-.home-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.home-banner::after {
+  content: ''; display: block; width: 60%; max-width: 360px; height: 2px; margin: 18px auto 0;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0), #c9a24a 25%, #c9a24a 75%, rgba(201, 162, 74, 0));
+}
+body.member-look .home-banner h2 { color: #fff; font-size: clamp(28px, 5vw, 38px); margin: 0; line-height: 1.15; }
+.home-banner .home-tagline { margin: 10px 0 0; font-style: italic; font-size: clamp(17px, 3vw, 21px); color: #fff; }
+.home-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
 .home-button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: 92px; padding: 12px 8px;
@@ -625,5 +630,5 @@ body.member-look .home-banner h2 { color: #fff; font-size: var(--text-2xl); marg
 .home-activity-rows > div:first-child { border-top: 0; }
 .home-activity-rows dt { color: var(--text); }
 .home-activity-rows dd { margin: 0; font-weight: 700; text-align: right; }
-@media (max-width: 700px) { .home-buttons { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .home-buttons { grid-template-columns: repeat(3, 1fr); } }
 body.member-look .home-activity h3 { text-transform: none; letter-spacing: 0; color: var(--text); font-size: var(--text-lg); }

@@ -301,13 +301,14 @@ test.describe('demo build', () => {
     await expect(page.locator('#screen-profile')).toBeVisible();
   });
 
-  test('Home is the landing page: banner, four icon buttons, Your Activity, and no tagline in the demo', async ({ page }) => {
+  test('Home is the landing page: banner, five icon buttons, Your Activity, and no tagline in the demo', async ({ page }) => {
     await enter(page);
     await expect(page.locator('#screen-home')).toBeVisible();
     await expect(page.locator('.home-banner h2')).toHaveText('Welcome, Member');
     await expect(page.locator('.home-tagline'), 'the tagline is for the live site only').toHaveCount(0);
     await expect(page.getByText('Where opportunity meets discretion')).toHaveCount(0);
-    await expect(page.locator('.home-button')).toHaveCount(4);
+    await expect(page.locator('.home-button')).toHaveCount(5);
+    await expect(page.locator('.home-button', { hasText: 'Notifications' })).toHaveCount(0);
     await expect(page.locator('#screen-home h3')).toHaveText('Your Activity');
     await expect(page.locator('#home-active-listings')).not.toHaveText('\u00a0');
     await page.locator('.home-button', { hasText: 'Trade Board' }).click();
