@@ -1,6 +1,6 @@
 // The Trade Board (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 34, 35, 37, 39, 42, 45).
 //
-//   Item116 The Trade Board shows ONE side at a time, "Offers · for sale (n)" or "Requests · wanted (n)", as a table of Ref,
+//   Item116 The Trade Board shows ONE side at a time, "Offers · for sale (n)" or "Requests · wanted (n)", as a table of Ref. No.,
 //           Type, Commodity, Qty, Incoterm, Price and Posted, with filters for Commodity, Incoterm, Status and Sort, and NO
 //           origin or destination filter or column
 //   Item117 A row opens a window with all the listing's details (origin or destination, quantity, incoterm, price,
@@ -58,7 +58,7 @@ test.describe('trade board', () => {
     await expect(page.locator('#trade-requests')).toHaveText(/^Requests · wanted \(\d+\)$/);
     await expect(page.locator('#trade-offers'), 'the offers are shown first').toHaveAttribute('aria-pressed', 'true');
     const headers = await page.locator('#browse-list thead th').allTextContents();
-    expect(headers, 'the columns').toEqual(['Ref', 'Type', 'Commodity', 'Qty', 'Incoterm', 'Price', 'Posted']);
+    expect(headers, 'the columns').toEqual(['Ref. No.', 'Type', 'Commodity', 'Qty', 'Incoterm', 'Price', 'Posted']);
     await expect(page.locator('#browse-filter-region'), 'no origin or destination filter').toHaveCount(0);
     await expect(page.locator('#browse-filter-commodity')).toHaveCount(1);
     await expect(page.locator('#browse-filter-incoterm')).toHaveCount(1);

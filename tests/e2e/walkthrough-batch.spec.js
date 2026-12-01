@@ -132,7 +132,7 @@ test.describe.serial('the walkthrough batch', () => {
     // Antimony, and a name match counted them (CI run 46221584652, attempt 1: two extra 'Antimony').
     const { rows: ownRows } = await query('select reference_number, commodity from public.listings where user_id = $1', [poster.profileId]);
     const commodityOf = new Map(ownRows.map((r) => [r.reference_number, r.commodity]));
-    const refsShown = () => page.locator('#browse-list .trade-row td[data-label="Ref"]').allTextContents();
+    const refsShown = () => page.locator('#browse-list .trade-row td[data-label="Ref. No."]').allTextContents();
     const mine = async () => (await refsShown()).map((t) => commodityOf.get(t.trim())).filter(Boolean);
     await expect(tradeRows(page).first()).toBeVisible({ timeout: 20_000 });
     await expect.poll(mine, { timeout: 15_000 }).toEqual(['Iron Ore', 'Antimony', 'Zinc Ingots']);
@@ -159,7 +159,7 @@ test.describe.serial('the walkthrough batch', () => {
     await openScreen(page, 'browse');
     const rows = tradeRows(page);
     await expect(rows.first()).toBeVisible({ timeout: 20_000 });
-    const refs = async () => (await page.locator('#browse-list .trade-row td[data-label="Ref"]').allTextContents()).map((t) => t.trim()).sort();
+    const refs = async () => (await page.locator('#browse-list .trade-row td[data-label="Ref. No."]').allTextContents()).map((t) => t.trim()).sort();
     // The numbers on the switch count both sides and must not move with the order either.
     const counted = async () => JSON.stringify(await tradeCounts(page));
 
