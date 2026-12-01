@@ -308,7 +308,19 @@ async function pickCommodity(page, name) {
     .toBe(name);
 }
 
+/** Open one message in the Mailbox (the list is on the left, the message on the right) and give back the opened message's pane.
+ *  Messages are found by their text, never by position: other specs write mail at the same time on the other worker. */
+async function openMailboxMessage(page, text) {
+  const row = page.locator('#mailbox-list .mail-row', { hasText: text });
+  await row.first().waitFor({ state: 'visible', timeout: 20_000 });
+  await waitForListSettled(page, '#mailbox-list');
+  await row.first().click();
+  const reader = page.locator('#mailbox-reader');
+  await reader.getByText(text).first().waitFor({ state: 'visible', timeout: 10_000 });
+  return reader;
+}
+
 module.exports = {
-  signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, pagePattern,
+  openMailboxMessage, signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, pagePattern,
   NAV_TIMEOUT, SCREEN_TIMEOUT,
 };

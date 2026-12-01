@@ -23,7 +23,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, openMailboxMessage } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive names, so a "not visible" assertion that fails means a real leak
@@ -216,8 +216,7 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await openScreen(page, 'mailbox');
     await expect(page.locator('#mailbox-list .list-row', { hasText: ENQUIRY_ONE })).toBeVisible({ timeout: 15_000 });
     await waitForListSettled(page, '#mailbox-list');   // the list is drawn again as the page finishes loading; press Reply on the final one
-    await page.locator('#mailbox-list .list-row', { hasText: ENQUIRY_ONE })
-      .locator('[data-reply]').click();
+    await (await openMailboxMessage(page, ENQUIRY_ONE)).locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', REPLY_ONE);
     await page.click('#contact-send-btn');

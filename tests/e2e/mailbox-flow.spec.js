@@ -24,7 +24,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX } = require('./helpers/fixtures');
-const { openScreen, signIn, signOut, submitListing, pickCommodity } = require('./helpers/session');
+const { openScreen, signIn, signOut, submitListing, pickCommodity, openMailboxMessage } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Deliberately unusable as a substring of anything else on the page, so a
@@ -231,7 +231,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     await signIn(page, owner, 'app.html');
     await openScreen(page, 'mailbox');
 
-    await page.locator('#mailbox-list .list-row', { hasText: ENQUIRY }).locator('[data-reply]').click();
+    await (await openMailboxMessage(page, ENQUIRY)).locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', REPLY);
     await page.click('#contact-send-btn');
@@ -328,7 +328,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
   test('a third turn routes back to the owner again', async ({ page }) => {
     await signIn(page, enquirer, 'app.html');
     await openScreen(page, 'mailbox');
-    await page.locator('#mailbox-list .list-row', { hasText: REPLY }).locator('[data-reply]').click();
+    await (await openMailboxMessage(page, REPLY)).locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', FOLLOW_UP);
     await page.click('#contact-send-btn');

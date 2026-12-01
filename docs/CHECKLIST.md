@@ -138,9 +138,13 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 108 | Gold, Silver, Platinum and Palladium are in the commodity drop-down | does |
 | 109 | The member chooses the reference price and the unit themselves: nothing is pre-selected or suggested, Bushels is no longer offered, and a listing that already stores it still shows it | does |
 | 110 | The member's menu bar reads Home, Trade Board, My Listings, New Listing, Mailbox, Help, with no Notifications or Profile button; the bell and the member's name sit together in the header, the name opens the Profile and the bell opens Notifications | does |
-| 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening the Mailbox clears it, and one member's reads never touch another's | does |
+| 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening a message clears its own one (looking at the list reads nothing), and one member's reads never touch another's | does |
 | 112 | The Notifications page shows only the four kinds (a match, a reminder, a status change, an approved registration) and never mail; the bell's red number counts only the unread ones of those four | does |
 | 115 | A member whose saved search matches a new listing is told once on the bell's Notifications page, in the decided words (line 1: New listing matches your saved search "{name}", line 2: {ref} · {commodity} · {quantity} {unit} · {incoterm}); the poster of the listing, a member whose search does not match, a member who cannot see the listing, and a closed listing never produce a notice, and no member is told twice about one listing | does |
+| 121 | The Mailbox shows the list of messages on the left and the opened message on the right (its full text, the Operator's translation where there is one, and Reply for a message received); the search box narrows the list to the messages that match and says so when none does | does |
+| 122 | An unread message is shown pale blue with a filled dot and a read one white with an empty circle; opening a message makes it read, lowers the red number beside the Mailbox title and the number in the menu by one, and stays read after a reload; a message the member wrote is never unread | does |
+| 123 | On a phone the list fills the screen, tapping a message opens it full screen with a Back button that returns to the list, and neither view scrolls sideways | does |
+| 124 | The two lines the owner removed ("All messages go through the Operator ..." on the Mailbox and "Your message goes to the Operator ..." in the message window) appear nowhere on the member's screens | MUST NOT |
 
 ## Open questions on this list
 
