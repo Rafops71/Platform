@@ -96,6 +96,7 @@ const SUITES = [
   'sql/tests/47_listing_display.sql',
   'sql/tests/48_reference_price.sql',
   'sql/tests/49_outbox_race.sql',
+  'sql/tests/50_message_reads.sql',
 ];
 
 /** An assertion is any single-row result whose first column is named "Tn …"

@@ -70,8 +70,8 @@ test.describe.serial('bilingual participant interface', () => {
     // … and switches without a reload.
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await expect(page.locator('button[data-screen="my-listings"]')).toHaveText('Mis publicaciones');
-    await expect(page.locator('button[data-screen="browse"]')).toHaveText('Explorar');
-    await expect(page.locator('button[data-screen="mailbox"]')).toHaveText('Buzón');
+    await expect(page.locator('button[data-screen="browse"]')).toHaveText('Tablón de operaciones');
+    await expect(page.locator('button[data-screen="mailbox"] [data-i18n]')).toHaveText('Buzón');
     await expect(page.locator('#logout-link')).toHaveText('Cerrar sesión');
 
     await page.click('button[data-screen="new-listing"]');

@@ -84,6 +84,7 @@ const myplatform = (function () {
       }
       case 'message_forward_log': return rows.filter((r) => r.to_user_id === p.id);
       case 'notifications':
+      case 'message_reads':
       case 'saved_searches': return rows.filter((r) => r.user_id === p.id);
       default: return []; // Operator-only tables: invitations, activity_log, matches, deals, ...
     }
@@ -102,6 +103,7 @@ const myplatform = (function () {
     invitations: [['token']],
     document_checklist: [['listing_id', 'doc_type']],
     saved_searches: [['user_id', 'commodity', 'listing_type', 'region', 'listing_status']],
+    message_reads: [['user_id', 'message_id']],
   };
 
   const DEFAULTS = {
@@ -112,6 +114,7 @@ const myplatform = (function () {
     invitations: { used_at: null, used_by: null, expires_at: () => new Date(Date.now() + 5 * DAY).toISOString() },
     document_requests: { status: 'requested', requested_at: nowIso, responded_at: null },
     message_forward_log: { sent_at: nowIso },
+    message_reads: { read_at: nowIso },
     commodities: { sort_order: null },
     saved_searches: { commodity: null, listing_type: null, region: null, listing_status: null },
   };
@@ -502,6 +505,14 @@ const myplatform = (function () {
             last_activity: last,
           };
         });
+    },
+    // Mirrors sql/078: messages forwarded to the caller (denied ones left out) that have no read row.
+    my_unread_message_count() {
+      const p = me();
+      if (!p) return 0;
+      const read = new Set(db.message_reads.filter((r) => r.user_id === p.id).map((r) => r.message_id));
+      const ids = new Set(db.message_forward_log.filter((f) => f.to_user_id === p.id).map((f) => f.message_id));
+      return db.messages.filter((m) => ids.has(m.id) && m.status !== 'denied' && !read.has(m.id)).length;
     },
     my_activity_export() {
       const p = me();

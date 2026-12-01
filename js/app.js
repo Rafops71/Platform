@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadMyListings();
   await loadSavedSearches();
   await refreshNotificationDot();
+  await refreshMailboxCount();
 });
 
 /** The welcome page, once. A member who has never pressed continue sees it
@@ -200,7 +201,8 @@ window.onLanguageChange = function (lang) {
 
 // ------------------------------------------------------------- TAB NAV ----
 function wireTabs() {
-  document.querySelectorAll('nav.tabs button').forEach(btn => {
+  // The menu bar's buttons, and the bell and the member's name in the header (they carry data-screen too, but are not in the bar).
+  document.querySelectorAll('nav.tabs button, header.site-header button[data-screen]').forEach(btn => {
     btn.addEventListener('click', () => showScreen(btn.dataset.screen));
   });
   document.querySelectorAll('[data-goto]').forEach(btn => {
@@ -212,7 +214,8 @@ function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
   document.getElementById(`screen-${name}`).classList.add('active');
-  // The Recommend a candidate page has no tab of its own; it belongs to Profile.
+  // Profile, Notifications and the Recommend a candidate page have no button in the bar: the member's name opens the Profile, the
+  // bell opens Notifications, and Recommend belongs to Profile. Only a page that has a button in the bar lights one.
   const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name}"]`);
   if (tabBtn) tabBtn.classList.add('active');
 
@@ -1165,6 +1168,20 @@ async function loadMailbox() {
         openContactModal(m.listing_id, refLabel || t('mailbox.listingFallback'), m.id));
     }
   }
+  // The messages are on the screen: record them as read (sql/078), then refresh the menu's number. Only when this is still the
+  // page being shown, so a member who has moved on is not marked as having read what was never drawn.
+  if (fresh()) await markReceivedAsRead(receivedIds);
+}
+
+/** Record the messages the member has been shown as read. A message already recorded is left as it is (no update is allowed). */
+async function markReceivedAsRead(messageIds) {
+  if (!messageIds.length) { refreshMailboxCount(); return; }
+  for (const part of chunked(messageIds)) {
+    const rows = part.map(id => ({ user_id: CURRENT_PROFILE.id, message_id: id }));
+    const { error } = await myplatform.from('message_reads').upsert(rows, { onConflict: 'user_id,message_id', ignoreDuplicates: true });
+    if (error) { console.error('Could not record the messages as read.'); break; }
+  }
+  refreshMailboxCount();
 }
 
 // ---------------------------------------------------------- CONTACT ----
@@ -1203,6 +1220,10 @@ async function sendContactMessageNow() {
 }
 
 // --------------------------------------------------------- NOTIFICATIONS ----
+// The four kinds a member is shown (owner, 1 Dec: item 26): a new listing that matches, a listing reminder, a listing whose
+// status changed, and an approved registration. Mail is never one of them.
+const MEMBER_NOTIFICATION_TYPES = ['match_found', 'listing_reminder', 'listing_status_changed', 'registration_approved'];
+
 async function loadNotifications() {
   const fresh = renderToken('app:loadNotifications');
   const container = document.getElementById('notifications-list');
@@ -1211,6 +1232,7 @@ async function loadNotifications() {
   const { data, error } = await myplatform
     .from('notifications').select('*')
     .eq('user_id', CURRENT_PROFILE.id)
+    .in('type', MEMBER_NOTIFICATION_TYPES)
     .order('created_at', { ascending: false });
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
@@ -1237,17 +1259,39 @@ async function loadNotifications() {
     }
   });
 
-  const unread = data.filter(n => !n.is_read).length;
-  if (unread === 0) document.getElementById('notif-dot').classList.add('hidden');
+  refreshNotificationDot();
 }
 
+/** The bell's red number: the member's unread notifications of the four kinds the Notifications page shows (owner, 1 Dec:
+ *  item 26). Nothing is shown when there are none. */
 async function refreshNotificationDot() {
   const fresh = renderToken('app:refreshNotificationDot');
   const { count } = await myplatform
     .from('notifications').select('id', { count: 'exact', head: true })
-    .eq('user_id', CURRENT_PROFILE.id).eq('is_read', false);
+    .eq('user_id', CURRENT_PROFILE.id).eq('is_read', false)
+    .in('type', MEMBER_NOTIFICATION_TYPES);
   if (!fresh()) return;
-  document.getElementById('notif-dot').classList.toggle('hidden', !count);
+  setCountBadge('notif-count', count);
+  // The bell's spoken name carries the number too (a screen reader does not read the red circle on its own).
+  const bell = document.getElementById('bell');
+  if (bell) bell.setAttribute('aria-label', count ? `${t('nav.notifications')} ${count}` : t('nav.notifications'));
+}
+
+/** The number beside "Mailbox" in the menu: messages forwarded to the member that they have not opened yet (sql/078). */
+async function refreshMailboxCount() {
+  const fresh = renderToken('app:refreshMailboxCount');
+  const { data, error } = await myplatform.rpc('my_unread_message_count');
+  if (!fresh()) return;
+  setCountBadge('mail-count', error ? 0 : data);
+}
+
+/** Show a count in a red badge, or hide the badge when the count is zero. */
+function setCountBadge(id, count) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const n = Number(count) || 0;
+  el.textContent = n ? String(n) : '';
+  el.classList.toggle('hidden', !n);
 }
 
 // -------------------------------------------------------------- PROFILE ----

@@ -48,9 +48,12 @@ for (const d of DASHBOARDS) {
     await page.waitForFunction(() => document.querySelector('#user-name')?.textContent.trim().length > 0, null, { timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     for (const tab of d.tabs) {
-      const btn = page.locator(`nav.tabs button[data-screen="${tab}"]`);
+      // On the member's page the Notifications and Profile pages have no button in the bar: the bell and the member's name, in
+      // the header, open them (docs/AGREED-2026-11-30-listing-documents-lines.md items 25, 26, 41).
+      const sel = `nav.tabs button[data-screen="${tab}"], header.site-header button[data-screen="${tab}"]`;
+      const btn = page.locator(sel);
       if (await btn.isVisible()) await btn.click();
-      else await page.evaluate((t) => document.querySelector(`nav.tabs button[data-screen="${t}"]`).click(), tab);
+      else await page.evaluate((s) => document.querySelector(s).click(), sel);
       await expect(page.locator(`#screen-${tab}`)).toHaveClass(/\bactive\b/);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);

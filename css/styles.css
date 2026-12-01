@@ -348,7 +348,13 @@ table.data-table th { color: var(--text-muted); font-size: var(--text-sm); text-
 /* The Terms page subtitle is an h2 (so its h3 sections follow in order) that
    looks like the plain subtitle on every other page. */
 .logo-row .logo-sub { font-family: var(--font-body); font-weight: 400; line-height: inherit; }
+/* The Operator console's dot on Approvals. */
 .notification-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-left: 4px; }
+/* The red number on the bell and beside Mailbox (docs/AGREED-2026-11-30-listing-documents-lines.md items 25, 26). */
+.count-badge { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 12px; font-weight: 600; text-align: center; margin-left: 6px; box-sizing: border-box; }
+header.site-header .bell { position: relative; display: inline-flex; align-items: center; background: none; border: none; color: #fff; padding: 4px 6px; margin-right: 6px; cursor: pointer; vertical-align: middle; }
+header.site-header .bell .count-badge { position: absolute; top: -6px; right: -8px; margin-left: 0; }
+header.site-header .name-link { background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-decoration: underline; }
 
 /* ---- Workload overview (operator) ----
    Each tile is a button, not a card with a link inside it: the whole tile is

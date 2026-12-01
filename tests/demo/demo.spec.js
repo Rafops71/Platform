@@ -91,8 +91,11 @@ async function clickNav(page, label) {
 }
 
 async function navLabels(page) {
+  // A number beside a label (the red count on Mailbox) is not part of the label.
   return page.$$eval('nav a, nav button', (els) =>
-    [...new Set(els.map((e) => e.textContent.trim()).filter(Boolean))]);
+    [...new Set(els.map((e) => [...e.childNodes]
+      .filter((n) => !(n.nodeType === 1 && n.classList.contains('count-badge')))
+      .map((n) => n.textContent).join('').trim()).filter(Boolean))]);
 }
 
 test.describe('demo build', () => {
@@ -227,7 +230,7 @@ test.describe('demo build', () => {
       await clickNav(page, label);
     }
     // Browse shows the other side's offers and requests.
-    await clickNav(page, 'Browse');
+    await clickNav(page, 'Trade Board');
     await expect(page.getByText('BUY-26-001').first(), 'Browse shows the other side\'s copper request').toBeVisible();
     await page.getByText('Sign out', { exact: true }).first().click();
     await page.waitForURL('**/index.html');
@@ -244,7 +247,7 @@ test.describe('demo build', () => {
     // copper request posted by Member B (BUY-26-001).
     const body = 'Demo click-through: is the copper cathode request still open for CIF Rotterdam?';
     await enter(page);
-    await clickNav(page, 'Browse');
+    await clickNav(page, 'Trade Board');
     const copper = page.locator('div', { hasText: 'BUY-26-001' })
       .filter({ has: page.getByRole('button', { name: 'Contact', exact: true }) }).last();
     await expect(copper, 'the copper request is on the Browse list').toBeVisible();
@@ -285,6 +288,19 @@ test.describe('demo build', () => {
     expect(failures).toEqual([]);
   });
 
+  test('the member menu, the bell and the member\'s name work in the demo', async ({ page }) => {
+    await enter(page);
+    expect(await navLabels(page)).toEqual(['Home', 'Trade Board', 'My Listings', 'New Listing', 'Mailbox', 'Help']);
+    await expect(page.locator('nav.tabs button[data-screen="notifications"], nav.tabs button[data-screen="profile"]')).toHaveCount(0);
+    await expect(page.locator('#notif-count'), 'one unread notification of the four kinds').toHaveText('1');
+    await page.click('#bell');
+    await expect(page.locator('#screen-notifications')).toBeVisible();
+    await expect(page.locator('#notifications-list .list-row')).toHaveCount(3);
+    await expect(page.locator('#notifications-list')).not.toContainText('forwarded');
+    await page.click('#user-name');
+    await expect(page.locator('#screen-profile')).toBeVisible();
+  });
+
   test('a member sees only their own listings and mailbox', async ({ page }) => {
     // The one member posted SELL-26-001 (copper offer) and the zinc concentrate sell offer; the other member's copper
     // request (BUY-26-001) is theirs to browse, not to see among their own.
@@ -321,7 +337,7 @@ test.describe('demo build', () => {
   test('Browse in the demo reads as the real site does: documents status once, Translate beside Contact, no closed listing, role first, the new document list', async ({ page }) => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 1, 2, 3, 5, 6, 7, 8 and 14: the demo runs the same app code.
     await enter(page);
-    await clickNav(page, 'Browse');
+    await clickNav(page, 'Trade Board');
     await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 10_000 });
     const all = await page.locator('#browse-list').innerText();
     expect(all, 'the fixed Document exchange line is gone').not.toContain('Document exchange');
@@ -356,7 +372,7 @@ test.describe('demo build', () => {
   test('the demo prices, commodities and units follow the real site: reference prices worded as fixed, four metals added, no food, no Bushels', async ({ page }) => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 9 to 13.
     await enter(page);
-    await clickNav(page, 'Browse');
+    await clickNav(page, 'Trade Board');
     await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 10_000 });
     const all = await page.locator('#browse-list').innerText();
     expect(all).toContain('Price: LME + 120 USD per metric ton');
@@ -393,7 +409,7 @@ test.describe('demo build', () => {
     await page.selectOption('#docs_held', 'held');
     await page.check('#truth-confirm');
     await page.click('#listing-submit-btn');
-    await clickNav(page, 'Browse');
+    await clickNav(page, 'Trade Board');
     await expect(page.locator('#browse-list')).toContainText('Price: Brent - 3%', { timeout: 10_000 });
   });
 

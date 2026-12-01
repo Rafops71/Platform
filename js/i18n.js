@@ -176,7 +176,8 @@ const STRINGS = {
     // ---- Navigation ----------------------------------------------------
     'nav.myListings': 'My Listings',
     'nav.newListing': 'New Listing',
-    'nav.browse': 'Browse',
+    'nav.home': 'Home',
+    'nav.browse': 'Trade Board',
     'nav.mailbox': 'Mailbox',
     'nav.notifications': 'Notifications',
     'nav.profile': 'Profile',
@@ -737,7 +738,8 @@ const STRINGS = {
     // ---- Navigation ----------------------------------------------------
     'nav.myListings': 'Mis publicaciones',
     'nav.newListing': 'Nueva publicación',
-    'nav.browse': 'Explorar',
+    'nav.home': 'Inicio',
+    'nav.browse': 'Tablón de operaciones',
     'nav.mailbox': 'Buzón',
     'nav.notifications': 'Notificaciones',
     'nav.profile': 'Perfil',
