@@ -963,7 +963,7 @@ async function loadBrowseListings() {
       cell('trade.col.commodity', escapeHtml(l.commodity)) +
       cell('trade.col.qty', l.quantity ? escapeHtml(formatNumber(l.quantity)) + ' ' + escapeHtml(unitLabel(l.unit || '')) : escapeHtml(t('listings.qtyNa'))) +
       cell('trade.col.incoterm', escapeHtml(l.incoterm || '')) +
-      cell('trade.col.price', hasPriceToShow(l) ? escapeHtml(priceLine(l)) : '') +
+      cell('trade.col.price', hasPriceToShow(l) ? escapeHtml(priceLine(l)) : '\u2014') +
       cell('trade.col.posted', escapeHtml(formatDate(l.created_at)));
     const open = () => openListingDetail(l, tr);
     tr.addEventListener('click', open);

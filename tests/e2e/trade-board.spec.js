@@ -69,6 +69,9 @@ test.describe('trade board', () => {
 
     // Offers on one side, requests on the other, each with its tag.
     await expect(tradeRow(page, ref.sellCif)).toBeVisible();
+    // A listing with no price shows an em dash in the Price column, not an empty cell (owner-approved picture); one with a price shows it.
+    await expect(tradeRow(page, ref.sellCif).locator('td[data-label="Price"]')).toHaveText('\u2014');
+    await expect(tradeRow(page, ref.sellFob).locator('td[data-label="Price"]')).toContainText('9,500');
     await expect(tradeRow(page, ref.buyCif), 'a request is not among the offers').toHaveCount(0);
     await expect(tradeRow(page, ref.sellFob).locator('.trade-tag')).toHaveText('SELL');
     await showTradeSide(page, 'buy');
