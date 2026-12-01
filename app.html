@@ -81,19 +81,29 @@
         <h2 class="mt-0" data-i18n="listings.mine">My Listings</h2>
         <button class="btn btn-primary btn-small" data-goto="new-listing" data-i18n="listings.new">+ New Listing</button>
       </div>
-      <div id="my-listings-list" class="stack"><p class="empty-state">Loading…</p></div>
-    </div>
-
-    <!-- Saved searches and the watchlist are the same thing: a saved search
-         with only a commodity in it is "watch this commodity". Matches are
-         counted against the same anonymised view Browse reads, so a count says
-         a listing exists and nothing about who posted it. -->
-    <div class="card">
-      <div class="flex-between">
-        <h2 class="mt-0" data-i18n="saved.title">Saved searches &amp; watchlist</h2>
-        <button class="btn btn-secondary btn-small" data-goto="browse" data-i18n="saved.addFromBrowse">Save one from Browse</button>
+      <!-- Tabs with counts (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 29): All, Available, Under Review,
+           Negotiation, Closed (archived listings are under Closed), and Saved searches &amp; watchlist as its own tab. -->
+      <div class="my-tabs" role="tablist">
+        <button type="button" class="my-tab active" role="tab" aria-selected="true" data-my-tab="all"></button>
+        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="available"></button>
+        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="under_review"></button>
+        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="negotiation"></button>
+        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="closed"></button>
+        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="saved" data-i18n="saved.title">Saved searches &amp; watchlist</button>
       </div>
-      <div id="saved-searches-list" class="stack"><p class="empty-state">Loading…</p></div>
+      <div id="my-listings-list" class="stack"><p class="empty-state">Loading…</p></div>
+
+      <!-- Saved searches and the watchlist are the same thing: a saved search
+           with only a commodity in it is "watch this commodity". Matches are
+           counted against the same anonymised view Browse reads, so a count
+           says a listing exists and nothing about who posted it. -->
+      <div id="my-saved-panel" class="hidden">
+        <div class="flex-between">
+          <h3 class="mt-0" data-i18n="saved.title">Saved searches &amp; watchlist</h3>
+          <button class="btn btn-secondary btn-small" data-goto="browse" data-i18n="saved.addFromBrowse">Save one from Browse</button>
+        </div>
+        <div id="saved-searches-list" class="stack"><p class="empty-state">Loading…</p></div>
+      </div>
     </div>
   </section>
 

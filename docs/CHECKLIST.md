@@ -141,6 +141,9 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening the Mailbox clears it, and one member's reads never touch another's | does |
 | 112 | The Notifications page shows only the four kinds (a match, a reminder, a status change, an approved registration) and never mail; the bell's red number counts only the unread ones of those four | does |
 | 115 | A member whose saved search matches a new listing is told once on the bell's Notifications page, in the decided words (line 1: New listing matches your saved search "{name}", line 2: {ref} · {commodity} · {quantity} {unit} · {incoterm}); the poster of the listing, a member whose search does not match, a member who cannot see the listing, and a closed listing never produce a notice, and no member is told twice about one listing | does |
+| 118 | My Listings is a table of Ref. No., Type, Commodity, Qty, Incoterm, Price, Status, Updated and a ••• column, under tabs with counts (All, Available, Under Review, Negotiation, Closed with archived listings under it), each tab holding exactly its own listings, with the price worded as the Trade Board words it | does |
+| 119 | Every row of My Listings has a ••• menu with Edit, Renew, Close and Remove (a closed listing has no Renew or Close), and each does what it says | does |
+| 120 | The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list | does |
 
 ## Open questions on this list
 

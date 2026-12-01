@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireTabs();
   wireListingForm();
   wireBrowse();
+  wireMyListings();
   wireProfile();
   wireContactModal();
 
@@ -230,6 +231,30 @@ function showScreen(name) {
 // populateSelect() now lives in utils.js (shared with register's country dropdown).
 
 // ---------------------------------------------------------- MY LISTINGS ----
+// My Listings (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 28, 29): tabs with counts, a table, and a menu of
+// actions on every row. 'saved' is the sixth tab: the saved searches and the watchlist, no longer a box below the list.
+let MY_TAB = 'all';
+let MY_LISTINGS = [];
+
+/** Which listings a tab holds. Archived listings are under Closed. */
+function myTabHolds(tab, l) {
+  if (tab === 'all') return true;
+  if (tab === 'closed') return l.status === 'closed' || l.status === 'archived';
+  return l.status === tab;
+}
+
+function wireMyListings() {
+  document.querySelectorAll('.my-tab').forEach(b => b.addEventListener('click', () => {
+    MY_TAB = b.dataset.myTab;
+    renderMyListings();
+    if (MY_TAB === 'saved') loadSavedSearches();
+  }));
+  // A press anywhere else closes an open row menu.
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.row-menu')) document.querySelectorAll('.row-menu-list').forEach(m => m.classList.add('hidden'));
+  });
+}
+
 async function loadMyListings() {
   const fresh = renderToken('app:loadMyListings');
   const container = document.getElementById('my-listings-list');
@@ -243,7 +268,6 @@ async function loadMyListings() {
   if (!fresh()) return;
 
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
-  if (!data.length) { container.innerHTML = `<p class="empty-state">${t('listings.none')}</p>`; return; }
 
   // How many documents each listing indicates, batched rather than one
   // head-count per row.
@@ -268,51 +292,101 @@ async function loadMyListings() {
     if (docError) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(docError))}</p>`; return; }
     (ticked || []).forEach(d => docCounts.set(d.listing_id, (docCounts.get(d.listing_id) || 0) + 1));
   }
+  MY_LISTINGS = data.map(l => ({ ...l, _docCount: docCounts.get(l.id) || 0 }));
+  renderMyListings();
+}
 
-  const fragment = document.createDocumentFragment();
-  for (const listing of data) {
-    const count = docCounts.get(listing.id) || 0;
+/** Draw the tabs (with their counts) and, under them, either the table of the tab chosen or the saved searches. */
+function renderMyListings() {
+  const container = document.getElementById('my-listings-list');
+  const savedPanel = document.getElementById('my-saved-panel');
+  const label = (tab) => {
+    if (tab === 'all') return t('listings.tab.all');
+    return statusLabel(tab);
+  };
+  document.querySelectorAll('.my-tab').forEach(b => {
+    const tab = b.dataset.myTab;
+    if (tab !== 'saved') {
+      b.textContent = t('listings.tabLabel', { label: label(tab), count: MY_LISTINGS.filter(l => myTabHolds(tab, l)).length });
+    }
+    const on = tab === MY_TAB;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const showingSaved = MY_TAB === 'saved';
+  savedPanel.classList.toggle('hidden', !showingSaved);
+  container.classList.toggle('hidden', showingSaved);
+  if (showingSaved) return;
 
-    const row = document.createElement('div');
-    row.className = 'list-row';
-    row.innerHTML = `
-      <div class="list-row-top">
-        <span class="list-row-title">${escapeHtml(listing.reference_number)} — ${escapeHtml(listing.commodity)}</span>
-        <span class="badge ${statusBadgeClass(listing.status)}">${escapeHtml(statusLabel(listing.status))}</span>
-      </div>
-      <div class="list-row-meta">
-        ${listing.type === 'sell' ? t('form.sellOffer') : t('form.buyRequest')} ·
-        ${listing.quantity ? escapeHtml(formatNumber(listing.quantity)) + ' ' + escapeHtml(unitLabel(listing.unit || '')) : t('listings.qtyNa')} ·
-        ${escapeHtml(listing.incoterm)} ·
-        ${t('listings.updated', { date: formatDate(listing.updated_at) })}
-      </div>
-      ${listing.type !== 'sell' ? '' : (count > 0 ? `<div class="list-row-meta">${escapeHtml(t('listings.docsIndicated', { count }))}</div>`
-        : (listingHasDocsClaim(listing) ? '' : `<div class="list-row-meta"><strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong></div>`))}
+  if (!MY_LISTINGS.length) { container.innerHTML = `<p class="empty-state">${t('listings.none')}</p>`; return; }
+  const shown = MY_LISTINGS.filter(l => myTabHolds(MY_TAB, l));
+  if (!shown.length) { container.innerHTML = `<p class="empty-state">${t('listings.noneInTab')}</p>`; return; }
+
+  const th = (key, extra = '') => `<th scope="col"${extra}>${escapeHtml(t(key))}</th>`;
+  const table = document.createElement('table');
+  table.className = 'my-table';
+  table.innerHTML = `<thead><tr>${th('listings.col.ref')}${th('listings.col.type')}${th('listings.col.commodity')}${th('listings.col.qty')}${th('listings.col.incoterm')}${th('listings.col.price')}${th('listings.col.status')}${th('listings.col.updated')}<th scope="col"><span class="sr-only">${escapeHtml(t('listings.col.actions'))}</span></th></tr></thead>`;
+  const cell = (key, html, cls = '') => `<td data-label="${escapeHtml(t(key))}"${cls ? ` class="${cls}"` : ''}>${html}</td>`;
+  for (const listing of shown) {
+    const count = listing._docCount;
+    const body = document.createElement('tbody');
+    body.className = 'my-row';
+    body.dataset.ref = listing.reference_number;
+    const docsNote = listing.type !== 'sell' ? '' : (count > 0 ? escapeHtml(t('listings.docsIndicated', { count }))
+      : (listingHasDocsClaim(listing) ? '' : `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong>`));
+    body.innerHTML = `
+      <tr>
+        ${cell('listings.col.ref', escapeHtml(listing.reference_number))}
+        ${cell('listings.col.type', `<span class="my-tag my-tag-${listing.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(listing.type === 'sell' ? 'listings.tag.sell' : 'listings.tag.buy'))}</span>`)}
+        ${cell('listings.col.commodity', escapeHtml(listing.commodity) + (docsNote ? `<div class="list-row-meta">${docsNote}</div>` : ''))}
+        ${cell('listings.col.qty', listing.quantity ? escapeHtml(formatNumber(listing.quantity)) + ' ' + escapeHtml(unitLabel(listing.unit || '')) : escapeHtml(t('listings.qtyNa')))}
+        ${cell('listings.col.incoterm', escapeHtml(listing.incoterm || ''))}
+        ${cell('listings.col.price', hasPriceToShow(listing) ? escapeHtml(priceLine(listing)) : '')}
+        ${cell('listings.col.status', `<span class="status-dot status-dot-${escapeHtml(listing.status)}"></span>${escapeHtml(statusLabel(listing.status))}`)}
+        ${cell('listings.col.updated', escapeHtml(formatDate(listing.updated_at)))}
+        <td class="row-menu-cell">
+          <div class="row-menu">
+            <button type="button" class="btn btn-secondary btn-small row-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(t('listings.col.actions'))}">•••</button>
+            <div class="row-menu-list hidden" role="menu">
+              <button type="button" role="menuitem" data-edit="${listing.id}">${escapeHtml(t('common.edit'))}</button>
+              ${listing.status === 'available' || listing.status === 'under_review' || listing.status === 'negotiation' ? `<button type="button" role="menuitem" data-menu-renew="${listing.id}">${escapeHtml(t('listings.renew'))}</button>
+              <button type="button" role="menuitem" data-menu-close="${listing.id}">${escapeHtml(t('listings.close'))}</button>` : ''}
+              <button type="button" role="menuitem" data-remove="${listing.id}">${escapeHtml(t('common.remove'))}</button>
+            </div>
+          </div>
+        </td>
+      </tr>
       ${isStaleListing(listing) ? `
-      <div class="stale-notice">
-        ${escapeHtml(t('listings.staleNotice', { days: STALE_LISTING_DAYS }))}
-        <div class="row" style="margin-top:8px;">
-          <button class="btn btn-primary btn-small" data-renew="${listing.id}">${escapeHtml(t('listings.stillAvailable'))}</button>
-          <button class="btn btn-secondary btn-small" data-close="${listing.id}">${escapeHtml(t('listings.closeIt'))}</button>
+      <tr class="stale-row"><td colspan="9">
+        <div class="stale-notice">
+          ${escapeHtml(t('listings.staleNotice', { days: STALE_LISTING_DAYS }))}
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-primary btn-small" data-renew="${listing.id}">${escapeHtml(t('listings.stillAvailable'))}</button>
+            <button class="btn btn-secondary btn-small" data-close="${listing.id}">${escapeHtml(t('listings.closeIt'))}</button>
+          </div>
         </div>
-      </div>` : ''}
-      <div class="row" style="margin-top:4px;">
-        <button class="btn btn-secondary btn-small" data-edit="${listing.id}">${escapeHtml(t('common.edit'))}</button>
-        <button class="btn btn-danger btn-small" data-remove="${listing.id}">${escapeHtml(t('common.remove'))}</button>
-      </div>
-    `;
-    fragment.appendChild(row);
+      </td></tr>` : ''}`;
+    table.appendChild(body);
   }
+  container.replaceChildren(table);
 
-  // A newer render started while this one was fetching: its rows are the ones
-  // that belong on screen, and appending these would double the list.
-  if (!fresh()) return;
-  container.replaceChildren(fragment);
-
+  container.querySelectorAll('.row-menu-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const list = btn.parentElement.querySelector('.row-menu-list');
+    const open = list.classList.contains('hidden');
+    document.querySelectorAll('.row-menu-list').forEach(m => m.classList.add('hidden'));
+    document.querySelectorAll('.row-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    list.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }));
   container.querySelectorAll('[data-renew]').forEach(b =>
     b.addEventListener('click', () => renewListing(b.dataset.renew)));
+  container.querySelectorAll('[data-menu-renew]').forEach(b =>
+    b.addEventListener('click', () => renewListing(b.dataset.menuRenew)));
   container.querySelectorAll('[data-close]').forEach(b =>
     b.addEventListener('click', () => closeListing(b.dataset.close)));
+  container.querySelectorAll('[data-menu-close]').forEach(b =>
+    b.addEventListener('click', () => closeListing(b.dataset.menuClose)));
   container.querySelectorAll('[data-edit]').forEach(b =>
     b.addEventListener('click', () => editListing(b.dataset.edit)));
   container.querySelectorAll('[data-remove]').forEach(b =>
