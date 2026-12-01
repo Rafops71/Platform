@@ -200,7 +200,12 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
     };
     for (const side of ['sell', 'buy']) {
       await showTradeSide(page, side);
-      await expect(tradeRows(page).first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
+      // The fixture is all Sell offers (see the top of this file), so the Requests side honestly holds none: what the page
+      // should show is what the database holds, and the page is read for names either way.
+      const { rows: [{ n: held }] } = await query(
+        `select count(*)::int n from public.listings where status <> 'archived' and type = $1`, [side]);
+      if (held > 0) await expect(tradeRows(page).first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
+      else await expect(page.locator('#browse-list .empty-state'), `the ${side} side holds nothing, so it says so`).toBeVisible({ timeout: RENDER_BUDGET_MS });
       await named(`${side} side`);
     }
     await showTradeSide(page, 'sell');

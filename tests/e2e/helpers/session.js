@@ -118,12 +118,14 @@ async function signIn(page, account, expectedPath = 'app.html', options = {}) {
  * the login form.
  */
 async function signOut(page) {
+  await closeListingWindowIfOpen(page);   // a member closes the listing's window before leaving; it would block the click
   await page.click('#logout-link');
   await page.waitForURL(pagePattern('index.html'), { timeout: NAV_TIMEOUT });
 }
 
 /** Switch screens and confirm the switch actually took. */
 async function openScreen(page, name) {
+  await closeListingWindowIfOpen(page);   // the Trade Board's listing window covers the page's buttons until it is closed
   await page.click(`button[data-screen="${name}"]`);
   await expect(page.locator(`#screen-${name}`)).toBeVisible({ timeout: SCREEN_TIMEOUT });
 }
@@ -357,6 +359,11 @@ async function openTradeRow(page, ref) {
   }).toPass({ timeout: SCREEN_TIMEOUT });
   await expect(detail).toContainText(ref);
   return detail;
+}
+
+/** Close the listing window if one is open (a member would press its ×). Nothing happens when none is. */
+async function closeListingWindowIfOpen(page) {
+  if (await page.locator('#listing-modal').isVisible().catch(() => false)) await closeTradeDetail(page);
 }
 
 /** Close the listing window. */

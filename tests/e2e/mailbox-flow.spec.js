@@ -110,8 +110,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     await signIn(page, enquirer, 'app.html');
     await openScreen(page, 'browse');
 
-    const card = page.locator('.list-row', { hasText: listingRef });
-    await expect(card).toBeVisible();
+    const card = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
     await expect(card).toContainText(LISTING.commodity);
 
     // No name, company, email or phone anywhere on the rendered page - not

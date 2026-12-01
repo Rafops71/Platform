@@ -195,8 +195,7 @@ test.describe.serial('full participant lifecycle', () => {
     await signIn(page, browser2, 'app.html');
     await openScreen(page, 'browse');
 
-    const card = page.locator('.list-row', { hasText: listingRef });
-    await expect(card).toBeVisible();
+    const card = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
 
     // Every commercial field is public to an approved participant.
     await expect(card).toContainText(LISTING.commodity);
