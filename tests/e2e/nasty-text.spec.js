@@ -26,7 +26,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, openScreen, tradeRows, showTradeSide, closeTradeDetail } = require('./helpers/session');
+const { signIn, openScreen, tradeRows, tradeRow, openTradeRow, showTradeSide, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Each of these has been used to take over a page somewhere. They are here
@@ -48,6 +48,7 @@ const VERY_LONG = 'A'.repeat(50_000);
 let member;
 let operator;
 let listingId;
+let nastyRef;
 
 test.beforeAll(async () => {
   test.setTimeout(180_000);
@@ -72,6 +73,7 @@ test.beforeAll(async () => {
   // asks next_reference() for one. Checked against the live catalog rather
   // than assumed, because an insert that fails here would leave this suite
   // passing against a table with nothing nasty in it.
+  nastyRef = `SELL-NASTY-${Date.now().toString().slice(-6)}`;
   const { rows } = await query(
     `insert into public.listings
        (user_id, type, commodity, quantity, unit, incoterm, origin,
@@ -79,7 +81,7 @@ test.beforeAll(async () => {
      values ($1, 'sell', $2, 1000, 'Metric tons', 'CIF', $3, $4, $5, 'available', $6)
      returning id`,
     [member.profileId, PAYLOADS[1], PAYLOADS[2], PAYLOADS[3], VERY_LONG,
-     `SELL-NASTY-${Date.now().toString().slice(-6)}`]
+     nastyRef]
   );
   listingId = rows[0].id;
   expect(listingId, 'the nasty listing was not created, so this suite would prove nothing').toBeTruthy();
@@ -148,6 +150,15 @@ test.describe('text a member types', () => {
     // The Trade Board draws a listing's free text (specification, notes, price) in the listing's own window, so each row's
     // window is opened too, on both sides: the table alone would never show that text.
     await openScreen(page, 'browse');
+    // The hostile listing's own window is always opened, found by its reference number, wherever it sits in the table.
+    await expect(tradeRow(page, nastyRef)).toBeVisible({ timeout: 20_000 });
+    await openTradeRow(page, nastyRef);
+    expect(await wasPwned(page), 'member text executed in the hostile listing\'s window').toBe(false);
+    const hostile = await injectedElements(page);
+    expect(hostile.images, 'an <img onerror> was built from member text in the hostile listing\'s window').toBe(0);
+    expect(hostile.jsLinks, 'a javascript: link was built from member text in the hostile listing\'s window').toBe(0);
+    await closeTradeDetail(page);
+    // And a sweep of the first rows of each side, for text other specs have posted at the same time.
     for (const side of ['sell', 'buy']) {
       await showTradeSide(page, side);
       const rows = tradeRows(page);
