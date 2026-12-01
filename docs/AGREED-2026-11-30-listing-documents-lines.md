@@ -53,3 +53,5 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 28. Owner 1 Dec: My Listings columns = Ref. No. · Type · Commodity · Qty · Incoterm · Price · Status · Updated · ••• (price shown as Browse words it, item 9).
 29. Owner 1 Dec: 'Saved searches & watchlist' becomes its own (6th) tab on My Listings, no longer a box below the list.
 30. Owner 1 Dec: Mailbox = option 2: list left, opened message right (Outlook-like), search box, red unread count, unread rows pale blue with blue dot. Needs additive 'read' record per member+message (no read tracking today). On phone: list, tap opens message full width (to confirm). BATCH GO needed.
+31. Owner 1 Dec: Mailbox on phone = option A: list full screen, tap opens the message full screen with "← Back".
+32. Owner rule 1 Dec: every option given to him comes WITH PICTURES of each option ("I need to visualise"). Pictures are made in the chosen look (docs/STYLE-CHOSEN-2026-12-01.md).
