@@ -205,7 +205,7 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
       const { rows: [{ n: held }] } = await query(
         `select count(*)::int n from public.listings where status <> 'archived' and type = $1`, [side]);
       if (held > 0) await expect(tradeRows(page).first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
-      else await expect(page.locator('#browse-list .empty-state'), `the ${side} side holds nothing, so it says so`).toBeVisible({ timeout: RENDER_BUDGET_MS });
+      else await expect(page.locator('#browse-list'), `the ${side} side holds nothing, so it says so (the words, not the Loading line)`).toHaveText('No listings match.', { timeout: RENDER_BUDGET_MS });
       await named(`${side} side`);
     }
     await showTradeSide(page, 'sell');
