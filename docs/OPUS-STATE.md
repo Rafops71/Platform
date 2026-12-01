@@ -95,3 +95,4 @@
 - 1 Dec 13:14 overseer: 0 open PRs, live 12c9ad3, nothing idle. Owner decisions 21-24 recorded (all wait for BATCH GO).
 - 1 Dec 14:14 overseer: 0 open PRs, live 12c9ad3, nothing idle. UI talk in progress: decisions 27-32 recorded (My Listings, Mailbox, pictures rule).
 - 1 Dec 15:14 overseer: 0 open PRs, live 12c9ad3, nothing idle. Owner away ~2h; translation proposal saved (docs/PROPOSAL-2026-12-01-auto-translate.md).
+- 1 Dec 16:14 overseer: 0 open PRs, live 12c9ad3, nothing idle.
