@@ -140,6 +140,8 @@ function saveLanguageChoice() {
  *  page changes language in place rather than needing a reload that would
  *  lose a half-filled form. */
 window.onLanguageChange = function (lang) {
+  // A listing's window is drawn once, in the language of the moment: a language change closes it rather than leave it in the old one.
+  if (document.getElementById('listing-modal')) closeListingDetail();
   // Persist the choice to the profile as well as localStorage. localStorage
   // only ever reaches this browser, and notification emails are composed in
   // the database (sql/008), which can only read a stored column. Fire and
@@ -1152,6 +1154,8 @@ async function loadSavedSearches() {
 function openSavedSearch(row) {
   if (!row) return;
   document.getElementById('browse-filter-commodity').value = row.commodity || '';
+  // A leftover incoterm filter would hide listings the saved search counts: the saved search holds no incoterm.
+  document.getElementById('browse-filter-incoterm').value = '';
   // A search saved before the Trade Board may carry a side: that side is shown. A search with none leaves the switch where it is.
   if (row.listing_type === 'buy' || row.listing_type === 'sell') TRADE_SIDE = row.listing_type;
   document.getElementById('browse-filter-status').value = row.listing_status || '';
