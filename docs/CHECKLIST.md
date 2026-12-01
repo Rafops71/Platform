@@ -142,6 +142,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 112 | The Notifications page shows only the four kinds (a match, a reminder, a status change, an approved registration) and never mail; the bell's red number counts only the unread ones of those four | does |
 | 113 | A member lands on Home after signing in: the banner "Welcome, Member" with the tagline "Where opportunity meets discretion", four icon buttons that open Trade Board, My Listings, New Listing and Mailbox, and the "Your Activity" box, and nothing else on the page | does |
 | 114 | "Your Activity" on Home is right: Active Listings counts only listings that are available, under review or in negotiation, Unread Messages is what was forwarded and not yet opened, and Last Login is the sign-in before the current one | does |
+| 115 | A member whose saved search matches a new listing is told once on the bell's Notifications page, in the decided words (line 1: New listing matches your saved search "{name}", line 2: {ref} · {commodity} · {quantity} {unit} · {incoterm}); the poster of the listing, a member whose search does not match, a member who cannot see the listing, and a closed listing never produce a notice, and no member is told twice about one listing | does |
 
 ## Open questions on this list
 

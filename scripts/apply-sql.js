@@ -108,6 +108,7 @@ const DEFAULT_ORDER = [
   '076_listing_display.sql',
   '077_reference_price.sql',
   '078_message_reads.sql',
+  '079_saved_search_match_notification.sql',
   '080_previous_login.sql',
   'seed_commodities.sql',
 ];

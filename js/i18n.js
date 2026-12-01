@@ -404,6 +404,7 @@ const STRINGS = {
     // ---- Notifications ---------------------------------------------------
     'notifications.title': 'Notifications',
     'notifications.none': 'No notifications.',
+    'notifications.matchSearch': 'New listing matches your saved search "{name}"',
 
     // ---- Profile ---------------------------------------------------------
     'listings.staleNotice': 'You have not updated this listing in {days} days. Is it still available?',
@@ -972,6 +973,7 @@ const STRINGS = {
     // ---- Notifications ---------------------------------------------------
     'notifications.title': 'Notificaciones',
     'notifications.none': 'No hay notificaciones.',
+    'notifications.matchSearch': 'Una nueva publicación coincide con su búsqueda guardada "{name}"',
 
     // ---- Profile ---------------------------------------------------------
     'listings.staleNotice': 'Hace {days} días que no actualiza esta publicación. ¿Sigue disponible?',
