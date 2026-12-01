@@ -42,3 +42,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 17. Owner 30 Nov: KEEP the Browse origin/destination filter unchanged. Owner said yes to the cleanup PR and the handover docs PR.
 18. Owner 30 Nov: item 4 CANCELLED. No Terms sentence about document sharing ("redundant"). Nothing to draft.
 19. Owner 30 Nov: YES to replacing the approved New-listing screenshots (desktop+phone) with the new look. No picture shown to him.
+20. Owner 1 Dec: YES to code-review AND security-review on every pull request, before merge.
