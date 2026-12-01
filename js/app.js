@@ -1325,7 +1325,8 @@ async function loadHome() {
   // One fallback for every failure (an em dash, no words), so a failed read is never mistaken for a real zero.
   set('home-active-listings', listings.error || listings.count == null ? '\u2014' : String(listings.count));
   set('home-unread-messages', unread.error || unread.data == null ? '\u2014' : String(unread.data));
-  set('home-last-login', previous.error || !previous.data ? '\u2014' : formatDateTime(previous.data));
+  // No earlier sign-in is not a failure: the member is told so in words (owner decision 49). Only a failed read is the em dash.
+  set('home-last-login', previous.error ? '\u2014' : !previous.data ? t('home.firstLogin') : formatDateTime(previous.data));
 }
 
 /** Show a count in a red badge, or hide the badge when the count is zero. */

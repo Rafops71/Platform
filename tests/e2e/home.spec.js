@@ -5,7 +5,8 @@
 //           Platform Info, Key Features or Market Snapshot) (MUST NOT)
 //   Item114 "Your Activity" is right: Active Listings counts only the member's listings that are available, under review or in
 //           negotiation (never closed or archived); Unread Messages is what was forwarded to the member and not yet opened; Last
-//           Login is the sign-in BEFORE this one, never the one in progress
+//           Login is the sign-in BEFORE this one, never the one in progress; a member with no earlier sign-in sees "First login"
+//           (owner decision 49), and only a failed read shows an em dash
 //
 // Rows are found by this run's tag, never by position: other specs run at the same time on the other worker.
 
@@ -82,7 +83,15 @@ test.describe('home', () => {
     }
   });
 
+  // The member signed in during the earlier test, so a real sign-in newer than the seeded one is already recorded. The expected
+  // "previous" must not depend on how many times earlier tests signed in: start each test from exactly the rows it names.
+  const setLogins = async (...times) => {
+    await query(`delete from public.activity_log where user_id = $1 and action = 'login'`, [member.profileId]);
+    for (const at of times) await query(`insert into public.activity_log (user_id, action, created_at) values ($1, 'login', $2)`, [member.profileId, at]);
+  };
+
   test('Item114 Your Activity: live listings only, what was forwarded and not opened, and the previous sign-in', async ({ page }) => {
+    await setLogins(PREVIOUS);   // the sign-in below is recorded by the page and is the only one newer than this
     await signIn(page, member, 'app.html', { landing: true });
     await expect(page.locator('#home-active-listings'), 'available, under review and in negotiation count; closed and archived do not')
       .toHaveText('3', { timeout: 20_000 });
@@ -96,5 +105,19 @@ test.describe('home', () => {
     await expect(page.locator('#mail-count')).toBeHidden({ timeout: 20_000 });
     await openScreen(page, 'home');
     await expect(page.locator('#home-unread-messages')).toHaveText('0', { timeout: 20_000 });
+  });
+
+  test('Item114 a member with no earlier sign-in sees "First login", and only a failed read shows an em dash', async ({ page }) => {
+    await setLogins();   // none: the sign-in below is this member's first
+    await signIn(page, member, 'app.html', { landing: true });
+    await expect(page.locator('#home-last-login'), 'no earlier sign-in is said in words').toHaveText('First login', { timeout: 20_000 });
+    await expect(page.locator('#home-active-listings')).toHaveText('3', { timeout: 20_000 });
+
+    // A read that fails is not "first login": the cell shows the em dash. The one call is made to fail, in this page only.
+    const failing = await page.context().newPage();
+    await failing.route(/\/rest\/v1\/rpc\/my_previous_login/, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"stub"}' }));
+    await failing.goto(page.url());
+    await expect(failing.locator('#home-last-login')).toHaveText('\u2014', { timeout: 20_000 });
+    await failing.close();
   });
 });

@@ -72,6 +72,9 @@ test.describe('a second tab that has fallen behind', () => {
       await expect(first.locator('#my-listings-list')).toContainText(reference, { timeout: 20_000 });
 
       await second.goto('/app.html');
+      // The page now opens on Home, not My Listings, so the nav click below is what opens it - and a click before the page has
+      // wired its buttons (the same race signIn() waits out: #user-name is filled in the block that wires them) is dropped.
+      await expect(second.locator('#user-name')).not.toBeEmpty({ timeout: 20_000 });
       await openScreen(second, 'my-listings');
       await expect(second.locator('#my-listings-list')).toContainText(reference, { timeout: 20_000 });
 
