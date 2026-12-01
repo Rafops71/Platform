@@ -61,7 +61,14 @@ test.describe('match notification', () => {
     expect(await notices(bystander), 'a search for a Buy request does not match a Sell offer').toBe(0);
 
     await signIn(page, matcher, 'app.html', { landing: true });
-    await expect(page.locator('#notif-count'), 'the bell counts it').toHaveText('1', { timeout: 20_000 });
+    // The bell counts every unread notice of the four kinds: this match, plus the 'registration_approved' notice the database wrote
+    // when the fixture approved the account (sql/002). The number is the database's own count, and it includes the match.
+    const unread = (await query(
+      `select count(*)::int as n from public.notifications where user_id = $1 and is_read = false
+          and type in ('saved_search_match', 'listing_reminder', 'listing_status_changed', 'registration_approved')`,
+      [matcher.profileId])).rows[0].n;
+    expect(unread, 'the match and the fixture\'s own registration notice').toBe(2);
+    await expect(page.locator('#notif-count'), 'the bell counts the match among the unread notices').toHaveText(String(unread), { timeout: 20_000 });
     await page.click('#bell');
     const row = page.locator('#notifications-list .list-row', { hasText: ref });
     await expect(row).toHaveCount(1, { timeout: 20_000 });

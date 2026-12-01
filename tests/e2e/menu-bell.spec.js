@@ -23,7 +23,7 @@ let member, sender, operator, lonely;
 /** The unread notices of the four kinds the bell counts, as the database holds them. */
 const unreadOfTheFour = async (who) => (await query(
   `select count(*)::int as n from public.notifications where user_id = $1 and is_read = false
-      and type in ('match_found', 'listing_reminder', 'listing_status_changed', 'registration_approved')`,
+      and type in ('saved_search_match', 'listing_reminder', 'listing_status_changed', 'registration_approved')`,
   [who.profileId])).rows[0].n;
 const TAG = `bell ${RUN_TAG}`;
 
