@@ -1141,9 +1141,6 @@ async function loadMailbox() {
     (forwards || []).forEach(f => { if (f.translation) translationByMessage.set(f.message_id, f); });
   }
 
-  // Opening the Mailbox records what the member was shown as read (sql/078), then the menu's number is refreshed.
-  markReceivedAsRead(receivedIds);
-
   container.innerHTML = '';
   for (const m of messages) {
     const mine = m.sender_id === CURRENT_PROFILE.id;
@@ -1171,14 +1168,19 @@ async function loadMailbox() {
         openContactModal(m.listing_id, refLabel || t('mailbox.listingFallback'), m.id));
     }
   }
+  // The messages are on the screen: record them as read (sql/078), then refresh the menu's number. Only when this is still the
+  // page being shown, so a member who has moved on is not marked as having read what was never drawn.
+  if (fresh()) await markReceivedAsRead(receivedIds);
 }
 
 /** Record the messages the member has been shown as read. A message already recorded is left as it is (no update is allowed). */
 async function markReceivedAsRead(messageIds) {
   if (!messageIds.length) { refreshMailboxCount(); return; }
-  const rows = messageIds.map(id => ({ user_id: CURRENT_PROFILE.id, message_id: id }));
-  const { error } = await myplatform.from('message_reads').upsert(rows, { onConflict: 'user_id,message_id', ignoreDuplicates: true });
-  if (error) console.error('Could not record the messages as read.');
+  for (const part of chunked(messageIds)) {
+    const rows = part.map(id => ({ user_id: CURRENT_PROFILE.id, message_id: id }));
+    const { error } = await myplatform.from('message_reads').upsert(rows, { onConflict: 'user_id,message_id', ignoreDuplicates: true });
+    if (error) { console.error('Could not record the messages as read.'); break; }
+  }
   refreshMailboxCount();
 }
 
@@ -1270,6 +1272,9 @@ async function refreshNotificationDot() {
     .in('type', MEMBER_NOTIFICATION_TYPES);
   if (!fresh()) return;
   setCountBadge('notif-count', count);
+  // The bell's spoken name carries the number too (a screen reader does not read the red circle on its own).
+  const bell = document.getElementById('bell');
+  if (bell) bell.setAttribute('aria-label', count ? `${t('nav.notifications')} ${count}` : t('nav.notifications'));
 }
 
 /** The number beside "Mailbox" in the menu: messages forwarded to the member that they have not opened yet (sql/078). */
