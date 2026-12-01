@@ -19,6 +19,12 @@ const { signIn, openScreen } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let member, sender, operator, lonely;
+
+/** The unread notices of the four kinds the bell counts, as the database holds them. */
+const unreadOfTheFour = async (who) => (await query(
+  `select count(*)::int as n from public.notifications where user_id = $1 and is_read = false
+      and type in ('saved_search_match', 'listing_reminder', 'listing_status_changed', 'registration_approved')`,
+  [who.profileId])).rows[0].n;
 const TAG = `bell ${RUN_TAG}`;
 
 test.describe('menu and bell', () => {
@@ -89,8 +95,11 @@ test.describe('menu and bell', () => {
     await expect(page.locator('#screen-notifications')).toBeVisible();
     await page.click('nav.tabs button[data-screen="home"]');
     await expect(page.locator('#screen-home')).toBeVisible();
+    // Every fixture account is approved by an UPDATE, and the database writes one unread 'registration_approved' notice for that
+    // (sql/002), so this member's bell honestly shows 1. The number is what the database says, never a guess; the mail is none.
+    await page.waitForLoadState('networkidle');
     await expect(page.locator('#mail-count'), 'no unread mail, no number').toBeHidden();
-    await expect(page.locator('#notif-count'), 'no unread notifications, no number').toBeHidden();
+    await expect(page.locator('#notif-count'), 'the bell counts the one unread notice the database wrote').toHaveText(String(await unreadOfTheFour(lonely)));
   });
 
   test('Item111 the number beside Mailbox counts what was forwarded and not yet opened, and opening clears it', async ({ page }) => {
@@ -111,9 +120,17 @@ test.describe('menu and bell', () => {
   });
 
   test('Item112 Notifications shows the four kinds and never mail, and the bell counts only those', async ({ page }) => {
+    // The member's unread notices of the four kinds: the two seeded above, plus the 'registration_approved' notice the database
+    // wrote when the fixture approved the account (sql/002). The two unread mail notices are NOT among them.
+    const unread = await unreadOfTheFour(member);
+    expect(unread, 'the two seeded notices and the fixture\'s own registration notice').toBe(3);
+    const mailUnread = (await query(
+      `select count(*)::int as n from public.notifications where user_id = $1 and is_read = false and type in ('message_forwarded', 'message_reply')`,
+      [member.profileId])).rows[0].n;
+    expect(mailUnread, 'two unread mail notices exist, so leaving them out of the number means something').toBe(2);
     await signIn(page, member, 'app.html');
-    await expect(page.locator('#notif-count'), 'two of the four kinds are unread; the two mail notices do not count')
-      .toHaveText('2', { timeout: 20_000 });
+    await expect(page.locator('#notif-count'), 'only the unread notices of the four kinds count; the two mail notices do not')
+      .toHaveText(String(unread), { timeout: 20_000 });
     await page.click('#bell');
     const list = page.locator('#notifications-list');
     for (const shown of ['match unread', 'reminder unread', 'status read', 'approved read']) {
