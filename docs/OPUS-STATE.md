@@ -101,3 +101,4 @@
 - 1 Dec 18:14 overseer: #171 merged 58c7746, main CI in progress (live still 12c9ad3 until deploy). Builder on (a), no PR yet. Nothing idle >30 min.
 - 1 Dec 19:14 overseer: live 58c7746 (#171). Builder 3 idle since 17:54 despite 'starting (a)' - sent direct start order; supervisor told to chase in 45 min.
 - 1 Dec 20:14 overseer: #172 head 81d4f4f checks 7 green, 1 running (fix pushed 20:02: Item112 test corrected, staging pool blip). #173 match notification stacked. Live 58c7746. Supervisor 20-min watch active.
+- 1 Dec 20:45 #172 merged e2463ce. Owner agreed CI sharding job after UI batch (decision 48).
