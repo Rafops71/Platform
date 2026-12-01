@@ -8,6 +8,9 @@
 --   read those rows; this function hands a member back one timestamp of their OWN logins and nothing else. SECURITY DEFINER for
 --   that reason, with a fixed search_path; it takes no argument, so it can only ever answer for the caller. A member with fewer
 --   than two recorded sign-ins gets NULL.
+--   LIMIT, by design: the platform records a sign-in when a password is entered (js/auth.js), not when a session resumes. So "the
+--   sign-in before the newest" is the previous password sign-in, from whichever device; a sign-in made on a second device after
+--   this session started would be counted as the newest.
 begin;
 
 create or replace function public.my_previous_login()

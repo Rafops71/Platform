@@ -224,6 +224,7 @@ const myplatform = (function () {
     upsert(payload, opts) {
       this._op = 'upsert'; this._payload = payload;
       this._onConflict = opts && opts.onConflict ? opts.onConflict.split(',').map((s) => s.trim()) : null;
+      this._ignoreDuplicates = !!(opts && opts.ignoreDuplicates);   // ON CONFLICT DO NOTHING: an existing row is left as it is
       return this;
     }
     update(patch) { this._op = 'update'; this._payload = patch; return this; }
@@ -334,7 +335,7 @@ const myplatform = (function () {
       const out = [];
       for (const raw of payload) {
         const hit = db[this._table].find((r) => keys.every((c) => eqv(norm(r[c]), norm(raw[c]))));
-        if (hit) { Object.assign(hit, raw); out.push(hit); } else {
+        if (hit) { if (!this._ignoreDuplicates) Object.assign(hit, raw); out.push(hit); } else {
           const row = this._withDefaults(raw);
           db[this._table].push(row);
           out.push(row);

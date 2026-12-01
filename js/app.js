@@ -189,6 +189,7 @@ window.onLanguageChange = function (lang) {
   // which are built at render time precisely so they follow the language - so
   // they have to be rebuilt here, or they stay in whichever language they were
   // first drawn in.
+  refreshNotificationDot();   // the language pass resets the bell's spoken name; this puts its number back
   if (screen === 'home') loadHome();
   if (screen === 'my-listings') { loadMyListings(); loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
