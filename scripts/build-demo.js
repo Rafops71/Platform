@@ -111,10 +111,16 @@ function withoutRemovedLinks(html) {
     .replace(/[ \t]*<p><a href="terms\.html"[^>]*>[^<]*<\/a><\/p>\r?\n?/g, '');
 }
 
+/** Elements marked data-live-only (the Home banner's tagline) are for the live site: the demo copy does not carry them. */
+function withoutLiveOnly(html) {
+  return html.replace(/[ \t]*<p\b[^>]*\bdata-live-only\b[^>]*>[^<]*<\/p>\r?\n?/g, '');
+}
+
 function rewritePage(html, file) {
   let out = html.replace(SUPABASE_CDN_TAG, '');
   if (file === 'index.html') out = startPage(out);
   out = withoutRemovedLinks(out);
+  out = withoutLiveOnly(out);
   if (KIND === 'operator') {
     // Before any other script, so the demo's seed and sign-in panel can read it.
     out = out.replace('<head>', '<head>\n<script>window.DEMO_KIND = "operator";</script>');
@@ -238,6 +244,7 @@ function check(pages) {
     if (/cdn\.jsdelivr\.net\/npm\/@supabase/.test(html)) problems.push(`${page} still loads the Supabase library`);
     if (/js\/supabase-config\.js/.test(html)) problems.push(`${page} still loads the real client configuration`);
     if (/js\/demo\/demo-ui\.js/.test(html) === false) problems.push(`${page} has no demo ribbon`);
+    if (/<[^>]*\bdata-live-only\b/.test(html)) problems.push(`${page} still carries an element that is for the live site only`);
     const usesClient = /js\/demo\/mock-supabase\.js/.test(html);
     const originallyUsed = /js\/supabase-config\.js/.test(fs.readFileSync(path.join(ROOT, page), 'utf8'));
     if (originallyUsed && !usesClient) problems.push(`${page} talks to the database but has no demo client`);

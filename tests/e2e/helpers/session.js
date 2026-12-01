@@ -70,8 +70,11 @@ const SCREEN_TIMEOUT = 15_000;
  * @param {import('@playwright/test').Page} page
  * @param {{email: string, password: string}} account
  * @param {string} [expectedPath] - 'app.html' (default) or 'operator.html'.
+ * @param {{landing?: boolean}} [options] - A member now lands on Home (docs/AGREED-2026-11-30-listing-documents-lines.md item 45).
+ *   Every spec written before Home existed expects to find its member on My Listings, so unless `landing` is true the member's
+ *   My Listings tab is opened once the page is ready. A spec that is ABOUT the landing page passes `landing: true`.
  */
-async function signIn(page, account, expectedPath = 'app.html') {
+async function signIn(page, account, expectedPath = 'app.html', options = {}) {
   await page.goto('/index.html');
   await page.fill('#email', account.email);
   await page.fill('#password', account.password);
@@ -100,6 +103,10 @@ async function signIn(page, account, expectedPath = 'app.html') {
   }, null, { timeout: NAV_TIMEOUT });
   if (await page.locator('#welcome-gate:not(.hidden)').count()) await page.click('#welcome-continue');
   await expect(page.locator('#user-name')).not.toBeEmpty({ timeout: NAV_TIMEOUT });
+  if (expectedPath === 'app.html' && !options.landing) {
+    await page.click('nav.tabs button[data-screen="my-listings"]');
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: SCREEN_TIMEOUT });
+  }
 }
 
 /**

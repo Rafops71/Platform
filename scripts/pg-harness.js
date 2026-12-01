@@ -111,6 +111,7 @@ const SETUP = [
   'sql/076_listing_display.sql',
   'sql/077_reference_price.sql',
   'sql/078_message_reads.sql',
+  'sql/079_previous_login.sql',
   'sql/seed_commodities.sql',
 ];
 

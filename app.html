@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="member-look">
 <header class="site-header">
   <div class="container">
     <h1>MyPlatform</h1>
@@ -33,9 +33,9 @@
 
 <nav class="tabs" data-gate-hides>
   <div class="container">
-    <button data-screen="home" data-i18n="nav.home">Home</button>
+    <button data-screen="home" class="active" data-i18n="nav.home">Home</button>
     <button data-screen="browse" data-i18n="nav.browse">Trade Board</button>
-    <button data-screen="my-listings" class="active" data-i18n="nav.myListings">My Listings</button>
+    <button data-screen="my-listings" data-i18n="nav.myListings">My Listings</button>
     <button data-screen="new-listing" data-i18n="nav.newListing">New Listing</button>
     <button data-screen="mailbox"><span data-i18n="nav.mailbox">Mailbox</span><span id="mail-count" class="count-badge hidden"></span></button>
     <button data-screen="help" data-i18n="nav.help">Help</button>
@@ -75,7 +75,7 @@
 <main class="container" data-gate-hides>
 
   <!-- MY LISTINGS -->
-  <section id="screen-my-listings" class="screen active">
+  <section id="screen-my-listings" class="screen">
     <div class="card">
       <div class="flex-between">
         <h2 class="mt-0" data-i18n="listings.mine">My Listings</h2>
@@ -338,10 +338,39 @@
     </div>
   </section>
 
-  <!-- HOME (the page itself is built in the next job of the batch; for now it carries only its name) -->
-  <section id="screen-home" class="screen">
-    <div class="card">
-      <h2 class="mt-0" data-i18n="nav.home">Home</h2>
+  <!-- HOME: the page a member lands on after signing in (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 44, 45;
+       docs/style-ref/dashboard-chatgpt.jpg). A blue banner, four icon buttons on a light ground, and the "Your Activity" box.
+       Nothing else is on it. The tagline is for the live site only: the demo build removes every element marked for the live site only. -->
+  <section id="screen-home" class="screen active">
+    <div class="home-banner">
+      <h2 data-i18n="home.welcome">Welcome, Member</h2>
+      <p class="home-tagline" data-live-only data-i18n="home.tagline">Where opportunity meets discretion</p>
+    </div>
+    <div class="home-buttons">
+      <button type="button" class="home-button" data-goto="browse">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zm5.5-1.5L21 21.5"/></svg>
+        <span data-i18n="nav.browse">Trade Board</span>
+      </button>
+      <button type="button" class="home-button" data-goto="my-listings">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span data-i18n="nav.myListings">My Listings</span>
+      </button>
+      <button type="button" class="home-button" data-goto="new-listing">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm0-13.5v9M7.5 12h9"/></svg>
+        <span data-i18n="nav.newListing">New Listing</span>
+      </button>
+      <button type="button" class="home-button" data-goto="mailbox">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zm0 0 9 7 9-7"/></svg>
+        <span><span data-i18n="nav.mailbox">Mailbox</span><span id="home-mail-count" class="count-badge hidden"></span></span>
+      </button>
+    </div>
+    <div class="card home-activity">
+      <h3 class="mt-0" data-i18n="home.activity">Your Activity</h3>
+      <dl class="home-activity-rows">
+        <div><dt data-i18n="home.activeListings">Active Listings</dt><dd id="home-active-listings" class="home-value">&nbsp;</dd></div>
+        <div><dt data-i18n="home.unreadMessages">Unread Messages</dt><dd id="home-unread-messages" class="home-value">&nbsp;</dd></div>
+        <div><dt data-i18n="home.lastLogin">Last Login</dt><dd id="home-last-login" class="home-value">&nbsp;</dd></div>
+      </dl>
     </div>
   </section>
 

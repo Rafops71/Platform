@@ -51,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadSavedSearches();
   await refreshNotificationDot();
   await refreshMailboxCount();
+  await loadHome();
 });
 
 /** The welcome page, once. A member who has never pressed continue sees it
@@ -188,6 +189,7 @@ window.onLanguageChange = function (lang) {
   // which are built at render time precisely so they follow the language - so
   // they have to be rebuilt here, or they stay in whichever language they were
   // first drawn in.
+  if (screen === 'home') loadHome();
   if (screen === 'my-listings') { loadMyListings(); loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
   if (screen === 'mailbox') loadMailbox();
@@ -219,6 +221,7 @@ function showScreen(name) {
   const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name}"]`);
   if (tabBtn) tabBtn.classList.add('active');
 
+  if (name === 'home') loadHome();
   if (name === 'my-listings') { loadMyListings(); loadSavedSearches(); }
   if (name === 'browse') loadBrowseListings();
   if (name === 'mailbox') loadMailbox();
@@ -1283,6 +1286,27 @@ async function refreshMailboxCount() {
   const { data, error } = await myplatform.rpc('my_unread_message_count');
   if (!fresh()) return;
   setCountBadge('mail-count', error ? 0 : data);
+  setCountBadge('home-mail-count', error ? 0 : data);
+}
+
+// ----------------------------------------------------------------- HOME ----
+// The page a member lands on (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 45). "Your Activity" holds three numbers:
+// the member's listings that are still live (available, under review, in negotiation - the statuses the listing reminders
+// treat as live), the messages forwarded to them that they have not opened (sql/078), and the time of their previous sign-in
+// (sql/079; the newest sign-in is the one in progress, so it is not the "last" one).
+async function loadHome() {
+  const fresh = renderToken('app:loadHome');
+  const [listings, unread, previous] = await Promise.all([
+    myplatform.from('listings').select('id', { count: 'exact', head: true })
+      .eq('user_id', CURRENT_PROFILE.id).in('status', ['available', 'under_review', 'negotiation']),
+    myplatform.rpc('my_unread_message_count'),
+    myplatform.rpc('my_previous_login'),
+  ]);
+  if (!fresh()) return;
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('home-active-listings', listings.error ? '' : String(listings.count || 0));
+  set('home-unread-messages', unread.error ? '' : String(unread.data || 0));
+  set('home-last-login', previous.error || !previous.data ? '\u2014' : formatDateTime(previous.data));
 }
 
 /** Show a count in a red badge, or hide the badge when the count is zero. */
