@@ -99,3 +99,4 @@
 - 1 Dec 17:14 overseer: 0 open PRs, live 12c9ad3, nothing idle. UI talk: decisions 36-40 recorded; dashboard A/B/C shown, owner to send ChatGPT version.
 - 1 Dec 17:40 BATCH GO from owner for the UI batch (decision 45). Handed to Supervisor 2.
 - 1 Dec 18:14 overseer: #171 merged 58c7746, main CI in progress (live still 12c9ad3 until deploy). Builder on (a), no PR yet. Nothing idle >30 min.
+- 1 Dec 19:14 overseer: live 58c7746 (#171). Builder 3 idle since 17:54 despite 'starting (a)' - sent direct start order; supervisor told to chase in 45 min.
