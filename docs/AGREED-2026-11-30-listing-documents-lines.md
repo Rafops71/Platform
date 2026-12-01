@@ -56,3 +56,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 31. Owner 1 Dec: Mailbox on phone = option A: list full screen, tap opens the message full screen with "← Back".
 32. Owner rule 1 Dec: every option given to him comes WITH PICTURES of each option ("I need to visualise"). Pictures are made in the chosen look (docs/STYLE-CHOSEN-2026-12-01.md).
 33. OPEN (owner thinking, 1 Dec): Browse layout (options 1/2/3 sent); one page with Buy/Sell filter vs two pages (Offers / Demands); origin/destination filter is confusing. Today: one 'region' field per listing - SELL shows it as Origin, BUY as Destination; one filter 'Any origin / destination' searches that field.
+34. Owner 1 Dec: Browse - NO origin/destination filter or column. Incoterm filter + Incoterm column instead. Country (Origin for sell / Destination for buy) shown only in the listing details after clicking. Replaces item 17's 'keep the country filter'. Layout still open (33).
