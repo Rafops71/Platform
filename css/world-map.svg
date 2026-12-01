@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <!-- The Home banner's background (docs/style-ref/dashboard-chatgpt.jpg, picture 1): a plain, low-contrast world map made of rough
+       continent shapes. Drawn here by hand: no download, no licence. White at 10% over the banner's blue. -->
+  <g fill="#ffffff" fill-opacity="0.10">
+    <path d="M120 90 L230 70 L300 95 L330 140 L300 190 L260 230 L235 285 L205 270 L170 215 L130 170 Z"/>
+    <path d="M340 50 L400 45 L410 85 L370 110 L345 85 Z"/>
+    <path d="M250 300 L305 290 L335 330 L320 400 L290 455 L265 420 L255 350 Z"/>
+    <path d="M450 100 L520 85 L560 110 L540 150 L480 160 L455 135 Z"/>
+    <path d="M470 175 L560 170 L600 225 L585 300 L545 360 L510 330 L490 260 L465 215 Z"/>
+    <path d="M570 80 L700 60 L840 85 L880 140 L820 190 L760 230 L700 205 L650 170 L590 140 Z"/>
+    <path d="M690 205 L740 215 L725 275 L705 250 Z"/>
+    <path d="M780 265 L850 270 L860 300 L800 305 Z"/>
+    <path d="M800 340 L890 335 L915 385 L850 410 L805 390 Z"/>
+  </g>
+</svg>

@@ -301,6 +301,20 @@ test.describe('demo build', () => {
     await expect(page.locator('#screen-profile')).toBeVisible();
   });
 
+  test('Home is the landing page: banner, five icon buttons, Your Activity, and no tagline in the demo', async ({ page }) => {
+    await enter(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    await expect(page.locator('.home-banner h2')).toHaveText('Welcome, Member');
+    await expect(page.locator('.home-tagline'), 'the tagline is for the live site only').toHaveCount(0);
+    await expect(page.getByText('Where opportunity meets discretion')).toHaveCount(0);
+    await expect(page.locator('.home-button')).toHaveCount(5);
+    await expect(page.locator('.home-button', { hasText: 'Notifications' })).toHaveCount(0);
+    await expect(page.locator('#screen-home h3')).toHaveText('Your Activity');
+    await expect(page.locator('#home-active-listings')).not.toHaveText('\u00a0');
+    await page.locator('.home-button', { hasText: 'Trade Board' }).click();
+    await expect(page.locator('#screen-browse')).toBeVisible();
+  });
+
   test('a member sees only their own listings and mailbox', async ({ page }) => {
     // The one member posted SELL-26-001 (copper offer) and the zinc concentrate sell offer; the other member's copper
     // request (BUY-26-001) is theirs to browse, not to see among their own.
