@@ -104,3 +104,4 @@
 - 1 Dec 20:45 #172 merged e2463ce. Owner agreed CI sharding job after UI batch (decision 48).
 - 1 Dec 21:14 overseer: live e2463ce (#172 step 1 verified on live REVISION). #173 idle 55 min -> order sent to Builder 3 (merge main, push; then open (b) PR).
 - 1 Dec 22:14 overseer: live 7a8a716 (#173 match notification). #174 Home finishing; (c) branch ready. Owner owes Last Login A/B/C.
+- 1 Dec 23:14 overseer: #174 Home merged 32923e6; #175 Trade Board in CI. Owner asked: saved-search keeps side+incoterm (rec yes), help.a9 Contact wording (rec yes).
