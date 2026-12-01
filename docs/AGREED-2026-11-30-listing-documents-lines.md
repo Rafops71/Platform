@@ -51,3 +51,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 26. Owner 1 Dec: bell sits top-right, right next to the member's name. Clicking it opens a Notifications PAGE showing the 4 kinds: new listing match, listing reminder, listing status changed, registration approved. No mail there. BATCH GO needed.
 27. Owner 1 Dec, My Listings in the chosen look (docs/STYLE-CHOSEN-2026-12-01.md): tabs option 1 = All · Available · Under Review · Negotiation · Closed (archived under Closed), with counts. Table columns: Ref. No. · Type · Commodity · Qty · Incoterm · Status · Updated · ••• (Edit, Renew, Close, Remove) - shown to owner, not yet confirmed. BATCH GO needed.
 28. Owner 1 Dec: My Listings columns = Ref. No. · Type · Commodity · Qty · Incoterm · Price · Status · Updated · ••• (price shown as Browse words it, item 9).
+29. Owner 1 Dec: 'Saved searches & watchlist' becomes its own (6th) tab on My Listings, no longer a box below the list.
