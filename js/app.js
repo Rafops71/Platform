@@ -1121,7 +1121,7 @@ async function loadMailbox() {
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
-  if (!messages.length) { container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`; return; }
+  if (!messages.length) { container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`; refreshMailboxCount(); return; }
 
   // Reference numbers in one batched query rather than one per message.
   const { refs: refByListing, error: refError } = await referenceNumbersFor(messages.map(m => m.listing_id));
@@ -1243,7 +1243,7 @@ async function loadNotifications() {
   data.forEach(n => {
     const row = document.createElement('div');
     row.className = 'list-row';
-    // A saved-search match (sql/080) is drawn from its facts, in the language on screen: line 1 names the saved search the way
+    // A saved-search match (sql/079) is drawn from its facts, in the language on screen: line 1 names the saved search the way
     // My Listings does, line 2 is "reference · commodity · quantity unit · incoterm" (owner decision 47). Every other kind
     // shows the sentence the database wrote.
     const match = n.type === 'saved_search_match' && n.payload && n.payload.search && n.payload.listing ? n.payload : null;
