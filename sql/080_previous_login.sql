@@ -1,4 +1,4 @@
--- 079: the member's previous sign-in (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 43, 45 -
+-- 080: the member's previous sign-in (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 43, 45 -
 -- "Your Activity: Active Listings, Unread Messages, Last Login" on the member's Home page).
 -- applied-probe: select exists (select 1 from pg_proc where proname = 'my_previous_login')
 --

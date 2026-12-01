@@ -1,12 +1,12 @@
 -- 51_previous_login.sql
 --
--- Proves sql/079 and its revert (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 45):
+-- Proves sql/080 and its revert (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 45):
 --   * the function returns the sign-in BEFORE the newest one (the newest is the sign-in in progress);
 --   * a member with one recorded sign-in, or none, gets NULL;
 --   * it answers for the caller only: another member's sign-ins never come back;
 --   * anon cannot call it;
---   * the revert drops it; applying 079 again restores it.
--- Ends with 079 applied, as the rest of the suite expects.
+--   * the revert drops it; applying 080 again restores it.
+-- Ends with 080 applied, as the rest of the suite expects.
 
 \set QUIET on
 \pset pager off
@@ -14,7 +14,7 @@
 \echo
 \echo '=========== PREVIOUS SIGN-IN ==========='
 
-\i sql/079_previous_login.sql
+\i sql/080_previous_login.sql
 
 select public.test_invite('pl-a@example.invalid');
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -65,9 +65,9 @@ reset role;
 select case when (select msg from t51_anon) = 'REFUSED' then 'PASS' else 'FAIL' end
   as "T3 Item114 anon cannot call the function";
 
-\i sql/revert/079_previous_login_revert.sql
+\i sql/revert/080_previous_login_revert.sql
 select case when not exists (select 1 from pg_proc where proname = 'my_previous_login') then 'PASS' else 'FAIL' end
   as "T4 AFTER THE REVERT the function is gone";
-\i sql/079_previous_login.sql
+\i sql/080_previous_login.sql
 select case when exists (select 1 from pg_proc where proname = 'my_previous_login') then 'PASS' else 'FAIL' end
   as "T5 APPLIED AGAIN the function is back";

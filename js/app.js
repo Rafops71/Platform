@@ -1294,7 +1294,7 @@ async function refreshMailboxCount() {
 // The page a member lands on (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 45). "Your Activity" holds three numbers:
 // the member's listings that are still live (available, under review, in negotiation - the statuses the listing reminders
 // treat as live), the messages forwarded to them that they have not opened (sql/078), and the time of their previous sign-in
-// (sql/079; the newest sign-in is the one in progress, so it is not the "last" one).
+// (sql/080; the newest sign-in is the one in progress, so it is not the "last" one).
 async function loadHome() {
   const fresh = renderToken('app:loadHome');
   const [listings, unread, previous] = await Promise.all([

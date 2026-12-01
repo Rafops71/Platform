@@ -108,7 +108,7 @@ const DEFAULT_ORDER = [
   '076_listing_display.sql',
   '077_reference_price.sql',
   '078_message_reads.sql',
-  '079_previous_login.sql',
+  '080_previous_login.sql',
   'seed_commodities.sql',
 ];
 

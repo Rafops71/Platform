@@ -1,4 +1,4 @@
--- Revert of sql/079: removes the function. Nothing is stored by it, so nothing is kept.
+-- Revert of sql/080: removes the function. Nothing is stored by it, so nothing is kept.
 -- Safe to run twice.
 begin;
 
