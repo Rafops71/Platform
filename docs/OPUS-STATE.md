@@ -88,3 +88,4 @@
 - 1 Dec 09:13 hourly: live 12c9ad3f350657cb50b58bab0ac3a3a87f5aca1d, nothing open.
 - 1 Dec 10:13 hourly: live 12c9ad3f350657cb50b58bab0ac3a3a87f5aca1d, nothing open.
 - 1 Dec 11:13 hourly: live 12c9ad3f350657cb50b58bab0ac3a3a87f5aca1d, nothing open.
+- 1 Dec: owner YES 1-4. Closed PRs #74 trailer-v8, #89 platformdemo, #60 (notes PR). Branch deletion BLOCKED: proxy refuses ref deletes (403 API, push --delete disconnect). 78 merged branches + trailer-v8 + platformdemo remain listed in scratchpad del.txt. Dropped from parked list: Medsted citation, starter kit moved to after-launch note.
