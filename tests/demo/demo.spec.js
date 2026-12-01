@@ -292,10 +292,10 @@ test.describe('demo build', () => {
     await enter(page);
     expect(await navLabels(page)).toEqual(['Home', 'Trade Board', 'My Listings', 'New Listing', 'Mailbox', 'Help']);
     await expect(page.locator('nav.tabs button[data-screen="notifications"], nav.tabs button[data-screen="profile"]')).toHaveCount(0);
-    await expect(page.locator('#notif-count'), 'one unread notification of the four kinds').toHaveText('1');
+    await expect(page.locator('#notif-count'), 'two unread notifications of the four kinds').toHaveText('2');
     await page.click('#bell');
     await expect(page.locator('#screen-notifications')).toBeVisible();
-    await expect(page.locator('#notifications-list .list-row')).toHaveCount(3);
+    await expect(page.locator('#notifications-list .list-row')).toHaveCount(4);
     await expect(page.locator('#notifications-list')).not.toContainText('forwarded');
     await page.click('#user-name');
     await expect(page.locator('#screen-profile')).toBeVisible();

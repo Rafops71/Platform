@@ -1121,7 +1121,7 @@ async function loadMailbox() {
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
-  if (!messages.length) { container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`; return; }
+  if (!messages.length) { container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`; refreshMailboxCount(); return; }
 
   // Reference numbers in one batched query rather than one per message.
   const { refs: refByListing, error: refError } = await referenceNumbersFor(messages.map(m => m.listing_id));
@@ -1222,7 +1222,7 @@ async function sendContactMessageNow() {
 // --------------------------------------------------------- NOTIFICATIONS ----
 // The four kinds a member is shown (owner, 1 Dec: item 26): a new listing that matches, a listing reminder, a listing whose
 // status changed, and an approved registration. Mail is never one of them.
-const MEMBER_NOTIFICATION_TYPES = ['match_found', 'listing_reminder', 'listing_status_changed', 'registration_approved'];
+const MEMBER_NOTIFICATION_TYPES = ['saved_search_match', 'listing_reminder', 'listing_status_changed', 'registration_approved'];
 
 async function loadNotifications() {
   const fresh = renderToken('app:loadNotifications');
@@ -1243,10 +1243,17 @@ async function loadNotifications() {
   data.forEach(n => {
     const row = document.createElement('div');
     row.className = 'list-row';
+    // A saved-search match (sql/079) is drawn from its facts, in the language on screen: line 1 names the saved search the way
+    // My Listings does, line 2 is "reference · commodity · quantity unit · incoterm" (owner decision 47). Every other kind
+    // shows the sentence the database wrote.
+    const match = n.type === 'saved_search_match' && n.payload && n.payload.search && n.payload.listing ? n.payload : null;
+    const title = match ? t('notifications.matchSearch', { name: searchLabel(match.search) }) : n.message;
+    const detail = match ? matchDetailLine(match.listing) : '';
     row.innerHTML = `
       <div class="list-row-top">
-        <span class="list-row-title">${n.is_read ? '' : '● '}${escapeHtml(n.message)}</span>
+        <span class="list-row-title">${n.is_read ? '' : '● '}${escapeHtml(title)}</span>
       </div>
+      ${detail ? `<div>${escapeHtml(detail)}</div>` : ''}
       <div class="list-row-meta">${formatDateTime(n.created_at)}</div>
     `;
     container.appendChild(row);
@@ -1260,6 +1267,13 @@ async function loadNotifications() {
   });
 
   refreshNotificationDot();
+}
+
+/** "{ref} · {commodity} · {quantity} {unit} · {incoterm}": the second line of a saved-search match notice. A part the listing
+ *  does not have is left out, never replaced by a word. */
+function matchDetailLine(l) {
+  const quantity = l.quantity ? `${formatNumber(l.quantity)} ${unitLabel(l.unit || '')}`.trim() : '';
+  return [l.reference_number, l.commodity, quantity, l.incoterm].filter(Boolean).join(' \u00b7 ');
 }
 
 /** The bell's red number: the member's unread notifications of the four kinds the Notifications page shows (owner, 1 Dec:

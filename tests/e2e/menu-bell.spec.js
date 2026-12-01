@@ -23,7 +23,7 @@ let member, sender, operator, lonely;
 /** The unread notices of the four kinds the bell counts, as the database holds them. */
 const unreadOfTheFour = async (who) => (await query(
   `select count(*)::int as n from public.notifications where user_id = $1 and is_read = false
-      and type in ('match_found', 'listing_reminder', 'listing_status_changed', 'registration_approved')`,
+      and type in ('saved_search_match', 'listing_reminder', 'listing_status_changed', 'registration_approved')`,
   [who.profileId])).rows[0].n;
 const TAG = `bell ${RUN_TAG}`;
 
@@ -60,7 +60,7 @@ test.describe('menu and bell', () => {
     const note = (type, text, read) => query(
       `insert into public.notifications (user_id, type, message, is_read) values ($1, $2, $3, $4)`,
       [member.profileId, type, `${TAG} ${text}`, read]);
-    await note('match_found', 'match unread', false);
+    await note('saved_search_match', 'match unread', false);
     await note('listing_reminder', 'reminder unread', false);
     await note('listing_status_changed', 'status read', true);
     await note('registration_approved', 'approved read', true);
