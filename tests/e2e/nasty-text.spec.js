@@ -26,7 +26,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, openScreen } = require('./helpers/session');
+const { signIn, openScreen, tradeRows, showTradeSide, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Each of these has been used to take over a page somewhere. They are here
@@ -144,6 +144,23 @@ test.describe('text a member types', () => {
       const found = await injectedElements(page);
       expect(found.images, `an <img onerror> was built from member text on ${screen}`).toBe(0);
       expect(found.jsLinks, `a javascript: link was built from member text on ${screen}`).toBe(0);
+    }
+    // The Trade Board draws a listing's free text (specification, notes, price) in the listing's own window, so each row's
+    // window is opened too, on both sides: the table alone would never show that text.
+    await openScreen(page, 'browse');
+    for (const side of ['sell', 'buy']) {
+      await showTradeSide(page, side);
+      const rows = tradeRows(page);
+      const n = Math.min(await rows.count(), 25);
+      for (let i = 0; i < n; i++) {
+        await rows.nth(i).click();
+        await expect(page.locator('#listing-detail')).toBeVisible();
+        expect(await wasPwned(page), `member text executed in a listing window (${side} side, row ${i})`).toBe(false);
+        const found = await injectedElements(page);
+        expect(found.images, `an <img onerror> was built from member text in a listing window (${side})`).toBe(0);
+        expect(found.jsLinks, `a javascript: link was built from member text in a listing window (${side})`).toBe(0);
+        await closeTradeDetail(page);
+      }
     }
   });
 

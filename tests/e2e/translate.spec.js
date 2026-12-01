@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, openScreen, restoreEnglish } = require('./helpers/session');
+const { signIn, openScreen, restoreEnglish, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -376,7 +376,7 @@ test.describe('the screens', () => {
     }));
     await signIn(page, viewer, 'app.html');
     await openScreen(page, 'browse');
-    const row = page.locator('#browse-list .list-row', { hasText: listingRef });
+    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
     await expect(row).toBeVisible({ timeout: 20_000 });
     const button = row.locator('[data-translate-btn]');
     await expect(button).toHaveText('Translate');
@@ -400,7 +400,7 @@ test.describe('the screens', () => {
     }));
     await signIn(page, viewer, 'app.html');
     await openScreen(page, 'browse');
-    const row = page.locator('#browse-list .list-row', { hasText: listingRef });
+    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
     await expect(row).toBeVisible({ timeout: 20_000 });
     await row.locator('[data-translate-btn]').click();
     await expect(row.locator('[data-translation]')).toHaveText('Translation is not available right now. Please try again later.');
@@ -415,7 +415,7 @@ test.describe('the screens', () => {
     await signIn(page, viewer, 'app.html');
     await page.locator('.lang-btn', { hasText: 'ES' }).click();
     await openScreen(page, 'browse');
-    const row = page.locator('#browse-list .list-row', { hasText: listingRef });
+    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
     await expect(row).toBeVisible({ timeout: 20_000 });
     await expect(row.locator('[data-translate-btn]')).toHaveText('Traducir');
     await row.locator('[data-translate-btn]').click();

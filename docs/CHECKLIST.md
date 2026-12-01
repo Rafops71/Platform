@@ -141,6 +141,8 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening the Mailbox clears it, and one member's reads never touch another's | does |
 | 112 | The Notifications page shows only the four kinds (a match, a reminder, a status change, an approved registration) and never mail; the bell's red number counts only the unread ones of those four | does |
 | 115 | A member whose saved search matches a new listing is told once on the bell's Notifications page, in the decided words (line 1: New listing matches your saved search "{name}", line 2: {ref} · {commodity} · {quantity} {unit} · {incoterm}); the poster of the listing, a member whose search does not match, a member who cannot see the listing, and a closed listing never produce a notice, and no member is told twice about one listing | does |
+| 116 | The Trade Board shows one side at a time, "Offers · for sale (n)" or "Requests · wanted (n)", as a table of Ref, Type (a SELL or BUY tag), Commodity, Qty, Incoterm, Price and Posted, filtered by Commodity, Incoterm and Status and ordered by Sort, with no origin or destination filter or column | does |
+| 117 | A row of the Trade Board opens a window with all of the listing's details (origin or destination, quantity, incoterm, price, specification, notes, the listing member's role, the documentation line, status and date posted), and its one button says "Contact seller" on an offer and "Contact buyer" on a request and never mentions the Operator | does |
 
 ## Open questions on this list
 

@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, restoreEnglish } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, restoreEnglish, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let poster, reader, operator;
@@ -170,14 +170,18 @@ test.describe('reference prices', () => {
   test('Item107 Browse words each price exactly as the owner fixed it', async ({ page }) => {
     await signIn(page, reader, 'app.html');
     await openScreen(page, 'browse');
-    const row = (r) => page.locator('#browse-list .list-row', { hasText: r });
-    await expect(row(ref.lme)).toBeVisible({ timeout: 20_000 });
+    await expect(tradeRow(page, ref.lme)).toBeVisible({ timeout: 20_000 });
     await waitForListSettled(page, '#browse-list');
-    const price = (r) => row(r).locator('.list-row-meta', { hasText: /^\s*Price:/ });
-    await expect(price(ref.lme)).toHaveText('Price: LME + 120 USD per metric ton');
-    await expect(price(ref.brent)).toHaveText('Price: Brent - 3%');
-    await expect(price(ref.other)).toHaveText('Price: Fastmarkets copper + 5 EUR per kilogram');
-    await expect(price(ref.fixed)).toHaveText('Price: 9,500 USD per metric ton');
+    // The table's Price column carries the words without the label; the listing's own window carries them with it.
+    const column = (r) => tradeRow(page, r).locator('td[data-label="Price"]');
+    const cases = [[ref.lme, 'LME + 120 USD per metric ton'], [ref.brent, 'Brent - 3%'],
+      [ref.other, 'Fastmarkets copper + 5 EUR per kilogram'], [ref.fixed, '9,500 USD per metric ton']];
+    for (const [r, words] of cases) {
+      await expect(column(r)).toHaveText(words);
+      const win = await openTradeRow(page, r);
+      await expect(win.locator('.list-row-meta', { hasText: /^\s*Price:/ })).toHaveText(`Price: ${words}`);
+      await closeTradeDetail(page);
+    }
   });
 
   test('Item107 the Operator\'s Read panel words the price the same way, in English', async ({ page }) => {
@@ -198,13 +202,15 @@ test.describe('reference prices', () => {
     await signIn(page, reader, 'app.html');
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await openScreen(page, 'browse');
-    const row = (r) => page.locator('#browse-list .list-row', { hasText: r });
-    await expect(row(ref.lme)).toBeVisible({ timeout: 20_000 });
+    await expect(tradeRow(page, ref.lme)).toBeVisible({ timeout: 20_000 });
     await waitForListSettled(page, '#browse-list');
-    const price = (r) => row(r).locator('.list-row-meta', { hasText: /^\s*Precio:/ });
-    await expect(price(ref.lme)).toHaveText('Precio: LME + 120 USD por tonelada métrica');
-    await expect(price(ref.brent)).toHaveText('Precio: Brent - 3%');
-    await expect(price(ref.fixed)).toHaveText(/^Precio: 9\.?500 USD por tonelada métrica$/);
+    const spanish = [[ref.lme, /^Precio: LME \+ 120 USD por tonelada métrica$/], [ref.brent, /^Precio: Brent - 3%$/],
+      [ref.fixed, /^Precio: 9\.?500 USD por tonelada métrica$/]];
+    for (const [r, pattern] of spanish) {
+      const win = await openTradeRow(page, r);
+      await expect(win.locator('.list-row-meta', { hasText: /^\s*Precio:/ })).toHaveText(pattern);
+      await closeTradeDetail(page);
+    }
     await restoreEnglish(page, reader.profileId);
   });
 
@@ -251,10 +257,13 @@ test.describe('reference prices', () => {
     ref.bushels = rows[0].reference_number;
     await signIn(page, reader, 'app.html');
     await openScreen(page, 'browse');
-    const row = page.locator('#browse-list .list-row', { hasText: ref.bushels });
+    const row = tradeRow(page, ref.bushels);
     await expect(row).toBeVisible({ timeout: 20_000 });
-    await expect(row).toContainText('10 Bushels');
-    await expect(row).toContainText('Price: 12 USD per bushel');
+    await expect(row.locator('td[data-label="Qty"]')).toHaveText('10 Bushels');
+    await expect(row.locator('td[data-label="Price"]')).toHaveText('12 USD per bushel');
+    const win = await openTradeRow(page, ref.bushels);
+    await expect(win).toContainText('Price: 12 USD per bushel');
+    await closeTradeDetail(page);
     await openScreen(page, 'new-listing');
     for (const id of ['unit', 'price_unit']) {
       const values = await page.locator(`#${id} option`).evaluateAll((os) => os.map((o) => o.value));

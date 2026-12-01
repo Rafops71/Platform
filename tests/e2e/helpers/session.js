@@ -308,7 +308,58 @@ async function pickCommodity(page, name) {
     .toBe(name);
 }
 
+
+// ------------------------------------------------------------ TRADE BOARD ----
+// The Trade Board (docs/AGREED-2026-11-30-listing-documents-lines.md items 34, 35, 39) shows ONE side at a time, as a table, and
+// a row opens the listing's own window. These helpers are the one place that knows that, so a spec says what it means.
+
+/** The rows of the Trade Board's table. */
+const tradeRows = (page) => page.locator('#browse-list .trade-row');
+
+/** One row, found by reference number (never by position: other specs post listings at the same time). */
+const tradeRow = (page, ref) => page.locator('#browse-list .trade-row', { hasText: ref });
+
+/** Show one side: 'sell' is "Offers · for sale", 'buy' is "Requests · wanted". Waits until the switch says it is showing. */
+async function showTradeSide(page, side) {
+  const button = page.locator(`.trade-switch-btn[data-side="${side}"]`);
+  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: SCREEN_TIMEOUT });
+}
+
+/** The two counts on the switch: { sell, buy }, read from "Offers · for sale (n)" and "Requests · wanted (n)". */
+async function tradeCounts(page) {
+  const n = async (id) => Number(((await page.locator(id).textContent()) || '').match(/\((\d+)\)/)?.[1] ?? NaN);
+  return { sell: await n('#trade-offers'), buy: await n('#trade-requests') };
+}
+
+/** Open a listing's window from its row and return the window. The row may be on either side: the side that holds it is shown. */
+async function openTradeRow(page, ref) {
+  const detail = page.locator('#listing-detail');
+  await expect(async () => {
+    if (await detail.isVisible()) return;
+    for (const side of ['sell', 'buy']) {
+      await showTradeSide(page, side);
+      if (await tradeRow(page, ref).count()) return;
+    }
+    throw new Error(`${ref} is on neither side of the Trade Board yet`);
+  }).toPass({ timeout: SCREEN_TIMEOUT });
+  // A press on a row the page then redraws opens nothing (the same hazard clickUntilPanel describes): press again until it opens.
+  await expect(async () => {
+    if (!(await detail.isVisible())) await tradeRow(page, ref).click();
+    await expect(detail).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: SCREEN_TIMEOUT });
+  await expect(detail).toContainText(ref);
+  return detail;
+}
+
+/** Close the listing window. */
+async function closeTradeDetail(page) {
+  await page.click('#listing-detail [data-close-listing]');
+  await expect(page.locator('#listing-modal')).toBeHidden({ timeout: SCREEN_TIMEOUT });
+}
+
 module.exports = {
   signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, pagePattern,
+  tradeRows, tradeRow, showTradeSide, tradeCounts, openTradeRow, closeTradeDetail,
   NAV_TIMEOUT, SCREEN_TIMEOUT,
 };

@@ -44,7 +44,9 @@ test.describe('parity: what Browse shows and what the Operator can read', () => 
   test('Item89 every listing field Browse shows a member is read somewhere in the Operator\'s All Listings and Read panel', () => {
     const app = read('js/app.js'), op = read('js/operator.js');
     const browse = new Set([
-      ...fieldsRead(fn(app, 'loadBrowseListings')), ...fieldsRead(fn(app, 'priceLine')),
+      // The Trade Board's table (loadBrowseListings) and the listing's own window (openListingDetail, item 39) together are
+      // what Browse shows a member.
+      ...fieldsRead(fn(app, 'loadBrowseListings')), ...fieldsRead(fn(app, 'openListingDetail')), ...fieldsRead(fn(app, 'priceLine')),
       ...fieldsRead(fn(app, 'statementsLine')), ...fieldsRead(fn(app, 'statementsDateLine')),
     ]);
     // Sanity: the scan found the fields it should (if Browse is rewritten and this finds nothing, say so).

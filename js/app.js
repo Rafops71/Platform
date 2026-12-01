@@ -159,7 +159,7 @@ window.onLanguageChange = function (lang) {
   // English values, so it repopulates like the others - and its own selection
   // has to survive that, or switching language would silently blank the
   // country a participant is about to save.
-  fillBrowseCountryFilter();
+  fillBrowseIncotermFilter();
   const countrySelect = document.getElementById('p_country');
   if (countrySelect) {
     const chosen = countrySelect.value;
@@ -775,19 +775,30 @@ async function submitListingForm(e) {
 }
 
 // -------------------------------------------------------------- BROWSE ----
-function fillBrowseCountryFilter() {
-  const select = document.getElementById('browse-filter-region');
+function fillBrowseIncotermFilter() {
+  const select = document.getElementById('browse-filter-incoterm');
   const chosen = select.value;
-  select.innerHTML = `<option value="">${escapeHtml(t('browse.anyCountry'))}</option>`;
-  populateSelect('browse-filter-region', COUNTRIES, false, countryLabel);
+  select.innerHTML = `<option value="">${escapeHtml(t('browse.allIncoterms'))}</option>`;
+  populateSelect('browse-filter-incoterm', INCOTERMS, false);
   select.value = chosen;
 }
 
+// The Trade Board shows ONE side at a time (docs/AGREED-2026-11-30-listing-documents-lines.md item 35): 'sell' is
+// "Offers · for sale", 'buy' is "Requests · wanted". The switch carries the count of each side under the current filters.
+let TRADE_SIDE = 'sell';
+
 function wireBrowse() {
-  fillBrowseCountryFilter();
+  fillBrowseIncotermFilter();
   document.getElementById('browse-refresh-btn').addEventListener('click', loadBrowseListings);
   document.getElementById('browse-sort').addEventListener('change', loadBrowseListings);
   document.getElementById('browse-save-search-btn').addEventListener('click', saveCurrentSearch);
+  document.querySelectorAll('.trade-switch-btn').forEach(b => b.addEventListener('click', () => {
+    TRADE_SIDE = b.dataset.side;
+    loadBrowseListings();
+  }));
+  const modal = document.getElementById('listing-modal');
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeListingDetail(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeListingDetail(); });
 }
 
 /** The order Browse shows (owner, 18 Nov 2026): newest first (the default), oldest
@@ -895,20 +906,71 @@ async function loadBrowseListings() {
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
   // Same predicate the dashboard counts saved searches with, so a saved search
-  // reporting three matches shows those same three when it is opened.
+  // reporting three matches shows those same three when it is opened. The type is the switch's side, so the filters are
+  // applied to BOTH sides first: each side's count is what that side would show.
   const criteria = browseFilterCriteria();
-  const listings = (data || []).filter(l => listingMatches(l, criteria));
+  const incoterm = document.getElementById('browse-filter-incoterm').value;
+  const filtered = (data || []).filter(l => listingMatches(l, criteria) && (!incoterm || l.incoterm === incoterm));
+  const countOf = (type) => filtered.filter(l => l.type === type).length;
+  const offersBtn = document.getElementById('trade-offers');
+  const requestsBtn = document.getElementById('trade-requests');
+  offersBtn.textContent = t('trade.offers', { count: countOf('sell') });
+  requestsBtn.textContent = t('trade.requests', { count: countOf('buy') });
+  [offersBtn, requestsBtn].forEach(b => {
+    const on = b.dataset.side === TRADE_SIDE;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  const listings = filtered.filter(l => l.type === TRADE_SIDE);
   listings.sort(browseSortComparator(document.getElementById('browse-sort').value));
 
   if (!listings.length) { container.innerHTML = `<p class="empty-state">${t('browse.noMatch')}</p>`; return; }
 
-  container.innerHTML = '';
+  const th = (key) => `<th scope="col">${escapeHtml(t(key))}</th>`;
+  container.innerHTML = `
+    <table class="trade-table">
+      <thead><tr>${th('trade.col.ref')}${th('trade.col.type')}${th('trade.col.commodity')}${th('trade.col.qty')}${th('trade.col.incoterm')}${th('trade.col.price')}${th('trade.col.posted')}</tr></thead>
+      <tbody></tbody>
+    </table>`;
+  const body = container.querySelector('tbody');
+  const cell = (key, html) => `<td data-label="${escapeHtml(t(key))}">${html}</td>`;
   listings.forEach(l => {
-    const row = document.createElement('div');
-    row.className = 'list-row';
-    row.innerHTML = `
+    const tr = document.createElement('tr');
+    tr.className = 'trade-row';
+    tr.tabIndex = 0;
+    tr.setAttribute('role', 'button');
+    tr.dataset.listingId = l.id;
+    tr.dataset.ref = l.reference_number;
+    tr.innerHTML =
+      cell('trade.col.ref', escapeHtml(l.reference_number)) +
+      cell('trade.col.type', `<span class="trade-tag trade-tag-${l.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(l.type === 'sell' ? 'trade.tag.sell' : 'trade.tag.buy'))}</span>`) +
+      cell('trade.col.commodity', escapeHtml(l.commodity)) +
+      cell('trade.col.qty', l.quantity ? escapeHtml(formatNumber(l.quantity)) + ' ' + escapeHtml(unitLabel(l.unit || '')) : escapeHtml(t('listings.qtyNa'))) +
+      cell('trade.col.incoterm', escapeHtml(l.incoterm || '')) +
+      cell('trade.col.price', hasPriceToShow(l) ? escapeHtml(priceLine(l)) : '') +
+      cell('trade.col.posted', escapeHtml(formatDate(l.created_at)));
+    const open = () => openListingDetail(l, tr);
+    tr.addEventListener('click', open);
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    body.appendChild(tr);
+  });
+}
+
+/** The window a row opens (item 39): everything the listing says - origin or destination, quantity, incoterm, price,
+ *  specification, notes, the listing member's role, the documentation line, status, posted - and the one button that
+ *  contacts the other side. */
+function openListingDetail(l, returnFocusTo) {
+  const modal = document.getElementById('listing-modal');
+  const card = document.getElementById('listing-detail');
+  card.innerHTML = `
+    <div class="list-row-top">
+      <h2 class="mt-0" id="listing-detail-title">${escapeHtml(l.reference_number)} — ${escapeHtml(l.commodity)}</h2>
+      <button type="button" class="btn btn-secondary btn-small" data-close-listing aria-label="${escapeHtml(t('common.cancel'))}">×</button>
+    </div>
+    <div class="list-row">
       <div class="list-row-top">
-        <span class="list-row-title">${escapeHtml(l.reference_number)} — ${escapeHtml(l.commodity)}</span>
+        <span class="trade-tag trade-tag-${l.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(l.type === 'sell' ? 'trade.tag.sell' : 'trade.tag.buy'))}</span>
         <span class="badge ${statusBadgeClass(l.status)}">${escapeHtml(statusLabel(l.status))}</span>
       </div>
       <div class="list-row-meta">
@@ -926,17 +988,28 @@ async function loadBrowseListings() {
         ${listingShowsNoClaimLine(l) ? `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · ` : ''}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
       </div>
       <div class="row" style="margin-top:4px;justify-content:space-between;">
-        <button class="btn btn-secondary btn-small" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t('browse.contact'))}</button>
+        <button class="btn btn-primary btn-small" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t(l.type === 'sell' ? 'browse.contactSeller' : 'browse.contactBuyer'))}</button>
         ${hasTranslatableText(l) ? `<button class="btn btn-secondary btn-small" data-translate-btn>${escapeHtml(t('translate.button'))}</button>` : ''}
       </div>
       ${hasTranslatableText(l) ? '<div data-translation hidden></div>' : ''}
-    `;
-    container.appendChild(row);
-    wireTranslate(row, l);
+    </div>`;
+  wireTranslate(card, l);
+  card.querySelector('[data-contact]').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    closeListingDetail();
+    openContactModal(b.dataset.contact, b.dataset.ref);
   });
+  card.querySelector('[data-close-listing]').addEventListener('click', closeListingDetail);
+  modal.classList.remove('hidden');
+  modal._returnFocusTo = returnFocusTo || null;
+  card.querySelector('[data-contact]').focus();
+}
 
-  container.querySelectorAll('[data-contact]').forEach(b =>
-    b.addEventListener('click', () => openContactModal(b.dataset.contact, b.dataset.ref)));
+function closeListingDetail() {
+  const modal = document.getElementById('listing-modal');
+  modal.classList.add('hidden');
+  if (modal._returnFocusTo && document.contains(modal._returnFocusTo)) modal._returnFocusTo.focus();
+  modal._returnFocusTo = null;
 }
 
 // ------------------------------------------------ ACTIVITY OVERVIEW ----
@@ -998,10 +1071,13 @@ function showMoreActivity() {
  *  them. */
 function browseFilterCriteria() {
   const value = (id) => document.getElementById(id).value.trim();
+  // A saved search holds the commodity and the status the member filtered by, never the side of the switch and never a region
+  // (the Trade Board has no origin or destination filter, item 34). So a bare commodity is still a watchlist entry (checklist
+  // Item 22) and its count is both sides together, which is what the two numbers on the switch add up to (Item 23).
   return {
     commodity: value('browse-filter-commodity') || null,
-    listing_type: value('browse-filter-type') || null,
-    region: value('browse-filter-region') || null,
+    listing_type: null,
+    region: null,
     listing_status: value('browse-filter-status') || null,
   };
 }
@@ -1076,8 +1152,8 @@ async function loadSavedSearches() {
 function openSavedSearch(row) {
   if (!row) return;
   document.getElementById('browse-filter-commodity').value = row.commodity || '';
-  document.getElementById('browse-filter-type').value = row.listing_type || '';
-  document.getElementById('browse-filter-region').value = row.region || '';
+  // A search saved before the Trade Board may carry a side: that side is shown. A search with none leaves the switch where it is.
+  if (row.listing_type === 'buy' || row.listing_type === 'sell') TRADE_SIDE = row.listing_type;
   document.getElementById('browse-filter-status').value = row.listing_status || '';
   showScreen('browse');
 }

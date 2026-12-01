@@ -24,7 +24,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX } = require('./helpers/fixtures');
-const { openScreen, signIn, signOut, submitListing, pickCommodity } = require('./helpers/session');
+const { openScreen, signIn, signOut, submitListing, pickCommodity, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Deliberately unusable as a substring of anything else on the page, so a
@@ -133,7 +133,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
   test('2. the browsing participant can contact the listing', async ({ page }) => {
     await signIn(page, enquirer, 'app.html');
     await openScreen(page, 'browse');
-    await page.locator('.list-row', { hasText: listingRef }).locator('[data-contact]').click();
+    await (await openTradeRow(page, listingRef)).locator('[data-contact]').click();
 
     await expect(page.locator('#contact-modal')).toBeVisible();
     await expect(page.locator('#contact-ref')).toContainText(listingRef);

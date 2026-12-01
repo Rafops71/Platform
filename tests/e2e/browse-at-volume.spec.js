@@ -33,7 +33,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, openScreen } = require('./helpers/session');
+const { signIn, openScreen, tradeRows, showTradeSide, tradeCounts } = require('./helpers/session');
 const { query, connect } = require('../../scripts/db');
 
 const VOLUME = Number(process.env.E2E_VOLUME_LISTINGS || 300);
@@ -151,49 +151,68 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
 
     const began = Date.now();
     await openScreen(page, 'browse');
-    const rows = page.locator('#browse-list .list-row');
+    const rows = tradeRows(page);
     await expect(rows.first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
 
-    // Every row, not just the first. Browse appends them all in one pass, so
-    // waiting for the count to settle is waiting for the render to finish.
-    const { rows: [{ n: expected }] } = await query(
-      `select count(*)::int n from public.listings where status <> 'archived'`
-    );
-    await expect
-      .poll(() => rows.count(), {
-        timeout: RENDER_BUDGET_MS,
-        message:
-          `Browse never finished rendering. The database holds ${expected} ` +
-          'non-archived listings and the page should show every one of them, ' +
-          'because get_public_listings() has no limit and js/app.js appends ' +
-          'all of them.',
-      })
-      .toBe(expected);
-    const renderedIn = Date.now() - began;
-
-    console.log(`\n    Browse: ${expected} listings on screen in ${renderedIn}ms\n`);
-    expect(renderedIn, `Browse took ${renderedIn}ms to show ${expected} listings`)
+    // Every row of both sides, not just the first. The Trade Board shows one side at a time and appends every row of it in
+    // one pass, so waiting for the count to settle is waiting for the render to finish; the two counts on the switch are
+    // checked against the database too.
+    let expectedTotal = 0;
+    let firstSideIn = null;   // the budget is for ONE render, as it always was: the first side, from the click on the tab
+    for (const side of ['sell', 'buy']) {
+      await showTradeSide(page, side);
+      const { rows: [{ n: expected }] } = await query(
+        `select count(*)::int n from public.listings where status <> 'archived' and type = $1`, [side]
+      );
+      expectedTotal += expected;
+      await expect
+        .poll(() => rows.count(), {
+          timeout: RENDER_BUDGET_MS,
+          message:
+            `The Trade Board never finished rendering its ${side} side. The database holds ${expected} ` +
+            `non-archived ${side} listings and the page should show every one of them, ` +
+            'because get_public_listings() has no limit and js/app.js appends ' +
+            'all of them.',
+        })
+        .toBe(expected);
+      if (firstSideIn === null) firstSideIn = Date.now() - began;
+    }
+    const counts = await tradeCounts(page);
+    expect(counts.sell + counts.buy, 'the switch counts both sides').toBe(expectedTotal);
+    console.log(`\n    Trade Board: ${expectedTotal} listings on screen, the first side in ${firstSideIn}ms\n`);
+    expect(firstSideIn, `The Trade Board took ${firstSideIn}ms to show its first side of the ${expectedTotal} listings`)
       .toBeLessThan(RENDER_BUDGET_MS);
   });
 
   test('Item19 with hundreds of rows on screen, nobody is named', async ({ page }) => {
     // The prohibition that matters, asked where it is hardest to hold: one
     // leaked field in one row out of several hundred is still a leak, and
-    // reading the whole page is the only way to find it.
+    // reading the whole page is the only way to find it. Both sides, and a listing's own window as well.
     await signIn(page, watcher, 'app.html');
     await openScreen(page, 'browse');
-    await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
+    await expect(tradeRows(page).first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
 
-    const body = await page.locator('body').innerText();
-    for (const field of [SELLER.first_name, SELLER.last_name, SELLER.company, SELLER.phone, seller.email]) {
-      expect(body, `Browse named the poster: "${field}" appeared on the page`).not.toContain(field);
+    const named = async (where) => {
+      const body = await page.locator('body').innerText();
+      for (const field of [SELLER.first_name, SELLER.last_name, SELLER.company, SELLER.phone, seller.email]) {
+        expect(body, `The Trade Board named the poster (${where}): "${field}" appeared on the page`).not.toContain(field);
+      }
+    };
+    for (const side of ['sell', 'buy']) {
+      await showTradeSide(page, side);
+      await expect(tradeRows(page).first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
+      await named(`${side} side`);
     }
+    await showTradeSide(page, 'sell');
+    await tradeRows(page).first().click();
+    await expect(page.locator('#listing-detail')).toBeVisible();
+    await named('a listing window');
   });
 
   test('Item21 filtering to one commodity leaves exactly the right rows', async ({ page }) => {
     await signIn(page, watcher, 'app.html');
     await openScreen(page, 'browse');
-    const rows = page.locator('#browse-list .list-row');
+    const rows = tradeRows(page);
     await expect(rows.first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
 
     const { rows: [{ n: expected }] } = await query(
@@ -210,20 +229,27 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
 
     // The filter runs in the browser over every row fetched, so this is also
     // a measurement of that: narrowing should be quick even when the set it
-    // narrows from is large.
+    // narrows from is large. The two sides together hold exactly the listings the database has.
     await expect
-      .poll(() => rows.count(), {
+      .poll(async () => { const c = await tradeCounts(page); return c.sell + c.buy; }, {
         timeout: RENDER_BUDGET_MS,
-        message: `filtering to ${FOCUS} should leave exactly the ${expected} listings the database has`,
+        message: `filtering to ${FOCUS} should leave exactly the ${expected} listings the database has, over both sides`,
       })
       .toBe(expected);
     console.log(`    Filter to ${FOCUS}: ${expected} of ${VOLUME}+ rows in ${Date.now() - began}ms`);
 
     // And the rows left really are that commodity — a filter that returns the
-    // right NUMBER of wrong rows would otherwise pass.
-    const titles = await page.locator('#browse-list .list-row-title').allTextContents();
-    expect(titles.length).toBe(expected);
-    for (const title of titles) expect(title).toContain(FOCUS);
+    // right NUMBER of wrong rows would otherwise pass. Both sides are read.
+    let seen = 0;
+    for (const side of ['sell', 'buy']) {
+      await showTradeSide(page, side);
+      const shown = (await tradeCounts(page))[side];
+      await expect.poll(() => rows.count(), { timeout: RENDER_BUDGET_MS }).toBe(shown);
+      const commodities = await page.locator('#browse-list .trade-row td[data-label="Commodity"]').allTextContents();
+      seen += commodities.length;
+      for (const commodity of commodities) expect(commodity).toContain(FOCUS);
+    }
+    expect(seen).toBe(expected);
   });
 
   test('a member with hundreds of their own listings can still read them', async ({ page }) => {
