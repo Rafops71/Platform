@@ -111,7 +111,9 @@ function withoutRemovedLinks(html) {
     .replace(/[ \t]*<p><a href="terms\.html"[^>]*>[^<]*<\/a><\/p>\r?\n?/g, '');
 }
 
-/** Elements marked data-live-only (the Home banner's tagline) are for the live site: the demo copy does not carry them. */
+/** Elements marked data-live-only (the Home banner's tagline) are for the live site: the demo copy does not carry them.
+ *  Only a <p> with plain text inside is handled (that is all that is marked today); anything else marked this way is left in
+ *  place and check() then fails the build, so it can never reach a demo unnoticed. */
 function withoutLiveOnly(html) {
   return html.replace(/[ \t]*<p\b[^>]*\bdata-live-only\b[^>]*>[^<]*<\/p>\r?\n?/g, '');
 }

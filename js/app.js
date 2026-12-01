@@ -1283,6 +1283,7 @@ function matchDetailLine(l) {
 /** The bell's red number: the member's unread notifications of the four kinds the Notifications page shows (owner, 1 Dec:
  *  item 26). Nothing is shown when there are none. */
 async function refreshNotificationDot() {
+  if (!CURRENT_PROFILE) return;
   const fresh = renderToken('app:refreshNotificationDot');
   const { count } = await myplatform
     .from('notifications').select('id', { count: 'exact', head: true })
@@ -1297,6 +1298,7 @@ async function refreshNotificationDot() {
 
 /** The number beside "Mailbox" in the menu: messages forwarded to the member that they have not opened yet (sql/078). */
 async function refreshMailboxCount() {
+  if (!CURRENT_PROFILE) return;
   const fresh = renderToken('app:refreshMailboxCount');
   const { data, error } = await myplatform.rpc('my_unread_message_count');
   if (!fresh()) return;
@@ -1310,6 +1312,7 @@ async function refreshMailboxCount() {
 // treat as live), the messages forwarded to them that they have not opened (sql/078), and the time of their previous sign-in
 // (sql/080; the newest sign-in is the one in progress, so it is not the "last" one).
 async function loadHome() {
+  if (!CURRENT_PROFILE) return;   // a language change can arrive before sign-in has finished
   const fresh = renderToken('app:loadHome');
   const [listings, unread, previous] = await Promise.all([
     myplatform.from('listings').select('id', { count: 'exact', head: true })
@@ -1319,8 +1322,9 @@ async function loadHome() {
   ]);
   if (!fresh()) return;
   const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-  set('home-active-listings', listings.error ? '' : String(listings.count || 0));
-  set('home-unread-messages', unread.error ? '' : String(unread.data || 0));
+  // One fallback for every failure (an em dash, no words), so a failed read is never mistaken for a real zero.
+  set('home-active-listings', listings.error || listings.count == null ? '\u2014' : String(listings.count));
+  set('home-unread-messages', unread.error || unread.data == null ? '\u2014' : String(unread.data));
   set('home-last-login', previous.error || !previous.data ? '\u2014' : formatDateTime(previous.data));
 }
 
