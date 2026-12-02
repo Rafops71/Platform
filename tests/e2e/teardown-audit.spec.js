@@ -12,7 +12,7 @@
 //   3. what is NOT this run's survives: an audit row about a gone listing that no run of this suite made, and an old notification about
 //      something gone addressed to a real account. Teardown does not sweep "everything orphaned";
 //   4. a raw delete DOES leave rows (so scripts/check-test-deletes.js, which forbids it in a spec, is not a precaution against nothing).
-// This file builds the raw statement from two pieces on purpose: the lint would otherwise (rightly) refuse the text.
+// This file is the ONE spec the lint (scripts/check-test-deletes.js) allows to delete a listing raw, by name, because showing the leak is its job.
 
 'use strict';
 
@@ -59,7 +59,7 @@ test.afterAll(async () => {
 test('Hygiene a raw delete of a SQL-seeded listing leaves audit rows nobody can name any more (why a spec may not do it)', async () => {
   const id = await insertListing(seller, 'Zinc Ingots');
   expect(await rowsAbout([id]), 'the seed wrote audit rows keyed by the listing').toBeGreaterThan(0);
-  await query(['delete from', 'public.listings where id = $1'].join(' '), [id]);
+  await query('delete from public.listings where id = $1', [id]);
   expect(await goneRows([id]), 'the rows are now "about something gone" and carry no actor').toBeGreaterThan(0);
   // This test's own mess, removed by the one key it has: the id in hand.
   await query(`delete from public.activity_log where jsonb_exists(details, 'listing_id') and details->>'listing_id' = $1::text`, [id]);

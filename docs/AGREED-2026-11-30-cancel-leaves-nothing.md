@@ -36,7 +36,7 @@ Ordered by the Supervisor (the daily hygiene check, scripts/verify-live.js, kept
   per run) left those rows where nothing could name them again.
 - **Rule.** A spec deletes a listing or a message only through `removeTestListing()` (tests/e2e/helpers/fixtures.js), which removes the
   listing, its messages and the rows only they can name in one call. `scripts/check-test-deletes.js` fails the build (prepush and CI) for a
-  raw delete in a spec.
+  raw delete in a spec (one spec, teardown-audit.spec.js, is named as the exception: showing the leak is its job).
 - **Rule.** `cleanup()` no longer deletes every notification on the database whose target is gone. It deletes only those created since the
   run's own first account (its own tagged accounts, never the orphans being swept), minus five minutes. What only the page can delete
   (a member pressing Remove) is covered by that net; what is older is not this run's to remove.

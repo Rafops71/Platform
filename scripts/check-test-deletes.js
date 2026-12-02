@@ -19,15 +19,20 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'tests', 'e2e');
-const ALLOWED = new Set([path.join('tests', 'e2e', 'helpers', 'fixtures.js')]);
-const RAW = /delete\s+from\s+(?:public\.)?(?:listings|messages)\b/i;
+// The helper itself, and the one spec whose job is to SHOW that a raw delete leaves rows behind (named here, so it is a visible exception).
+const ALLOWED = new Set([path.join('tests', 'e2e', 'helpers', 'fixtures.js'), path.join('tests', 'e2e', 'teardown-audit.spec.js')]);
+// Over the whole text, so a statement wrapped across lines, a quoted name or "only" is found too.
+const RAW = /delete\s+from\s+(?:only\s+)?(?:"?public"?\s*\.\s*)?"?(?:listings|messages)"?(?![\w.])/gi;
 
 /** The raw deletes in one file's text: [{ line, text }]. No exceptions: the helper is the one place, and it is allowed by name. */
 function findRawDeletes(text) {
   const hits = [];
-  text.split('\n').forEach((line, i) => {
-    if (RAW.test(line)) hits.push({ line: i + 1, text: line.trim().slice(0, 120) });
-  });
+  const lines = text.split('\n');
+  for (const m of text.matchAll(RAW)) {
+    const line = text.slice(0, m.index).split('\n').length;
+    if (/^\s*(\/\/|\*|\/\*)/.test(lines[line - 1])) continue;   // prose in a comment is not a statement
+    hits.push({ line, text: lines[line - 1].trim().slice(0, 120) });
+  }
   return hits;
 }
 
@@ -42,10 +47,14 @@ function selfTest() {
   check('a raw delete in a spec is found', findRawDeletes("await query('delete from public.listings where id = $1', [id]);").length, 1);
   check('without the schema name too', findRawDeletes("await q(`DELETE FROM listings WHERE id = 1`)").length, 1);
   check('across several lines it is the line with the statement that counts', findRawDeletes('a\nb\nawait query(`delete  from  public.listings`)').map((h) => h.line).join(','), '3');
+  check('a statement wrapped over two lines is found', findRawDeletes('await q(`delete\n   from public.listings where id = 1`)').length, 1);
+  check('quoted names are found', findRawDeletes('await q(\'delete from "public"."messages"\')').length, 1);
+  check('delete from only is found', findRawDeletes('await q("delete from only public.listings")').length, 1);
+  check('a comment that mentions the statement is not one', findRawDeletes('// never delete from public.listings here').length, 0);
   check('the helper call is not a raw delete', findRawDeletes('await removeTestListing(id);').length, 0);
   check('another table is not a listing', findRawDeletes("await query('delete from public.listing_translations where listing_id = $1')").length, 0);
   check('a raw delete of messages is found too', findRawDeletes("await query(`delete from public.messages where listing_id = $1`, [id])").length, 1);
-  check('there is no way to wave a raw delete through', findRawDeletes('delete from public.listings // raw-delete-ok: because').length, 1);
+  check('there is no way to wave a raw delete through in a line', findRawDeletes('await q("delete from public.listings"); // raw-delete-ok: because').length, 1);
   console.log(bad ? `\n${bad} self-test case(s) failed` : '\nself-test passed');
   process.exit(bad ? 1 : 0);
 }

@@ -522,6 +522,9 @@ async function removeTestListing(id) {
     await client.query('begin');
     // The listing's messages first, with what names them: a notification to an Operator about a message, the forward log, the message.
     const messages = 'select id from public.messages where listing_id = $1';
+    await client.query(
+      `delete from public.activity_log where jsonb_exists(details, 'message_id') and (details->>'message_id')::uuid in (${messages})`, [id]);
+    await client.query('delete from public.deals where listing_id = $1', [id]);   // a forward opens a deal file that would outlive the listing (sql/035)
     await client.query(`delete from public.notifications where related_id in (${messages})`, [id]);
     await client.query(`delete from public.message_forward_log where message_id in (${messages})`, [id]);
     await client.query('delete from public.messages where listing_id = $1', [id]);
