@@ -9,7 +9,7 @@
 //           original"; with none stored the original is shown as typed and nothing is said
 //   Item128 The read-only mode (a reader opening a listing) can never be used to read what the reader may not see, takes no
 //           hourly slot, spends no units, makes no call to the translation service, returns only the three text fields' stored
-//           translations that match the CURRENT text; and nobody can use the function to translate text of their own choosing (MUST NOT)
+//           translations that match the CURRENT text; and the function never takes text from the page, only a listing id (MUST NOT)
 //
 // WHAT THIS CAN PROVE WITHOUT A CLOUDFLARE TOKEN: see translate.spec.js. Every refusal and the read-only mode are proved here with
 // none; a request that passes every check ends in 503 while the secret is missing and in 200 once it exists, so those are accepted
@@ -235,7 +235,7 @@ test.describe('the read-only mode', () => {
     expect(none.body.translations).toEqual({});
   });
 
-  test('Item128 the read-only mode needs a supported language, and no mode lets a caller have text of their own choosing translated', async () => {
+  test('Item128 the read-only mode needs a supported language, and no mode takes text from the caller', async () => {
     const token = await tokenFor(other);
     for (const body of [
       { listing_id: openId, mode: 'cached' },

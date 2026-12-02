@@ -943,7 +943,7 @@ function hasTranslatableText(l) {
 }
 
 /** Call the translate-listing Edge Function; null for ANY failure (no session, a refusal, the service down). */
-async function callTranslateListing(body) {
+async function callTranslateListing(body, { keepalive = false } = {}) {
   try {
     const { data: { session } } = await myplatform.auth.getSession();
     if (!session) return null;
@@ -955,6 +955,7 @@ async function callTranslateListing(body) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      keepalive,
     });
     if (!res.ok) return null;
     return await res.json();
@@ -964,9 +965,15 @@ async function callTranslateListing(body) {
 }
 
 /** The stored translations of one listing in the reader's language (read-only: nothing is translated or counted), or null. */
+const STORED_TRANSLATIONS = new Map();   // "listing|language" -> { at, translations }: a window opened twice in a few minutes asks once
 async function requestStoredTranslation(listingId) {
+  const key = `${listingId}|${currentLang()}`;
+  const known = STORED_TRANSLATIONS.get(key);
+  if (known && Date.now() - known.at < 5 * 60 * 1000) return known.translations;
   const body = await callTranslateListing({ listing_id: listingId, target_lang: currentLang(), mode: 'cached' });
-  return body && body.translations && Object.keys(body.translations).length ? body.translations : null;
+  const translations = body && body.translations && Object.keys(body.translations).length ? body.translations : null;
+  if (body) STORED_TRANSLATIONS.set(key, { at: Date.now(), translations });   // a failed call is not remembered
+  return translations;
 }
 
 /** Ask for the poster's own listing to be translated and stored. Never awaited by the save, never shown, never throws: whatever
@@ -975,7 +982,7 @@ async function requestStoredTranslation(listingId) {
 async function requestTranslationOnSave(listingId) {
   try {
     await languageWrites;
-    await callTranslateListing({ listing_id: listingId, mode: 'save' });
+    await callTranslateListing({ listing_id: listingId, mode: 'save' }, { keepalive: true });   // survives a tab closed right after the save
   } catch (e) { /* nothing: the listing is saved */ }
 }
 
@@ -1099,7 +1106,7 @@ function openListingDetail(l, returnFocusTo) {
       ${l.specification ? `<div class="list-row-meta" data-text-field="specification">${escapeHtml(t('browse.specification', { value: l.specification }))}</div>` : ''}
       ${hasPriceToShow(l) ? `<div class="list-row-meta" data-text-field="price_conditions">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
       ${l.notes ? `<div class="list-row-meta" data-text-field="notes">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
-      <div class="row" style="margin-top:2px;"><button type="button" class="btn-link" data-original-toggle hidden></button></div>
+      <div class="row" style="margin-top:2px;" aria-live="polite"><button type="button" class="btn-link" data-original-toggle hidden></button></div>
       <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}
       <div class="list-row-meta">

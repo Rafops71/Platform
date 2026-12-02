@@ -1357,8 +1357,6 @@ const COUNTRY_ES = {
 
 // ---------------------------------------------------------------- CORE ----
 
-/** The active language. Falls back to English for anything unrecognised, and
- *  survives a storage failure (private windows can throw on access). */
 // The fixed Spanish name of each commodity (owner, 1 Dec 2026: docs/AGREED-2026-11-30-listing-documents-lines.md item 36, part 1).
 // The database keeps the English name; this is only what a Spanish reader is shown. A commodity that is not here (one an Operator
 // adds later, or text typed under "Other") is shown as it is. The Operator console stays in English and does not use this.
@@ -1398,6 +1396,8 @@ function commodityLabel(name) {
   return (currentLang() === 'es' && Object.prototype.hasOwnProperty.call(COMMODITY_NAMES_ES, name)) ? COMMODITY_NAMES_ES[name] : name;
 }
 
+/** The active language. Falls back to English for anything unrecognised, and
+ *  survives a storage failure (private windows can throw on access). */
 function currentLang() {
   try {
     const stored = localStorage.getItem(I18N_STORAGE_KEY);
