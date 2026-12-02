@@ -45,8 +45,10 @@ as $$
   where p.role = 'operator' and p.status = 'approved';
 $$;`;
 
+let pgHandle = null;
 (async () => {
   const pg = await start({ quiet: true });
+  pgHandle = pg;
   const admin = pg.client;
 
   // A member who sends the messages.
@@ -86,12 +88,15 @@ $$;`;
     const t0 = Date.now();
     const deleter = b.query(`delete from auth.users where id = $1::uuid`, [uid])
       .then(() => ({ result: 'deleted', ms: Date.now() - t0 }), (e) => ({ result: 'ERR ' + e.message, ms: Date.now() - t0 }));
+    // The wait is shown by the database itself, not a stopwatch: a third connection sees the delete blocked on a lock while the insert is in flight.
+    await new Promise((r) => setTimeout(r, 100));
+    const sawWait = Number((await admin.query(`select count(*) c from pg_stat_activity where wait_event_type = 'Lock' and query ilike 'delete from auth.users%'`)).rows[0].c) > 0;
     const [messageResult, deleteResult] = await Promise.all([sender, deleter]);
 
     const isFk = /notifications_user_id_fkey/.test(messageResult);
     if (messageResult === 'OK') saved++;
     else if (isFk) failed++;
-    if (deleteResult.ms > PAUSE_MS - DELETE_AFTER_MS - 50) waited++;
+    if (sawWait) waited++;
     console.log(`round ${round}: message ${messageResult.slice(0, 90)} | delete ${deleteResult.result} after ${deleteResult.ms} ms`);
 
     // Operators of earlier rounds are gone; leave nothing for the next round to notify.
@@ -147,4 +152,4 @@ $$;`;
   console.log(failed === ROUNDS ? `CONTROL OK: without the lock the message was lost in ${failed} of ${ROUNDS} rounds (the race is real and the script sees it).`
                                 : `CONTROL FAILED: the race was seen in ${failed} of ${ROUNDS} rounds; the default run proves nothing until it is.`);
   process.exit(failed === ROUNDS ? 0 : 1);
-})().catch((e) => { console.error('ERROR', e.message); process.exit(3); });
+})().catch(async (e) => { console.error('ERROR', e.message); try { if (pgHandle) await pgHandle.stop(); } catch (_) {} process.exit(3); });

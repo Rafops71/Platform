@@ -12,6 +12,8 @@
 --   the statement's transaction ends. A DELETE of that Operator needs a stronger lock, so it WAITS for the insert (milliseconds) and then proceeds;
 --   it is not refused and does not fail. Two members' inserts at once do not block each other (key share locks are compatible). Whether the Operator
 --   is deleted just before or just after the insert, the result is what it was before: the notification disappears with the profile (cascade).
+--   The lock lasts until the caller's transaction ends. Every caller is a trigger on one member action (one request, one transaction); a longer
+--   transaction that fired one of them early would hold an Operator delete for as long as it ran.
 --   No data is read, written or deleted by this migration; create or replace function keeps the function's grants (sql/017: nobody may call it directly).
 begin;
 
