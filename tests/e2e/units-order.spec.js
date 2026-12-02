@@ -16,6 +16,7 @@
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
 const { signIn, openScreen } = require('./helpers/session');
+const { query } = require('../../scripts/db');
 
 // Every unit that must survive the sort. DMTU is listed here explicitly
 // because it is the one with a parenthetical and the one most likely to be
@@ -52,6 +53,11 @@ async function optionValues(page, selectId) {
 test.describe.serial('unit dropdowns are alphabetical', () => {
 
   test.beforeEach(async ({ page }) => {
+    // Every test starts in English. These tests share ONE member, and the Spanish test below presses ES, which the page saves to the member's
+    // profile (profiles.language) and which the NEXT sign-in adopts: whether that write landed before the next test signed in decided whether
+    // the next test saw English or Spanish (CI run 46915892774: the English commodity test read the fixed Spanish names). The Spanish tests
+    // also wait for their own write below, so the reset here never races a write still in flight.
+    await query(`update public.profiles set language = 'en' where id = $1`, [participant.profileId]);
     // signIn() waits for #user-name, which is what makes the click and the
     // read below safe: the unit selects are populated in that same
     // synchronous block. Without that wait this spec read #price_unit back as
@@ -78,12 +84,15 @@ test.describe.serial('unit dropdowns are alphabetical', () => {
   }
 
   test('Item17 the Spanish labels follow the same option order', async ({ page }) => {
+    // The page saves the chosen language to the member's profile; wait for that write to finish so it cannot land in the next test.
+    const saved = page.waitForResponse((r) => r.url().includes('/rest/v1/profiles') && r.request().method() === 'PATCH');
     await page.click('#lang-toggle .lang-btn >> nth=1');
     // Translating must not reorder or drop options — only relabel them.
     for (const selectId of ['unit', 'price_unit']) {
       expect(await optionValues(page, selectId)).toEqual(EXPECTED);
     }
     await expect(page.locator('#unit option[value="Metric tons"]')).toHaveText('Toneladas métricas');
+    await saved;
   });
 
   // ITEM 17 for commodities (owner, 1 Dec 2026: fixed English and Spanish names; the list is alphabetical in the language on screen).
