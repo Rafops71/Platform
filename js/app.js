@@ -362,7 +362,7 @@ function renderMyListings() {
       <tr>
         ${cell('listings.col.ref', escapeHtml(listing.reference_number))}
         ${cell('listings.col.type', `<span class="my-tag my-tag-${listing.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(listing.type === 'sell' ? 'listings.tag.sell' : 'listings.tag.buy'))}</span>`)}
-        ${cell('listings.col.commodity', escapeHtml(listing.commodity) + (docsNote ? `<div class="list-row-meta">${docsNote}</div>` : ''))}
+        ${cell('listings.col.commodity', escapeHtml(commodityLabel(listing.commodity)) + (docsNote ? `<div class="list-row-meta">${docsNote}</div>` : ''))}
         ${cell('listings.col.qty', listing.quantity ? escapeHtml(formatNumber(listing.quantity)) + ' ' + escapeHtml(unitLabel(listing.unit || '')) : escapeHtml(t('listings.qtyNa')))}
         ${cell('listings.col.incoterm', escapeHtml(listing.incoterm || ''))}
         ${cell('listings.col.price', hasPriceToShow(listing) ? escapeHtml(priceLine(listing)) : '\u2014')}
@@ -520,11 +520,11 @@ async function loadCommodities() {
   // the one field it set first and none of the eight it set afterwards.
   const chosen = select.value;
 
-  COMMODITIES = sortCommodities(data);
+  COMMODITIES = sortCommodities(data, commodityLabel, currentLang());
   select.innerHTML = `<option value="">${escapeHtml(t('form.commoditySelect'))}</option>`;
   COMMODITIES.forEach(c => {
     const opt = document.createElement('option');
-    opt.value = c.name; opt.textContent = c.name;
+    opt.value = c.name; opt.textContent = commodityLabel(c.name);
     select.appendChild(opt);
   });
   const otherOpt = document.createElement('option');
@@ -544,7 +544,7 @@ async function loadCommodities() {
     browseFilter.innerHTML = `<option value="">${escapeHtml(t('browse.allCommodities'))}</option>`;
     COMMODITIES.forEach(c => {
       const opt = document.createElement('option');
-      opt.value = c.name; opt.textContent = c.name;
+      opt.value = c.name; opt.textContent = commodityLabel(c.name);
       browseFilter.appendChild(opt);
     });
   }
@@ -921,7 +921,7 @@ function wireBrowse() {
 function browseSortComparator(mode) {
   const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
   if (mode === 'oldest') return (a, b) => new Date(a.created_at) - new Date(b.created_at);
-  if (mode === 'commodity') return (a, b) => compareCommodityNames(a.commodity || '', b.commodity || '') || byNewest(a, b);
+  if (mode === 'commodity') return (a, b) => compareCommodityNames(commodityLabel(a.commodity || ''), commodityLabel(b.commodity || ''), currentLang()) || byNewest(a, b);
   return byNewest;
 }
 
@@ -1058,7 +1058,7 @@ async function loadBrowseListings() {
     tr.innerHTML =
       cell('trade.col.ref', escapeHtml(l.reference_number)) +
       cell('trade.col.type', `<span class="trade-tag trade-tag-${l.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(l.type === 'sell' ? 'trade.tag.sell' : 'trade.tag.buy'))}</span>`) +
-      cell('trade.col.commodity', escapeHtml(l.commodity)) +
+      cell('trade.col.commodity', escapeHtml(commodityLabel(l.commodity))) +
       cell('trade.col.qty', l.quantity ? escapeHtml(formatNumber(l.quantity)) + ' ' + escapeHtml(unitLabel(l.unit || '')) : escapeHtml(t('listings.qtyNa'))) +
       cell('trade.col.incoterm', escapeHtml(l.incoterm || '')) +
       cell('trade.col.price', hasPriceToShow(l) ? escapeHtml(priceLine(l)) : '\u2014') +
@@ -1078,7 +1078,7 @@ function openListingDetail(l, returnFocusTo) {
   const card = document.getElementById('listing-detail');
   card.innerHTML = `
     <div class="list-row-top">
-      <h2 class="mt-0" id="listing-detail-title">${escapeHtml(l.reference_number)} — ${escapeHtml(l.commodity)}</h2>
+      <h2 class="mt-0" id="listing-detail-title">${escapeHtml(l.reference_number)} — ${escapeHtml(commodityLabel(l.commodity))}</h2>
       <button type="button" class="btn btn-secondary btn-small" data-close-listing aria-label="${escapeHtml(t('common.cancel'))}">×</button>
     </div>
     <div class="list-row">
@@ -1213,7 +1213,7 @@ function listingMatches(listing, c) {
 /** What a saved search is called, in the language on screen now. */
 function searchLabel(row) {
   const parts = [];
-  if (row.commodity) parts.push(row.commodity);
+  if (row.commodity) parts.push(commodityLabel(row.commodity));
   if (row.listing_type) parts.push(row.listing_type === 'sell' ? t('form.sellOffer') : t('form.buyRequest'));
   if (row.region) parts.push(countryLabel(row.region));
   if (row.listing_status) parts.push(statusLabel(row.listing_status));
@@ -1464,7 +1464,7 @@ async function loadNotifications() {
  *  does not have is left out, never replaced by a word. */
 function matchDetailLine(l) {
   const quantity = l.quantity ? `${formatNumber(l.quantity)} ${unitLabel(l.unit || '')}`.trim() : '';
-  return [l.reference_number, l.commodity, quantity, l.incoterm].filter(Boolean).join(' \u00b7 ');
+  return [l.reference_number, commodityLabel(l.commodity), quantity, l.incoterm].filter(Boolean).join(' \u00b7 ');
 }
 
 /** The bell's red number: the member's unread notifications of the four kinds the Notifications page shows (owner, 1 Dec:

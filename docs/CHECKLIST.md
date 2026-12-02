@@ -148,6 +148,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 118 | My Listings is a table of Ref. No., Type, Commodity, Qty, Incoterm, Price, Status, Updated and a ••• column, under tabs with counts (All, Available, Under Review, Negotiation, Closed with archived listings under it), each tab holding exactly its own listings, with the price worded as the Trade Board words it | does |
 | 119 | Every row of My Listings has a ••• menu with Edit, Renew, Close and Remove (a closed listing has no Renew or Close), and each does what it says | does |
 | 120 | The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list | does |
+| 127 | Each known commodity is shown to a Spanish reader under its fixed Spanish name (Trade Board table and window, the commodity filter, New listing, My Listings, saved-search labels) and to an English reader under the English name; the name stored and filtered on stays English; a commodity typed under "Other" is shown as typed; the lists are alphabetical in the language on screen | does |
 
 ## Open questions on this list
 

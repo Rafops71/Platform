@@ -85,4 +85,41 @@ test.describe.serial('unit dropdowns are alphabetical', () => {
     }
     await expect(page.locator('#unit option[value="Metric tons"]')).toHaveText('Toneladas métricas');
   });
+
+  // ITEM 17 for commodities (owner, 1 Dec 2026: fixed English and Spanish names; the list is alphabetical in the language on screen).
+  // The test used to look at units only. The Spanish names below are the fixed ones; the values under them stay the English names.
+  const SPANISH = {
+    'Aluminum Ingots — A7/A8': 'Lingotes de aluminio — A7/A8', 'Antimony': 'Antimonio', 'Chrome Concentrate': 'Concentrado de cromo',
+    'Chrome Ore': 'Mineral de cromo', 'Copper Cathodes — Grade A': 'Cátodos de cobre — Grado A', 'Copper Concentrate': 'Concentrado de cobre',
+    'Crude Oil': 'Petróleo crudo', 'EN590 Diesel': 'Diésel EN590', 'Ferrochrome': 'Ferrocromo', 'Gold': 'Oro',
+    'HMS 1&2 (80:20)': 'HMS 1&2 (80:20)', 'Hot Briquetted Iron (HBI)': 'Hierro briquetado en caliente (HBI)', 'Iron Ore': 'Mineral de hierro',
+    'Jet A-1': 'Jet A-1', 'Lead Concentrate': 'Concentrado de plomo', 'Lead Ingots': 'Lingotes de plomo', 'LNG': 'GNL',
+    'Manganese Concentrate': 'Concentrado de manganeso', 'Manganese Ore': 'Mineral de manganeso', 'Palladium': 'Paladio',
+    'Petroleum Coke': 'Coque de petróleo', 'Platinum': 'Platino', 'Silver': 'Plata', 'Steel Billets': 'Palanquillas de acero',
+    'Thermal Coal': 'Carbón térmico', 'Zinc Concentrate': 'Concentrado de zinc', 'Zinc Ingots': 'Lingotes de zinc',
+  };
+  const commodityOptions = (page) => page.locator('#commodity-select option').evaluateAll(opts =>
+    opts.map(o => ({ value: o.value, label: o.textContent.trim() })).filter(o => o.value !== '' && o.value !== '__other__'));
+
+  test('Item17 commodities are listed alphabetically in English, under their English names', async ({ page }) => {
+    const options = await commodityOptions(page);
+    for (const name of Object.keys(SPANISH)) expect(options.map(o => o.value), `${name} is on offer`).toContain(name);
+    expect(options.map(o => o.label)).toEqual(options.map(o => o.value));
+    const sorted = [...options.map(o => o.label)].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+    expect(options.map(o => o.label)).toEqual(sorted);
+  });
+
+  test('Item17 in Spanish the commodities carry their fixed Spanish names, alphabetical in Spanish, with the same values underneath', async ({ page }) => {
+    const english = await commodityOptions(page);
+    await page.click('#lang-toggle .lang-btn >> nth=1');
+    await expect(page.locator('#unit option[value="Metric tons"]')).toHaveText('Toneladas métricas');
+    await expect.poll(async () => (await commodityOptions(page)).find(o => o.value === 'Gold')?.label, { timeout: 15_000 }).toBe('Oro');
+    const spanish = await commodityOptions(page);
+    for (const [value, label] of Object.entries(SPANISH)) {
+      expect(spanish.find(o => o.value === value)?.label, `the Spanish name of ${value}`).toBe(label);
+    }
+    expect([...spanish.map(o => o.value)].sort(), 'nothing dropped, nothing added, values still English').toEqual([...english.map(o => o.value)].sort());
+    const labels = spanish.map(o => o.label);
+    expect(labels, 'alphabetical in Spanish').toEqual([...labels].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })));
+  });
 });

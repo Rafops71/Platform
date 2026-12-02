@@ -1361,6 +1361,45 @@ const COUNTRY_ES = {
 
 /** The active language. Falls back to English for anything unrecognised, and
  *  survives a storage failure (private windows can throw on access). */
+// The fixed Spanish name of each commodity (owner, 1 Dec 2026: docs/AGREED-2026-11-30-listing-documents-lines.md item 36, part 1).
+// The database keeps the English name; this is only what a Spanish reader is shown. A commodity that is not here (one an Operator
+// adds later, or text typed under "Other") is shown as it is. The Operator console stays in English and does not use this.
+const COMMODITY_NAMES_ES = {
+  'Aluminum Ingots — A7/A8': 'Lingotes de aluminio — A7/A8',
+  'Antimony': 'Antimonio',
+  'Chrome Concentrate': 'Concentrado de cromo',
+  'Chrome Ore': 'Mineral de cromo',
+  'Copper Cathodes — Grade A': 'Cátodos de cobre — Grado A',
+  'Copper Concentrate': 'Concentrado de cobre',
+  'Crude Oil': 'Petróleo crudo',
+  'EN590 Diesel': 'Diésel EN590',
+  'Ferrochrome': 'Ferrocromo',
+  'Gold': 'Oro',
+  'HMS 1&2 (80:20)': 'HMS 1&2 (80:20)',
+  'Hot Briquetted Iron (HBI)': 'Hierro briquetado en caliente (HBI)',
+  'Iron Ore': 'Mineral de hierro',
+  'Jet A-1': 'Jet A-1',
+  'Lead Concentrate': 'Concentrado de plomo',
+  'Lead Ingots': 'Lingotes de plomo',
+  'LNG': 'GNL',
+  'Manganese Concentrate': 'Concentrado de manganeso',
+  'Manganese Ore': 'Mineral de manganeso',
+  'Palladium': 'Paladio',
+  'Petroleum Coke': 'Coque de petróleo',
+  'Platinum': 'Platino',
+  'Silver': 'Plata',
+  'Steel Billets': 'Palanquillas de acero',
+  'Thermal Coal': 'Carbón térmico',
+  'Zinc Concentrate': 'Concentrado de zinc',
+  'Zinc Ingots': 'Lingotes de zinc',
+};
+
+/** A commodity's name in the language on screen now: the fixed Spanish name for a Spanish reader, otherwise the name as stored. */
+function commodityLabel(name) {
+  if (!name) return '';
+  return (currentLang() === 'es' && Object.prototype.hasOwnProperty.call(COMMODITY_NAMES_ES, name)) ? COMMODITY_NAMES_ES[name] : name;
+}
+
 function currentLang() {
   try {
     const stored = localStorage.getItem(I18N_STORAGE_KEY);
