@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, openTradeRow, closeTradeDetail } = require('./helpers/session');
+const { signIn, signOut, openScreen, myRow, pressRowAction, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -188,7 +188,7 @@ test.describe('the screens', () => {
   test('Item97 an older principal answer stays stored; editing that listing asks the new question again and stores nothing until it is answered', async ({ page }) => {
     await signIn(page, member, 'app.html');
     await openScreen(page, 'my-listings');
-    await page.locator('.list-row', { hasText: refLegacy }).locator('[data-edit]').click();
+    await pressRowAction(myRow(page, refLegacy), 'edit');
     await expect(page.locator('#docs-held-block')).toBeVisible();
     expect(await page.inputValue('#docs_held'), 'an older answer must not be mapped').toBe('');
     const { rows } = await query('select docs_seen from public.listings where id = $1', [idLegacy]);

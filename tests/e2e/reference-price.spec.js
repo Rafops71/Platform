@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, restoreEnglish, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, restoreEnglish, myRow, pressRowAction, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let poster, reader, operator;
@@ -217,10 +217,10 @@ test.describe('reference prices', () => {
   test('Item107 editing a reference price back to Fixed clears the reference pieces', async ({ page }) => {
     await signIn(page, poster, 'app.html');
     await openScreen(page, 'my-listings');
-    const mine = page.locator('#screen-my-listings .list-row', { hasText: ref.lme });
+    const mine = myRow(page, ref.lme);
     await expect(mine).toBeVisible({ timeout: 20_000 });
     await waitForListSettled(page, '#my-listings-list');
-    await mine.locator('[data-edit]').click();
+    await pressRowAction(mine, 'edit');
     await expect(page.locator('input[name="price_type"][value="reference"]')).toBeChecked({ timeout: 15_000 });
     await expect(page.locator('#price_reference')).toHaveValue('LME');
     await expect(page.locator('#price_direction')).toHaveValue('premium');

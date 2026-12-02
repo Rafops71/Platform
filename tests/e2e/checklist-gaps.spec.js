@@ -23,7 +23,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, submitListing, pickCommodity, pagePattern } = require('./helpers/session');
+const { signIn, signOut, openScreen, submitListing, pickCommodity, pagePattern, pressRowAction } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive enough that a "not visible" assertion failing means a real leak
@@ -123,7 +123,7 @@ test.describe.serial('the functions no browser test covered', () => {
 
     // Edit it. The control exists per row; opening it must load this listing
     // rather than a blank form, which is the failure this would catch.
-    await page.click(`[data-edit="${mine.id}"]`);
+    await pressRowAction(page.locator('#my-listings-list tbody.my-row', { has: page.locator(`[data-edit="${mine.id}"]`) }), 'edit');
     await expect(page.locator('#quantity')).toHaveValue(MINE.quantity, { timeout: 15_000 });
     await page.fill('#quantity', '275');
     await submitListing(page);
@@ -145,7 +145,7 @@ test.describe.serial('the functions no browser test covered', () => {
     // thing under test and then failed on the listing still being there.
     await openScreen(page, 'my-listings');
     page.once('dialog', (dialog) => dialog.accept());
-    await page.click(`[data-remove="${mine.id}"]`);
+    await pressRowAction(page.locator('#my-listings-list tbody.my-row', { has: page.locator(`[data-remove="${mine.id}"]`) }), 'remove');
 
     await expect.poll(async () => {
       const r = await query('select count(*)::int as n from public.listings where id = $1', [mine.id]);

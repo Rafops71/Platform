@@ -264,7 +264,7 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
 
     const began = Date.now();
     await openScreen(page, 'my-listings');
-    const rows = page.locator('#screen-my-listings .list-row');
+    const rows = page.locator('#my-listings-list tbody.my-row');
     await expect(rows.first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
 
     const { rows: [{ n: own }] } = await query(
