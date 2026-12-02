@@ -79,8 +79,11 @@ const ORPHAN_AGE = '2 hours';
  *  records — and it validates the address the account *currently* holds, so an
  *  account created at .invalid cannot change its address at all. Teardown keys
  *  on the prefix and not the domain, so overriding it stays safe. */
-function testEmail(label, domain = 'example.invalid') {
-  return `${RUN_PREFIX}${label}-${crypto.randomBytes(4).toString('hex')}@${domain}`;
+function testEmail(label, domain = 'example.invalid', tag = null) {
+  // `tag` is for ONE use: tests/e2e/teardown-audit.spec.js makes a decoy account of ANOTHER worker slot of the same run, so this worker's
+  // cleanup() must not match it but the whole-run clean-up step (and the orphan sweep) still does.
+  const prefix = tag ? `${E2E_PREFIX}${tag}-` : RUN_PREFIX;
+  return `${prefix}${label}-${crypto.randomBytes(4).toString('hex')}@${domain}`;
 }
 
 function testPassword() {
@@ -187,8 +190,8 @@ async function latestTermsVersion() {
 /** Create a confirmed auth user. The on_auth_user_created trigger builds the
  *  matching profile as a pending participant; `role` and `status` here are
  *  applied afterwards over SQL, exactly as an operator approval would. */
-async function createAccount({ label, role = 'participant', status = 'approved', meta = {}, domain, welcomeSeen = true }) {
-  const email = testEmail(label, domain);
+async function createAccount({ label, role = 'participant', status = 'approved', meta = {}, domain, welcomeSeen = true, tag = null }) {
+  const email = testEmail(label, domain, tag);
   const password = testPassword();
 
   // sql/024 made registration invitation-only, enforced by handle_new_user().
@@ -339,13 +342,25 @@ async function cleanup(options = {}) {
     // notification whose target is absent from listings, profiles AND messages
     // is about something that no longer exists, whichever it was. A row with
     // no target at all is left alone - it points at nothing by design.
-    await client.query(
-      `delete from public.notifications n
-        where n.related_id is not null
-          and not exists (select 1 from public.listings l where l.id = n.related_id)
-          and not exists (select 1 from public.profiles p where p.id = n.related_id)
-          and not exists (select 1 from public.messages m where m.id = n.related_id)`
-    );
+    //
+    // SCOPED TO THIS RUN (hygiene job, 2 Dec 2026). This used to be every such notification on the database, whoever's it was. Now it is
+    // only the ones CREATED SINCE THIS RUN'S OWN FIRST ACCOUNT (its own tagged accounts, never the orphans being swept): a notification
+    // older than that was not made by this run and is not this teardown's to remove. The listings and messages a spec deletes itself go
+    // through removeTestListing(), which names their rows exactly (scripts/check-test-deletes.js fails the build for a raw delete); this
+    // is the net for what only the page can delete (a member's Remove button).
+    const { rows: [firstOwn] } = await client.query(
+      'select min(created_at) as since from public.profiles where email like any($1)', [likes]);
+    if (firstOwn && firstOwn.since) {
+      await client.query(
+        `delete from public.notifications n
+          where n.created_at >= $1::timestamptz - interval '5 minutes'
+            and n.related_id is not null
+            and not exists (select 1 from public.listings l where l.id = n.related_id)
+            and not exists (select 1 from public.profiles p where p.id = n.related_id)
+            and not exists (select 1 from public.messages m where m.id = n.related_id)`,
+        [firstOwn.since]
+      );
+    }
 
     // Outbox first — a queued test email left behind would be sent for real
     // on the next flush of the outbox.
@@ -494,7 +509,43 @@ async function cleanup(options = {}) {
   }
 }
 
+/** Delete one listing a spec made (and its messages), TOGETHER WITH the rows only that listing can name. Use this and never "delete from public.listings"
+ *  in a spec (scripts/check-test-deletes.js fails the build otherwise).
+ *
+ *  WHY. The log triggers record the actor current_profile_id(), which is NULL over this suite's direct SQL connection, so a listing
+ *  seeded by SQL has audit rows keyed ONLY by details.listing_id (listing_created, listing_edited, ..., and the listing_removed row
+ *  the delete itself writes). cleanup() finds listing rows through the listings that still exist when it starts; a listing the spec
+ *  deleted first is invisible to it, and those rows stayed on the database for good (the hygiene check's "activity rows about
+ *  something gone"). Removing them here, while the id is still in hand, is the only moment they can be named.
+ *  Only rows naming THIS listing id are touched. */
+async function removeTestListing(id) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id))) throw new Error(`removeTestListing: not a listing id: ${id}`);
+  const client = await connect();
+  try {
+    await client.query('begin');
+    // The listing's messages first, with what names them: a notification to an Operator about a message, the forward log, the message.
+    const messages = 'select id from public.messages where listing_id = $1';
+    await client.query(
+      `delete from public.activity_log where jsonb_exists(details, 'message_id') and (details->>'message_id')::uuid in (${messages})`, [id]);
+    await client.query('delete from public.deals where listing_id = $1', [id]);   // a forward opens a deal file that would outlive the listing (sql/035)
+    await client.query(`delete from public.notifications where related_id in (${messages})`, [id]);
+    await client.query(`delete from public.message_forward_log where message_id in (${messages})`, [id]);
+    await client.query('delete from public.messages where listing_id = $1', [id]);
+    await client.query('delete from public.listings where id = $1', [id]);   // fires trg_log_listing_change: the listing_removed row
+    await client.query(
+      `delete from public.activity_log
+        where jsonb_exists(details, 'listing_id') and details->>'listing_id' = $1::text`, [id]);
+    await client.query('delete from public.notifications where related_id = $1', [id]);
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    await client.end();
+  }
+}
+
 module.exports = {
   E2E_PREFIX, RUN_PREFIX, RUN_TAG,
-  testEmail, testPassword, createAccount, cleanup, assertConfigured, fillSignature, latestTermsVersion,
+  testEmail, testPassword, createAccount, cleanup, removeTestListing, assertConfigured, fillSignature, latestTermsVersion,
 };
