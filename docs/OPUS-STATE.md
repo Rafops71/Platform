@@ -109,3 +109,4 @@
 - 2 Dec 01:14 overseer: live 40e9f56 (Trade Board). #176 My Listings: phone fix worked, one Operator-only timeout re-run once. (e) held. Owner owes 3 yes/no.
 - 2 Dec 04:15 overseer: supervisor+builder hit 5h usage limit 01:47 (reset 03:40), idle since; woke both. Live d67963f (My Listings). #178 Mailbox checklist red, untouched 3h. Hygiene cron failed 03:26. Decision 56 recorded.
 - 2 Dec 05:14 overseer: #178 Mailbox merged 6ea6661. Hygiene cleanup postponed by owner (remind after batch). (f) next.
+- 2 Dec 06:14 overseer: Mailbox LIVE 6ea6661. Supervisor blocked since 05:17 on a permission prompt (Supabase Deploy Edge Function, staging) - owner must approve in that chat.
