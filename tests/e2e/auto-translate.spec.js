@@ -170,7 +170,8 @@ test.describe('the function: who may save, and what may be asked', () => {
     const mine = await call(await tokenFor(poster), { listing_id: openId, mode: 'save' });
     expect([200, 503], 'the owner passes every check; 503 while the Cloudflare secret is missing').toContain(mine.status);
     expect(Object.keys(mine.body).filter((k) => !['saved', 'target_lang', 'error'].includes(k)), 'nothing but a count comes back: no text').toEqual([]);
-    // A stored row exists only for the OTHER language than the poster's (the poster's page language is English here).
+    // A stored row exists only for the OTHER language than the one the text is in: the fixture text is English (and the poster's page
+    // language is English), so it is Spanish either way the language is worked out.
     for (const r of await cachedRows(openId)) expect(r.target_lang).toBe('es');
   });
 

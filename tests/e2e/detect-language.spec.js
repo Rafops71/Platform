@@ -41,6 +41,9 @@ const SAMPLES = [
   ['The goods are in stock at the port and can be inspected by the buyer before shipment', 'en', true],
   ['La mercancía está en el puerto y puede ser inspeccionada por el comprador antes del embarque', 'es', true],
   ['Disponible para embarque inmediato, CIF Rotterdam, quality as per specification attached', 'es', false],
+  // names and words of other languages inside English or Spanish text must not decide the language
+  ['Delivery to Müller GmbH, München, by rail, available in May', 'en', true], ['Société Générale is the buyer, payment by LC', 'en', true],
+  ['Zürich warehouse, Müller & Söhne', 'en', false], ['Entrega a Müller GmbH en Hamburgo, pago por carta de crédito', 'es', true],
 ];
 
 test.describe('detectLanguage', () => {
@@ -78,7 +81,8 @@ test.describe('detectLanguage', () => {
     }
     const uses = SOURCE.split('detectLanguage(').length - 1;
     expect(uses, 'defined once and called once').toBe(2);
-    expect(SOURCE).toContain("const from = mode === 'save' ? (detectLanguage(text) ?? source) : source;");
+    expect(SOURCE).toContain("const found = mode === 'save' ? detectLanguage(text) : null;");
+    expect(SOURCE).toContain('const from = mode === \'save\' ? (found ?? source) : source;');
     // Never in the read-only mode, never in the page.
     const page = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'app.js'), 'utf8');
     expect(page).not.toContain('detectLanguage');

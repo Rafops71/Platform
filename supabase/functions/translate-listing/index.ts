@@ -183,7 +183,8 @@ function glossaryRestore(out: string, plan: GlossaryPlan, target: string): strin
 // itself says clearly otherwise (a Spanish sentence typed on the English page). It answers 'en', 'es' or null = NOT SURE, and
 // null never overrides anything. It is written without type annotations so a test can load exactly this block, unchanged.
 // Method: count the words that belong to only one of the two languages (articles, prepositions, common trade words), and the
-// letters only Spanish uses (á é í ó ú ñ ü ¿ ¡, weighted 1.5). It needs at least 2 points and twice as many for one language as
+// letters only Spanish uses among the languages a trade listing is likely to hold (á í ó ú ñ ¿ ¡, weighted 1.5; é and ü are NOT counted:
+// they are as much French and German, and a name such as Müller or Société says nothing about the language of the sentence around it). It needs at least 2 points and twice as many for one language as
 // for the other, else it is not sure. Short strings of codes and numbers ("Cu 99.9") are therefore never classified.
 const DETECT_EN_WORDS = new Set(('the and of to in for with on at by from is are be as or not this that these those it its we you your our can will ' +
   'may must per all any no shall available subject shipment payment delivery quality contract price terms buyer seller inspection sample ' +
@@ -193,6 +194,7 @@ const DETECT_ES_WORDS = new Set(('el la los las del y en para con por al un una 
   'sus nuestro nuestra puede pueden debe todo todos todas sin sobre entre desde hasta cada pero también si precio disponible entrega pago ' +
   'calidad contrato comprador vendedor inspección muestra documentos embarque sujeto mensual mensuales mínimo máximo puerto origen ' +
   'toneladas tonelada métricas ofrecemos inmediato inmediata según adjunta solicitud').split(' '));
+// @ts-ignore: the parameter is left untyped on purpose (see the note above)
 function detectLanguage(text) {
   const words = String(text).toLowerCase().match(/[a-záéíóúüñ]+/g) || [];
   let en = 0;
@@ -203,7 +205,7 @@ function detectLanguage(text) {
     if (inEn && !inEs) en++;
     if (inEs && !inEn) es++;
   }
-  es += (String(text).match(/[áéíóúñ¿¡ü]/gi) || []).length * 1.5;
+  es += (String(text).match(/[áíóúñ¿¡]/gi) || []).length * 1.5;
   const hi = Math.max(en, es);
   const lo = Math.min(en, es);
   if (hi < 2 || hi < 2 * lo) return null;
@@ -345,15 +347,16 @@ async function handle(req: Request): Promise<Response> {
   }
 
   // Which fields have text; each is cut at 2,000 characters.
-  const wanted: { field: typeof FIELDS[number]; text: string; hash: string; source: string; target: string }[] = [];
+  const wanted: { field: typeof FIELDS[number]; text: string; hash: string; source: string; target: string; sure: boolean }[] = [];
   for (const field of FIELDS) {
     const raw = typeof row[field] === 'string' ? row[field].trim() : '';
     if (!raw || !/\p{L}/u.test(raw)) continue;   // only text that holds words: a price such as 13850 is not sent
     const text = raw.slice(0, MAX_CHARS);
     // The glossary version is part of what a stored translation was made from: a new glossary makes old ones stale.
     // 'save' takes the language the text is IN from the text when it is clear (detectLanguage), else from the poster's page language.
-    const from = mode === 'save' ? (detectLanguage(text) ?? source) : source;
-    wanted.push({ field, text, hash: await sha256(`${GLOSSARY_VERSION}\n${text}`), source: from, target: from === 'en' ? 'es' : 'en' });
+    const found = mode === 'save' ? detectLanguage(text) : null;
+    const from = mode === 'save' ? (found ?? source) : source;
+    wanted.push({ field, text, hash: await sha256(`${GLOSSARY_VERSION}\n${text}`), source: from, target: from === 'en' ? 'es' : 'en', sure: found !== null });
   }
   if (wanted.length === 0) return reply(200, { target_lang: target, translations: {} });
 
@@ -362,6 +365,15 @@ async function handle(req: Request): Promise<Response> {
   const { data: cached } = await admin.from('listing_translations')
     .select('field, target_lang, source_hash, translated_text')
     .eq('listing_id', listingId);
+  // 'save', text the detector is NOT sure about: if a translation of exactly this text is already stored, its direction stands (a poster
+  // who changes the page language and saves again does not turn it round).
+  if (mode === 'save') {
+    for (const w of wanted) {
+      if (w.sure) continue;
+      const stored = (cached ?? []).find((c: { field: string; source_hash: string }) => c.field === w.field && c.source_hash === w.hash);
+      if (stored) { w.target = stored.target_lang; w.source = stored.target_lang === 'en' ? 'es' : 'en'; }
+    }
+  }
   const isHit = (c: { field: string; target_lang: string; source_hash: string }, w: { field: string; hash: string; target: string }) =>
     c.field === w.field && c.target_lang === w.target && c.source_hash === w.hash;
   const done: Record<string, boolean> = {};
@@ -371,12 +383,17 @@ async function handle(req: Request): Promise<Response> {
   }
   const missing = wanted.filter((w) => !done[w.field]);
   // 'save' keeps ONE direction per field: a stored translation in the other direction (made when the text was taken to be in the
-  // other language) would be shown to the other reader as if it were right, so it is removed.
-  if (mode === 'save') {
-    for (const w of wanted) {
-      await admin.from('listing_translations').delete().eq('listing_id', listingId).eq('field', w.field).neq('target_lang', w.target);
+  // other language) would be shown to the other reader as if it were right. It is removed only once the right one is in place (already
+  // stored, or stored just now), so a failure here never leaves a field with nothing where it had something.
+  const dropWrongDirection = async (fields: string[]) => {
+    if (mode !== 'save') return;
+    for (const w of wanted.filter((x) => fields.includes(x.field))) {
+      const { error: dropError } = await admin.from('listing_translations').delete()
+        .eq('listing_id', listingId).eq('field', w.field).neq('target_lang', w.target);
+      if (dropError) console.error('translate: could not remove a wrong-direction row', dropError.code ?? '');
     }
-  }
+  };
+  await dropWrongDirection(wanted.filter((w) => done[w.field]).map((w) => w.field));
   // 'cached' never goes further: what is stored (made from exactly this text) or nothing.
   if (mode === 'cached') return reply(200, { target_lang: target, translations });
   if (missing.length === 0) return reply(200, mode === 'save' ? { saved: 0 } : { target_lang: target, translations });
@@ -425,6 +442,7 @@ async function handle(req: Request): Promise<Response> {
         .upsert(stored, { onConflict: 'listing_id,field,target_lang' });
       // The member still gets what was paid for; only the saving failed. Logged as a code, never the text.
       if (cacheError) console.error('translate cache write failed', cacheError.code ?? '');
+      else await dropWrongDirection(stored.map((r) => r.field));
     }
     // Nothing succeeded: the unavailable answer. Something did: it is returned, the page shows what it got.
     if (stored.length === 0) return reply(503, { error: 'unavailable' });

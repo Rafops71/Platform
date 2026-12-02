@@ -977,8 +977,9 @@ async function requestStoredTranslation(listingId) {
 }
 
 /** Ask for the poster's own listing to be translated and stored. Never awaited by the save, never shown, never throws: whatever
- *  happens here, the listing is already saved. The language the text was written in is the poster's own page language, which
- *  the function reads from the poster's profile; the page waits for any pending save of that language first. */
+ *  happens here, the listing is already saved. The language the text was written in is taken by the function from the text when it
+ *  is clear, else from the poster's own page language (read from the poster's profile; the page waits for any pending save of
+ *  that language first). */
 async function requestTranslationOnSave(listingId) {
   try {
     await languageWrites;
