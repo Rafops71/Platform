@@ -175,6 +175,19 @@ test.describe('text a member types', () => {
     }
   });
 
+  test('Item58 a hostile commodity name does not widen the Trade Board on a phone', async ({ page }) => {
+    test.setTimeout(120_000);
+    // The fixture's commodity is a quote-and-attribute string with long unbroken words. In the phone layout each value sits beside
+    // its column label, and such a word used to push the page 40px sideways.
+    await page.setViewportSize({ width: 390, height: 800 });
+    await signIn(page, member, 'app.html');
+    await openScreen(page, 'browse');
+    await expect(tradeRow(page, nastyRef)).toBeVisible({ timeout: 20_000 });
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, 'the hostile commodity name pushed the Trade Board sideways on a phone').toBeLessThanOrEqual(2);
+  });
+
   test('Item58 a 50,000-character field does not break the page sideways', async ({ page }) => {
     test.setTimeout(120_000);
     // Not an attack. Somebody pasting a contract into the notes box, which is

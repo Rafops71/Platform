@@ -637,6 +637,7 @@ tr.row-quiet td { color: var(--text-muted); }
      item will not shrink below its longest word unless the break is allowed anywhere. */
   .trade-table td, .my-table td { overflow-wrap: anywhere; }
   .trade-table td > *, .my-table td > * { min-width: 0; }
+  .trade-table .trade-tag, .my-table .my-tag, .my-table .row-menu { flex-shrink: 0; }   /* a tag and the ••• button keep their size */
   .trade-table td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--text-sm); }
 }
 
