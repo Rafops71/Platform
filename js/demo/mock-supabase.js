@@ -102,7 +102,7 @@ const myplatform = (function () {
     commodities: [['name']],
     invitations: [['token']],
     document_checklist: [['listing_id', 'doc_type']],
-    saved_searches: [['user_id', 'commodity', 'listing_type', 'region', 'listing_status']],
+    saved_searches: [['user_id', 'commodity', 'listing_type', 'region', 'incoterm', 'listing_status']],
     message_reads: [['user_id', 'message_id']],
   };
 
@@ -116,7 +116,7 @@ const myplatform = (function () {
     message_forward_log: { sent_at: nowIso },
     message_reads: { read_at: nowIso },
     commodities: { sort_order: null },
-    saved_searches: { commodity: null, listing_type: null, region: null, listing_status: null },
+    saved_searches: { commodity: null, listing_type: null, region: null, incoterm: null, listing_status: null },
   };
 
   const norm = (v) => (v === undefined ? null : v);
