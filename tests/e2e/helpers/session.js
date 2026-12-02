@@ -317,6 +317,18 @@ async function pickCommodity(page, name) {
     .toBe(name);
 }
 
+/** Open one message in the Mailbox (the list is on the left, the message on the right) and give back the opened message's pane.
+ *  Messages are found by their text, never by position: other specs write mail at the same time on the other worker. */
+async function openMailboxMessage(page, text) {
+  const row = page.locator('#mailbox-list .mail-row', { hasText: text });
+  await row.first().waitFor({ state: 'visible', timeout: 20_000 });
+  await waitForListSettled(page, '#mailbox-list');
+  await row.first().click();
+  const reader = page.locator('#mailbox-reader');
+  await reader.getByText(text).first().waitFor({ state: 'visible', timeout: 10_000 });
+  return reader;
+}
+
 
 // ------------------------------------------------------------- MY LISTINGS ----
 // My Listings (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 28, 29) is a table under tabs, and every row has a
@@ -396,6 +408,6 @@ async function closeTradeDetail(page) {
 module.exports = {
   signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, pagePattern,
   myRow, showMyTab, pressRowAction,
-  tradeRows, tradeRow, showTradeSide, tradeCounts, openTradeRow, closeTradeDetail,
+  tradeRows, tradeRow, showTradeSide, tradeCounts, openTradeRow, closeTradeDetail, openMailboxMessage,
   NAV_TIMEOUT, SCREEN_TIMEOUT,
 };

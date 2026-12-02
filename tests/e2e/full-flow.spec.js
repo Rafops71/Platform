@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX, fillSignature } = require('./helpers/fixtures');
-const { openScreen, signIn, signOut, submitListing, pickCommodity, pagePattern, openTradeRow } = require('./helpers/session');
+const { openScreen, signIn, signOut, submitListing, pickCommodity, pagePattern, openMailboxMessage, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive so a match in the page can only have come from the profile —
@@ -261,7 +261,8 @@ test.describe.serial('full participant lifecycle', () => {
     await expect(page.locator('#mailbox-list')).toContainText(messageText, { timeout: 15_000 });
 
     // And the enquirer's identity is not disclosed to the owner either.
-    const mailbox = await page.locator('#mailbox-list').innerText();
+    await openMailboxMessage(page, messageText);   // the list and the opened message both
+    const mailbox = await page.locator('#screen-mailbox').innerText();
     expect(mailbox).not.toContain(browser2.email);
   });
 });

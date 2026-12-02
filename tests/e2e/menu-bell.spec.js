@@ -5,7 +5,7 @@
 //           button; the bell and the member's name sit together in the header; the name opens the Profile, the bell opens
 //           Notifications
 //   Item111 The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message
-//           never counts, nor does a message the member sent); opening the Mailbox records them as read
+//           never counts, nor does a message the member sent); opening a message records that one as read
 //   Item112 The Notifications page shows the four kinds (a match, a reminder, a status change, an approved registration) and
 //           never mail; the bell's red number counts only those, and only the unread ones (MUST NOT)
 //
@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
-const { signIn, openScreen } = require('./helpers/session');
+const { signIn, openScreen, waitForListSettled, openMailboxMessage } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let member, sender, operator, lonely;
@@ -108,13 +108,18 @@ test.describe('menu and bell', () => {
     await expect(page.locator('#notif-count'), 'the bell counts the one unread notice the database wrote').toHaveText(String(await unreadOfTheFour(lonely)));
   });
 
-  test('Item111 the number beside Mailbox counts what was forwarded and not yet opened, and opening clears it', async ({ page }) => {
+  test('Item111 the number beside Mailbox counts what was forwarded and not yet opened, and opening a message clears it', async ({ page }) => {
     await signIn(page, member, 'app.html');
     await expect(page.locator('#mail-count'), 'two forwarded messages are unread; the denied one and the one the member wrote are not')
       .toHaveText('2', { timeout: 20_000 });
     await openScreen(page, 'mailbox');
     await expect(page.locator('#mailbox-list')).toContainText(`${TAG} first`, { timeout: 20_000 });
-    await expect(page.locator('#mail-count'), 'opening the Mailbox records the messages as read').toBeHidden({ timeout: 20_000 });
+    await waitForListSettled(page, '#mailbox-list');
+    await expect(page.locator('#mail-count'), 'looking at the list reads nothing: a message counts only when it is opened').toHaveText('2');
+    await openMailboxMessage(page, `${TAG} first`);
+    await expect(page.locator('#mail-count'), 'opening one message clears one').toHaveText('1', { timeout: 20_000 });
+    await openMailboxMessage(page, `${TAG} second`);
+    await expect(page.locator('#mail-count'), 'opening the other clears the last').toBeHidden({ timeout: 20_000 });
     const reads = await query(`select count(*)::int as n from public.message_reads where user_id = $1`, [member.profileId]);
     expect(reads.rows[0].n, 'two read records, none for the denied message').toBe(2);
 

@@ -24,7 +24,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX } = require('./helpers/fixtures');
-const { openScreen, signIn, signOut, submitListing, pickCommodity, openTradeRow } = require('./helpers/session');
+const { openScreen, signIn, signOut, submitListing, pickCommodity, openMailboxMessage, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Deliberately unusable as a substring of anything else on the page, so a
@@ -219,7 +219,9 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     await expect(row).toContainText(listingRef);
 
     // Brokered in both directions: the owner is not told who is asking.
-    const mailbox = await page.locator('#mailbox-list').innerText();
+    // The list shows the words and the opened message shows them in full, with any translation: read both.
+    await openMailboxMessage(page, ENQUIRY);
+    const mailbox = await page.locator('#screen-mailbox').innerText();
     for (const [field, secret] of Object.entries({ ...ENQUIRER_ID, email: enquirer.email })) {
       expect(mailbox, `mailbox leaked the enquirer's ${field}: "${secret}"`).not.toContain(secret);
     }
@@ -230,7 +232,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     await signIn(page, owner, 'app.html');
     await openScreen(page, 'mailbox');
 
-    await page.locator('#mailbox-list .list-row', { hasText: ENQUIRY }).locator('[data-reply]').click();
+    await (await openMailboxMessage(page, ENQUIRY)).locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', REPLY);
     await page.click('#contact-send-btn');
@@ -316,7 +318,8 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     // Their own enquiry is still there too - this is a conversation now.
     await expect(page.locator('#mailbox-list')).toContainText(ENQUIRY);
 
-    const mailbox = await page.locator('#mailbox-list').innerText();
+    await openMailboxMessage(page, REPLY);
+    const mailbox = await page.locator('#screen-mailbox').innerText();
     for (const [field, secret] of Object.entries({ ...OWNER_ID, email: owner.email })) {
       expect(mailbox, `the reply leaked the owner's ${field}: "${secret}"`).not.toContain(secret);
     }
@@ -327,7 +330,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
   test('a third turn routes back to the owner again', async ({ page }) => {
     await signIn(page, enquirer, 'app.html');
     await openScreen(page, 'mailbox');
-    await page.locator('#mailbox-list .list-row', { hasText: REPLY }).locator('[data-reply]').click();
+    await (await openMailboxMessage(page, REPLY)).locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', FOLLOW_UP);
     await page.click('#contact-send-btn');
