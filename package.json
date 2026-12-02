@@ -43,6 +43,7 @@
     "test:demo:operator": "playwright test -c playwright.operator-demo.config.js",
     "check:front-page": "node scripts/check-front-page.js",
     "check:recommend-cap": "node scripts/recommendation-cap-test.js",
+    "check:operator-fanout": "node scripts/operator-fanout-race-test.js",
     "check:applied-live": "node scripts/check-applied-live.js",
     "check:test-hidden": "node scripts/check-test-hidden.js",
     "check:test-deletes": "node scripts/check-test-deletes.js",
