@@ -1,0 +1,60 @@
+# TEMPORARY. One-off: re-takes the two Mailbox pictures (app-mailbox, desktop and phone) after the Mailbox was built on purpose
+# (docs/AGREED-2026-11-30-listing-documents-lines.md items 30, 31, 38; owner's BATCH GO, 1 Dec). Runs only on a push to
+# ui-e-mailbox-2026-12-01 that changes this file. It changes nothing except those two PNGs, and fails before committing if anything else
+# changed. Same staging line as the Security grid. Removed in the next commit.
+name: Re-take the Mailbox pictures (temporary)
+
+on:
+  push:
+    branches: [ui-e-mailbox-2026-12-01]
+    paths: ['.github/workflows/update-mailbox-pictures-now.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: staging-database
+  cancel-in-progress: false
+
+env:
+  SUPABASE_URL: https://pqxlfgvjoowawzgoszna.supabase.co
+  SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxeGxmZ3Zqb293YXd6Z29zem5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMTUyNTMsImV4cCI6MjEwODY5MTI1M30.d-5Hk6gljO5IOgsLus3AtddsOD7g9xJ6ra4beHGFtEQ
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ui-e-mailbox-2026-12-01
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+      - name: Re-take the member app's tab pictures (only app-mailbox is kept)
+        run: npx playwright test -c playwright.visual.config.js tests/visual/dashboards.spec.js -g "app.html" --update-snapshots
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Allow only the two Mailbox pictures to change
+        id: check
+        run: |
+          expected=$(printf '%s\n' tests/visual/screenshots/app-mailbox-desktop.png tests/visual/screenshots/app-mailbox-phone.png | tr ' ' '\n' | sort)
+          changed=$(git status --porcelain -- . ':!test-results' | awk '{print $2}' | sort)
+          echo "changed:"; echo "$changed"
+          if [ -z "$changed" ]; then
+            echo "Pictures already match. Nothing to commit."
+            echo "pending=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$changed" != "$expected" ]; then echo "UNEXPECTED CHANGES - nothing committed"; exit 1; fi
+          echo "pending=yes" >> "$GITHUB_OUTPUT"
+      - name: Commit the two pictures
+        if: steps.check.outputs.pending == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual/screenshots/app-mailbox-desktop.png tests/visual/screenshots/app-mailbox-phone.png
+          git commit -m "Mailbox pictures: the list, the message pane and the search box"
+          git push origin HEAD:ui-e-mailbox-2026-12-01
