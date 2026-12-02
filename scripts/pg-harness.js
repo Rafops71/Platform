@@ -114,6 +114,7 @@ const SETUP = [
   'sql/079_saved_search_match_notification.sql',
   'sql/080_previous_login.sql',
   'sql/081_saved_search_side_incoterm.sql',
+  'sql/082_notify_operators_lock.sql',
   'sql/seed_commodities.sql',
 ];
 
