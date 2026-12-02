@@ -633,6 +633,10 @@ tr.row-quiet td { color: var(--text-muted); }
   .trade-table, .trade-table tbody, .trade-table tr, .trade-table td { display: block; width: 100%; }
   .trade-table tr { border-top: 1px solid var(--border); padding: 8px 0; }
   .trade-table td { border-top: 0; padding: 4px 12px; display: flex; justify-content: space-between; gap: 12px; }
+  /* A value with a long unbroken word (a long commodity, a pasted string) wraps inside its row instead of widening the page: a flex
+     item will not shrink below its longest word unless the break is allowed anywhere. */
+  .trade-table td, .my-table td { overflow-wrap: anywhere; }
+  .trade-table td > *, .my-table td > * { min-width: 0; }
   .trade-table td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--text-sm); }
 }
 
