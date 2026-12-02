@@ -11,6 +11,7 @@
 //   a three-digit row with a passing database check  -> ticked
 //   a three-digit row with NO test                   -> crossed, the report says "no check", exit code 1
 //   a three-digit row with a FAILING test            -> crossed, the report says "failing", exit code 1
+//   a three-digit test with no checklist row         -> named as not on the checklist, exit code 1
 //   a two-digit row still reads as before            -> ticked
 //   when every row is proven                         -> no cross, exit code 0
 //
@@ -64,6 +65,11 @@ function selfTest() {
   expect(/101 — no check for/.test(mixed.out), 'the report must say a three-digit row has no check');
   expect(line(mixed.out, '102').includes('✗'), 'a three-digit row with a failing test must be crossed');
   expect(/102 — 1 failing check/.test(mixed.out), 'the report must say a three-digit row has a failing check');
+
+  // The third failure the gate names: a test claiming an item the checklist does not list, with three digits.
+  const orphan = run([rows[0], rows[1]], [browser[0], browser[1], spec('Item199 a test for an item the checklist lacks', 'passed')], []);
+  expect(orphan.status === 1, `a three-digit test with no checklist row must fail the report, got exit ${orphan.status}`);
+  expect(/Item199/.test(orphan.out) && /not on the checklist/.test(orphan.out), 'the report must name a three-digit item the checklist does not list');
 
   const clean = run([rows[0], rows[1], rows[4]], [browser[0], browser[1]], database);
   expect(clean.status === 0, `with every row proven the report must exit 0, got ${clean.status}: ${clean.out.slice(-300)}`);
