@@ -111,6 +111,7 @@ const DEFAULT_ORDER = [
   '079_saved_search_match_notification.sql',
   '080_previous_login.sql',
   '081_saved_search_side_incoterm.sql',
+  '082_notify_operators_lock.sql',
   'seed_commodities.sql',
 ];
 

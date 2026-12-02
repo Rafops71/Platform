@@ -126,7 +126,7 @@ function check(text, gridText) {
     const nightlyRuns = runsOf(jobBlock(gridText, 'grid')).join('\n') + '\n' + runsOf(jobBlock(gridText, 'stress')).join('\n');
     if (!nightlyRuns.includes(NIGHTLY_ONLY_RUN)) problems.push('the crowd scan is missing from the nightly grid in security-grid.yml: it must run there (owner, 17 Nov 2026)');
     const st = jobBlock(gridText, 'stress') || '';
-    for (const cmd of ['npm run stress', 'npm run check:recommend-cap', 'npm run test:sender']) if (!st.includes(cmd)) problems.push(`the nightly stress job does not run \`${cmd}\``);
+    for (const cmd of ['npm run stress', 'npm run check:recommend-cap', 'npm run check:operator-fanout', 'npm run test:sender']) if (!st.includes(cmd)) problems.push(`the nightly stress job does not run \`${cmd}\``);
     if (/secrets\.SUPABASE_/.test(body.replace(/secrets\.STAGING_[A-Z_]+/g, ''))) problems.push('security-grid.yml names a LIVE secret: the nightly run touches staging only');
   }
   // 6. only a pull request that changes documents alone may skip the browser chain (docs/ROADMAP-2026-11-22.md 0.6, step 2).
@@ -311,6 +311,7 @@ if (process.argv.includes('--self-test')) {
     'the nightly runs on every pull request': (g) => g.replace('on:\n  schedule:', 'on:\n  pull_request:\n  schedule:'),
     'the nightly loses the stress job': (g) => g.replace('  stress:\n    name: Volume and concurrency', '  stress_gone:\n    name: Volume and concurrency'),
     'the nightly stress job loses the cap check': (g) => g.replace('npm run check:recommend-cap', 'echo skipped'),
+    'the nightly stress job loses the Operator fan-out check': (g) => g.replace('npm run check:operator-fanout 2>&1', 'echo skipped 2>&1').replace('npm run check:operator-fanout -- --no-lock', 'echo skipped'),
     'the nightly loses the pictures': (g) => g.replace('\n  pictures:\n', '\n  pictures_gone:\n'),
     'the nightly is handed a live secret': (g) => g.replace('secrets.STAGING_SUPABASE_DB_URL', 'secrets.SUPABASE_DB_URL'),
   };

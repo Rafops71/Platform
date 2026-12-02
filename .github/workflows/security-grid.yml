@@ -165,6 +165,12 @@ jobs:
         run: |
           set -o pipefail
           npm run check:recommend-cap 2>&1 | tee nightly-evidence/recommend-cap.log
+      - name: A message is not lost when an Operator is deleted at the same moment
+        # Two connections: a member's message insert against an Operator delete (sql/082), with a no-lock control that must lose the message.
+        run: |
+          set -o pipefail
+          npm run check:operator-fanout 2>&1 | tee nightly-evidence/operator-fanout.log
+          npm run check:operator-fanout -- --no-lock 2>&1 | tee -a nightly-evidence/operator-fanout.log
       - name: The email sender, made to fail on purpose
         run: |
           set -o pipefail
