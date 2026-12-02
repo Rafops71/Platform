@@ -178,6 +178,39 @@ function glossaryRestore(out: string, plan: GlossaryPlan, target: string): strin
 }
 // ---- GLOSSARY-END ----
 
+// ---- DETECT-BEGIN ---- the language of a typed text: a small, pure, offline rule (no call to anyone, no text kept).
+// WHY: m2m100 needs the language the text is IN. The poster's page language is the default guess; this only OVERRIDES it when the text
+// itself says clearly otherwise (a Spanish sentence typed on the English page). It answers 'en', 'es' or null = NOT SURE, and
+// null never overrides anything. It is written without type annotations so a test can load exactly this block, unchanged.
+// Method: count the words that belong to only one of the two languages (articles, prepositions, common trade words), and the
+// letters only Spanish uses (á é í ó ú ñ ü ¿ ¡, weighted 1.5). It needs at least 2 points and twice as many for one language as
+// for the other, else it is not sure. Short strings of codes and numbers ("Cu 99.9") are therefore never classified.
+const DETECT_EN_WORDS = new Set(('the and of to in for with on at by from is are be as or not this that these those it its we you your our can will ' +
+  'may must per all any no shall available subject shipment payment delivery quality contract price terms buyer seller inspection sample ' +
+  'documents between within before after upon each than only also if monthly minimum maximum port origin stock metric tons ton offer ' +
+  'immediate request attached specification').split(' '));
+const DETECT_ES_WORDS = new Set(('el la los las del y en para con por al un una unos unas es son ser como o no este esta estos estas lo se su ' +
+  'sus nuestro nuestra puede pueden debe todo todos todas sin sobre entre desde hasta cada pero también si precio disponible entrega pago ' +
+  'calidad contrato comprador vendedor inspección muestra documentos embarque sujeto mensual mensuales mínimo máximo puerto origen ' +
+  'toneladas tonelada métricas ofrecemos inmediato inmediata según adjunta solicitud').split(' '));
+function detectLanguage(text) {
+  const words = String(text).toLowerCase().match(/[a-záéíóúüñ]+/g) || [];
+  let en = 0;
+  let es = 0;
+  for (const w of words) {
+    const inEn = DETECT_EN_WORDS.has(w);
+    const inEs = DETECT_ES_WORDS.has(w);
+    if (inEn && !inEs) en++;
+    if (inEs && !inEn) es++;
+  }
+  es += (String(text).match(/[áéíóúñ¿¡ü]/gi) || []).length * 1.5;
+  const hi = Math.max(en, es);
+  const lo = Math.min(en, es);
+  if (hi < 2 || hi < 2 * lo) return null;
+  return es > en ? 'es' : 'en';
+}
+// ---- DETECT-END ----
+
 // The request body is read with a ceiling, so a huge body is refused before it is parsed or held in memory.
 const MAX_BODY_BYTES = 16 * 1024;
 async function readLimitedJson(req: Request): Promise<{ status: 'ok'; value: unknown } | { status: 'too_big' | 'bad' }> {
@@ -312,29 +345,41 @@ async function handle(req: Request): Promise<Response> {
   }
 
   // Which fields have text; each is cut at 2,000 characters.
-  const wanted: { field: typeof FIELDS[number]; text: string; hash: string }[] = [];
+  const wanted: { field: typeof FIELDS[number]; text: string; hash: string; source: string; target: string }[] = [];
   for (const field of FIELDS) {
     const raw = typeof row[field] === 'string' ? row[field].trim() : '';
     if (!raw || !/\p{L}/u.test(raw)) continue;   // only text that holds words: a price such as 13850 is not sent
     const text = raw.slice(0, MAX_CHARS);
     // The glossary version is part of what a stored translation was made from: a new glossary makes old ones stale.
-    wanted.push({ field, text, hash: await sha256(`${GLOSSARY_VERSION}\n${text}`) });
+    // 'save' takes the language the text is IN from the text when it is clear (detectLanguage), else from the poster's page language.
+    const from = mode === 'save' ? (detectLanguage(text) ?? source) : source;
+    wanted.push({ field, text, hash: await sha256(`${GLOSSARY_VERSION}\n${text}`), source: from, target: from === 'en' ? 'es' : 'en' });
   }
   if (wanted.length === 0) return reply(200, { target_lang: target, translations: {} });
 
   // THE CACHE: a stored translation is used only if it was made from exactly this text.
   const translations: Record<string, string> = {};
   const { data: cached } = await admin.from('listing_translations')
-    .select('field, source_hash, translated_text')
-    .eq('listing_id', listingId).eq('target_lang', target);
+    .select('field, target_lang, source_hash, translated_text')
+    .eq('listing_id', listingId);
+  const isHit = (c: { field: string; target_lang: string; source_hash: string }, w: { field: string; hash: string; target: string }) =>
+    c.field === w.field && c.target_lang === w.target && c.source_hash === w.hash;
+  const done: Record<string, boolean> = {};
   for (const w of wanted) {
-    const hit = (cached ?? []).find((c: { field: string; source_hash: string }) => c.field === w.field && c.source_hash === w.hash);
-    if (hit) translations[w.field] = hit.translated_text;
+    const hit = (cached ?? []).find((c: { field: string; target_lang: string; source_hash: string }) => isHit(c, w));
+    if (hit) { done[w.field] = true; if (w.target === target) translations[w.field] = hit.translated_text; }
   }
-  const missing = wanted.filter((w) => !(w.field in translations));
+  const missing = wanted.filter((w) => !done[w.field]);
+  // 'save' keeps ONE direction per field: a stored translation in the other direction (made when the text was taken to be in the
+  // other language) would be shown to the other reader as if it were right, so it is removed.
+  if (mode === 'save') {
+    for (const w of wanted) {
+      await admin.from('listing_translations').delete().eq('listing_id', listingId).eq('field', w.field).neq('target_lang', w.target);
+    }
+  }
   // 'cached' never goes further: what is stored (made from exactly this text) or nothing.
   if (mode === 'cached') return reply(200, { target_lang: target, translations });
-  if (missing.length === 0) return reply(200, mode === 'save' ? { saved: 0, target_lang: target } : { target_lang: target, translations });
+  if (missing.length === 0) return reply(200, mode === 'save' ? { saved: 0 } : { target_lang: target, translations });
 
   // THE HOURLY LIMIT: 30 listings per member per hour; counted only when Cloudflare is actually asked.
   const profile = { id: me.id };
@@ -364,16 +409,16 @@ async function handle(req: Request): Promise<Response> {
 
     const stored: { listing_id: string; field: string; target_lang: string; source_hash: string; translated_text: string }[] = [];
     for (let i = 0; i < missing.length; i++) {
-      const plan = glossaryPrepare(missing[i].text, source);
+      const plan = glossaryPrepare(missing[i].text, missing[i].source);
       if (plan === null) continue;           // refused before any call: this field shows nothing
       callsMade++;
-      const raw = await cloudflareTranslate(plan.text, source, target, account, cfToken);
+      const raw = await cloudflareTranslate(plan.text, missing[i].source, missing[i].target, account, cfToken);
       if (raw === null) continue;            // this field shows nothing; the others may still succeed
       spentUnits += perField[i];             // the call was made, so these units are spent even if the answer is refused
-      const out = glossaryRestore(raw, plan, target);
+      const out = glossaryRestore(raw, plan, missing[i].target);
       if (out === null) { console.error('translate glossary: a made-up word was damaged'); continue; }   // fail closed
-      translations[missing[i].field] = out;
-      stored.push({ listing_id: listingId, field: missing[i].field, target_lang: target, source_hash: missing[i].hash, translated_text: out });
+      if (missing[i].target === target) translations[missing[i].field] = out;
+      stored.push({ listing_id: listingId, field: missing[i].field, target_lang: missing[i].target, source_hash: missing[i].hash, translated_text: out });
     }
     if (stored.length > 0) {
       const { error: cacheError } = await admin.from('listing_translations')
@@ -384,7 +429,7 @@ async function handle(req: Request): Promise<Response> {
     // Nothing succeeded: the unavailable answer. Something did: it is returned, the page shows what it got.
     if (stored.length === 0) return reply(503, { error: 'unavailable' });
     // 'save' hands nothing back to the page but how many fields were stored: the poster is not shown the translation.
-    if (mode === 'save') return reply(200, { saved: stored.length, target_lang: target });
+    if (mode === 'save') return reply(200, { saved: stored.length });
     return reply(200, { target_lang: target, translations });
   } finally {
     try {
