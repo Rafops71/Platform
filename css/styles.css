@@ -574,7 +574,9 @@ tr.row-quiet td { color: var(--text-muted); }
 .mailbox-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .mailbox-head h2 { margin: 0; }
 .mailbox-icon { color: var(--blue-dark); flex: none; }
-.mailbox-split { display: grid; grid-template-columns: minmax(280px, 2fr) 3fr; gap: 16px; align-items: start; }
+/* minmax(0, ...) and min-width: 0: a grid column will not shrink below its content (a long one-line preview) unless told it may. */
+.mailbox-split { display: grid; grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
+.mailbox-left { min-width: 0; }
 .mailbox-search { width: 100%; margin-bottom: 10px; box-sizing: border-box; }
 .mailbox-reader { min-width: 0; padding: 16px; border: 1px solid var(--border, #dde3e8); border-radius: var(--radius-block); background: #fff; min-height: 160px; display: flex; flex-direction: column; gap: 6px; }
 .mailbox-reader:empty { background: var(--blue-tint); border-style: dashed; }
@@ -593,7 +595,7 @@ tr.row-quiet td { color: var(--text-muted); }
 .mail-row.unread .mail-time { font-weight: 700; color: inherit; }
 .mail-chevron { flex: none; color: var(--text-muted); font-size: 20px; }
 @media (max-width: 700px) {
-  .mailbox-split { grid-template-columns: 1fr; }
+  .mailbox-split { grid-template-columns: minmax(0, 1fr); }
   .mailbox-reader { display: none; }
   #screen-mailbox.reading .mailbox-left { display: none; }
   #screen-mailbox.reading .mailbox-reader { display: flex; }
