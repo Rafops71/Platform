@@ -282,12 +282,64 @@ jobs:
           SUPABASE_DB_URL: ${{ env.TARGET_DB_URL }}
         run: node scripts/cleanup-run-fixtures.js
 
-  checklist:
-    name: Function checklist
+  # Brings the STAGING database up to this commit's SQL, ONCE, before any browser machine starts (docs/AGREED-2026-11-30-listing-documents-lines.md,
+  # decision 48). With several machines each applying the new migrations at the same moment, all of them would read the same ledger
+  # snapshot and all run the same file at once: concurrent DDL on the same objects can fail or deadlock, and a machine would go red for a
+  # reason that has nothing to do with its tests. So no browser machine applies anything (scripts/check-ci-targets.js fails the build if
+  # one does) and every one of them waits for this job.
+  # The ORDER inside it is the order the one job had before: the read-only "applied live?" probe first (a pull request that adds a migration
+  # is red here, in seconds, until the supervisor has applied it live), then the staging bring-up. A push to main runs the probe too (it has
+  # nothing to compare there) and no bring-up (it runs on LIVE).
+  staging_sql:
+    name: Bring staging up to date
     needs: changes
+    # Skipped only on a pull request that changes documents alone, like the browser suites (see the "changes" job).
+    if: ${{ needs.changes.outputs.browser == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      - name: Is every new migration applied live?
+        # Seconds, before the 15-minute browser suite (docs/FABLE-ORCHESTRATION-2026-11-16.md,
+        # fix 3). The suite runs against the LIVE project, so a pull request that adds a
+        # migration is red until it is applied there; this says so at once, by name,
+        # instead of after the browser run. Each new migration carries a read-only
+        # "-- applied-probe:" line, asked inside a READ ONLY transaction
+        # (scripts/check-applied-live.js). On a push to main there is nothing to compare.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/check-applied-live.js
+
+      - name: Bring staging up to this commit's SQL
+        # Pull requests only. The suite below runs on staging, so staging must hold this commit's
+        # migrations first. --only-new skips what the staging ledger already records and applies the
+        # rest, one transaction per file. A push to main runs on live, which the supervisor has
+        # already brought up (the probe step above checks it).
+        if: github.event_name == 'pull_request'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.STAGING_SUPABASE_DB_URL }}
+        run: node scripts/apply-sql.js --only-new
+
+  checklist_shard:
+    name: Browser suite (machine ${{ matrix.shard }} of ${{ strategy.job-total }})
+    needs: [changes, staging_sql]
     # Skipped only on a pull request that changes documents alone (see the "changes" job); always runs otherwise.
     if: ${{ needs.changes.outputs.browser == 'true' }}
     runs-on: ubuntu-latest
+    # The slices of the browser suite, one machine each. Today ONE (the whole suite, exactly as before). The number of entries is the
+    # number of machines; the job that prints the table is told the same number (--shards) and scripts/check-ci-targets.js fails
+    # the build if the two differ. fail-fast is off so one machine's red never cancels the others: every report is wanted.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1]
+    # Skipped only on a pull request that changes documents alone (see the "changes" job); always runs otherwise.
     # WHICH DATABASE THE BROWSER SUITES USE (docs/AGREED-2026-11-16-tooling.md, item 4). One rule: a
     # pull request uses the STAGING project, everything else (push to main, manual run) uses LIVE.
     # Declared on the two jobs that run browser suites, and only on them, so no other job (the
@@ -306,6 +358,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+
 
       - name: Confirm the secrets this suite needs are present
         # Without this the suite fails deep inside a fixture with an unhelpful
@@ -331,27 +384,6 @@ jobs:
           fi
           echo "All four values are present."
 
-      - name: Is every new migration applied live?
-        # Seconds, before the 15-minute browser suite (docs/FABLE-ORCHESTRATION-2026-11-16.md,
-        # fix 3). The suite runs against the LIVE project, so a pull request that adds a
-        # migration is red until it is applied there; this says so at once, by name,
-        # instead of after the browser run. Each new migration carries a read-only
-        # "-- applied-probe:" line, asked inside a READ ONLY transaction
-        # (scripts/check-applied-live.js). On a push to main there is nothing to compare.
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: node scripts/check-applied-live.js
-
-      - name: Bring staging up to this commit's SQL
-        # Pull requests only. The suite below runs on staging, so staging must hold this commit's
-        # migrations first. --only-new skips what the staging ledger already records and applies the
-        # rest, one transaction per file. A push to main runs on live, which the supervisor has
-        # already brought up (the probe step above checks it).
-        if: github.event_name == 'pull_request'
-        env:
-          SUPABASE_DB_URL: ${{ secrets.STAGING_SUPABASE_DB_URL }}
-        run: node scripts/apply-sql.js --only-new
 
       - name: Cache the Playwright browser download
         uses: actions/cache@v5
@@ -359,8 +391,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
+
       - name: Install the browser
         run: npx playwright install --with-deps chromium
+
 
       - name: Tick/cross table
         # scripts/serve.js is started by playwright.config.js — nothing to start
@@ -382,7 +416,66 @@ jobs:
           # parallel suite stable over several runs; then this is the one line to change. With more than 1, the files in
           # tests/e2e/exclusive-specs.js run alone after the others (scripts/checklist-report.js).
           E2E_WORKERS: ${{ github.event_name == 'pull_request' && '2' || '1' }}
-        run: npm run checklist
+          # This machine's slice, "number/how many" (scripts/checklist-report.js); its accounts carry slots no other machine uses
+          # (tests/e2e/helpers/slots.js). With one machine this is 1/1: the whole suite.
+          E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: npm run checklist -- --ui-only
+
+      # The machine's own report goes to the job that prints the table, whether the machine passed or failed: a missing report makes that table
+      # INCOMPLETE (scripts/checklist-report.js), it is never read as a pass.
+      - name: Keep this machine's report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: shard-report-${{ matrix.shard }}
+          path: checklist-results.json
+          retention-days: 5
+          if-no-files-found: error
+
+      - name: Keep the failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: shard-failure-${{ matrix.shard }}
+          # Traces and screenshots from a failed run can contain session tokens
+          # and test-account contents. Short retention, and never committed.
+          path: test-results/
+          retention-days: 5
+          if-no-files-found: ignore
+
+  # The job that prints the tick/cross table: it reads the reports of every browser machine, runs the database suite, and is the ONLY place that
+  # removes the run's test accounts (a machine removing them would delete the accounts the others are still using). Its name and id stay
+  # "Function checklist" / checklist: Safari and the publishing jobs wait for it, and scripts/check-deploy-gate.js requires exactly that.
+  # always(): it must run, and say INCOMPLETE, when a machine failed or was cancelled; a missing or empty report makes the table fail, so a
+  # machine that never ran can never be read as a pass. It does not run when the staging bring-up failed (nothing ran after it).
+  checklist:
+    name: Function checklist
+    needs: [changes, staging_sql, checklist_shard]
+    if: ${{ always() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      TARGET_URL: ${{ github.event_name == 'pull_request' && 'https://pqxlfgvjoowawzgoszna.supabase.co' || secrets.SUPABASE_URL }}
+      TARGET_ANON_KEY: ${{ github.event_name == 'pull_request' && 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxeGxmZ3Zqb293YXd6Z29zem5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMTUyNTMsImV4cCI6MjEwODY5MTI1M30.d-5Hk6gljO5IOgsLus3AtddsOD7g9xJ6ra4beHGFtEQ' || secrets.SUPABASE_ANON_KEY }}
+      TARGET_SERVICE_ROLE_KEY: ${{ github.event_name == 'pull_request' && secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TARGET_DB_URL: ${{ github.event_name == 'pull_request' && secrets.STAGING_SUPABASE_DB_URL || secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: shard-report-*
+          path: shard-reports
+
+      # One report per machine under shard-reports/<artifact name>/. --shards is how many machines there are (the matrix of
+      # checklist_shard; scripts/check-ci-targets.js fails the build if the two numbers differ).
+      - name: Tick/cross table
+        run: npm run checklist -- --merge shard-reports --shards 1
+
 
       # Printed on success, not only on failure. The timings are most useful
       # exactly when nothing is broken: they are what next month's run gets
@@ -392,6 +485,7 @@ jobs:
         if: success()
         run: npm run timings || true
 
+
       - name: Why it failed
         # The table says which function is crossed; it does not say why. The
         # error itself sits in checklist-results.json, which only ever left
@@ -400,6 +494,7 @@ jobs:
         # the real error, with its file and line, into the log instead.
         if: failure()
         run: npm run why || true
+
 
       - name: Keep the failure evidence
         if: failure()
@@ -413,6 +508,7 @@ jobs:
             test-results/
           retention-days: 5
           if-no-files-found: ignore
+
 
       - name: Remove this run's test accounts (also when the run was cancelled)
         # Every push to a pull request cancels the previous run, and a cancelled job never reaches its spec files' afterAll:

@@ -55,7 +55,8 @@ const E2E_LIKE_PATTERNS = [`${E2E_PREFIX}%`, `${LEGACY_E2E_PREFIX}%`];
 // using. So the tag also carries the worker's SLOT: Playwright's TEST_PARALLEL_INDEX, which is 0, 1, ... and stays the
 // same when a worker is restarted after a failure (TEST_WORKER_INDEX would not). A spec file runs entirely in one
 // worker, so all its accounts, its cleanup and its prefix-scoped queries (RUN_PREFIX) agree.
-const SLOT = process.env.TEST_PARALLEL_INDEX !== undefined ? `w${process.env.TEST_PARALLEL_INDEX}` : '';
+// With several MACHINES (CI shards) the slot also carries the machine's offset: see tests/e2e/helpers/slots.js.
+const SLOT = require('./slots').slotOf(process.env);
 const RUN_TAG =
   process.env.E2E_RUN_TAG ||
   (process.env.GITHUB_RUN_ID

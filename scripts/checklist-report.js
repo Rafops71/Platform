@@ -72,7 +72,21 @@ function readChecklist() {
 }
 
 /** One Playwright run of one project, as the parsed JSON report (or why there is none). */
+/** The slice of the suite this machine runs, from E2E_SHARD="i/N" (1-based; unset = the whole suite). */
+function shardOf(env = process.env) {
+  const raw = env.E2E_SHARD;
+  if (raw === undefined || raw === '') return { index: 1, total: 1, flag: [] };
+  const m = /^(\d+)\/(\d+)$/.exec(raw);
+  if (!m || Number(m[1]) < 1 || Number(m[2]) < 1 || Number(m[1]) > Number(m[2])) {
+    console.error(`E2E_SHARD must look like 2/4 (this machine's number, then how many machines), found "${raw}"`);
+    process.exit(2);
+  }
+  return { index: Number(m[1]), total: Number(m[2]), flag: Number(m[2]) > 1 ? [`--shard=${m[1]}/${m[2]}`] : [] };
+}
+
 function playwrightRun(project, extra = []) {
+  const shard = shardOf();
+  const workersNow = Math.max(1, Math.floor(Number(process.env.E2E_WORKERS || 1)) || 1);
   const res = spawnSync(
     'npx',
     // --project, explicitly. Without it this runs EVERY project,
@@ -80,8 +94,10 @@ function playwrightRun(project, extra = []) {
     // browser this job does not install, because Safari has a job of its own
     // with its own install step. The whole checklist went red on a browser
     // that was never meant to run here.
-    ['playwright', 'test', `--project=${project}`, ...extra, '--reporter', 'json'],
-    { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' },
+    ['playwright', 'test', `--project=${project}`, ...shard.flag, ...extra, '--reporter', 'json'],
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32',
+      // Unique worker slots across the machines of one run (tests/e2e/helpers/slots.js).
+      env: { ...process.env, E2E_SLOT_OFFSET: String((shard.index - 1) * workersNow) } },
   );
   // Playwright exits non-zero when tests fail. That is expected: a failure is a
   // cross on the table, not a reason to abandon the report. No output at all is
@@ -95,6 +111,16 @@ function runBrowserSuite() {
   const workers = Math.max(1, Math.floor(Number(process.env.E2E_WORKERS || 1)) || 1);
   const first = playwrightRun('chromium');
   if (!first.raw) return { ok: false, raw: '', why: first.why };
+  if (shardOf().total > 1) {
+    // One machine of several: this machine's slice of the ordinary files only. The files that must run alone are not split
+    // across machines (they count whole tables): they run once, in a job of their own, after every slice has finished.
+    if (workers === 1) {
+      console.error('Sharding needs E2E_WORKERS above 1: with one worker the files that must run alone are part of the main project.');
+      process.exit(2);
+    }
+    fs.writeFileSync(UI_RESULTS, first.raw);
+    return { ok: true, raw: first.raw };
+  }
   if (workers === 1) {
     // One worker: every spec file ran in order, in the one project, as it always has.
     fs.writeFileSync(UI_RESULTS, first.raw);
@@ -116,6 +142,43 @@ function runBrowserSuite() {
     errors: [...(a.errors || []), ...(b.errors || [])],
     stats: { ...(a.stats || {}), expected: sum('expected'), unexpected: sum('unexpected'), flaky: sum('flaky'), skipped: sum('skipped'),
              duration: sum('duration') },
+  };
+  const raw = JSON.stringify(merged);
+  fs.writeFileSync(UI_RESULTS, raw);
+  return { ok: true, raw };
+}
+
+/** Every shard's report, found under `dir` (one checklist-results.json each, the folder a downloaded artifact gets), merged into one
+ *  report as if a single machine had run everything. EXACTLY `shards` reports must be there and each must hold tests: a machine
+ *  that never ran, or ran nothing, proved nothing, and the table says INCOMPLETE rather than ticking what the others covered. */
+function readShardReports(dir, shards) {
+  const found = [];
+  const walk = (d, depth) => {
+    if (depth > 3 || !fs.existsSync(d)) return;
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p, depth + 1);
+      else if (e.name === 'checklist-results.json') found.push(p);
+    }
+  };
+  walk(dir, 0);
+  if (found.length !== shards) {
+    return { ok: false, raw: '', why: `expected ${shards} shard report(s) under ${dir}, found ${found.length}${found.length ? ': ' + found.join(', ') : ''}` };
+  }
+  const reports = [];
+  const countSpecs = (suite) => (suite.specs || []).length + (suite.suites || []).reduce((n, s) => n + countSpecs(s), 0);
+  for (const f of found.sort()) {
+    let r;
+    try { r = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return { ok: false, raw: '', why: `the shard report ${f} could not be parsed` }; }
+    if (!(r.suites || []).reduce((n, s) => n + countSpecs(s), 0)) return { ok: false, raw: '', why: `the shard report ${f} holds no tests: that machine ran nothing` };
+    reports.push(r);
+  }
+  const sum = (key) => reports.reduce((n, r) => n + ((r.stats || {})[key] || 0), 0);
+  const merged = {
+    ...reports[0],
+    suites: reports.flatMap((r) => r.suites || []),
+    errors: reports.flatMap((r) => r.errors || []),
+    stats: { ...(reports[0].stats || {}), expected: sum('expected'), unexpected: sum('unexpected'), flaky: sum('flaky'), skipped: sum('skipped'), duration: sum('duration') },
   };
   const raw = JSON.stringify(merged);
   fs.writeFileSync(UI_RESULTS, raw);
@@ -208,6 +271,16 @@ function main() {
   const dry = argv.includes('--dry');
   const dbOnly = argv.includes('--db-only');
   const uiOnly = argv.includes('--ui-only');
+  // --merge DIR --shards N: the browser half is read from the reports N machines uploaded (DIR/<one folder each>/checklist-results.json),
+  // not run here. Used by the job that prints the table when the browser suite ran on several machines.
+  const mergeAt = argv.indexOf('--merge');
+  const mergeDir = mergeAt >= 0 ? argv[mergeAt + 1] : null;
+  const shardsAt = argv.indexOf('--shards');
+  const shardCount = shardsAt >= 0 ? Number(argv[shardsAt + 1]) : 1;
+  if (mergeAt >= 0 && (!mergeDir || mergeDir.startsWith('--') || !Number.isInteger(shardCount) || shardCount < 1)) {
+    console.error('Usage: --merge <folder of shard reports> --shards <how many machines ran>');
+    process.exit(2);
+  }
   const items = readChecklist();
   const found = new Map();
   const broken = []; // suites that did not run; nothing they would prove counts
@@ -218,7 +291,11 @@ function main() {
   if (dry) {
     if (wantDb && fs.existsSync(DB_RESULTS)) collectDatabase(fs.readFileSync(DB_RESULTS, 'utf8'), found);
     else if (wantDb) broken.push('database suite — no cached run to read');
-    if (wantUi && fs.existsSync(UI_RESULTS)) collectBrowser(fs.readFileSync(UI_RESULTS, 'utf8'), found);
+    if (wantUi && mergeDir) {
+      const ui = readShardReports(mergeDir, shardCount);
+      if (ui.ok) collectBrowser(ui.raw, found);
+      else broken.push(`browser suite did not run on every machine:\n  ${ui.why}`);
+    } else if (wantUi && fs.existsSync(UI_RESULTS)) collectBrowser(fs.readFileSync(UI_RESULTS, 'utf8'), found);
     else if (wantUi) broken.push('browser suite — no cached run to read');
   } else {
     if (wantDb) {
@@ -227,7 +304,7 @@ function main() {
       else broken.push(`database suite did not run:\n  ${db.why}`);
     }
     if (wantUi) {
-      const ui = runBrowserSuite();
+      const ui = mergeDir ? readShardReports(mergeDir, shardCount) : runBrowserSuite();
       if (ui.ok) collectBrowser(ui.raw, found);
       else broken.push(`browser suite did not run:\n  ${ui.why}`);
     }
