@@ -189,7 +189,11 @@ function check(text, gridText) {
       else {
         const exCode = exJob.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
         for (const need of ['changes', 'staging_sql', 'checklist_shard']) if (!new RegExp(`\\b${need}\\b`).test(needsOf(exJob))) problems.push(`the checklist_exclusive job must wait for "${need}": these files count whole tables, so no machine may be writing while they run`);
-        if (ifOf(exJob) !== "${{ always() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}") problems.push(`the checklist_exclusive job's "if" must be exactly the pull-request, always() one (it is: ${ifOf(exJob) || 'missing'})`);
+        if (ifOf(exJob) !== "${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}") problems.push(`the checklist_exclusive job's "if" must be exactly the pull-request, !cancelled() one: it runs after a red machine but not in a run a newer push cancelled (it is: ${ifOf(exJob) || 'missing'})`);
+        const exWorkers = /E2E_WORKERS: (\$\{\{[^\n]*\}\})/.exec(exJob);
+        const shWorkers = /E2E_WORKERS: (\$\{\{[^\n]*\}\})/.exec(shardJob);
+        if (!exWorkers || !shWorkers || exWorkers[1] !== shWorkers[1]) problems.push('the checklist_exclusive job must set E2E_WORKERS exactly as the machines do (it decides which project holds the files that must run alone, and its slot offset assumes the machines\' workers)');
+        if (/E2E_SLOT_OFFSET/.test(shardJob.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n'))) problems.push('the checklist_shard job sets E2E_SLOT_OFFSET: a machine\'s slot offset is computed from its number (two machines with the same offset would delete each other\'s accounts)');
         if (!/node scripts\/checklist-report\.js --run-exclusive/.test(exCode)) problems.push('the checklist_exclusive job must run: node scripts/checklist-report.js --run-exclusive');
         if (/apply-sql/.test(exCode)) problems.push('the checklist_exclusive job applies SQL: only the staging_sql job does');
         if (/cleanup-run-fixtures/.test(exCode)) problems.push('the checklist_exclusive job removes the run\'s test accounts: only the checklist job does, after every job');
@@ -282,7 +286,10 @@ if (process.argv.includes('--self-test')) {
     'a push to main is sharded': (t) => t.replace("|| '[1]') }}", "|| '[1,2]') }}"),
     'the files that must run alone are not waited for by the table job': (t) => t.replace('    needs: [changes, staging_sql, checklist_shard, checklist_exclusive]\n', '    needs: [changes, staging_sql, checklist_shard]\n'),
     'the files that must run alone start before the machines have finished': (t) => t.replace('    needs: [changes, staging_sql, checklist_shard]\n    # ONLY on a pull request', '    needs: [changes, staging_sql]\n    # ONLY on a pull request'),
-    'the files that must run alone run on a push as well': (t) => t.replace("    if: ${{ always() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on", "    if: ${{ always() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on"),
+    'the files that must run alone run on a push as well': (t) => t.replace("    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on", "    if: ${{ !cancelled() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on"),
+    'the files that must run alone start even when a newer push cancelled the run': (t) => t.replace("    if: ${{ !cancelled() && github.event_name == 'pull_request' &&", "    if: ${{ always() && github.event_name == 'pull_request' &&"),
+    'the files that must run alone use another worker count than the machines': (t) => t.replace(/(  checklist_exclusive:[\s\S]*?E2E_WORKERS: \$\{\{ github\.event_name == 'pull_request' && )'2'/, "$1'3'"),
+    'a machine sets its own slot offset': (t) => t.replace("          E2E_EXCLUSIVE_JOB: '1'\n", "          E2E_EXCLUSIVE_JOB: '1'\n          E2E_SLOT_OFFSET: '0'\n"),
     'the files that must run alone share a slot with a machine': (t) => t.replace("E2E_SLOT_OFFSET: '8'", "E2E_SLOT_OFFSET: '6'"),
     'the files that must run alone are not run': (t) => t.replace('--run-exclusive', '--run-machine'),
     'the table job stops failing when the files that must run alone did not pass': (t) => t.replace("needs.checklist_exclusive.result != 'success'", "needs.checklist_exclusive.result == 'never'"),

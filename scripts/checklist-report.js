@@ -84,7 +84,7 @@ function shardOf(env = process.env) {
   return { index: Number(m[1]), total: Number(m[2]), flag: Number(m[2]) > 1 ? [`--shard=${m[1]}/${m[2]}`] : [] };
 }
 
-function playwrightRun(project, extra = []) {
+function playwrightRun(project, extra = [], { slotOffset = null } = {}) {
   const shard = shardOf();
   const workersNow = Math.max(1, Math.floor(Number(process.env.E2E_WORKERS || 1)) || 1);
   const res = spawnSync(
@@ -97,7 +97,7 @@ function playwrightRun(project, extra = []) {
     ['playwright', 'test', `--project=${project}`, ...shard.flag, ...extra, '--reporter', 'json'],
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32',
       // Unique worker slots across the machines of one run (tests/e2e/helpers/slots.js).
-      env: { ...process.env, E2E_SLOT_OFFSET: process.env.E2E_SLOT_OFFSET !== undefined && process.env.E2E_SLOT_OFFSET !== '' ? process.env.E2E_SLOT_OFFSET : String((shard.index - 1) * workersNow) } },
+      env: { ...process.env, E2E_SLOT_OFFSET: String(slotOffset !== null ? slotOffset : (shard.index - 1) * workersNow) } },
   );
   // Playwright exits non-zero when tests fail. That is expected: a failure is a
   // cross on the table, not a reason to abandon the report. No output at all is
@@ -271,7 +271,9 @@ function collectDatabase(raw, found) {
 /** The files that must run alone, by themselves (the project chromium-exclusive, one worker). Their report is left for the table job. */
 function runExclusiveFiles() {
   console.log(`${DIM}Running the files that must run alone (tests/e2e/exclusive-specs.js) …${OFF}`);
-  const run = playwrightRun('chromium-exclusive', ['--workers=1']);
+  // The slot after every machine's, given by the workflow (checked there against the matrix); a machine never reads E2E_SLOT_OFFSET.
+  const offset = Math.max(0, Math.floor(Number(process.env.E2E_SLOT_OFFSET || 0)) || 0);
+  const run = playwrightRun('chromium-exclusive', ['--workers=1'], { slotOffset: offset });
   if (!run.raw) return { ok: false, raw: '', why: run.why };
   fs.writeFileSync(UI_RESULTS, run.raw);
   return { ok: true, raw: run.raw };

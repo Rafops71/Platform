@@ -445,18 +445,17 @@ jobs:
           retention-days: 5
           if-no-files-found: ignore
 
-  # The job that prints the tick/cross table: it reads the reports of every browser machine, runs the database suite, and is the ONLY place that
-  # removes the run's test accounts (a machine removing them would delete the accounts the others are still using). Its name and id stay
-  # "Function checklist" / checklist: Safari and the publishing jobs wait for it, and scripts/check-deploy-gate.js requires exactly that.
-  # always(): it must run, and say INCOMPLETE, when a machine failed or was cancelled; a missing or empty report makes the table fail, so a
-  # machine that never ran can never be read as a pass. It does not run when the staging bring-up failed (nothing ran after it).
+  # The files that must run alone (tests/e2e/exclusive-specs.js: they count whole tables), on ONE worker, once EVERY browser machine has finished.
+  # Pull requests only: a push runs everything on its one machine, where these files are part of the main project. It reports like a machine
+  # (shard-report-exclusive); the table job reads that report with the machines'.
   checklist_exclusive:
     name: Browser suite (the files that must run alone)
     needs: [changes, staging_sql, checklist_shard]
     # ONLY on a pull request (a push runs everything on its one machine, with one worker, where those files are part of the main project), after
     # EVERY browser machine has finished, whatever their result: these files count whole tables, so no machine may be writing while they run
-    # (tests/e2e/exclusive-specs.js has the reason for each). always(): a red machine must not stop them from running; their report is wanted.
-    if: ${{ always() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}
+    # (tests/e2e/exclusive-specs.js has the reason for each). !cancelled(): a RED machine must not stop them (their report is wanted), but a
+    # run cancelled by a newer push must not start them: nobody wants those minutes on the shared staging database.
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}
     runs-on: ubuntu-latest
     # WHICH DATABASE THE BROWSER SUITES USE (docs/AGREED-2026-11-16-tooling.md, item 4). One rule: a
     # pull request uses the STAGING project, everything else (push to main, manual run) uses LIVE.
@@ -534,8 +533,6 @@ jobs:
           # parallel suite stable over several runs; then this is the one line to change. With more than 1, the files in
           # tests/e2e/exclusive-specs.js run alone after the others (scripts/checklist-report.js).
           E2E_WORKERS: ${{ github.event_name == 'pull_request' && '2' || '1' }}
-          # This machine's slice, "number/how many" (scripts/checklist-report.js); its accounts carry slots no other machine uses
-          # (tests/e2e/helpers/slots.js). With one machine this is 1/1: the whole suite.
           # This job's accounts carry a slot no machine uses: after the machines' slots (4 machines x 2 workers = w0..w7), so w8
           # (scripts/check-ci-targets.js checks the number against the matrix).
           E2E_SLOT_OFFSET: '8'
