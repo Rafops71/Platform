@@ -39,7 +39,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, openScreen } = require('./helpers/session');
+const { signIn, openScreen, tradeCounts, showTradeSide } = require('./helpers/session');
 const { query, connect } = require('../../scripts/db');
 
 const LISTINGS = Number(process.env.E2E_OP_LISTINGS || 300);
@@ -278,13 +278,17 @@ test.describe.serial('the Operator screens at volume', () => {
     await signIn(page, buyer, 'app.html');
     await openScreen(page, 'browse');
     await expect
-      .poll(async () => page.locator('#browse-list .list-row').count(),
-            { timeout: RENDER_BUDGET_MS, message: 'Browse never filled' })
+      .poll(async () => { const c = await tradeCounts(page); return (c.sell || 0) + (c.buy || 0); },
+            { timeout: RENDER_BUDGET_MS, message: 'The Trade Board never filled' })
       .toBeGreaterThan(50);
 
-    const screen = await page.locator('#screen-browse').innerText();
-    for (const naming of [SELLER.first_name, SELLER.last_name, SELLER.company]) {
-      expect(screen, `Browse named the seller: ${naming}`).not.toContain(naming);
+    // Both sides are read: the Trade Board shows one at a time.
+    for (const side of ['sell', 'buy']) {
+      await showTradeSide(page, side);
+      const screen = await page.locator('#screen-browse').innerText();
+      for (const naming of [SELLER.first_name, SELLER.last_name, SELLER.company]) {
+        expect(screen, `The Trade Board named the seller (${side} side): ${naming}`).not.toContain(naming);
+      }
     }
   });
 });

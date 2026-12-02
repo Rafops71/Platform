@@ -10,7 +10,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { openScreen, signIn } = require('./helpers/session');
+const { openScreen, signIn, tradeRows, tradeCounts } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Both are in the seeded commodity list, because the Browse filter is a
@@ -49,15 +49,16 @@ async function insertListing(profileId, type, commodity, region) {
  *  same rules the page applies. Hardcoding a number would make this spec depend
  *  on the live project holding no other Antimony listing, which is not
  *  something a test should assume about a database other people write to. */
-async function expectedMatches({ commodity, listing_type, region }) {
+async function expectedMatches({ commodity, listing_type, region, status }) {
   const { rows } = await query(
     `select count(*)::int n from public.listings
       where status <> 'archived'
         and ($1::text is null or commodity ilike '%' || $1 || '%')
         and ($2::text is null or type = $2)
         and ($3::text is null or
-             coalesce(case when type = 'sell' then origin else destination end, '') ilike '%' || $3 || '%')`,
-    [commodity || null, listing_type || null, region || null]
+             coalesce(case when type = 'sell' then origin else destination end, '') ilike '%' || $3 || '%')
+        and ($4::text is null or status = $4)`,
+    [commodity || null, listing_type || null, region || null, status || null]
   );
   return rows[0].n;
 }
@@ -75,12 +76,12 @@ test.describe.serial('saved searches and watchlist', () => {
     await expect(page.locator('#saved-searches-list')).toContainText('Nothing saved yet', { timeout: 15_000 });
   });
 
-  test('a search saved from Browse appears on the dashboard with its criteria', async ({ page }) => {
+  test('a search saved from the Trade Board appears on the dashboard with its criteria', async ({ page }) => {
     await signIn(page, watcher);
     await openScreen(page, 'browse');
 
-    await page.selectOption('#browse-filter-region', 'Chile');
-    await page.selectOption('#browse-filter-type', 'sell');
+    // The Trade Board has no origin or destination filter (item 34), and a saved search never holds the side of the switch: it
+    // holds the commodity and the status. A bare commodity is therefore a watchlist entry (Item22).
     await page.selectOption('#browse-filter-commodity', { label: COMMODITY });
     await page.click('#browse-save-search-btn');
     await expect(page.locator('.toast-success')).toBeVisible({ timeout: 15_000 });
@@ -88,8 +89,8 @@ test.describe.serial('saved searches and watchlist', () => {
     const rows = await savedRows();
     expect(rows).toHaveLength(1);
     expect(rows[0].commodity).toBe(COMMODITY);
-    expect(rows[0].listing_type).toBe('sell');
-    expect(rows[0].region).toBe('Chile');
+    expect(rows[0].listing_type, 'no side').toBeNull();
+    expect(rows[0].region, 'no region').toBeNull();
     // Empty criteria are stored as null, never '', or the uniqueness index
     // would treat "any status" saved twice as two different searches.
     expect(rows[0].listing_status).toBeNull();
@@ -98,47 +99,42 @@ test.describe.serial('saved searches and watchlist', () => {
     const saved = page.locator('#saved-searches-list .list-row');
     await expect(saved).toHaveCount(1, { timeout: 15_000 });
     await expect(saved).toContainText(COMMODITY);
-    await expect(saved).toContainText('Sell Offer');
-    await expect(saved).toContainText('Chile');
   });
 
-  test('Item23 the match count is the number of listings Browse then shows', async ({ page }) => {
-    const expected = await expectedMatches({ commodity: COMMODITY, listing_type: 'sell', region: 'Chile' });
-    expect(expected).toBeGreaterThanOrEqual(1);   // this run's own listing
+  test('Item23 the match count is the number of listings the Trade Board then shows, both sides together', async ({ page }) => {
+    const expected = await expectedMatches({ commodity: COMMODITY });
+    expect(expected).toBeGreaterThanOrEqual(2);   // this run's two Antimony Sell offers
 
     await signIn(page, watcher);
     const badge = page.locator('#saved-searches-list .list-row .badge').first();
     await expect(badge).toHaveText(`${expected} matching`, { timeout: 15_000 });
 
     // The count is only worth anything if opening the search lands on exactly
-    // those listings. One of the two Antimony listings is in Peru, so a count
-    // that ignored the region would be one too many here and the participant
-    // would arrive at a shorter list than they were promised.
+    // those listings: the two numbers on the switch add up to it, and the rows of the side shown are its own number.
     await page.click('[data-open-search]');
     await expect(page.locator('#screen-browse')).toBeVisible();
-    await expect(page.locator('#browse-list .list-row')).toHaveCount(expected, { timeout: 15_000 });
-    await expect(page.locator('#browse-filter-region')).toHaveValue('Chile');
+    await expect.poll(async () => { const c = await tradeCounts(page); return c.sell + c.buy; }, { timeout: 15_000 }).toBe(expected);
+    const counts = await tradeCounts(page);
+    await expect(tradeRows(page)).toHaveCount(counts.sell, { timeout: 15_000 });
+    await expect(page.locator('#browse-filter-commodity')).toHaveValue(COMMODITY);
   });
 
-  test('a bare commodity is a watchlist entry', async ({ page }) => {
+  test('a commodity with a status is a narrower search of its own', async ({ page }) => {
     await signIn(page, watcher);
     await openScreen(page, 'browse');
 
     await page.selectOption('#browse-filter-commodity', { label: COMMODITY });
-    await page.selectOption('#browse-filter-region', '');
-    await page.selectOption('#browse-filter-type', '');
+    await page.selectOption('#browse-filter-status', 'available');
     await page.click('#browse-save-search-btn');
     await expect(page.locator('.toast-success')).toBeVisible({ timeout: 15_000 });
 
     await openScreen(page, 'my-listings');
     const rows = page.locator('#saved-searches-list .list-row');
     await expect(rows).toHaveCount(2, { timeout: 15_000 });
-    // Watching a commodity catches the listings in every region, so this count
-    // is strictly larger than the region-narrowed one above.
-    const watched = await expectedMatches({ commodity: COMMODITY });
-    const narrowed = await expectedMatches({ commodity: COMMODITY, listing_type: 'sell', region: 'Chile' });
-    expect(watched).toBeGreaterThan(narrowed);
-    await expect(rows.filter({ hasText: `${watched} matching` })).toHaveCount(1);
+    const available = await expectedMatches({ commodity: COMMODITY, status: 'available' });
+    await expect(rows.filter({ hasText: `${available} matching` }).first()).toBeVisible();
+    const stored = (await savedRows()).map((r) => r.listing_status).sort();
+    expect(stored, 'one search with a status, one without').toEqual(['available', null].sort());
   });
 
   test('the same search cannot be saved twice', async ({ page }) => {
@@ -153,6 +149,9 @@ test.describe.serial('saved searches and watchlist', () => {
   });
 
   test('the labels follow the interface language', async ({ page }) => {
+    // A search saved before the Trade Board may carry a side and a region: it still reads, and still follows the language.
+    await query(`insert into public.saved_searches (user_id, commodity, listing_type, region) values ($1, $2, 'sell', 'Chile')`,
+      [watcher.profileId, COMMODITY]);
     await signIn(page, watcher);
     await page.locator('.lang-btn', { hasText: 'ES' }).click();
 
@@ -164,6 +163,7 @@ test.describe.serial('saved searches and watchlist', () => {
 
     await page.locator('.lang-btn', { hasText: 'EN' }).click();
     await expect(saved).toContainText('Sell Offer', { timeout: 15_000 });
+    await query(`delete from public.saved_searches where user_id = $1 and region = 'Chile'`, [watcher.profileId]);
   });
 
   test('a saved search can be removed', async ({ page }) => {

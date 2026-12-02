@@ -293,18 +293,19 @@
   <!-- BROWSE (anonymous) -->
   <section id="screen-browse" class="screen">
     <div class="card">
-      <h2 class="mt-0" data-i18n="browse.title">Browse Listings</h2>
+      <h2 class="mt-0" data-i18n="browse.title">Trade Board</h2>
       <p class="text-muted" style="font-size:var(--text-base);" data-i18n="browse.anonymous">Anonymous — you never see who posted a listing.</p>
+      <!-- Offers · for sale (n) | Requests · wanted (n): docs/AGREED-2026-11-30-listing-documents-lines.md item 35 -->
+      <div class="trade-switch" role="group">
+        <button type="button" id="trade-offers" class="trade-switch-btn active" data-side="sell" aria-pressed="true"></button>
+        <button type="button" id="trade-requests" class="trade-switch-btn" data-side="buy" aria-pressed="false"></button>
+      </div>
+      <!-- Filters (item 34): Commodity, Incoterm, Status, Sort. No origin or destination filter. -->
       <div class="row" style="margin-bottom:12px;">
-        <select id="browse-filter-type" aria-label="Filter by type" data-i18n-aria-label="a11y.filterType" style="max-width:160px;">
-          <option value="" data-i18n="browse.allTypes">All types</option>
-          <option value="sell" data-i18n="browse.sellOffers">Sell Offers</option>
-          <option value="buy" data-i18n="browse.buyRequests">Buy Requests</option>
-        </select>
         <select id="browse-filter-commodity" aria-label="Filter by commodity" data-i18n-aria-label="a11y.filterCommodity" style="max-width:240px;">
           <option value="" data-i18n="browse.allCommodities">All commodities</option>
         </select>
-        <select id="browse-filter-region" aria-label="Filter by origin or destination" data-i18n-aria-label="a11y.filterRegion" style="max-width:180px;"><option value="" data-i18n="browse.anyCountry">Any origin / destination</option></select>
+        <select id="browse-filter-incoterm" aria-label="Filter by incoterm" data-i18n-aria-label="a11y.filterIncoterm" style="max-width:170px;"><option value="" data-i18n="browse.allIncoterms">All incoterms</option></select>
         <select id="browse-filter-status" aria-label="Filter by status" data-i18n-aria-label="a11y.filterStatus" style="max-width:170px;">
           <option value="" data-i18n="browse.allStatuses">All statuses</option>
           <option value="available" data-i18n="status.available">Available</option>
@@ -327,6 +328,11 @@
       <div id="browse-list" class="stack"><p class="empty-state">Loading…</p></div>
     </div>
   </section>
+
+  <!-- A listing's details: the window a row of the Trade Board opens (item 39) -->
+  <div id="listing-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:890;overflow-y:auto;">
+    <div class="card" id="listing-detail" role="dialog" aria-modal="true" aria-labelledby="listing-detail-title" style="max-width:560px;margin:40px auto;"></div>
+  </div>
 
 
   <!-- MAILBOX -->

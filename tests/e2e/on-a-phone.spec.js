@@ -158,8 +158,8 @@ test.describe.serial('on a phone', () => {
     await openScreen(page, 'browse');
 
     await expect
-      .poll(async () => page.locator('#browse-list .list-row').count(),
-            { timeout: 25_000, message: 'Browse never filled on a phone' })
+      .poll(async () => page.locator('#browse-list .trade-row').count(),
+            { timeout: 25_000, message: 'The Trade Board never filled on a phone' })
       .toBeGreaterThan(0);
 
     // The prohibition, re-checked here on purpose. A narrow layout is exactly
@@ -172,7 +172,8 @@ test.describe.serial('on a phone', () => {
 
     // The button that starts a conversation has to be reachable, since it is
     // the only way a deal ever begins.
-    const contact = page.locator('#browse-list [data-contact]').first();
+    await page.locator('#browse-list .trade-row').first().click();
+    const contact = page.locator('#listing-detail [data-contact]');
     await expect(contact).toBeVisible();
     const box = await contact.boundingBox();
     expect(box.x, 'the Contact button starts off the left of the screen').toBeGreaterThanOrEqual(0);
