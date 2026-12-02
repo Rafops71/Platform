@@ -118,3 +118,4 @@
 - 2 Dec 15:15 hourly: no blocks. #182 merged 02a32e7, main gate still running (live still 01d317d). #183 demo PR: all green but Safari running.
 - 2 Dec 16:15 hourly: no blocks. Live = dfaf3d8 (includes #182 + #183). Member demo live dfaf3d8, link given to owner. #184 (decision 48 PR A) CI running.
 - 2 Dec 17:15 hourly: no blocks. f491bf1 (PR A) all green + live. Told Builder 3 to push PR B.
+- 2 Dec 18:15 hourly: GitHub Actions major outage since ~16:26; no runs since 16:53; #185 waiting. Live f491bf1. No blocks.
