@@ -19,6 +19,19 @@
 // simply shows nothing. The hourly press is given back only if no call to Cloudflare was made at all.
 //
 // NO TEXT IS LOGGED: nothing here prints the text or its translation, only a status number.
+//
+// THREE MODES (owner, 1 Dec 2026, docs/AGREED-2026-11-30-listing-documents-lines.md item 36: translated ONCE when posted or
+// edited, stored, shown automatically):
+//   'press'  (no mode sent) - as before: a member presses Translate; kept for the moment, the page no longer offers it.
+//   'save'   {listing_id, mode:'save'} - sent by the page right after the POSTER saves a new listing or an edit. Owner only (403
+//            for anyone else). Translates the owner's own three fields into the OTHER language than the poster's own page
+//            language (read from the poster's profile on the server, never sent), and stores them. The page never waits for
+//            it and a failure here never blocks a save.
+//   'cached' {listing_id, target_lang, mode:'cached'} - sent when a member opens a listing. READ-ONLY: returns only stored
+//            translations whose hash matches the CURRENT text. Takes no slot, makes no call to Cloudflare, costs no units. It
+//            answers only for a listing this member may see (same gates as the public view: approved, current Terms signed, and a
+//            closed or archived listing is hidden unless it is the caller's own) and returns the three text fields' translations
+//            and nothing else.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -251,13 +264,18 @@ async function handle(req: Request): Promise<Response> {
   const body = read.value as Record<string, unknown> | null;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { error: 'Bad request.' });
   const keys = Object.keys(body);
-  if (keys.some((k) => k !== 'listing_id' && k !== 'target_lang')) {
+  if (keys.some((k) => k !== 'listing_id' && k !== 'target_lang' && k !== 'mode')) {
     return reply(400, { error: 'Only a listing and a language can be sent.' });
   }
   const listingId = String(body.listing_id ?? '');
-  const target = String(body.target_lang ?? '');
-  if (!UUID.test(listingId) || !LANGS.includes(target)) return reply(400, { error: 'Bad request.' });
-  const source = target === 'en' ? 'es' : 'en';
+  const mode = body.mode === undefined ? 'press' : String(body.mode);
+  if (!UUID.test(listingId) || !['press', 'cached', 'save'].includes(mode)) return reply(400, { error: 'Bad request.' });
+  // 'save' takes no language: it is worked out here from the poster's own profile. The other two need one.
+  if (mode === 'save' ? body.target_lang !== undefined : !LANGS.includes(String(body.target_lang ?? ''))) {
+    return reply(400, { error: 'Bad request.' });
+  }
+  let target = String(body.target_lang ?? '');
+  let source = target === 'en' ? 'es' : 'en';
 
   // THE TEXT, through the database's own gates, with the caller's own token.
   const asCaller = createClient(url, anonKey, {
@@ -272,6 +290,26 @@ async function handle(req: Request): Promise<Response> {
   }
   const row = Array.isArray(texts) ? texts[0] : texts;
   if (!row) return reply(404, { error: 'No such listing.' });
+
+  // Who the caller is as a member, and what state the listing is in: needed by 'save' (is it theirs?) and 'cached' (may they see
+  // it?). Read with the service role; nothing from it is returned.
+  const { data: me } = await admin.from('profiles').select('id, language').eq('user_id', caller.user.id).maybeSingle();
+  if (!me) return reply(403, { error: 'Not allowed.' });
+  if (mode !== 'press') {
+    const { data: meta } = await admin.from('listings').select('user_id, status').eq('id', listingId).maybeSingle();
+    if (!meta) return reply(404, { error: 'No such listing.' });
+    const mine = meta.user_id === me.id;
+    if (mode === 'save' && !mine) return reply(403, { error: 'Not allowed.' });
+    // The public view never shows a closed or archived listing to anyone but its owner, so neither does this.
+    if (mode === 'cached' && !mine && (meta.status === 'closed' || meta.status === 'archived')) {
+      return reply(404, { error: 'No such listing.' });
+    }
+    if (mode === 'save') {
+      // The poster's page language is the language their text is taken to be in; it goes into the OTHER language.
+      source = me.language === 'es' ? 'es' : 'en';
+      target = source === 'en' ? 'es' : 'en';
+    }
+  }
 
   // Which fields have text; each is cut at 2,000 characters.
   const wanted: { field: typeof FIELDS[number]; text: string; hash: string }[] = [];
@@ -294,11 +332,12 @@ async function handle(req: Request): Promise<Response> {
     if (hit) translations[w.field] = hit.translated_text;
   }
   const missing = wanted.filter((w) => !(w.field in translations));
-  if (missing.length === 0) return reply(200, { target_lang: target, translations });
+  // 'cached' never goes further: what is stored (made from exactly this text) or nothing.
+  if (mode === 'cached') return reply(200, { target_lang: target, translations });
+  if (missing.length === 0) return reply(200, mode === 'save' ? { saved: 0, target_lang: target } : { target_lang: target, translations });
 
   // THE HOURLY LIMIT: 30 listings per member per hour; counted only when Cloudflare is actually asked.
-  const { data: profile } = await admin.from('profiles').select('id').eq('user_id', caller.user.id).maybeSingle();
-  if (!profile) return reply(403, { error: 'Not allowed.' });
+  const profile = { id: me.id };
   const { data: slotHour } = await admin.rpc('translate_take_slot', { p_profile: profile.id, p_limit: HOURLY_LIMIT });
   if (!slotHour) return reply(429, { error: 'unavailable' });
 
@@ -344,6 +383,8 @@ async function handle(req: Request): Promise<Response> {
     }
     // Nothing succeeded: the unavailable answer. Something did: it is returned, the page shows what it got.
     if (stored.length === 0) return reply(503, { error: 'unavailable' });
+    // 'save' hands nothing back to the page but how many fields were stored: the poster is not shown the translation.
+    if (mode === 'save') return reply(200, { saved: stored.length, target_lang: target });
     return reply(200, { target_lang: target, translations });
   } finally {
     try {

@@ -130,7 +130,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 100 | The profile screen shows everything the member's activity record holds, newest first, the latest 50, with a Show more button for older ones | does |
 | 101 | The language a member chooses is saved on their profile in order: pressing language buttons quickly leaves the profile on the last choice, so notification emails come in the language last chosen | does |
 | 102 | A listing's documents status is shown once: the member's claim, or "No supporting documentation stated" when there is none, never both; a Buy request shows no documents line at all; there is no fixed "Document exchange" line | MUST NOT |
-| 103 | In Browse the Translate button sits on the same line as Contact, on the other side | does |
+| 103 | A listing's window has no Translate button (the translation of its free text is automatic, with a Show original link), and Contact sits on its own line | does |
 | 104 | A closed listing never appears in Browse, for anyone; the member who posted it still sees it in My listings and the record is kept | MUST NOT |
 | 105 | On New listing the role question comes directly below the listing type, and a Sell offer's Principal option carries only the seller's half of its words | does |
 | 106 | The Documentation Available list on the Sell form is the owner's fourteen items in three sections, with CIS directly below KYC | does |
@@ -148,7 +148,10 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 118 | My Listings is a table of Ref. No., Type, Commodity, Qty, Incoterm, Price, Status, Updated and a ••• column, under tabs with counts (All, Available, Under Review, Negotiation, Closed with archived listings under it), each tab holding exactly its own listings, with the price worded as the Trade Board words it | does |
 | 119 | Every row of My Listings has a ••• menu with Edit, Renew, Close and Remove (a closed listing has no Renew or Close), and each does what it says | does |
 | 120 | The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list | does |
+| 125 | When a poster saves a new listing or an edit, the page asks once for that listing's free text to be translated into the other language and stored (naming only the listing and the mode, never text or a language); the save succeeds and shows nothing different whatever the answer; only the owner can ask; a listing with no words in its free text asks for nothing | does |
+| 126 | A reader whose language differs from the poster's sees the stored translation of the listing's free text by itself in the listing window, with a Show original link to the poster's own words; when no translation is stored, or the service is down, the original is shown as typed and nothing is said | does |
 | 127 | Each known commodity is shown to a Spanish reader under its fixed Spanish name (Trade Board table and window, the commodity filter, New listing, My Listings, saved-search labels) and to an English reader under the English name; the name stored and filtered on stays English; a commodity typed under "Other" is shown as typed; the lists are alphabetical in the language on screen | does |
+| 128 | The read-only translation mode never returns text of a listing the reader may not see (a stranger, a pending member, a member who has not signed the Terms, another member's closed or archived listing), returns only stored translations made from the current text, takes no hourly slot, spends no units and calls no translation service; nobody can have text of their own choosing translated through it | MUST NOT |
 
 ## Open questions on this list
 

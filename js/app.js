@@ -868,6 +868,9 @@ async function submitListingForm(e) {
     .upsert(rows, { onConflict: 'listing_id,doc_type' });
   if (checklistError) console.error('Checklist save failed:', checklistError);
 
+  // The listing is saved. Its text is translated and stored in the background: not awaited, not shown, and never able to fail the save.
+  if (hasTranslatableText(payload)) requestTranslationOnSave(listingId);
+
   showSuccess(t('listings.saved'));
   resetListingForm();
   showScreen('my-listings');
@@ -926,11 +929,12 @@ function browseSortComparator(mode) {
 }
 
 // ------------------------------------------------- TRANSLATE A LISTING ----
-// Owner's decisions, 19 Nov 2026 (docs/AGREED-2026-11-19-translate.md): a member who finds a proposal in the other
-// language can translate it. One button, "Translate", then "Hide translation"; the translation sits BENEATH the
-// original, which stays on screen; no label about machine translation. The text is translated by the
-// translate-listing Edge Function, which takes only a listing id and a language, never text, and reads the
-// text itself under the same gates as Browse. Nothing about this is stored on the listing or shown to the poster.
+// Owner's decision, 1 Dec 2026 (docs/AGREED-2026-11-30-listing-documents-lines.md item 36): a listing's free text is translated ONCE,
+// when its poster saves it (a new listing or an edit), and stored. A reader whose page language is not the language the poster
+// wrote in sees the stored translation automatically, with a "Show original" link for the poster's own words. There is no button
+// and no message: when no stored translation is available (an older listing, the service down, the day's allowance used) the
+// original is shown as typed. The work is done by the translate-listing Edge Function, which takes only a listing id (and, for a
+// reader, a language), never text, and reads the text itself under the same gates as the public view.
 
 /** A field is worth sending only if it holds words: a price such as "13850" is a number, not text. */
 function isTranslatableText(s) { return typeof s === 'string' && /\p{L}/u.test(s); }
@@ -938,9 +942,8 @@ function hasTranslatableText(l) {
   return isTranslatableText(l.specification) || isTranslatableText(l.price_conditions) || isTranslatableText(l.notes);
 }
 
-/** The translations for one listing in the viewer's language, or null for ANY failure (no session, a refusal,
- *  the allowance used up, the service down): the member sees one sentence for all of them. */
-async function requestListingTranslation(listingId) {
+/** Call the translate-listing Edge Function; null for ANY failure (no session, a refusal, the service down). */
+async function callTranslateListing(body) {
   try {
     const { data: { session } } = await myplatform.auth.getSession();
     if (!session) return null;
@@ -951,61 +954,62 @@ async function requestListingTranslation(listingId) {
         Authorization: `Bearer ${session.access_token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ listing_id: listingId, target_lang: currentLang() }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) return null;
-    const body = await res.json();
-    return body && body.translations && Object.keys(body.translations).length ? body.translations : null;
+    return await res.json();
   } catch (e) {
     return null;
   }
 }
 
-function showTranslation(box, l, tr) {
-  box.replaceChildren();
-  const add = (text) => {
-    const d = document.createElement('div');
-    d.className = 'list-row-meta';
-    d.textContent = text;
-    box.appendChild(d);
-  };
-  if (tr.specification) add(t('browse.specification', { value: tr.specification }));
-  if (tr.price_conditions) add(t('browse.price', { value: priceLine(l, tr.price_conditions) }));
-  if (tr.notes) add(t('browse.notes', { value: tr.notes }));
-  box.hidden = false;
+/** The stored translations of one listing in the reader's language (read-only: nothing is translated or counted), or null. */
+async function requestStoredTranslation(listingId) {
+  const body = await callTranslateListing({ listing_id: listingId, target_lang: currentLang(), mode: 'cached' });
+  return body && body.translations && Object.keys(body.translations).length ? body.translations : null;
 }
 
-function wireTranslate(row, l) {
-  const btn = row.querySelector('[data-translate-btn]');
-  const box = row.querySelector('[data-translation]');
-  if (!btn || !box) return;
-  let translation = null;   // kept for this row, so hiding and showing again asks for nothing
-  let shown = false;
-  btn.addEventListener('click', async () => {
-    if (btn.disabled) return;
-    if (shown) {
-      box.hidden = true; shown = false;
-      btn.textContent = t('translate.button');
-      return;
+/** Ask for the poster's own listing to be translated and stored. Never awaited by the save, never shown, never throws: whatever
+ *  happens here, the listing is already saved. The language the text was written in is the poster's own page language, which
+ *  the function reads from the poster's profile; the page waits for any pending save of that language first. */
+async function requestTranslationOnSave(listingId) {
+  try {
+    await languageWrites;
+    await callTranslateListing({ listing_id: listingId, mode: 'save' });
+  } catch (e) { /* nothing: the listing is saved */ }
+}
+
+/** Put the stored translation into an open listing window, with "Show original". Shows nothing at all when there is none. */
+async function applyStoredTranslation(card, l) {
+  if (!hasTranslatableText(l)) return;
+  const tr = await requestStoredTranslation(l.id);
+  if (!tr || !card.isConnected || card.dataset.listingId !== l.id) return;
+  const lines = {
+    specification: { el: card.querySelector('[data-text-field="specification"]'), make: (v) => t('browse.specification', { value: v }) },
+    price_conditions: { el: card.querySelector('[data-text-field="price_conditions"]'), make: (v) => t('browse.price', { value: priceLine(l, v) }) },
+    notes: { el: card.querySelector('[data-text-field="notes"]'), make: (v) => t('browse.notes', { value: v }) },
+  };
+  const original = {
+    specification: () => lines.specification.make(l.specification),
+    price_conditions: () => t('browse.price', { value: priceLine(l) }),
+    notes: () => lines.notes.make(l.notes),
+  };
+  let shown = 0;
+  for (const field of Object.keys(lines)) {
+    if (lines[field].el && tr[field]) { lines[field].el.textContent = lines[field].make(tr[field]); shown++; }
+  }
+  if (!shown) return;
+  const toggle = card.querySelector('[data-original-toggle]');
+  let showingOriginal = false;
+  toggle.textContent = t('translate.showOriginal');
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    showingOriginal = !showingOriginal;
+    for (const field of Object.keys(lines)) {
+      if (!lines[field].el || !tr[field]) continue;
+      lines[field].el.textContent = showingOriginal ? original[field]() : lines[field].make(tr[field]);
     }
-    if (!translation) {
-      btn.disabled = true;
-      translation = await requestListingTranslation(l.id);
-      btn.disabled = false;
-    }
-    if (!translation) {
-      box.replaceChildren();
-      const d = document.createElement('div');
-      d.className = 'list-row-meta';
-      d.setAttribute('role', 'status');
-      d.textContent = t('translate.unavailable');
-      box.appendChild(d);
-      box.hidden = false;
-      return;
-    }
-    showTranslation(box, l, translation);
-    shown = true;
-    btn.textContent = t('translate.hide');
+    toggle.textContent = showingOriginal ? t('translate.button') : t('translate.showOriginal');
   });
 }
 
@@ -1092,9 +1096,10 @@ function openListingDetail(l, returnFocusTo) {
         ${escapeHtml(l.incoterm)} ·
         ${l.type === 'sell' ? escapeHtml(t('browse.originLabel')) : escapeHtml(t('browse.destinationLabel'))}: ${escapeHtml(l.region ? countryLabel(l.region) : t('browse.na'))}
       </div>
-      ${l.specification ? `<div class="list-row-meta">${escapeHtml(t('browse.specification', { value: l.specification }))}</div>` : ''}
-      ${hasPriceToShow(l) ? `<div class="list-row-meta">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
-      ${l.notes ? `<div class="list-row-meta">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
+      ${l.specification ? `<div class="list-row-meta" data-text-field="specification">${escapeHtml(t('browse.specification', { value: l.specification }))}</div>` : ''}
+      ${hasPriceToShow(l) ? `<div class="list-row-meta" data-text-field="price_conditions">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
+      ${l.notes ? `<div class="list-row-meta" data-text-field="notes">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
+      <div class="row" style="margin-top:2px;"><button type="button" class="btn-link" data-original-toggle hidden></button></div>
       <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}
       <div class="list-row-meta">
@@ -1102,11 +1107,10 @@ function openListingDetail(l, returnFocusTo) {
       </div>
       <div class="row" style="margin-top:4px;justify-content:space-between;">
         <button class="btn btn-primary btn-small" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t(l.type === 'sell' ? 'browse.contactSeller' : 'browse.contactBuyer'))}</button>
-        ${hasTranslatableText(l) ? `<button class="btn btn-secondary btn-small" data-translate-btn>${escapeHtml(t('translate.button'))}</button>` : ''}
       </div>
-      ${hasTranslatableText(l) ? '<div data-translation hidden></div>' : ''}
     </div>`;
-  wireTranslate(card, l);
+  card.dataset.listingId = l.id;
+  applyStoredTranslation(card, l);
   card.querySelector('[data-contact]').addEventListener('click', (e) => {
     const b = e.currentTarget;
     closeListingDetail();
