@@ -101,7 +101,16 @@ test.describe.serial('unit dropdowns are alphabetical', () => {
   const commodityOptions = (page) => page.locator('#commodity-select option').evaluateAll(opts =>
     opts.map(o => ({ value: o.value, label: o.textContent.trim() })).filter(o => o.value !== '' && o.value !== '__other__'));
 
+  // The commodities arrive LAST in the page's start-up (a request to the database, after the units, which are drawn at once), so the list is
+  // empty for a moment after the screen opens. Reading it then is reading nothing: wait until the page has drawn it (the whole list of the
+  // fixed names, not just one), then read.
+  const waitForCommodities = async (page) => {
+    await expect.poll(async () => (await commodityOptions(page)).length, { timeout: 20_000, message: 'the commodity list was never drawn' })
+      .toBeGreaterThanOrEqual(Object.keys(SPANISH).length);
+  };
+
   test('Item17 commodities are listed alphabetically in English, under their English names', async ({ page }) => {
+    await waitForCommodities(page);
     const options = await commodityOptions(page);
     for (const name of Object.keys(SPANISH)) expect(options.map(o => o.value), `${name} is on offer`).toContain(name);
     expect(options.map(o => o.label)).toEqual(options.map(o => o.value));
@@ -110,6 +119,7 @@ test.describe.serial('unit dropdowns are alphabetical', () => {
   });
 
   test('Item17 in Spanish the commodities carry their fixed Spanish names, alphabetical in Spanish, with the same values underneath', async ({ page }) => {
+    await waitForCommodities(page);
     const english = await commodityOptions(page);
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await expect(page.locator('#unit option[value="Metric tons"]')).toHaveText('Toneladas métricas');
