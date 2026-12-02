@@ -1035,8 +1035,7 @@ async function loadBrowseListings() {
   // reporting three matches shows those same three when it is opened. The type is the switch's side, so the filters are
   // applied to BOTH sides first: each side's count is what that side would show.
   const criteria = browseFilterCriteria();
-  const incoterm = document.getElementById('browse-filter-incoterm').value;
-  const filtered = (data || []).filter(l => listingMatches(l, criteria) && (!incoterm || l.incoterm === incoterm));
+  const filtered = (data || []).filter(l => listingMatches(l, criteria));
   const countOf = (type) => filtered.filter(l => l.type === type).length;
   const offersBtn = document.getElementById('trade-offers');
   const requestsBtn = document.getElementById('trade-requests');
