@@ -233,11 +233,44 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
+      - name: Prepare a folder for the browser's system packages
+        # Playwright's --with-deps runs `apt-get update` and `apt-get install` as root (playwright-core, installDependenciesLinux). On
+        # 2 Dec 2026 the Ubuntu mirror served one runner's 35 MB at 91 kB/s: that step took 6m28 and the whole pull request waited for it.
+        # The downloaded .deb files are kept between runs in a folder the cache can write as the runner user (the default archive
+        # folder is root's). The key names the system, the runner image, Playwright's version and the ISO week, so a different image or
+        # package set is a miss, and a week caps how old a kept file can be. A miss installs exactly as before (apt downloads into this
+        # folder instead of its default one); a hit lets apt find the files it needs already there.
+        id: apt_cache
+        run: |
+          set -eu
+          pw=$(node -p "require('@playwright/test/package.json').version")
+          os=$(. /etc/os-release; echo "$ID-$VERSION_ID")
+          echo "runner image: ${ImageVersion:-not set} / $os / Playwright $pw"
+          echo "key=playwright-apt-webkit-$os-${ImageVersion:-noimage}-$pw-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+          sudo mkdir -p /var/cache/apt-ci
+          sudo chown "$(id -u):$(id -g)" /var/cache/apt-ci
+
+      - name: Keep the browser's system packages between runs
+        uses: actions/cache@v5
+        with:
+          path: /var/cache/apt-ci/*.deb
+          key: ${{ steps.apt_cache.outputs.key }}
+
       - name: Install WebKit
         # WebKit, not Chromium: this job exists precisely because every other
         # suite runs on Chrome's engine, and on iOS every browser is WebKit
         # underneath - Chrome on an iPhone included.
-        run: npx playwright install --with-deps webkit
+        run: |
+          set -eu
+          printf 'Dir::Cache::archives "/var/cache/apt-ci/";\n' | sudo tee /etc/apt/apt.conf.d/99ci-archives >/dev/null
+          sudo mkdir -p /var/cache/apt-ci/partial
+          sudo chown _apt /var/cache/apt-ci/partial || true
+          echo "::group::What apt will use (read this to see whether the kept packages were there)"
+          apt-config dump | grep -E 'Dir::Cache::archives|Post-Invoke' || true
+          echo "kept .deb files before the install: $(ls /var/cache/apt-ci/*.deb 2>/dev/null | wc -l)"
+          echo "::endgroup::"
+          npx playwright install --with-deps webkit
+          echo "kept .deb files after the install: $(ls /var/cache/apt-ci/*.deb 2>/dev/null | wc -l)"
 
       - name: The member's journey on Safari
         # Same target rule as the checklist (see TARGET_* above): staging on a pull request, live otherwise.
@@ -392,8 +425,41 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
 
+      - name: Prepare a folder for the browser's system packages
+        # Playwright's --with-deps runs `apt-get update` and `apt-get install` as root (playwright-core, installDependenciesLinux). On
+        # 2 Dec 2026 the Ubuntu mirror served one runner's 35 MB at 91 kB/s: that step took 6m28 and the whole pull request waited for it.
+        # The downloaded .deb files are kept between runs in a folder the cache can write as the runner user (the default archive
+        # folder is root's). The key names the system, the runner image, Playwright's version and the ISO week, so a different image or
+        # package set is a miss, and a week caps how old a kept file can be. A miss installs exactly as before (apt downloads into this
+        # folder instead of its default one); a hit lets apt find the files it needs already there.
+        id: apt_cache
+        run: |
+          set -eu
+          pw=$(node -p "require('@playwright/test/package.json').version")
+          os=$(. /etc/os-release; echo "$ID-$VERSION_ID")
+          echo "runner image: ${ImageVersion:-not set} / $os / Playwright $pw"
+          echo "key=playwright-apt-chromium-$os-${ImageVersion:-noimage}-$pw-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+          sudo mkdir -p /var/cache/apt-ci
+          sudo chown "$(id -u):$(id -g)" /var/cache/apt-ci
+
+      - name: Keep the browser's system packages between runs
+        uses: actions/cache@v5
+        with:
+          path: /var/cache/apt-ci/*.deb
+          key: ${{ steps.apt_cache.outputs.key }}
+
       - name: Install the browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          set -eu
+          printf 'Dir::Cache::archives "/var/cache/apt-ci/";\n' | sudo tee /etc/apt/apt.conf.d/99ci-archives >/dev/null
+          sudo mkdir -p /var/cache/apt-ci/partial
+          sudo chown _apt /var/cache/apt-ci/partial || true
+          echo "::group::What apt will use (read this to see whether the kept packages were there)"
+          apt-config dump | grep -E 'Dir::Cache::archives|Post-Invoke' || true
+          echo "kept .deb files before the install: $(ls /var/cache/apt-ci/*.deb 2>/dev/null | wc -l)"
+          echo "::endgroup::"
+          npx playwright install --with-deps chromium
+          echo "kept .deb files after the install: $(ls /var/cache/apt-ci/*.deb 2>/dev/null | wc -l)"
 
 
       - name: Tick/cross table
@@ -509,8 +575,41 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
 
+      - name: Prepare a folder for the browser's system packages
+        # Playwright's --with-deps runs `apt-get update` and `apt-get install` as root (playwright-core, installDependenciesLinux). On
+        # 2 Dec 2026 the Ubuntu mirror served one runner's 35 MB at 91 kB/s: that step took 6m28 and the whole pull request waited for it.
+        # The downloaded .deb files are kept between runs in a folder the cache can write as the runner user (the default archive
+        # folder is root's). The key names the system, the runner image, Playwright's version and the ISO week, so a different image or
+        # package set is a miss, and a week caps how old a kept file can be. A miss installs exactly as before (apt downloads into this
+        # folder instead of its default one); a hit lets apt find the files it needs already there.
+        id: apt_cache
+        run: |
+          set -eu
+          pw=$(node -p "require('@playwright/test/package.json').version")
+          os=$(. /etc/os-release; echo "$ID-$VERSION_ID")
+          echo "runner image: ${ImageVersion:-not set} / $os / Playwright $pw"
+          echo "key=playwright-apt-chromium-$os-${ImageVersion:-noimage}-$pw-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+          sudo mkdir -p /var/cache/apt-ci
+          sudo chown "$(id -u):$(id -g)" /var/cache/apt-ci
+
+      - name: Keep the browser's system packages between runs
+        uses: actions/cache@v5
+        with:
+          path: /var/cache/apt-ci/*.deb
+          key: ${{ steps.apt_cache.outputs.key }}
+
       - name: Install the browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          set -eu
+          printf 'Dir::Cache::archives "/var/cache/apt-ci/";\n' | sudo tee /etc/apt/apt.conf.d/99ci-archives >/dev/null
+          sudo mkdir -p /var/cache/apt-ci/partial
+          sudo chown _apt /var/cache/apt-ci/partial || true
+          echo "::group::What apt will use (read this to see whether the kept packages were there)"
+          apt-config dump | grep -E 'Dir::Cache::archives|Post-Invoke' || true
+          echo "kept .deb files before the install: $(ls /var/cache/apt-ci/*.deb 2>/dev/null | wc -l)"
+          echo "::endgroup::"
+          npx playwright install --with-deps chromium
+          echo "kept .deb files after the install: $(ls /var/cache/apt-ci/*.deb 2>/dev/null | wc -l)"
 
 
       - name: Tick/cross table

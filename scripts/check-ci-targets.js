@@ -234,6 +234,21 @@ function check(text, gridText) {
     if (!/^\s+continue-on-error: true\s*$/m.test(body)) problems.push(`the ${name} job's clean-up step must be continue-on-error: a failed clean-up is a warning, not a red run`);
     if (!/run: node scripts\/cleanup-run-fixtures\.js\s*$/m.test(body)) problems.push(`the ${name} job's clean-up step must run scripts/cleanup-run-fixtures.js`);
   }
+  // 8. The browser's system packages are kept between runs (PR C, 2 Dec 2026), and the install itself stays as it was: a slow Ubuntu mirror
+  //    once cost one machine 6m28. A miss must behave as before, so the install keeps --with-deps and nothing swallows its failure.
+  for (const [name, blk, browser] of [['checklist_shard', shardJob, 'chromium'], ['checklist_exclusive', jobBlock(text, 'checklist_exclusive'), 'chromium'], ['safari', safariJob, 'webkit']]) {
+    if (!blk) continue;
+    const code = blk.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+    if (!new RegExp(`npx playwright install --with-deps ${browser}\\s*$`, 'm').test(code)) problems.push(`the ${name} job must install its browser with: npx playwright install --with-deps ${browser} (--with-deps stays: the fonts and libraries are part of what the tests measure)`);
+    if (new RegExp(`npx playwright install[^\\n]*(\\|\\||continue-on-error)`).test(code)) problems.push(`the ${name} job swallows a failed browser install`);
+    if (!/uses: actions\/cache@v5\n\s+with:\n\s+path: \/var\/cache\/apt-ci\/\*\.deb\n\s+key: \$\{\{ steps\.apt_cache\.outputs\.key \}\}/.test(code)) problems.push(`the ${name} job must keep the browser's .deb files: actions/cache@v5 with path /var/cache/apt-ci/*.deb and key steps.apt_cache.outputs.key`);
+    const keyLine = new RegExp(`echo "key=playwright-apt-${browser}-\\$os-\\$\\{ImageVersion:-noimage\\}-\\$pw-\\$\\(date -u \\+%G-W%V\\)" >> "\\$GITHUB_OUTPUT"`).test(code);
+    if (!keyLine) problems.push(`the ${name} job's cache key must name the browser (${browser}), the system, the runner image, Playwright's version and the ISO week (a different image or package set must be a miss)`);
+    const setAt = code.indexOf('Dir::Cache::archives "/var/cache/apt-ci/"');
+    const installAt = code.indexOf(`npx playwright install --with-deps ${browser}`);
+    if (setAt < 0 || installAt < 0 || setAt > installAt) problems.push(`the ${name} job must point apt at /var/cache/apt-ci/ BEFORE the install (otherwise the kept files are never looked at)`);
+    if (!/apt-config dump \| grep -E 'Dir::Cache::archives\|Post-Invoke'/.test(code) || !/kept \.deb files after the install/.test(code)) problems.push(`the ${name} job must print what apt will use and how many .deb files are kept before and after (the log is how the cache is shown to work)`);
+  }
   // staging still takes turns inside a pull request: Safari waits for the checklist
   if (safariJob && !/\bchecklist\b/.test(needsOf(safariJob))) problems.push('the safari job must wait for "checklist": staging jobs take turns');
   return problems;
@@ -296,6 +311,13 @@ if (process.argv.includes('--self-test')) {
     'the machine is not told its slice': (t) => t.replace('E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}', 'E2E_SHARD: 1/1'),
     'the probe runs after the staging bring-up': (t) => t.replace(/(      - name: Is every new migration applied live\?[\s\S]*?        run: node scripts\/check-applied-live\.js\n)([\s\S]*?)(        run: node scripts\/apply-sql\.js --only-new\n)/, '$2$3$1'),
     'the staging bring-up job can be skipped for another reason': (t) => t.replace("  staging_sql:\n    name: Bring staging up to date\n    needs: changes\n    # Skipped only on a pull request that changes documents alone, like the browser suites (see the \"changes\" job).\n    if: ${{ needs.changes.outputs.browser == 'true' }}", "  staging_sql:\n    name: Bring staging up to date\n    needs: changes\n    if: ${{ needs.changes.outputs.browser == 'true' && github.actor != 'x' }}"),
+    'a machine installs without --with-deps': (t) => t.replace('npx playwright install --with-deps chromium\n          echo "kept', 'npx playwright install chromium\n          echo "kept'),
+    'a machine no longer keeps the packages': (t) => t.replace('path: /var/cache/apt-ci/*.deb', 'path: /var/cache/apt-ci/nothing'),
+    'the cache key stops naming the Playwright version': (t) => t.replace('-$pw-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"', '-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"'),
+    'a failed browser install is swallowed': (t) => t.replace('npx playwright install --with-deps chromium\n          echo "kept', 'npx playwright install --with-deps chromium || true\n          echo "kept'),
+    'apt is pointed at the folder only after the install': (t) => t.replace(/(printf 'Dir::Cache::archives[^\n]*\n)([\s\S]*?)(npx playwright install --with-deps chromium\n)/, '$2$3$1'),
+    'the log stops showing what apt uses': (t) => t.replace("apt-config dump | grep -E 'Dir::Cache::archives|Post-Invoke' || true", 'true'),
+    'Safari installs WebKit without --with-deps': (t) => t.replace('npx playwright install --with-deps webkit\n          echo "kept', 'npx playwright install webkit\n          echo "kept'),
     'the test server override stays set on a push': (t) => t.replace(`SERVE_SUPABASE_URL: \${{ github.event_name == 'pull_request' && env.TARGET_URL || '' }}`, `SERVE_SUPABASE_URL: \${{ env.TARGET_URL }}`),
   };
   for (const [what, mutate] of Object.entries(mutations)) {
