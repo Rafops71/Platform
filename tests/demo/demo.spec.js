@@ -511,7 +511,7 @@ test.describe('demo build', () => {
     await toggle.click();
     await expect(detail).toContainText('LME Grade A');
     await expect(detail).not.toContainText('Grado A de la LME');
-    await expect(toggle, 'the way back keeps its existing word').toHaveText('Traducir');
+    await expect(toggle, 'the way back reads Show translation (decision 61)').toHaveText('Mostrar traducción');
     await toggle.click();
     await expect(detail).toContainText('Grado A de la LME');
     await page.keyboard.press('Escape');
@@ -534,5 +534,20 @@ test.describe('demo build', () => {
     await expect(page.locator('.trade-switch-btn[data-side="sell"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#browse-list .trade-row')).toHaveCount(1);
     await expect(page.locator('#browse-list .trade-row').first()).toContainText('SELL-26-005');
+  });
+  test('the demo Mailbox holds two received messages, the older read and the newer unread, and opening the newer one makes it read', async ({ page }) => {
+    await enter(page);
+    await clickNav(page, 'Mailbox');
+    const older = page.locator('#mailbox-list .mail-row', { hasText: 'one lot of 500 metric tons' });
+    const newer = page.locator('#mailbox-list .mail-row', { hasText: 'The assay report is enough for our side' });
+    await expect(older).toBeVisible({ timeout: 10_000 });
+    await expect(newer).toBeVisible();
+    await expect(older, 'the older message was opened').not.toHaveClass(/unread/);
+    await expect(newer, 'the newer message is unread').toHaveClass(/unread/);
+    await expect(page.locator('#mailbox-list .mail-row.unread')).toHaveCount(1);
+    await newer.click();
+    await expect(page.locator('#mailbox-reader')).toContainText('Our buyer would like to know the earliest loading window.');
+    await expect(newer).not.toHaveClass(/unread/);
+    await expect(page.locator('#mailbox-list .mail-row.unread')).toHaveCount(0);
   });
 });

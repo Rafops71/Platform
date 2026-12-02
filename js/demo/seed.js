@@ -168,10 +168,22 @@
     { id: uid(3003), sender_id: IDS.memberA, listing_id: listings[0].id, in_reply_to: null, subject: null,
       body: 'Happy to share the assay report for the copper cathodes once a buyer is named. Please pass that on.',
       status: 'forwarded', created_at: ago(3), reviewed_at: ago(2) },
+    // Two messages from the other demo member, forwarded to Alex through the Operator (owner decision 62): the older one is read, the newer
+    // one is not, so the Mailbox shows both looks.
+    { id: uid(3004), sender_id: IDS.memberB, listing_id: listings[0].id, in_reply_to: null, subject: null,
+      body: 'Thank you for the quick answer. Could you confirm that the copper cathodes can be loaded in one lot of 500 metric tons?',
+      status: 'forwarded', created_at: ago(2, 6), reviewed_at: ago(2, 5) },
+    { id: uid(3005), sender_id: IDS.memberB, listing_id: listings[0].id, in_reply_to: null, subject: null,
+      body: 'The assay report is enough for our side. Our buyer would like to know the earliest loading window.',
+      status: 'forwarded', created_at: ago(0, 7), reviewed_at: ago(0, 6) },
   ];
   const message_forward_log = [
     { id: uid(3101), message_id: uid(3003), operator_id: IDS.operator, to_user_id: IDS.memberB, sent_at: ago(2) },
+    { id: uid(3102), message_id: uid(3004), operator_id: IDS.operator, to_user_id: IDS.memberA, sent_at: ago(2, 5) },
+    { id: uid(3103), message_id: uid(3005), operator_id: IDS.operator, to_user_id: IDS.memberA, sent_at: ago(0, 6) },
   ];
+  // The older received message was opened; the newer one was not.
+  const message_reads = [{ id: uid(3201), user_id: IDS.memberA, message_id: uid(3004), read_at: ago(2, 4) }];
 
   const deals = [
     { id: uid(4001), listing_id: listings[0].id, listing_ref: listings[0].reference_number,
@@ -280,7 +292,7 @@
     IDS,
     enterAs,
     tables: {
-      profiles, listings, document_checklist, messages, message_forward_log, message_reads: [],
+      profiles, listings, document_checklist, messages, message_forward_log, message_reads,
       activity_log, matches, notifications, invitations, commodities, reference_counters,
       saved_searches, deals, deal_history, terms_versions, email_outbox: [], listing_translations,
     },
