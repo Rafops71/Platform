@@ -412,15 +412,16 @@ const STRINGS = {
 
     // ---- Mailbox --------------------------------------------------------
     'mailbox.title': 'Mailbox',
-    'mailbox.intro': 'All messages go through the Operator — no direct contact between participants.',
     'mailbox.none': 'No messages yet.',
+    'mailbox.search': 'Search messages',
+    'mailbox.back': '← Back',
+    'mailbox.noMatch': 'No message matches.',
     'mailbox.fromYou': 'You → the Operator',
     'mailbox.toYou': 'Forwarded to you',
     'mailbox.listingFallback': '(listing)',
 
     // ---- Contact modal --------------------------------------------------
     'contact.title': 'Contact {ref}',
-    'contact.intro': 'Your message goes to the Operator, who will forward it anonymously if appropriate.',
     'contact.empty': 'Write a message first.',
     'contact.sent': 'Message sent to the Operator.',
 
@@ -1004,15 +1005,16 @@ const STRINGS = {
 
     // ---- Mailbox --------------------------------------------------------
     'mailbox.title': 'Buzón',
-    'mailbox.intro': 'Toda la correspondencia se canaliza a través del Operador: no hay contacto directo entre participantes.',
     'mailbox.none': 'Todavía no hay mensajes.',
+    'mailbox.search': 'Buscar mensajes',
+    'mailbox.back': '← Volver',
+    'mailbox.noMatch': 'Ningún mensaje coincide.',
     'mailbox.fromYou': 'Usted → el Operador',
     'mailbox.toYou': 'Reenviado a usted',
     'mailbox.listingFallback': '(publicación)',
 
     // ---- Contact modal --------------------------------------------------
     'contact.title': 'Contactar con {ref}',
-    'contact.intro': 'Su mensaje se envía al Operador, que lo reenviará de forma anónima si procede.',
     'contact.empty': 'Escriba un mensaje primero.',
     'contact.sent': 'Mensaje enviado al Operador.',
 

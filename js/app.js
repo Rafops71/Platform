@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireMyListings();
   wireProfile();
   wireContactModal();
+  document.getElementById('mailbox-search').addEventListener('input', renderMailboxList);
 
   populateSelect('incoterm', INCOTERMS);
   populateSelect('currency', CURRENCIES, true);
@@ -196,7 +197,7 @@ window.onLanguageChange = function (lang) {
   if (screen === 'home') loadHome();
   if (screen === 'my-listings') { loadMyListings(); if (MY_TAB === 'saved') loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
-  if (screen === 'mailbox') loadMailbox();
+  if (screen === 'mailbox') loadMailbox({ keep: true });   // a language change redraws; it must not close the message being read
   if (screen === 'notifications') loadNotifications();
   if (screen === 'profile') loadMyActivity();
   if (screen === 'help') renderHelp(document.getElementById('help-list'));
@@ -1314,17 +1315,37 @@ async function removeSavedSearch(id) {
 }
 
 // ------------------------------------------------------------- MAILBOX ----
-async function loadMailbox() {
+// The list is on the left and the opened message on the right (docs/AGREED-2026-11-30-listing-documents-lines.md items 30, 31).
+// A message counts as read when the member opens it, and only then: one record per message in message_reads (sql/078).
+// Messages opened whose record is still on its way to the database: a reload in that moment must not show them as unread again.
+const MAILBOX_PENDING_READS = new Set();
+let MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: false };
+
+/** `keep`: draw again but leave the message the member is reading open (a language change, a reply just sent). Entering the
+ *  Mailbox from the menu starts from the list, with the search box empty. */
+async function loadMailbox({ keep = false } = {}) {
   const fresh = renderToken('app:loadMailbox');
   const container = document.getElementById('mailbox-list');
+  const keepId = keep ? MAILBOX.selectedId : null;
+  if (!keep) { MAILBOX.selectedId = null; document.getElementById('mailbox-reader').innerHTML = ''; }
+  MAILBOX.loaded = false;   // the search box does nothing until the list below has been read
+  if (!keep) document.getElementById('mailbox-search').value = '';
   container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
+  if (!keepId) document.getElementById('screen-mailbox').classList.remove('reading');
 
   const { data: messages, error } = await myplatform
     .from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false });
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
-  if (!messages.length) { container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`; refreshMailboxCount(); return; }
+  if (!messages.length) {
+    MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: true };
+    container.innerHTML = `<p class="empty-state">${t('mailbox.none')}</p>`;
+    document.getElementById('mailbox-reader').innerHTML = '';
+    renderMailboxCount();
+    refreshMailboxCount();
+    return;
+  }
 
   // Reference numbers in one batched query rather than one per message.
   const { refs: refByListing, error: refError } = await referenceNumbersFor(messages.map(m => m.listing_id));
@@ -1344,45 +1365,135 @@ async function loadMailbox() {
     (forwards || []).forEach(f => { if (f.translation) translationByMessage.set(f.message_id, f); });
   }
 
-  container.innerHTML = '';
-  for (const m of messages) {
-    const mine = m.sender_id === CURRENT_PROFILE.id;
-    const translation = translationByMessage.get(m.id);
-    const refLabel = refByListing.get(m.listing_id) || '';
-    const row = document.createElement('div');
-    row.className = 'list-row';
-    row.innerHTML = `
-      <div class="list-row-top">
-        <span class="list-row-title">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
-        <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
-      </div>
-      ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
-      <div>${escapeHtml(m.body)}</div>
-      ${translation ? `<div data-forward-translation lang="${escapeHtml(translation.translation_lang)}" style="margin-top:6px;">${escapeHtml(translation.translation)}</div>` : ''}
-      <div class="list-row-meta">${formatDateTime(m.created_at)}</div>
-      ${!mine ? `<div class="row" style="margin-top:4px;"><button class="btn btn-secondary btn-small" data-reply="${m.listing_id || ''}">${escapeHtml(t('common.reply'))}</button></div>` : ''}
-    `;
-    container.appendChild(row);
-    if (!mine) {
-      // Passing the message being answered is what lets the operator route
-      // the reply back to whoever wrote it. Without it the forward target
-      // falls back to the listing owner, which on a reply is the sender.
-      row.querySelector('[data-reply]').addEventListener('click', () =>
-        openContactModal(m.listing_id, refLabel || t('mailbox.listingFallback'), m.id));
-    }
-  }
-  // The messages are on the screen: record them as read (sql/078), then refresh the menu's number. Only when this is still the
-  // page being shown, so a member who has moved on is not marked as having read what was never drawn.
-  if (fresh()) await markReceivedAsRead(receivedIds);
+  // Which of them this member has already opened (own rows only; sql/078).
+  const read = new Set();
+  const { data: reads, error: readError } = await myplatform.from('message_reads').select('message_id').eq('user_id', CURRENT_PROFILE.id);
+  if (!fresh()) return;
+  if (readError) console.error('Could not read which messages were opened.');
+  (reads || []).forEach(r => read.add(r.message_id));
+  MAILBOX_PENDING_READS.forEach(id => read.add(id));
+
+  MAILBOX = { messages, refByListing, translationByMessage, read, selectedId: null, loaded: true };
+  renderMailboxList();
+  document.getElementById('mailbox-reader').innerHTML = '';
+  document.getElementById('screen-mailbox').classList.remove('reading');
+  if (keepId && messages.some(m => m.id === keepId)) openMailboxMessage(keepId, { moveFocus: false });
+  renderMailboxCount();
+  refreshMailboxCount();
 }
 
-/** Record the messages the member has been shown as read. A message already recorded is left as it is (no update is allowed). */
-async function markReceivedAsRead(messageIds) {
-  if (!messageIds.length) { refreshMailboxCount(); return; }
-  for (const part of chunked(messageIds)) {
-    const rows = part.map(id => ({ user_id: CURRENT_PROFILE.id, message_id: id }));
-    const { error } = await myplatform.from('message_reads').upsert(rows, { onConflict: 'user_id,message_id', ignoreDuplicates: true });
-    if (error) { console.error('Could not record the messages as read.'); break; }
+const isUnreadMessage = (m) => m.sender_id !== CURRENT_PROFILE.id && !MAILBOX.read.has(m.id);
+
+/** The red number beside the Mailbox title: what the member has not opened yet. */
+function renderMailboxCount() {
+  setCountBadge('mailbox-unread', MAILBOX.messages.filter(isUnreadMessage).length);
+}
+
+function mailboxRefLabel(m) { return MAILBOX.refByListing.get(m.listing_id) || ''; }
+
+function mailboxSearchText(m) {
+  const translation = MAILBOX.translationByMessage.get(m.id);
+  return [mailboxRefLabel(m), m.subject || '', m.body, translation ? translation.translation : '']
+    .join(' ').toLowerCase();
+}
+
+/** Draw the list, narrowed by what is typed in the search box. Opening a message never redraws it, so a click cannot be lost. */
+function renderMailboxList() {
+  if (!MAILBOX.loaded) return;
+  const container = document.getElementById('mailbox-list');
+  const needle = document.getElementById('mailbox-search').value.trim().toLowerCase();
+  const shown = MAILBOX.messages.filter(m => !needle || mailboxSearchText(m).includes(needle));
+  if (!shown.length) { container.innerHTML = `<p class="empty-state">${t('mailbox.noMatch')}</p>`; return; }
+  container.innerHTML = '';
+  for (const m of shown) {
+    const mine = m.sender_id === CURRENT_PROFILE.id;
+    const refLabel = mailboxRefLabel(m);
+    const unread = isUnreadMessage(m);
+    const row = document.createElement('div');
+    row.className = 'list-row mail-row' + (unread ? ' unread' : '') + (m.id === MAILBOX.selectedId ? ' selected' : '');
+    row.setAttribute('role', 'button');
+    if (m.id === MAILBOX.selectedId) row.setAttribute('aria-current', 'true');
+    row.tabIndex = 0;
+    row.dataset.messageId = m.id;
+    row.innerHTML = `
+      <span class="mail-dot" aria-hidden="true"></span>
+      <div class="mail-main">
+        <div class="list-row-top">
+          <span class="list-row-title mail-subject">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
+          <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
+        </div>
+        ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
+        <div class="mail-preview">${escapeHtml(m.body)}</div>
+      </div>
+      <span class="mail-time">${formatDateTime(m.created_at)}</span>
+      <span class="mail-chevron" aria-hidden="true">›</span>`;
+    const open = () => openMailboxMessage(m.id);
+    row.addEventListener('click', open);
+    row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    container.appendChild(row);
+  }
+}
+
+/** Show one message on the right (full screen on a phone) and record that this member has opened it. */
+function openMailboxMessage(id, { moveFocus = true } = {}) {
+  const m = MAILBOX.messages.find(x => x.id === id);
+  if (!m) return;
+  MAILBOX.selectedId = id;
+  const mine = m.sender_id === CURRENT_PROFILE.id;
+  const refLabel = mailboxRefLabel(m);
+  const translation = MAILBOX.translationByMessage.get(m.id);
+  const reader = document.getElementById('mailbox-reader');
+  reader.innerHTML = `
+    <button type="button" class="btn btn-secondary btn-small mailbox-back" data-mailbox-back>${escapeHtml(t('mailbox.back'))}</button>
+    <div class="list-row-top">
+      <span class="list-row-title">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
+      <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
+    </div>
+    ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
+    <div class="mailbox-body">${escapeHtml(m.body)}</div>
+    ${translation ? `<div data-forward-translation lang="${escapeHtml(translation.translation_lang)}" style="margin-top:6px;">${escapeHtml(translation.translation)}</div>` : ''}
+    <div class="list-row-meta">${formatDateTime(m.created_at)}</div>
+    ${!mine ? `<div class="row" style="margin-top:8px;"><button class="btn btn-secondary btn-small" data-reply="${m.listing_id || ''}">${escapeHtml(t('common.reply'))}</button></div>` : ''}`;
+  reader.querySelector('[data-mailbox-back]').addEventListener('click', () => {
+    document.getElementById('screen-mailbox').classList.remove('reading');
+    const row = document.querySelector(`#mailbox-list .mail-row[data-message-id="${id}"]`);
+    if (row) row.focus();   // the keyboard returns to the message it left
+  });
+  if (!mine) {
+    // Passing the message being answered is what lets the operator route
+    // the reply back to whoever wrote it. Without it the forward target
+    // falls back to the listing owner, which on a reply is the sender.
+    reader.querySelector('[data-reply]').addEventListener('click', () =>
+      openContactModal(m.listing_id, refLabel || t('mailbox.listingFallback'), m.id));
+  }
+  document.getElementById('screen-mailbox').classList.add('reading');
+  if (moveFocus) {
+    if (window.matchMedia('(max-width: 700px)').matches) window.scrollTo(0, 0);   // on a phone the message replaces the list: start at its top
+    reader.tabIndex = -1;
+    reader.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('#mailbox-list .mail-row').forEach(r => {
+    r.classList.toggle('selected', r.dataset.messageId === id);
+    if (r.dataset.messageId === id) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
+  });
+  if (!mine && !MAILBOX.read.has(id)) markMessageRead(id);
+}
+
+/** Record one message as read (sql/078). Only the member's own row can be written, and a row already there is left as it is. */
+async function markMessageRead(id) {
+  MAILBOX.read.add(id);
+  MAILBOX_PENDING_READS.add(id);
+  renderMailboxList();   // drawn from MAILBOX.read, so a redraw by the search box in the meantime cannot disagree with it
+  renderMailboxCount();
+  const { error } = await myplatform.from('message_reads')
+    .upsert([{ user_id: CURRENT_PROFILE.id, message_id: id }], { onConflict: 'user_id,message_id', ignoreDuplicates: true });
+  MAILBOX_PENDING_READS.delete(id);
+  if (error) {
+    // Not recorded: it is unread again, so the number never claims more than the database knows.
+    console.error('Could not record the message as read.');
+    MAILBOX.read.delete(id);
+    renderMailboxList();
+    renderMailboxCount();
   }
   refreshMailboxCount();
 }
@@ -1419,7 +1530,7 @@ async function sendContactMessageNow() {
   if (error) { showError(errorMessage(error)); return; }
   showSuccess(t('contact.sent'));
   closeContactModal();
-  loadMailbox();
+  if (document.getElementById('screen-mailbox').classList.contains('active')) loadMailbox({ keep: true });
 }
 
 // --------------------------------------------------------- NOTIFICATIONS ----

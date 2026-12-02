@@ -23,7 +23,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled, openTradeRow } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, openMailboxMessage, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive names, so a "not visible" assertion that fails means a real leak
@@ -180,7 +180,8 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await expect(page.locator('#mailbox-list')).toContainText(ENQUIRY_ONE, { timeout: 15_000 });
 
     // The whole page, not just the row: a leak in a header, a tooltip or a
-    // debug line counts.
+    // debug line counts. The message is opened first, so what the member reads in full is on the page too.
+    await openMailboxMessage(page, ENQUIRY_ONE);
     const body = await page.locator('body').innerText();
     expect(body).not.toContain(BUYER_ONE.last_name);
     expect(body).not.toContain(BUYER_ONE.company);
@@ -214,8 +215,7 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await openScreen(page, 'mailbox');
     await expect(page.locator('#mailbox-list .list-row', { hasText: ENQUIRY_ONE })).toBeVisible({ timeout: 15_000 });
     await waitForListSettled(page, '#mailbox-list');   // the list is drawn again as the page finishes loading; press Reply on the final one
-    await page.locator('#mailbox-list .list-row', { hasText: ENQUIRY_ONE })
-      .locator('[data-reply]').click();
+    await (await openMailboxMessage(page, ENQUIRY_ONE)).locator('[data-reply]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', REPLY_ONE);
     await page.click('#contact-send-btn');
@@ -262,6 +262,7 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await signIn(page, buyerOne, 'app.html');
     await openScreen(page, 'mailbox');
     await expect(page.locator('#mailbox-list')).toContainText(REPLY_ONE, { timeout: 15_000 });
+    await openMailboxMessage(page, REPLY_ONE);   // the reply in full, with any translation, is on the page too
 
     const body = await page.locator('body').innerText();
     expect(body).not.toContain(SELLER_ONE.last_name);

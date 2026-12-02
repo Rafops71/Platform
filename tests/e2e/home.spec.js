@@ -14,7 +14,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
-const { signIn, openScreen } = require('./helpers/session');
+const { signIn, openScreen, openMailboxMessage } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let member, sender, operator;
@@ -99,12 +99,20 @@ test.describe('home', () => {
       .toHaveText('2', { timeout: 20_000 });
     const expected = await page.evaluate((iso) => formatDateTime(iso), PREVIOUS);
     await expect(page.locator('#home-last-login'), 'the previous sign-in, not the one in progress').toHaveText(expected, { timeout: 20_000 });
-    // opening the Mailbox reads them: Home says so afterwards
+    // A message counts as read when it is opened, one by one: looking at the Mailbox's list reads nothing, and Home says so.
     await openScreen(page, 'mailbox');
     await expect(page.locator('#mailbox-list')).toContainText(`${TAG} one`, { timeout: 20_000 });
-    await expect(page.locator('#mail-count')).toBeHidden({ timeout: 20_000 });
     await openScreen(page, 'home');
-    await expect(page.locator('#home-unread-messages')).toHaveText('0', { timeout: 20_000 });
+    await expect(page.locator('#home-unread-messages'), 'the list alone read nothing').toHaveText('2', { timeout: 20_000 });
+    await openScreen(page, 'mailbox');
+    await openMailboxMessage(page, `${TAG} one`);
+    await expect(page.locator('#mail-count')).toHaveText('1', { timeout: 20_000 });
+    await openScreen(page, 'home');
+    await expect(page.locator('#home-unread-messages'), 'one opened, one left').toHaveText('1', { timeout: 20_000 });
+    await openScreen(page, 'mailbox');
+    await openMailboxMessage(page, `${TAG} two`);
+    await openScreen(page, 'home');
+    await expect(page.locator('#home-unread-messages'), 'both opened').toHaveText('0', { timeout: 20_000 });
   });
 
   test('Item114 a member with no earlier sign-in sees "First login", and only a failed read shows an em dash', async ({ page }) => {

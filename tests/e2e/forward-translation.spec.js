@@ -14,7 +14,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, openScreen, restoreEnglish } = require('./helpers/session');
+const { signIn, openScreen, restoreEnglish, openMailboxMessage } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 test.describe.configure({ mode: 'serial' });
@@ -91,8 +91,7 @@ test.describe('the forward window', () => {
     const mp = await ctx.newPage();
     await signIn(mp, owner, 'app.html');
     await openScreen(mp, 'mailbox');
-    const row = mp.locator('#mailbox-list .list-row', { hasText: MSG.shown });
-    await expect(row).toBeVisible({ timeout: 20_000 });
+    const row = await openMailboxMessage(mp, MSG.shown);   // the opened message is on the right
     await expect(row.locator('[data-forward-translation]')).toHaveText(TRANSLATION);
     const order = await row.evaluate((el) => {
       const t = el.innerText; return [t.indexOf('E2E fwdtr shown'), t.indexOf('We can offer five thousand')];
@@ -173,8 +172,7 @@ test.describe('who sees the translation', () => {
     const p1 = await ctx1.newPage();
     await signIn(p1, owner, 'app.html');
     await openScreen(p1, 'mailbox');
-    const plainRow = p1.locator('#mailbox-list .list-row', { hasText: MSG.plain });
-    await expect(plainRow).toBeVisible({ timeout: 20_000 });
+    const plainRow = await openMailboxMessage(p1, MSG.plain);
     await expect(plainRow.locator('[data-forward-translation]')).toHaveCount(0);
     await ctx1.close();
 
@@ -183,8 +181,7 @@ test.describe('who sees the translation', () => {
     const p2 = await ctx2.newPage();
     await signIn(p2, sender, 'app.html');
     await openScreen(p2, 'mailbox');
-    const own = p2.locator('#mailbox-list .list-row', { hasText: MSG.shown });
-    await expect(own).toBeVisible({ timeout: 20_000 });
+    const own = await openMailboxMessage(p2, MSG.shown);
     await expect(own.locator('[data-forward-translation]')).toHaveCount(0);
     await expect(own).not.toContainText(TRANSLATION);
     await ctx2.close();
