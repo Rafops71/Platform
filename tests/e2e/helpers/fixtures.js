@@ -79,8 +79,11 @@ const ORPHAN_AGE = '2 hours';
  *  records — and it validates the address the account *currently* holds, so an
  *  account created at .invalid cannot change its address at all. Teardown keys
  *  on the prefix and not the domain, so overriding it stays safe. */
-function testEmail(label, domain = 'example.invalid') {
-  return `${RUN_PREFIX}${label}-${crypto.randomBytes(4).toString('hex')}@${domain}`;
+function testEmail(label, domain = 'example.invalid', tag = null) {
+  // `tag` is for ONE use: tests/e2e/teardown-audit.spec.js makes a decoy account of ANOTHER worker slot of the same run, so this worker's
+  // cleanup() must not match it but the whole-run clean-up step (and the orphan sweep) still does.
+  const prefix = tag ? `${E2E_PREFIX}${tag}-` : RUN_PREFIX;
+  return `${prefix}${label}-${crypto.randomBytes(4).toString('hex')}@${domain}`;
 }
 
 function testPassword() {
@@ -187,8 +190,8 @@ async function latestTermsVersion() {
 /** Create a confirmed auth user. The on_auth_user_created trigger builds the
  *  matching profile as a pending participant; `role` and `status` here are
  *  applied afterwards over SQL, exactly as an operator approval would. */
-async function createAccount({ label, role = 'participant', status = 'approved', meta = {}, domain, welcomeSeen = true }) {
-  const email = testEmail(label, domain);
+async function createAccount({ label, role = 'participant', status = 'approved', meta = {}, domain, welcomeSeen = true, tag = null }) {
+  const email = testEmail(label, domain, tag);
   const password = testPassword();
 
   // sql/024 made registration invitation-only, enforced by handle_new_user().

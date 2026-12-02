@@ -18,13 +18,17 @@
 
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, removeTestListing, assertConfigured } = require('./helpers/fixtures');
+const { createAccount, cleanup, removeTestListing, assertConfigured, E2E_PREFIX, RUN_TAG } = require('./helpers/fixtures');
 const { query } = require('../../scripts/db');
 
 test.describe.configure({ mode: 'serial' });
 
+// The decoys belong to an account of ANOTHER worker slot of this same run (tag ...w99): this worker's cleanup() does not match it, the
+// whole-run clean-up step (scripts/cleanup-run-fixtures.js, which runs even when the run is cancelled) and the orphan sweep do. It is a
+// fixture address (.invalid, never routed), not a real member or Operator, so nothing real is notified or touched.
+const DECOY_TAG = `${RUN_TAG.replace(/w\d+$/, '')}w99`;
 const DECOY = `teardown-audit-decoy-${crypto.randomBytes(4).toString('hex')}`;
-let seller, buyer;
+let seller, buyer, decoyOwner;
 
 const insertListing = async (owner, commodity) => (await query(
   `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number)
@@ -48,12 +52,18 @@ test.beforeAll(async () => {
   await cleanup();
   seller = await createAccount({ label: 'tdasell', role: 'participant', status: 'approved' });
   buyer = await createAccount({ label: 'tdabuy', role: 'participant', status: 'approved' });
+  decoyOwner = await createAccount({ label: 'tdadecoy', role: 'participant', status: 'approved', tag: DECOY_TAG });
 });
 
 test.afterAll(async () => {
-  await query(`delete from public.activity_log where details->>'decoy' = $1`, [DECOY]);
-  await query(`delete from public.notifications where message = $1`, [DECOY]);
-  await cleanup();
+  // Always, even when a test above failed: the decoy account and everything of its is removed by ITS tag (cleanup with prefixes touches
+  // only that tag and sweeps no orphans), then this worker's own accounts.
+  try {
+    await query(`delete from public.activity_log where details->>'decoy' = $1`, [DECOY]);
+    await cleanup({ prefixes: [`${E2E_PREFIX}${DECOY_TAG}-%`], label: DECOY_TAG });
+  } finally {
+    await cleanup();
+  }
 });
 
 test('Hygiene a raw delete of a SQL-seeded listing leaves audit rows nobody can name any more (why a spec may not do it)', async () => {
@@ -90,20 +100,19 @@ test('Hygiene cleanup() removes every row of this run, and nothing that is not t
     [buyer.profileId, stays])).rows[0].id;
   const runProfiles = [seller.profileId, buyer.profileId];
 
-  // The decoys. (1) An audit row about a listing that is gone, which no run of this suite made. (2) A notification about something gone,
-  // addressed to a real account, OLDER than this run: not this run's to remove. (3) A notification about something gone that this run
-  // made a moment ago (a member pressing Remove leaves one): the net removes it.
+  // The decoys, all belonging to the decoy account (another worker slot's tag; see DECOY_TAG). (1) An audit row about a listing that is
+  // gone, written by that account's tag, not by this run. (2) A notification about something gone addressed to it, OLDER than this run:
+  // not this run's to remove. (3) A notification about something gone, addressed to someone who is not a run account (as the Operators
+  // are: a member pressing Remove leaves one for them), made a moment ago: the net's window removes it, which is what the old global
+  // delete did for the Operators' feed.
   const ghost = crypto.randomUUID();
-  await query(`insert into public.activity_log (user_id, action, details) values (null, 'decoy_teardown_audit', $1::jsonb)`,
-    [JSON.stringify({ listing_id: ghost, decoy: DECOY })]);
-  const { rows: real } = await query(
-    `select id from public.profiles where role = 'operator' and status = 'approved' and email not like 'myplatform-e2e-%' order by created_at limit 1`);
-  expect(real.length, 'a real Operator exists on this database to be the decoy\'s addressee').toBe(1);
+  await query(`insert into public.activity_log (user_id, action, details) values ($1, 'decoy_teardown_audit', $2::jsonb)`,
+    [decoyOwner.profileId, JSON.stringify({ listing_id: ghost, decoy: DECOY })]);
   await query(`insert into public.notifications (user_id, type, message, related_id, created_at) values ($1, 'decoy', $2, $3, now() - interval '3 days')`,
-    [real[0].id, DECOY, crypto.randomUUID()]);
+    [decoyOwner.profileId, DECOY, crypto.randomUUID()]);
   const mine = crypto.randomUUID();
   await query(`insert into public.notifications (user_id, type, message, related_id) values ($1, 'decoy_own', $2, $3)`,
-    [real[0].id, DECOY + '-own', mine]);
+    [decoyOwner.profileId, DECOY + '-own', mine]);
 
   await cleanup();
 
