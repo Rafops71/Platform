@@ -49,6 +49,10 @@ function problemsIn(text) {
   code.forEach((l) => {
     if (/\b(echo|printf)\b.*\$\{?(PASSPHRASE|REPO_TOKEN|BACKUP_REPO_TOKEN|GH_TOKEN|DB_URL|BACKUP_PASSPHRASE)\b/.test(l)) p.push(`a line prints a secret: ${l.trim()}`);
   });
+  // The run logs of a PUBLIC repository are public: the restore log may quote a row (COPY errors, duplicate keys), so it is never printed.
+  code.forEach((l) => {
+    if (/\b(tail|head|cat|less|more|sed|awk|grep(?!\s+-c\b))\b[^|\n]*\brestore\.log\b/.test(l) || /\brestore\.log\b[^\n]*\|\s*(tail|head|cat)\b/.test(l)) p.push(`a line prints the restore log (it can quote a row of data into a public log): ${l.trim()}`);
+  });
   if (/\bset\s+-x\b|bash\s+-x|\bxtrace\b/.test(body)) p.push('shell tracing (set -x) would print the commands with their secrets');
   return p;
 }
@@ -62,6 +66,7 @@ if (process.argv.includes('--self-test')) {
     ['continue-on-error is caught', good.replace('    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n    continue-on-error: true\n'), 1],
     ['a secret in a run line is caught', good.replace('run: scripts/backup-repo.sh retention 30', 'run: scripts/backup-repo.sh retention 30 ${{ secrets.BACKUP_REPO_TOKEN }}'), 1],
     ['echoing a secret is caught', good.replace('echo "All three secrets present."', 'echo "$PASSPHRASE"'), 1],
+    ['printing the restore log is caught', good.replace('echo "pg_restore reported $(grep -c \'^pg_restore: error\' restore.log || true) error line(s); the log itself is not printed."', 'tail -15 restore.log'), 1],
     ['a raw git push is caught', good.replace('run: scripts/backup-repo.sh retention 30', 'run: git push origin main'), 2],
     ['a step skipped on a secret is caught', good.replace('      - name: Say what happened', "      - name: x\n        if: ${{ secrets.BACKUP_REPO_TOKEN != '' }}\n        run: echo hi\n      - name: Say what happened"), 2],
   ];

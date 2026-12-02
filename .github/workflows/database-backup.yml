@@ -226,13 +226,13 @@ jobs:
             --no-owner --no-privileges --dbname=verify \
             -h localhost -p 5433 -U postgres \
             restored.dump 2>restore.log || true
-          echo "--- last 15 lines of restore output ---"
-          tail -15 restore.log || true
-          echo "---------------------------------------"
+          # Only a COUNT goes into the log. This repository is PUBLIC and so are its run logs, and a pg_restore error can quote a
+          # row of data ("COPY profiles, line 3: ..." or "Key (email)=(...) already exists"). The assertions below decide the run.
+          echo "pg_restore reported $(grep -c '^pg_restore: error' restore.log || true) error line(s); the log itself is not printed."
 
           /usr/lib/postgresql/17/bin/psql -h localhost -p 5433 -U postgres -d verify \
             -v ON_ERROR_STOP=1 -f scripts/verify-restore.sql
-          rm -f restored.dump
+          rm -f restored.dump restore.log
 
       - name: Push the encrypted dump to the private backup repository
         env:
