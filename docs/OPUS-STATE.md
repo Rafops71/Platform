@@ -107,3 +107,4 @@
 - 1 Dec 23:14 overseer: #174 Home merged 32923e6; #175 Trade Board in CI. Owner asked: saved-search keeps side+incoterm (rec yes), help.a9 Contact wording (rec yes).
 - 2 Dec 00:14 overseer: live 32923e6 (Home). #175 Trade Board merged 40e9f56, live run going. #176 My Listings in CI. Owner owes 3 yes/no (saved search memory, help Contact, Renew only Available).
 - 2 Dec 01:14 overseer: live 40e9f56 (Trade Board). #176 My Listings: phone fix worked, one Operator-only timeout re-run once. (e) held. Owner owes 3 yes/no.
+- 2 Dec 04:15 overseer: supervisor+builder hit 5h usage limit 01:47 (reset 03:40), idle since; woke both. Live d67963f (My Listings). #178 Mailbox checklist red, untouched 3h. Hygiene cron failed 03:26. Decision 56 recorded.
