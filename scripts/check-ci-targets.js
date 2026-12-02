@@ -237,13 +237,21 @@ function check(text, gridText) {
   // 8. The browser's system packages are kept between runs (PR C, 2 Dec 2026), and the install itself stays as it was: a slow Ubuntu mirror
   //    once cost one machine 6m28. A miss must behave as before, so the install keeps --with-deps and nothing swallows its failure.
   for (const [name, blk, browser] of [['checklist_shard', shardJob, 'chromium'], ['checklist_exclusive', jobBlock(text, 'checklist_exclusive'), 'chromium'], ['safari', safariJob, 'webkit']]) {
-    if (!blk) continue;
+    if (!blk) { if (name !== 'checklist_shard') problems.push(`ci.yml has no "${name}" job: its browser install and kept packages cannot be checked`); continue; }
     const code = blk.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
     if (!new RegExp(`npx playwright install --with-deps ${browser}\\s*$`, 'm').test(code)) problems.push(`the ${name} job must install its browser with: npx playwright install --with-deps ${browser} (--with-deps stays: the fonts and libraries are part of what the tests measure)`);
     if (new RegExp(`npx playwright install[^\\n]*(\\|\\||continue-on-error)`).test(code)) problems.push(`the ${name} job swallows a failed browser install`);
     if (!/uses: actions\/cache@v5\n\s+with:\n\s+path: \/var\/cache\/apt-ci\/\*\.deb\n\s+key: \$\{\{ steps\.apt_cache\.outputs\.key \}\}/.test(code)) problems.push(`the ${name} job must keep the browser's .deb files: actions/cache@v5 with path /var/cache/apt-ci/*.deb and key steps.apt_cache.outputs.key`);
     const keyLine = new RegExp(`echo "key=playwright-apt-${browser}-\\$os-\\$\\{ImageVersion:-noimage\\}-\\$pw-\\$\\(date -u \\+%G-W%V\\)" >> "\\$GITHUB_OUTPUT"`).test(code);
     if (!keyLine) problems.push(`the ${name} job's cache key must name the browser (${browser}), the system, the runner image, Playwright's version and the ISO week (a different image or package set must be a miss)`);
+    const stepOf = (title) => { const m = new RegExp(`^      - name: ${title}\\n([\\s\\S]*?)(?=^      - |^  [A-Za-z][\\w-]*:\\s*$|(?![\\s\\S]))`, 'm').exec(code); return m ? m[1] : ''; };
+    const installStep = stepOf(browser === 'webkit' ? 'Install WebKit' : 'Install the browser');
+    const prepStep = stepOf("Prepare a folder for the browser's system packages");
+    const keepStep = stepOf("Keep the browser's system packages between runs");
+    if (!/^\s+set -eu\s*$/m.test(installStep)) problems.push(`the ${name} job's browser install step must start with "set -eu" (it is a script now: a failed install must not be hidden by the lines after it)`);
+    for (const [what, body] of [['install', installStep], ['prepare', prepStep], ['cache', keepStep]]) if (/continue-on-error/.test(body)) problems.push(`the ${name} job's ${what} step is continue-on-error: a failed browser install or a broken cache set-up must show`);
+    if (!/sudo mkdir -p \/var\/cache\/apt-ci\n\s+sudo chown "\$\(id -u\):\$\(id -g\)" \/var\/cache\/apt-ci/.test(prepStep)) problems.push(`the ${name} job must make /var/cache/apt-ci and give it to the runner user BEFORE the cache step (the cache action runs tar as that user and cannot write elsewhere)`);
+    if (!/sudo mkdir -p \/var\/cache\/apt-ci\/partial/.test(installStep)) problems.push(`the ${name} job's install step must make /var/cache/apt-ci/partial (apt downloads there first)`);
     const setAt = code.indexOf('Dir::Cache::archives "/var/cache/apt-ci/"');
     const installAt = code.indexOf(`npx playwright install --with-deps ${browser}`);
     if (setAt < 0 || installAt < 0 || setAt > installAt) problems.push(`the ${name} job must point apt at /var/cache/apt-ci/ BEFORE the install (otherwise the kept files are never looked at)`);
@@ -311,13 +319,23 @@ if (process.argv.includes('--self-test')) {
     'the machine is not told its slice': (t) => t.replace('E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}', 'E2E_SHARD: 1/1'),
     'the probe runs after the staging bring-up': (t) => t.replace(/(      - name: Is every new migration applied live\?[\s\S]*?        run: node scripts\/check-applied-live\.js\n)([\s\S]*?)(        run: node scripts\/apply-sql\.js --only-new\n)/, '$2$3$1'),
     'the staging bring-up job can be skipped for another reason': (t) => t.replace("  staging_sql:\n    name: Bring staging up to date\n    needs: changes\n    # Skipped only on a pull request that changes documents alone, like the browser suites (see the \"changes\" job).\n    if: ${{ needs.changes.outputs.browser == 'true' }}", "  staging_sql:\n    name: Bring staging up to date\n    needs: changes\n    if: ${{ needs.changes.outputs.browser == 'true' && github.actor != 'x' }}"),
-    'a machine installs without --with-deps': (t) => t.replace('npx playwright install --with-deps chromium\n          echo "kept', 'npx playwright install chromium\n          echo "kept'),
-    'a machine no longer keeps the packages': (t) => t.replace('path: /var/cache/apt-ci/*.deb', 'path: /var/cache/apt-ci/nothing'),
-    'the cache key stops naming the Playwright version': (t) => t.replace('-$pw-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"', '-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"'),
-    'a failed browser install is swallowed': (t) => t.replace('npx playwright install --with-deps chromium\n          echo "kept', 'npx playwright install --with-deps chromium || true\n          echo "kept'),
-    'apt is pointed at the folder only after the install': (t) => t.replace(/(printf 'Dir::Cache::archives[^\n]*\n)([\s\S]*?)(npx playwright install --with-deps chromium\n)/, '$2$3$1'),
-    'the log stops showing what apt uses': (t) => t.replace("apt-config dump | grep -E 'Dir::Cache::archives|Post-Invoke' || true", 'true'),
-    'Safari installs WebKit without --with-deps': (t) => t.replace('npx playwright install --with-deps webkit\n          echo "kept', 'npx playwright install webkit\n          echo "kept'),
+    ...Object.fromEntries([1, 2, 3].flatMap((n) => {
+      // ci.yml has three browser installs, in file order: Safari (1), the machines (2), the files that must run alone (3). Each break is made in ONE of them.
+      const job = ['', 'Safari', 'a machine', 'the files that must run alone'][n];
+      const nth = (t, needle, to, which = n) => { let at = -1; for (let i = 0; i < which; i++) at = t.indexOf(needle, at + 1); return at < 0 ? t : t.slice(0, at) + to + t.slice(at + needle.length); };
+      const inst = n === 1 ? 'webkit' : 'chromium';
+      const k = n === 1 ? 1 : n - 1;   // the browser-specific lines: webkit has one, chromium two (machines first)
+      return [
+        [`${job} installs without --with-deps`, (t) => nth(t, `npx playwright install --with-deps ${inst}\n          echo "kept`, `npx playwright install ${inst}\n          echo "kept`, k)],
+        [`${job} no longer keeps the packages`, (t) => nth(t, 'path: /var/cache/apt-ci/*.deb', 'path: /var/cache/apt-ci/nothing')],
+        [`the cache key of ${job} stops naming the Playwright version`, (t) => nth(t, '-$pw-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"', '-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"')],
+        [`a failed browser install of ${job} is swallowed`, (t) => nth(t, `npx playwright install --with-deps ${inst}\n          echo "kept`, `npx playwright install --with-deps ${inst} || true\n          echo "kept`, k)],
+        [`the install of ${job} loses set -eu`, (t) => nth(t, `        run: |\n          set -eu\n          printf 'Dir::Cache::archives`, `        run: |\n          printf 'Dir::Cache::archives`)],
+        [`${job} runs its install step with continue-on-error`, (t) => nth(t, `        run: |\n          set -eu\n          printf 'Dir::Cache::archives`, `        continue-on-error: true\n        run: |\n          set -eu\n          printf 'Dir::Cache::archives`)],
+        [`${job} no longer gives the folder to the runner user`, (t) => nth(t, '          sudo chown "$(id -u):$(id -g)" /var/cache/apt-ci\n', '')],
+        [`the log of ${job} stops showing what apt uses`, (t) => nth(t, "apt-config dump | grep -E 'Dir::Cache::archives|Post-Invoke' || true", 'true')],
+      ].map(([k, f]) => [k, f]);
+    })),
     'the test server override stays set on a push': (t) => t.replace(`SERVE_SUPABASE_URL: \${{ github.event_name == 'pull_request' && env.TARGET_URL || '' }}`, `SERVE_SUPABASE_URL: \${{ env.TARGET_URL }}`),
   };
   for (const [what, mutate] of Object.entries(mutations)) {
