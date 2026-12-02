@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, myRow, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const NOTES = 'Display test notes about the shipment';
@@ -124,7 +124,7 @@ test.describe('listing display', () => {
     await expect(tradeRow(page, ref.claim)).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('#browse-list', { hasText: ref.closed }), 'not even to the member who posted it').toHaveCount(0);
     await openScreen(page, 'my-listings');
-    await expect(page.locator('#screen-my-listings .list-row', { hasText: ref.closed })).toBeVisible({ timeout: 20_000 });
+    await expect(myRow(page, ref.closed)).toBeVisible({ timeout: 20_000 });
   });
 
   test('Item105 on New listing the role comes directly below the type, and a Sell offer\'s Principal says only the seller\'s half', async ({ page }) => {

@@ -54,7 +54,7 @@ async function listing(ref) {
 }
 
 function rowFor(page, ref) {
-  return page.locator('#my-listings-list .list-row', { hasText: ref });
+  return page.locator('#my-listings-list tbody.my-row', { hasText: ref });
 }
 
 test.describe.serial('stale listing renewal', () => {

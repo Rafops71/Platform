@@ -322,10 +322,10 @@ test.describe('demo build', () => {
     // request (BUY-26-001) is theirs to browse, not to see among their own.
     await enter(page);
     await clickNav(page, 'My Listings');
-    // Match listing titles ("SELL-26-001 — ..."), not any text: the Help copy on this page
-    // gives SELL-26-001 as an example.
-    await expect(page.getByText(/^SELL-26-001 —/).first()).toBeVisible();
-    await expect(page.getByText(/^BUY-26-001 —/), 'the member must not see the other member\'s copper request among their own').toHaveCount(0);
+    // Match the reference cells of the table, not any text: the Help copy on this page gives SELL-26-001 as an example.
+    const refs = page.locator('#my-listings-list td[data-label="Ref. No."]');
+    await expect(refs.filter({ hasText: /^SELL-26-001$/ })).toHaveCount(1);
+    await expect(refs.filter({ hasText: /^BUY-26-001$/ }), 'the member must not see the other member\'s copper request among their own').toHaveCount(0);
     await clickNav(page, 'Mailbox');
     await expect(page.getByText('Can you confirm the zinc content for the zinc concentrate'),
       'the member must not see the other member\'s private message').toHaveCount(0);
@@ -485,6 +485,6 @@ test.describe('demo build', () => {
     await page.check('#truth-confirm');
     await page.click('#listing-submit-btn');
     await clickNav(page, 'My Listings');
-    await expect(page.getByText(/^BUY-26-\d+ —/).first(), 'the new buy request is listed').toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first(), 'the new buy request is listed').toBeVisible({ timeout: 10_000 });
   });
 });

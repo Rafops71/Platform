@@ -10,7 +10,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { openScreen, signIn, tradeRows, tradeCounts } = require('./helpers/session');
+const { openScreen, signIn, showMyTab, tradeRows, tradeCounts } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Both are in the seeded commodity list, because the Browse filter is a
@@ -73,6 +73,7 @@ test.describe.serial('saved searches and watchlist', () => {
 
   test('the dashboard says so when nothing is saved', async ({ page }) => {
     await signIn(page, watcher);
+    await showMyTab(page, 'saved');
     await expect(page.locator('#saved-searches-list')).toContainText('Nothing saved yet', { timeout: 15_000 });
   });
 
@@ -96,6 +97,7 @@ test.describe.serial('saved searches and watchlist', () => {
     expect(rows[0].listing_status).toBeNull();
 
     await openScreen(page, 'my-listings');
+    await showMyTab(page, 'saved');
     const saved = page.locator('#saved-searches-list .list-row');
     await expect(saved).toHaveCount(1, { timeout: 15_000 });
     await expect(saved).toContainText(COMMODITY);
@@ -106,6 +108,7 @@ test.describe.serial('saved searches and watchlist', () => {
     expect(expected).toBeGreaterThanOrEqual(2);   // this run's two Antimony Sell offers
 
     await signIn(page, watcher);
+    await showMyTab(page, 'saved');
     const badge = page.locator('#saved-searches-list .list-row .badge').first();
     await expect(badge).toHaveText(`${expected} matching`, { timeout: 15_000 });
 
@@ -129,6 +132,7 @@ test.describe.serial('saved searches and watchlist', () => {
     await expect(page.locator('.toast-success')).toBeVisible({ timeout: 15_000 });
 
     await openScreen(page, 'my-listings');
+    await showMyTab(page, 'saved');
     const rows = page.locator('#saved-searches-list .list-row');
     await expect(rows).toHaveCount(2, { timeout: 15_000 });
     const available = await expectedMatches({ commodity: COMMODITY, status: 'available' });
@@ -153,13 +157,14 @@ test.describe.serial('saved searches and watchlist', () => {
     await query(`insert into public.saved_searches (user_id, commodity, listing_type, region) values ($1, $2, 'sell', 'Chile')`,
       [watcher.profileId, COMMODITY]);
     await signIn(page, watcher);
+    await showMyTab(page, 'saved');
     await page.locator('.lang-btn', { hasText: 'ES' }).click();
 
     const saved = page.locator('#saved-searches-list .list-row').filter({ hasText: 'Chile' });
     await expect(saved).toContainText('Oferta de venta', { timeout: 15_000 });
     // Stored criteria, rendered label: a label written at save time would be
     // stuck in the language it was saved in.
-    await expect(page.locator('#screen-my-listings h2').nth(1)).toHaveText('Búsquedas guardadas y seguimiento');
+    await expect(page.locator('#my-saved-panel h3')).toHaveText('Búsquedas guardadas y seguimiento');
 
     await page.locator('.lang-btn', { hasText: 'EN' }).click();
     await expect(saved).toContainText('Sell Offer', { timeout: 15_000 });
@@ -168,6 +173,7 @@ test.describe.serial('saved searches and watchlist', () => {
 
   test('a saved search can be removed', async ({ page }) => {
     await signIn(page, watcher);
+    await showMyTab(page, 'saved');
     await page.click('[data-remove-search]');
     await expect(page.locator('.toast-success')).toBeVisible({ timeout: 15_000 });
 
@@ -177,6 +183,7 @@ test.describe.serial('saved searches and watchlist', () => {
 
   test('one participant never sees another participant saved searches', async ({ page }) => {
     await signIn(page, poster);
+    await showMyTab(page, 'saved');
     await expect(page.locator('#saved-searches-list')).toContainText('Nothing saved yet', { timeout: 15_000 });
 
     // Asked of the database directly, as a tampered page would: RLS is what

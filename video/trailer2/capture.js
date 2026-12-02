@@ -52,7 +52,7 @@ async function postListing(browser, who, spec) {
   await page.selectOption('#docs_showable', 'on_request');
   await page.check('#truth-confirm');
   await page.click('#listing-submit-btn');
-  await page.waitForSelector('#listings-container, #my-listings-list .list-row', { timeout: 20000 }).catch(() => {});
+  await page.waitForSelector('#listings-container, #my-listings-list tbody.my-row', { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(1500);
   await ctx.close();
   console.log(`posted ${spec.commodity} ${spec.quantity} ${spec.incoterm} from ${origin.t}`);

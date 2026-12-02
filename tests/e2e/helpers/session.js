@@ -318,6 +318,27 @@ async function pickCommodity(page, name) {
 }
 
 
+// ------------------------------------------------------------- MY LISTINGS ----
+// My Listings (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 28, 29) is a table under tabs, and every row has a
+// ••• menu. These helpers are the one place that knows that.
+
+/** One listing's rows in the table, found by reference number (the stale prompt, when there is one, is inside the same group). */
+const myRow = (page, ref) => page.locator('#my-listings-list tbody.my-row', { hasText: ref });
+
+/** Choose a tab of My Listings: all, available, under_review, negotiation, closed or saved. */
+async function showMyTab(page, tab) {
+  const button = page.locator(`.my-tab[data-my-tab="${tab}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-selected', 'true', { timeout: SCREEN_TIMEOUT });
+}
+
+/** Open a row's ••• menu and press one of its items: 'edit', 'renew', 'close' or 'remove'. `row` is a locator for the row's group. */
+async function pressRowAction(row, action) {
+  const attribute = { edit: 'data-edit', remove: 'data-remove', renew: 'data-menu-renew', close: 'data-menu-close' }[action];
+  await row.locator('.row-menu-btn').click();
+  await row.locator(`[${attribute}]`).click();
+}
+
 // ------------------------------------------------------------ TRADE BOARD ----
 // The Trade Board (docs/AGREED-2026-11-30-listing-documents-lines.md items 34, 35, 39) shows ONE side at a time, as a table, and
 // a row opens the listing's own window. These helpers are the one place that knows that, so a spec says what it means.
@@ -374,6 +395,7 @@ async function closeTradeDetail(page) {
 
 module.exports = {
   signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, pagePattern,
+  myRow, showMyTab, pressRowAction,
   tradeRows, tradeRow, showTradeSide, tradeCounts, openTradeRow, closeTradeDetail,
   NAV_TIMEOUT, SCREEN_TIMEOUT,
 };
