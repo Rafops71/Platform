@@ -111,3 +111,4 @@
 - 2 Dec 05:14 overseer: #178 Mailbox merged 6ea6661. Hygiene cleanup postponed by owner (remind after batch). (f) next.
 - 2 Dec 06:14 overseer: Mailbox LIVE 6ea6661. Supervisor blocked since 05:17 on a permission prompt (Supabase Deploy Edge Function, staging) - owner must approve in that chat.
 - 2 Dec 07:14 overseer: sessions not blocked (sup idle watching #179 checklist; builder hygiene branch pushed, PR held). Live 6ea6661 (Mailbox). Both near 5h usage warning (reset ~09:10 UTC).
+- 2 Dec 09:13 overseer: sup+builder hit 5h limit again ~07:38/07:54 (reset 09:10). My 08:13 check only reached me 09:12. Woke both. #179 head 9553326 waiting. Live 6ea6661.
