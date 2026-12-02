@@ -1197,16 +1197,21 @@ function showMoreActivity() {
  *  them. */
 function browseFilterCriteria() {
   const value = (id) => document.getElementById(id).value.trim();
-  // A saved search holds what the member filtered by: the side of the switch they were looking at (decision 50), the commodity,
-  // the incoterm and the status - never a region (the Trade Board has no origin or destination filter, item 34). A bare
-  // commodity is still a watchlist entry (checklist Item 22), now for the side it was saved from.
+  // What the filters on the Trade Board say. No side: the board applies these to BOTH sides first, so each side's count on the switch
+  // is what that side would show. No region (the Trade Board has no origin or destination filter, item 34).
   return {
     commodity: value('browse-filter-commodity') || null,
-    listing_type: TRADE_SIDE === 'buy' || TRADE_SIDE === 'sell' ? TRADE_SIDE : null,
+    listing_type: null,
     region: null,
     incoterm: value('browse-filter-incoterm') || null,
     listing_status: value('browse-filter-status') || null,
   };
+}
+
+/** What a saved search keeps (decision 50): the filters above and the side of the switch the member was looking at. A bare commodity
+ *  is still a watchlist entry (checklist Item 22), now for the side it was saved from. */
+function savedSearchCriteria() {
+  return { ...browseFilterCriteria(), listing_type: TRADE_SIDE === 'buy' || TRADE_SIDE === 'sell' ? TRADE_SIDE : null };
 }
 
 /** One place deciding whether a listing matches a set of criteria, used both by
@@ -1294,7 +1299,7 @@ async function saveCurrentSearch() {
 }
 
 async function saveCurrentSearchNow() {
-  const criteria = browseFilterCriteria();
+  const criteria = savedSearchCriteria();
 
   const { error } = await myplatform.from('saved_searches')
     .insert({ ...criteria, user_id: CURRENT_PROFILE.id });
