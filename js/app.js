@@ -241,6 +241,13 @@ function showScreen(name) {
 // actions on every row. 'saved' is the sixth tab: the saved searches and the watchlist, no longer a box below the list.
 let MY_TAB = 'all';
 let MY_LISTINGS = [];
+let MY_LISTINGS_ERROR = '';   // the words of a failed read, kept so a tab click or a redraw does not turn it into "no listings"
+
+/** Close every open ••• menu. */
+function closeRowMenus() {
+  document.querySelectorAll('.row-menu-list').forEach(m => m.classList.add('hidden'));
+  document.querySelectorAll('.row-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
 
 /** Which listings a tab holds. Archived listings are under Closed. */
 function myTabHolds(tab, l) {
@@ -256,10 +263,6 @@ function wireMyListings() {
     if (MY_TAB === 'saved') loadSavedSearches();
   }));
   // A press anywhere else, or Escape, closes an open row menu.
-  const closeRowMenus = () => {
-    document.querySelectorAll('.row-menu-list').forEach(m => m.classList.add('hidden'));
-    document.querySelectorAll('.row-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
-  };
   document.addEventListener('click', (e) => { if (!e.target.closest('.row-menu')) closeRowMenus(); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -298,7 +301,7 @@ async function loadMyListings() {
     .order('created_at', { ascending: false });
   if (!fresh()) return;
 
-  if (error) { MY_LISTINGS = []; renderMyTabs(); container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
+  if (error) { MY_LISTINGS = []; MY_LISTINGS_ERROR = errorMessage(error); renderMyTabs(); container.innerHTML = `<p class="empty-state">${escapeHtml(MY_LISTINGS_ERROR)}</p>`; return; }
 
   // How many documents each listing indicates, batched rather than one
   // head-count per row.
@@ -320,9 +323,10 @@ async function loadMyListings() {
       .eq('indicated', true)
       .in('listing_id', part);
     if (!fresh()) return;
-    if (docError) { MY_LISTINGS = []; renderMyTabs(); container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(docError))}</p>`; return; }
+    if (docError) { MY_LISTINGS = []; MY_LISTINGS_ERROR = errorMessage(docError); renderMyTabs(); container.innerHTML = `<p class="empty-state">${escapeHtml(MY_LISTINGS_ERROR)}</p>`; return; }
     (ticked || []).forEach(d => docCounts.set(d.listing_id, (docCounts.get(d.listing_id) || 0) + 1));
   }
+  MY_LISTINGS_ERROR = '';
   MY_LISTINGS = data.map(l => ({ ...l, _docCount: docCounts.get(l.id) || 0 }));
   renderMyListings();
 }
@@ -337,6 +341,7 @@ function renderMyListings() {
   container.classList.toggle('hidden', showingSaved);
   if (showingSaved) return;
 
+  if (MY_LISTINGS_ERROR) { container.innerHTML = `<p class="empty-state">${escapeHtml(MY_LISTINGS_ERROR)}</p>`; return; }
   if (!MY_LISTINGS.length) { container.innerHTML = `<p class="empty-state">${t('listings.none')}</p>`; return; }
   const shown = MY_LISTINGS.filter(l => myTabHolds(MY_TAB, l));
   if (!shown.length) { container.innerHTML = `<p class="empty-state">${t('listings.noneInTab')}</p>`; return; }
@@ -398,6 +403,8 @@ function renderMyListings() {
     list.classList.toggle('hidden', !open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }));
+  // A press on an item of the menu closes it, whatever then happens (a cancelled confirmation, a failed call).
+  container.querySelectorAll('.row-menu-list button').forEach(b => b.addEventListener('click', closeRowMenus));
   container.querySelectorAll('[data-renew]').forEach(b =>
     b.addEventListener('click', () => renewListing(b.dataset.renew)));
   container.querySelectorAll('[data-menu-renew]').forEach(b =>

@@ -107,7 +107,8 @@ test.describe('my listings', () => {
     // Edit: the form opens on THIS listing.
     await pressRowAction(myRow(page, ref.review), 'edit');
     await expect(page.locator('#screen-new-listing')).toBeVisible();
-    await expect(page.locator('#quantity')).toHaveValue('250', { timeout: 15_000 });
+    await expect(page.locator('#listing-form-title'), 'the form opened on the listing whose menu was pressed').toContainText(ref.review, { timeout: 15_000 });
+    await expect(page.locator('#quantity')).toHaveValue('250');
     await openScreen(page, 'my-listings');
 
     // Close: the listing is closed, not deleted, and moves from its tab to Closed.
