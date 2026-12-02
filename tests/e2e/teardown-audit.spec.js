@@ -1,4 +1,5 @@
-// Teardown leaves none of ITS OWN run's audit trail behind, and takes nothing that is not its own
+// Item130 Teardown leaves none of ITS OWN run's audit trail behind, and takes nothing that is not its own (a prohibition on the checklist,
+// so the tick/cross table shows it and a missing or failing proof fails the build)
 // (hygiene job, 2 Dec 2026; docs/AGREED-2026-11-30-cancel-leaves-nothing.md; the daily check is scripts/verify-live.js, "HYGIENE").
 //
 // The check counts "activity rows about something gone": activity_log rows with no actor (user_id null) whose details name a listing or a
@@ -66,7 +67,7 @@ test.afterAll(async () => {
   }
 });
 
-test('Hygiene a raw delete of a SQL-seeded listing leaves audit rows nobody can name any more (why a spec may not do it)', async () => {
+test('Item130 a raw delete of a SQL-seeded listing leaves audit rows nobody can name any more (why a spec may not do it)', async () => {
   const id = await insertListing(seller, 'Zinc Ingots');
   expect(await rowsAbout([id]), 'the seed wrote audit rows keyed by the listing').toBeGreaterThan(0);
   await query('delete from public.listings where id = $1', [id]);
@@ -76,7 +77,7 @@ test('Hygiene a raw delete of a SQL-seeded listing leaves audit rows nobody can 
   expect(await rowsAbout([id])).toBe(0);
 });
 
-test('Hygiene removeTestListing leaves no audit row and no notification about the listing or its messages', async () => {
+test('Item130 removeTestListing leaves no audit row and no notification about the listing or its messages', async () => {
   const id = await insertListing(seller, 'Lead Ingots');
   const message = (await query(
     `insert into public.messages (sender_id, listing_id, body, status) values ($1, $2, 'teardown audit message', 'pending_review') returning id`,
@@ -90,7 +91,7 @@ test('Hygiene removeTestListing leaves no audit row and no notification about th
   expect((await query('select count(*)::int n from public.listings where id = $1', [id])).rows[0].n).toBe(0);
 });
 
-test('Hygiene cleanup() removes every row of this run, and nothing that is not this run\'s', async () => {
+test('Item130 cleanup() removes every row of this run, and nothing that is not this run\'s', async () => {
   test.setTimeout(180_000);
   const stays = await insertListing(seller, 'Copper Concentrate');   // still there when teardown starts
   const removed = await insertListing(buyer, 'Silver');
