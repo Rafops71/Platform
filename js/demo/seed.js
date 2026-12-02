@@ -243,6 +243,7 @@
     { id: uid(9002), user_id: IDS.memberA, commodity: 'Diesel', listing_type: 'sell',
       region: null, listing_status: null, created_at: ago(6) },
     // A search that keeps a side and an incoterm (decision 50): offers of aluminium, CIF.
+    // (tests/demo/demo.spec.js expects "1 matching": SELL-26-005 is the only CIF aluminium offer in this seed.)
     { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7/A8', listing_type: 'sell', incoterm: 'CIF',
       region: null, listing_status: null, created_at: ago(5) },
   ];

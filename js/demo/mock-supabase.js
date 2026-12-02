@@ -635,13 +635,14 @@ const myplatform = (function () {
 // The page asks the translate function for a listing's stored translation (js/app.js callTranslateListing). The demo has no such function
 // and contacts no host: this answers that one call from the seeded texts, and a 'save' with a bare 200 (nothing is kept). Any other
 // address is refused, as if offline.
+// (The demo build never copies js/supabase-config.js, which declares the same two names: scripts/build-demo.js, step 2.)
 const SUPABASE_URL = 'demo://local';
 const SUPABASE_PUBLISHABLE_KEY = 'demo';
 (function () {
   const realFetch = window.fetch ? window.fetch.bind(window) : null;
   window.fetch = function (input, init) {
-    const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url === `${SUPABASE_URL}/functions/v1/translate-listing`) {
+    const url = String((input && input.url) || input || '');
+    if (url.split('?')[0] === `${SUPABASE_URL}/functions/v1/translate-listing`) {
       let body = {};
       try { body = JSON.parse((init && init.body) || '{}'); } catch (e) { /* an empty answer */ }
       const answer = body.mode === 'cached'
