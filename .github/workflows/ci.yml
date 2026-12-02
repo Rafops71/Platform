@@ -158,6 +158,9 @@ jobs:
       # added the same day: migration numbers, applied-live probes, picture filter.
       - name: No test asserts on a hidden element
         run: npm run check:test-hidden
+      # A spec that deletes a listing itself leaves its audit rows behind for good (the hygiene check counts them).
+      - name: No spec deletes a listing straight from the table
+        run: npm run check:test-deletes
       # With several workers, a spec file that counts a whole shared table is wrong the moment a neighbour adds a
       # row. The five that do are in tests/e2e/exclusive-specs.js and run alone; this fails if a new one is not.
       - name: A spec that counts a whole table runs alone
@@ -167,6 +170,7 @@ jobs:
       - name: Tooling self-tests
         run: |
           node scripts/check-test-hidden.js --self-test
+          node scripts/check-test-deletes.js --self-test
           node scripts/check-migration-lists.js --self-test
           node scripts/check-applied-live.js --self-test
           node scripts/layout-changed.js --self-test
