@@ -120,3 +120,4 @@
 - 2 Dec 17:15 hourly: no blocks. f491bf1 (PR A) all green + live. Told Builder 3 to push PR B.
 - 2 Dec 18:15 hourly: GitHub Actions major outage since ~16:26; no runs since 16:53; #185 waiting. Live f491bf1. No blocks.
 - 2 Dec 19:15 hourly: GitHub Actions back to operational; #185 event lost, told Supervisor 2 to have a real in-scope commit pushed. Live f491bf1.
+- 2 Dec 20:15 hourly: no blocks. #186 (082 lock, live-applied) merged 51a8ff5, live run going. #185 run 2/3 running (run1: 13.4 min vs 40). Owner asked A/B/C on checklist row for fanout lock.
