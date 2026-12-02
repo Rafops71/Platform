@@ -116,3 +116,4 @@
 - 2 Dec 11:15 hourly: no blocks; #180 fbc812a waiting on Function checklist; live 4b2dc5d; usage warning (resets ~14:10 UTC); queue confirmed by Supervisor 2.
 - 2 Dec 14:15: both helpers hit 5-hour limit ~11:30-11:40 (reset 14:10); woke both after reset. #180 merged 01d317d live. Owner purged activity log (0 left, verified).
 - 2 Dec 15:15 hourly: no blocks. #182 merged 02a32e7, main gate still running (live still 01d317d). #183 demo PR: all green but Safari running.
+- 2 Dec 16:15 hourly: no blocks. Live = dfaf3d8 (includes #182 + #183). Member demo live dfaf3d8, link given to owner. #184 (decision 48 PR A) CI running.
