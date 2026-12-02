@@ -75,3 +75,4 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 50. Owner 2 Dec: saved searches ALSO remember Offers/Requests (side) and Incoterm (additive migration); reopening restores exactly what was saved.
 51. Owner 2 Dec: help.a9 'press Contact' -> 'press Contact seller or Contact buyer'; rest of the Help text unchanged.
 52. Owner 2 Dec: the 'Renew' action shows ONLY on Available listings (not Under Review / Negotiation / Closed).
+53. Owner 2 Dec: decision 21 (Operator silent copy) ON HOLD. Owner: commission agreement and NCNDA are combined in one document signed per deal (cf. 1 Nov notes: 'before any introduction both parties sign an NCNDA and a commission agreement'); he never said parties must communicate via the platform after signing. Job (g) not built until he clarifies.
