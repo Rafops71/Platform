@@ -52,6 +52,7 @@ function selfTest() {
     ['myplatform-e2e-ci46363352164x1w0-expmine-0a1b2c3d@example.invalid', true, 'a worker-0 account of this run and attempt'],
     ['myplatform-e2e-ci46363352164x1w1-wtpost-0a1b2c3d@example.invalid', true, 'a worker-1 account'],
     ['myplatform-e2e-ci46363352164x1-units-0a1b2c3d@example.invalid', true, 'an account of a job with no worker slot (Safari)'],
+    ['myplatform-e2e-ci46363352164x1w99-tdadecoy-0a1b2c3d@example.invalid', true, 'the teardown-audit decoy account (slot 99): a cancelled run cannot leave it behind'],
     ['myplatform-e2e-ci46363352164x2w0-expmine-0a1b2c3d@example.invalid', false, 'the next ATTEMPT of the same run'],
     ['myplatform-e2e-ci46363352164x10w0-expmine-0a1b2c3d@example.invalid', false, 'attempt 10 (1 must not match 10)'],
     ['myplatform-e2e-ci463633521640x1w0-expmine-0a1b2c3d@example.invalid', false, 'a different run whose id starts the same'],

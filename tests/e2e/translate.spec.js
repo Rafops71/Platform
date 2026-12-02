@@ -20,7 +20,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
+const { createAccount, cleanup, removeTestListing, assertConfigured } = require('./helpers/fixtures');
 const { signIn, openScreen, restoreEnglish, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
@@ -269,9 +269,8 @@ test.describe('translate-listing: who may ask, and what may be asked', () => {
       `insert into public.listing_translations (listing_id, field, target_lang, source_hash, translated_text) values ($1, 'notes', 'en', 'h-delete-test', 'cached text')
        on conflict (listing_id, field, target_lang) do update set translated_text = excluded.translated_text`, [listingId]);
     expect((await query('select count(*)::int n from public.listing_translations where listing_id = $1', [listingId])).rows[0].n).toBeGreaterThan(0);
-    await query('delete from public.listings where id = $1', [archivedId]);   // another listing: its (no) rows are untouched
-    await query(`delete from public.messages where listing_id = $1`, [listingId]);
-    await query('delete from public.listings where id = $1', [listingId]);
+    await removeTestListing(archivedId);   // another listing: its (no) rows are untouched
+    await removeTestListing(listingId);
     expect((await query('select count(*)::int n from public.listing_translations where listing_id = $1', [listingId])).rows[0].n).toBe(0);
   });
 });

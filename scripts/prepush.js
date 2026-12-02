@@ -61,6 +61,8 @@ run('no test asserts on a hidden element', 'node', ['scripts/check-test-hidden.j
 run('CI database targets (PR=staging, push=live, staging takes turns)', 'node', ['scripts/check-ci-targets.js']);
 run('CI database targets: self-test', 'node', ['scripts/check-ci-targets.js', '--self-test']);
 run('hidden-element lint: self-test', 'node', ['scripts/check-test-hidden.js', '--self-test']);
+run('no spec deletes a listing straight from the table (it leaves audit rows behind)', 'node', ['scripts/check-test-deletes.js']);
+run('listing-delete lint: self-test', 'node', ['scripts/check-test-deletes.js', '--self-test']);
 run('a spec that counts a whole table runs alone', 'node', ['scripts/check-exclusive-specs.js']);
 run('a spec that counts a whole table runs alone: self-test', 'node', ['scripts/check-exclusive-specs.js', '--self-test']);
 run('checklist table reads three-digit items: self-test', 'node', ['scripts/check-checklist-report.js', '--self-test']);

@@ -25,3 +25,22 @@ Found by the first full run of this change (CI run 46400360530, attempt 2: `mail
 **What the second delete covers.** `cleanup()` deletes the rows addressed to its accounts a SECOND time, right after the accounts are deleted: that closes the window for this worker's own addresses. When no account is left, it still deletes rows addressed to its tag by pattern, which the by-run clean-up (`scripts/cleanup-run-fixtures.js`) also needs. It touches only rows addressed to the tag's own addresses. It does not cover rows queued for an account while that account still exists AND is never cleaned up (a lost runner): that is the two-hour sweep's job.
 
 **The test.** `sql/tests/49_outbox_race.sql` (T1 to T4, no migration) shows the mechanism in the database. `tests/e2e/outbox-race.spec.js` (runs alone; listed in `exclusive-specs.js`) posts a listing from an account of another tag at the exact moment, through `cleanup()` itself, using the seam `cleanup({ afterOutboxDelete })`. Run locally against a throwaway PostgreSQL with the whole schema and a small stand-in for the Supabase Auth admin calls (create and delete user): it FAILS without the second delete (one row left) and PASSES with it. Not run against staging: CI is that run. That the race caused the failure of 30 Nov is the likely cause, not a shown one (the rows were gone when read).
+
+## 2 Dec 2026 - the audit trail of a run's own listings (hygiene job)
+
+Ordered by the Supervisor (the daily hygiene check, scripts/verify-live.js, kept counting old "activity rows about something gone").
+
+- **Cause, found in code.** The log triggers record `current_profile_id()`, which is NULL over the suite's direct SQL connection, so every
+  audit row a SQL-seeded listing causes has no actor and is keyed ONLY by `details.listing_id`. `cleanup()` finds a run's listing rows
+  through the listings that still exist when it starts. A spec that deleted its own listing first (tests/e2e/translate.spec.js, twice
+  per run) left those rows where nothing could name them again.
+- **Rule.** A spec deletes a listing or a message only through `removeTestListing()` (tests/e2e/helpers/fixtures.js), which removes the
+  listing, its messages and the rows only they can name in one call. `scripts/check-test-deletes.js` fails the build (prepush and CI) for a
+  raw delete in a spec (one spec, teardown-audit.spec.js, is named as the exception: showing the leak is its job).
+- **Rule.** `cleanup()` no longer deletes every notification on the database whose target is gone. It deletes only those created since the
+  run's own first account (its own tagged accounts, never the orphans being swept), minus five minutes. What only the page can delete
+  (a member pressing Remove) is covered by that net; what is older is not this run's to remove.
+- **Proof.** tests/e2e/teardown-audit.spec.js: a run's accounts and SQL-seeded listings, one removed mid-run, then `cleanup()`: none of the
+  run's rows remain by the check's own predicate, and an audit row about a gone listing that no run made, and an old notification about
+  something gone addressed to a real account, both survive.
+- **The old rows on LIVE are not touched by this change.** Clearing them is the owner's decision.

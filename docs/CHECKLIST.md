@@ -157,6 +157,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 127 | Each known commodity is shown to a Spanish reader under its fixed Spanish name (Trade Board table and window, the commodity filter, New listing, My Listings, saved-search labels) and to an English reader under the English name; the name stored and filtered on stays English; a commodity typed under "Other" is shown as typed; the lists are alphabetical in the language on screen | does |
 | 128 | The read-only translation mode never returns text of a listing the reader may not see (a stranger, a pending member, a member who has not signed the Terms, another member's closed or archived listing), returns only stored translations made from the current text, takes no hourly slot, spends no units and calls no translation service; the function never takes text from the page, only a listing id | MUST NOT |
 | 129 | When a listing is saved, the language its free text is in is taken from the text when the text is clearly English or Spanish (an offline rule that is never wrong on the samples and says "not sure" for codes, numbers and short product words), and otherwise from the poster's page language; "not sure" never overrides anything, nothing a member sees changes, and the text goes nowhere but the translator | MUST NOT |
+| 130 | A test run leaves none of its own audit rows behind (not by account, listing, message or notification), and does not remove audit rows or notifications of accounts it did not create | MUST NOT |
 
 ## Open questions on this list
 
