@@ -572,15 +572,17 @@ function renderTermsSections(body) {
   }
 }
 
-function compareCommodityNames(aName, bName) {
+function compareCommodityNames(aName, bName, locale) {
   const aOther = aName.toLowerCase() === 'other';
   const bOther = bName.toLowerCase() === 'other';
   if (aOther !== bOther) return aOther ? 1 : -1;
-  return aName.localeCompare(bName, undefined, { sensitivity: 'base' });
+  return aName.localeCompare(bName, locale, { sensitivity: 'base' });
 }
 
-function sortCommodities(rows) {
-  return [...(rows || [])].sort((a, b) => compareCommodityNames(a.name, b.name));
+/** Sorted alphabetically by the name the reader sees: `labelOf` turns a stored name into it (the member pages pass commodityLabel, so
+ *  a Spanish reader's list is in Spanish order; the Operator console passes nothing and sorts the English names). */
+function sortCommodities(rows, labelOf = (n) => n, locale) {
+  return [...(rows || [])].sort((a, b) => compareCommodityNames(labelOf(a.name), labelOf(b.name), locale));
 }
 
 /** Set a <select> to `value`, keeping values that predate the dropdown.

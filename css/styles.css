@@ -737,3 +737,7 @@ body.member-look .home-banner h2 { color: #fff; font-size: clamp(28px, 5vw, 38px
 .home-activity-rows dd { margin: 0; font-weight: 700; text-align: right; }
 @media (max-width: 700px) { .home-buttons { grid-template-columns: repeat(3, 1fr); } }
 body.member-look .home-activity h3 { text-transform: none; letter-spacing: 0; color: var(--text); font-size: var(--text-lg); }
+
+/* A text link that is a button ("Show original" in a listing window). */
+.btn-link { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
+.btn-link[hidden] { display: none; }

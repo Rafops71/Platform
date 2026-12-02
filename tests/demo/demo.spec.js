@@ -366,7 +366,7 @@ test.describe('demo build', () => {
     return texts;
   }
 
-  test('The Trade Board in the demo reads as the real site does: documents status once, Translate beside Contact, no closed listing, role first, the new document list', async ({ page }) => {
+  test('The Trade Board in the demo reads as the real site does: documents status once, no Translate button, no closed listing, role first, the new document list', async ({ page }) => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 1, 2, 3, 5, 6, 7, 8, 14, 34, 35, 39: the demo runs the same app code.
     await enter(page);
     await clickNav(page, 'Trade Board');
@@ -395,24 +395,14 @@ test.describe('demo build', () => {
       expect(text).not.toContain('Supporting documentation');
       expect(text, 'a request is contacted as the buyer').toContain('Contact buyer');
     }
-    // Translate is on the Contact line, on the other side: in a window of the Offers side that has free text.
+    // A window of the Offers side has no Translate button (the translation is automatic), and Contact is on its own line.
     await page.click('#trade-offers');
     const rows = page.locator('#browse-list .trade-row');
-    let checked = false;
-    for (let i = 0; i < await rows.count() && !checked; i++) {
-      await rows.nth(i).click();
-      const win = page.locator('#listing-detail');
-      if (await win.locator('[data-translate-btn]').count()) {
-        const c = await win.locator('[data-contact]').boundingBox();
-        const t = await win.locator('[data-translate-btn]').boundingBox();
-        expect(Math.abs((c.y + c.height / 2) - (t.y + t.height / 2)), 'Translate is on the Contact line').toBeLessThan(4);
-        expect(t.x, 'on the other side').toBeGreaterThan(c.x + c.width);
-        await expect(win.locator('[data-contact]')).toHaveText('Contact seller');
-        checked = true;
-      }
-      await page.click('#listing-detail [data-close-listing]');
-    }
-    expect(checked, 'the demo has an offer with free text to check').toBe(true);
+    await rows.first().click();
+    const win = page.locator('#listing-detail');
+    await expect(win.locator('[data-translate-btn]'), 'no Translate button').toHaveCount(0);
+    await expect(win.locator('[data-contact]')).toHaveText('Contact seller');
+    await page.click('#listing-detail [data-close-listing]');
     await clickNav(page, 'New Listing');
     const y = (sel) => page.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel);
     expect(await y('#poster_role')).toBeGreaterThan(await y('input[name="type"]'));
@@ -486,5 +476,18 @@ test.describe('demo build', () => {
     await page.click('#listing-submit-btn');
     await clickNav(page, 'My Listings');
     await expect(page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first(), 'the new buy request is listed').toBeVisible({ timeout: 10_000 });
+  });
+
+  test('the demo in Spanish shows the fixed Spanish commodity names on the Trade Board and in the filter', async ({ page }) => {
+    await enter(page);
+    await page.locator('.lang-btn', { hasText: 'ES' }).first().click();
+    await page.evaluate(() => document.querySelector('nav.tabs button[data-screen="browse"]').click());
+    await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
+    const table = await page.locator('#browse-list').innerText();
+    expect(table, 'the fixed Spanish name').toContain('Cátodos de cobre — Grado A');
+    expect(table, 'not the English one').not.toContain('Copper Cathodes');
+    await expect(page.locator('#browse-filter-commodity option[value="Zinc Concentrate"]')).toHaveText('Concentrado de zinc');
+    await page.click('#trade-requests');
+    expect(await page.locator('#browse-list').innerText()).toContain('Concentrado de zinc');
   });
 });

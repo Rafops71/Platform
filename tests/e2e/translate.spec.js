@@ -359,7 +359,7 @@ test.describe('operator-translate: Operators only, and nothing kept', () => {
 
 test.describe('the screens', () => {
 
-  test('Item18 Browse: a member sees Translate on a listing with words, presses it, sees the translation BENEATH the original, and can hide it', async ({ page }) => {
+  test('Item126 Browse: the translation appears by itself in the listing window, with "Show original", and the original is one press away', async ({ page }) => {
     // A listing for this part, since the one above was deleted with its cache.
     const { rows } = await query(
       `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number, specification, price_conditions, notes)
@@ -370,56 +370,64 @@ test.describe('the screens', () => {
     await query(`insert into public.messages (sender_id, listing_id, body, status) values ($1, $2, $3, 'pending_review')`,
       [viewer.profileId, listingId, MESSAGE_ES]);
 
+    const asked = [];
+    await page.route('**/functions/v1/translate-listing', (route) => {
+      asked.push(JSON.parse(route.request().postData() || '{}'));
+      return route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ target_lang: 'en', translations: { specification: 'Copper concentrate, 28% Cu minimum', notes: 'Shipment in March, port of Callao' } }),
+      });
+    });
+    await signIn(page, viewer, 'app.html');
+    await openScreen(page, 'browse');
+    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    // No press: the translation is in the window as soon as it opens.
+    await expect(row).toContainText('Shipment in March, port of Callao', { timeout: 15_000 });
+    await expect(row).toContainText('Copper concentrate, 28% Cu minimum');
+    await expect(row).not.toContainText(NOTES_ES);
+    await expect(row.locator('[data-translate-btn]'), 'there is no Translate button any more').toHaveCount(0);
+    expect(asked, 'the window asks for the stored translation of this listing, read-only, in the page language').toContainEqual({ listing_id: listingId, target_lang: 'en', mode: 'cached' });
+
+    const toggle = row.locator('[data-original-toggle]');
+    await expect(toggle).toHaveText('Show original');
+    await toggle.click();
+    await expect(row).toContainText(NOTES_ES);
+    await expect(row).toContainText(SPEC_ES);
+    await expect(row).not.toContainText('Shipment in March, port of Callao');
+    await expect(toggle).toHaveText('Translate');
+    await toggle.click();
+    await expect(row).toContainText('Shipment in March, port of Callao');
+    await expect(toggle).toHaveText('Show original');
+  });
+
+  test('Item126 Browse: when no translation is available the original is shown as typed and nothing is said', async ({ page }) => {
+    await page.route('**/functions/v1/translate-listing', (route) => route.fulfill({
+      status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'unavailable' }),
+    }));
+    await signIn(page, viewer, 'app.html');
+    await openScreen(page, 'browse');
+    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await page.waitForLoadState('networkidle');
+    await expect(row).toContainText(NOTES_ES);
+    await expect(row).toContainText(SPEC_ES);
+    await expect(row.locator('[data-original-toggle]'), 'no link when there is nothing to switch').toBeHidden();
+    expect(await row.innerText(), 'no sentence about a failed translation').not.toMatch(/not available|no está disponible|Translat|Traduc/i);
+  });
+
+  test('Item126 Browse: the "Show original" link is in Spanish for a Spanish-speaking member', async ({ page }) => {
     await page.route('**/functions/v1/translate-listing', (route) => route.fulfill({
       status: 200, contentType: 'application/json',
-      body: JSON.stringify({ target_lang: 'en', translations: { specification: 'Copper concentrate, 28% Cu minimum', notes: 'Shipment in March, port of Callao' } }),
-    }));
-    await signIn(page, viewer, 'app.html');
-    await openScreen(page, 'browse');
-    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
-    await expect(row).toBeVisible({ timeout: 20_000 });
-    const button = row.locator('[data-translate-btn]');
-    await expect(button).toHaveText('Translate');
-    await expect(row).toContainText(NOTES_ES);
-
-    await button.click();
-    await expect(row.locator('[data-translation]')).toContainText('Shipment in March, port of Callao');
-    await expect(row.locator('[data-translation]')).toContainText('Copper concentrate, 28% Cu minimum');
-    await expect(button).toHaveText('Hide translation');
-    await expect(row).toContainText(NOTES_ES);   // the original stays on screen
-
-    await button.click();
-    await expect(row.locator('[data-translation]')).toBeHidden();
-    await expect(button).toHaveText('Translate');
-    await expect(row).toContainText(NOTES_ES);
-  });
-
-  test('Item18 Browse: when translation is not available the member sees the owner\'s sentence and the original is untouched', async ({ page }) => {
-    await page.route('**/functions/v1/translate-listing', (route) => route.fulfill({
-      status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'unavailable' }),
-    }));
-    await signIn(page, viewer, 'app.html');
-    await openScreen(page, 'browse');
-    const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
-    await expect(row).toBeVisible({ timeout: 20_000 });
-    await row.locator('[data-translate-btn]').click();
-    await expect(row.locator('[data-translation]')).toHaveText('Translation is not available right now. Please try again later.');
-    await expect(row.locator('[data-translate-btn]')).toHaveText('Translate');
-    await expect(row).toContainText(NOTES_ES);
-  });
-
-  test('Item18 Browse: the button and the sentences are in Spanish for a Spanish-speaking member', async ({ page }) => {
-    await page.route('**/functions/v1/translate-listing', (route) => route.fulfill({
-      status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'unavailable' }),
+      body: JSON.stringify({ target_lang: 'es', translations: { notes: 'Embarque en marzo, puerto del Callao (traducido)' } }),
     }));
     await signIn(page, viewer, 'app.html');
     await page.locator('.lang-btn', { hasText: 'ES' }).click();
     await openScreen(page, 'browse');
     const row = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
     await expect(row).toBeVisible({ timeout: 20_000 });
-    await expect(row.locator('[data-translate-btn]')).toHaveText('Traducir');
-    await row.locator('[data-translate-btn]').click();
-    await expect(row.locator('[data-translation]')).toHaveText('La traducción no está disponible en este momento. Inténtelo de nuevo más tarde.');
+    await expect(row.locator('[data-original-toggle]')).toHaveText('Mostrar original', { timeout: 15_000 });
+    await expect(row).toContainText('(traducido)');
     await restoreEnglish(page, viewer.profileId);   // the Spanish choice is saved on the profile; the viewer signs in again in later tests
   });
 
@@ -471,6 +479,7 @@ test.describe('the screens', () => {
     expect(appJs).not.toContain('operator-translate');
     expect(appHtml).not.toContain('operator-translate');
     expect(appHtml).not.toContain('forward-translate');
+    expect(appJs, 'the member Translate button is gone: the translation is automatic').not.toContain('data-translate-btn');
     await signIn(page, viewer, 'app.html');
     await openScreen(page, 'mailbox');
     await expect(page.locator('#screen-mailbox')).not.toContainText('Translate');

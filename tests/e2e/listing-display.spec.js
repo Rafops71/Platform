@@ -88,25 +88,18 @@ test.describe('listing display', () => {
     await expect(page.locator('#browse-list [data-docs-line]')).toHaveCount(0);
   });
 
-  test('Item103 the Translate button is on the same line as Contact, on the other side', async ({ page }) => {
+  test('Item103 the listing window has no Translate button (the translation is automatic), and Contact sits on its own line', async ({ page }) => {
     await openBrowse(page, reader);
     const withText = await openTradeRow(page, ref.claim);
     const contact = withText.locator('[data-contact]');
-    const translate = withText.locator('[data-translate-btn]');
-    await expect(translate).toHaveCount(1);
+    await expect(withText.locator('[data-translate-btn]'), 'there is no Translate button').toHaveCount(0);
     await expect(contact, 'a Sell offer is contacted as the seller').toHaveText('Contact seller');
-    const c = await contact.boundingBox();
-    const t = await translate.boundingBox();
-    expect(Math.abs((c.y + c.height / 2) - (t.y + t.height / 2)), 'the same line').toBeLessThan(4);
-    expect(t.x, 'Translate is to the right of Contact').toBeGreaterThan(c.x + c.width);
-    // The same row of the window holds both, and nothing else sits between them.
-    const sameRow = await withText.evaluate((el) =>
-      el.querySelector('[data-contact]').parentElement === el.querySelector('[data-translate-btn]').parentElement);
-    expect(sameRow).toBe(true);
+    // Contact is the only control on its line.
+    const siblings = await withText.evaluate((el) => el.querySelector('[data-contact]').parentElement.querySelectorAll('button').length);
+    expect(siblings).toBe(1);
     await closeTradeDetail(page);
-    // A listing with no free text has no Translate button, and Contact is still there.
+    // A listing with no free text: Contact is still there.
     const none = await openTradeRow(page, ref.none);
-    await expect(none.locator('[data-translate-btn]')).toHaveCount(0);
     await expect(none.locator('[data-contact]')).toHaveCount(1);
     await closeTradeDetail(page);
     // A Buy request is contacted as the buyer.

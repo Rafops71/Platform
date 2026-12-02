@@ -309,8 +309,7 @@ const STRINGS = {
     'browse.sort.oldest': 'Oldest first',
     'browse.sort.commodity': 'Commodity A to Z',
     'translate.button': 'Translate',
-    'translate.hide': 'Hide translation',
-    'translate.unavailable': 'Translation is not available right now. Please try again later.',
+    'translate.showOriginal': 'Show original',
     'a11y.commodity': 'Commodity',
     'a11y.filterCommodity': 'Filter by commodity',
     'a11y.filterStatus': 'Filter by status',
@@ -903,8 +902,7 @@ const STRINGS = {
     'browse.sort.oldest': 'Más antiguos primero',
     'browse.sort.commodity': 'Materia prima de la A a la Z',
     'translate.button': 'Traducir',
-    'translate.hide': 'Ocultar traducción',
-    'translate.unavailable': 'La traducción no está disponible en este momento. Inténtelo de nuevo más tarde.',
+    'translate.showOriginal': 'Mostrar original',
     'a11y.commodity': 'Materia prima',
     'a11y.filterCommodity': 'Filtrar por materia prima',
     'a11y.filterStatus': 'Filtrar por estado',
@@ -1360,6 +1358,45 @@ const COUNTRY_ES = {
 };
 
 // ---------------------------------------------------------------- CORE ----
+
+// The fixed Spanish name of each commodity (owner, 1 Dec 2026: docs/AGREED-2026-11-30-listing-documents-lines.md item 36, part 1).
+// The database keeps the English name; this is only what a Spanish reader is shown. A commodity that is not here (one an Operator
+// adds later, or text typed under "Other") is shown as it is. The Operator console stays in English and does not use this.
+const COMMODITY_NAMES_ES = {
+  'Aluminum Ingots — A7/A8': 'Lingotes de aluminio — A7/A8',
+  'Antimony': 'Antimonio',
+  'Chrome Concentrate': 'Concentrado de cromo',
+  'Chrome Ore': 'Mineral de cromo',
+  'Copper Cathodes — Grade A': 'Cátodos de cobre — Grado A',
+  'Copper Concentrate': 'Concentrado de cobre',
+  'Crude Oil': 'Petróleo crudo',
+  'EN590 Diesel': 'Diésel EN590',
+  'Ferrochrome': 'Ferrocromo',
+  'Gold': 'Oro',
+  'HMS 1&2 (80:20)': 'HMS 1&2 (80:20)',
+  'Hot Briquetted Iron (HBI)': 'Hierro briquetado en caliente (HBI)',
+  'Iron Ore': 'Mineral de hierro',
+  'Jet A-1': 'Jet A-1',
+  'Lead Concentrate': 'Concentrado de plomo',
+  'Lead Ingots': 'Lingotes de plomo',
+  'LNG': 'GNL',
+  'Manganese Concentrate': 'Concentrado de manganeso',
+  'Manganese Ore': 'Mineral de manganeso',
+  'Palladium': 'Paladio',
+  'Petroleum Coke': 'Coque de petróleo',
+  'Platinum': 'Platino',
+  'Silver': 'Plata',
+  'Steel Billets': 'Palanquillas de acero',
+  'Thermal Coal': 'Carbón térmico',
+  'Zinc Concentrate': 'Concentrado de zinc',
+  'Zinc Ingots': 'Lingotes de zinc',
+};
+
+/** A commodity's name in the language on screen now: the fixed Spanish name for a Spanish reader, otherwise the name as stored. */
+function commodityLabel(name) {
+  if (!name) return '';
+  return (currentLang() === 'es' && Object.prototype.hasOwnProperty.call(COMMODITY_NAMES_ES, name)) ? COMMODITY_NAMES_ES[name] : name;
+}
 
 /** The active language. Falls back to English for anything unrecognised, and
  *  survives a storage failure (private windows can throw on access). */
