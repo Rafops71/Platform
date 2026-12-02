@@ -81,3 +81,7 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 56. Owner 2 Dec: there is ONE document per deal: the commission agreement with an NCNDA incorporated (not a separate NCNDA). Signed before the introduction. Terms 3.8 s8 ('commission agreement executed before introduction') matches; no Terms change needed for this.
 57. Owner 2 Dec: hygiene - owner presses 'Clean up old test entries' (Operator console > Activity Log) for the old orphaned audit rows; builder makes checklist teardown remove its own audit rows (small PR after (f)).
 58. Rule 2 Dec (after a missed block): every overseer check reads get_session for Supervisor 2 AND Builder 3; if either shows 'requires action'/blocked/permission prompt or a usage limit, tell the owner AT ONCE with the exact click. Supervisor/builder must message the overseer the moment they wait on a permission prompt.
+59. Owner 2 Dec: saved-search label option A: "Copper · Sell Offer · CIF · Available" (bare incoterm code between side and status).
+60. Owner 2 Dec: a search saved from one side (Offers/Requests) counts that side only; older searches keep counting both.
+61. Owner 2 Dec: the way-back link after "Show original" reads "Show translation".
+62. Owner 2 Dec: member demo mailbox uses the two proposed messages from Jordan Lee (R1 read, R2 unread), wording as proposed.
