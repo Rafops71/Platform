@@ -77,7 +77,7 @@ function check(text, gridText) {
   // 2. the TARGET blocks, in exactly two jobs
   for (const [name, canon] of Object.entries(CANONICAL)) {
     const hits = lines.filter((l) => new RegExp(`^\\s+${name}:`).test(l));
-    if (hits.length !== 3) problems.push(`${name} must be declared exactly three times (the browser machines, the Function checklist job that cleans up, and safari), found ${hits.length}`);
+    if (hits.length !== 4) problems.push(`${name} must be declared exactly four times (the browser machines, the job for the files that must run alone, the Function checklist job that cleans up, and safari), found ${hits.length}`);
     for (const h of hits) if (norm(exprOf(h)) !== canon) problems.push(`${name} differs from the rule: ${norm(exprOf(h))}`);
   }
 
@@ -159,7 +159,7 @@ function check(text, gridText) {
     if (ifOf(checklistJob) !== FINAL_IF) problems.push(`the checklist job's "if" must be exactly: ${FINAL_IF} (it is: ${ifOf(checklistJob) || 'missing'})`);
     if (!/\bchanges\b/.test(needsOf(checklistJob))) problems.push('the checklist job must wait for "changes"');
     for (const need of ['staging_sql', 'checklist_shard']) if (!new RegExp(`\\b${need}\\b`).test(needsOf(checklistJob))) problems.push(`the checklist job must wait for "${need}"`);
-    if (!/--merge shard-reports --shards \d+/.test(checklistJob)) problems.push('the checklist job must print the table from the machines\' reports (npm run checklist -- --merge shard-reports --shards N)');
+    if (!/--merge shard-reports --shards (\d+|\$\{\{[^}]*\}\})/.test(checklistJob)) problems.push('the checklist job must print the table from the machines\' reports (npm run checklist -- --merge shard-reports --shards N)');
   }
   // 8. DECISION 48: the staging bring-up happens ONCE, in its own job, before any machine; no browser machine applies SQL, and no machine removes
   //    the run's accounts (it would delete the accounts the other machines are using: only the job that prints the table does, after all of them).
@@ -167,11 +167,40 @@ function check(text, gridText) {
     if (!/\bstaging_sql\b/.test(needsOf(shardJob))) problems.push('the checklist_shard job must wait for "staging_sql": the machines must not start before staging has this commit\'s SQL');
     if (/apply-sql/.test(shardJob.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n'))) problems.push('the checklist_shard job applies SQL: with several machines they would all apply the same new migration at once. Only the staging_sql job does');
     if (/cleanup-run-fixtures/.test(shardJob.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n'))) problems.push('the checklist_shard job removes the run\'s test accounts: that would delete the accounts the other machines are using. Only the checklist job does, after every machine');
-    const listed = /^\s+shard: \[([^\]]*)\]/m.exec(shardJob);
-    const machines = listed ? listed[1].split(',').map((s) => s.trim()).filter(Boolean).length : 0;
-    const told = /--merge shard-reports --shards (\d+)/.exec(checklistJob || '');
-    if (!machines) problems.push('the checklist_shard job has no matrix list of machines (shard: [1, 2, ...])');
-    else if (!told || Number(told[1]) !== machines) problems.push(`the checklist_shard matrix has ${machines} machine(s) but the checklist job is told ${told ? told[1] : 'none'}`);
+    // The matrix: "${{ fromJSON(github.event_name == 'pull_request' && '[1,2,3,4]' || '[1]') }}": the machines of a pull request, then of everything else.
+    const listed = /^\s+shard: \$\{\{ fromJSON\(github\.event_name == 'pull_request' && '\[([^\]]*)\]' \|\| '\[([^\]]*)\]'\) \}\}/m.exec(shardJob);
+    const count = (s) => s.split(',').map((x) => x.trim()).filter(Boolean).length;
+    const prMachines = listed ? count(listed[1]) : 0;
+    const pushMachines = listed ? count(listed[2]) : 0;
+    if (!listed) problems.push("the checklist_shard matrix must be: shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1,2,...]' || '[1]') }} (machines of a pull request, then of a push)");
+    else {
+      // A push to main (the run that gates publishing) stays on ONE machine until the pull-request runs have shown the sharded suite stable.
+      if (pushMachines !== 1) problems.push(`a push to main must run ONE browser machine, the matrix gives ${pushMachines}`);
+      // The table job is told how many reports to expect: the machines, plus the job for the files that must run alone (pull requests only).
+      const told = /--merge shard-reports --shards \$\{\{ github\.event_name == 'pull_request' && '(\d+)' \|\| '(\d+)' \}\}/.exec(checklistJob || '');
+      if (!told) problems.push("the checklist job must be told how many reports to expect: --shards ${{ github.event_name == 'pull_request' && 'N' || 'M' }}");
+      else {
+        if (Number(told[1]) !== prMachines + 1) problems.push(`a pull request runs ${prMachines} machine(s) and the files that must run alone: the checklist job must expect ${prMachines + 1} reports, it expects ${told[1]}`);
+        if (Number(told[2]) !== pushMachines) problems.push(`a push runs ${pushMachines} machine(s) and no separate job: the checklist job must expect ${pushMachines} report(s), it expects ${told[2]}`);
+      }
+      // The job for the files that must run alone: after EVERY machine, pull requests only, one worker, a slot no machine uses.
+      const exJob = jobBlock(text, 'checklist_exclusive');
+      if (!exJob) problems.push('ci.yml has no "checklist_exclusive" job: the files in tests/e2e/exclusive-specs.js would never run on a pull request');
+      else {
+        const exCode = exJob.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+        for (const need of ['changes', 'staging_sql', 'checklist_shard']) if (!new RegExp(`\\b${need}\\b`).test(needsOf(exJob))) problems.push(`the checklist_exclusive job must wait for "${need}": these files count whole tables, so no machine may be writing while they run`);
+        if (ifOf(exJob) !== "${{ always() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}") problems.push(`the checklist_exclusive job's "if" must be exactly the pull-request, always() one (it is: ${ifOf(exJob) || 'missing'})`);
+        if (!/node scripts\/checklist-report\.js --run-exclusive/.test(exCode)) problems.push('the checklist_exclusive job must run: node scripts/checklist-report.js --run-exclusive');
+        if (/apply-sql/.test(exCode)) problems.push('the checklist_exclusive job applies SQL: only the staging_sql job does');
+        if (/cleanup-run-fixtures/.test(exCode)) problems.push('the checklist_exclusive job removes the run\'s test accounts: only the checklist job does, after every job');
+        const workers = /E2E_WORKERS: \$\{\{ github\.event_name == 'pull_request' && '(\d+)'/.exec(shardJob);
+        const offset = /E2E_SLOT_OFFSET: '(\d+)'/.exec(exJob);
+        if (!workers || !offset || Number(offset[1]) !== prMachines * Number(workers[1])) problems.push(`the checklist_exclusive job's E2E_SLOT_OFFSET must be machines x workers = ${prMachines} x ${workers ? workers[1] : '?'}, so its slot is one no machine uses (it is: ${offset ? offset[1] : 'missing'})`);
+        if (!/\bchecklist_exclusive\b/.test(needsOf(checklistJob || ''))) problems.push('the checklist job must wait for "checklist_exclusive"');
+        if (!/needs\.checklist_exclusive\.result != 'success'/.test(checklistJob || '')) problems.push('the checklist job must fail when the files that must run alone did not pass (needs.checklist_exclusive.result)');
+      }
+      if (prMachines > 1 && !/E2E_EXCLUSIVE_JOB: '1'/.test(shardJob)) problems.push('several machines need E2E_EXCLUSIVE_JOB: \'1\' in the checklist_shard job, said once the job for the files that must run alone exists');
+    }
     if (!/E2E_SHARD: \$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}/.test(shardJob)) problems.push('the checklist_shard job must tell the suite its slice (E2E_SHARD: matrix.shard/strategy.job-total)');
   }
   if (checklistJob) {
@@ -179,8 +208,8 @@ function check(text, gridText) {
     // accounts waiting behind minutes of other steps; the verdict on the machines' own result comes AFTER it, so the table is printed first.
     const at = (needle) => checklistJob.indexOf(needle);
     if (at("Remove this run's test accounts") < 0 || at('- name: Tick/cross table') < 0 || at("Remove this run's test accounts") > at('- name: Tick/cross table')) problems.push('the checklist job must remove the run\'s test accounts BEFORE its table step');
-    const verdict = /^      - name: Every browser machine passed\n        if: \$\{\{ always\(\) && needs\.checklist_shard\.result != 'success' \}\}\n        run: \|[\s\S]*?exit 1/m.exec(checklistJob);
-    if (!verdict) problems.push('the checklist job must fail when a browser machine did not pass (a step "Every browser machine passed" under if: always() && needs.checklist_shard.result != \'success\' that ends in exit 1)');
+    const verdict = /^      - name: Every browser machine passed\n        if: \$\{\{ always\(\) && \(needs\.checklist_shard\.result != 'success' \|\| \(github\.event_name == 'pull_request' && needs\.checklist_exclusive\.result != 'success'\)\) \}\}\n        run: \|[\s\S]*?exit 1/m.exec(checklistJob);
+    if (!verdict) problems.push('the checklist job must fail when a browser machine did not pass (a step "Every browser machine passed" under if: always() && (the result of the machines, or on a pull request of the exclusive job, is not success) that ends in exit 1)');
     else if (at('- name: Every browser machine passed') < at('- name: Tick/cross table')) problems.push('the "Every browser machine passed" step must come after the table');
   }
   if (sqlJob) {
@@ -248,8 +277,15 @@ if (process.argv.includes('--self-test')) {
     'the machines stop waiting for the staging bring-up': (t) => t.replace('    needs: [changes, staging_sql]\n    # Skipped only on a pull request that changes documents alone (see the "changes" job); always runs otherwise.', '    needs: changes\n    # Skipped only on a pull request that changes documents alone (see the "changes" job); always runs otherwise.'),
     'the table job stops waiting for the machines': (t) => t.replace('    needs: [changes, staging_sql, checklist_shard]\n', '    needs: [changes, staging_sql]\n'),
     'the table job loses always()': (t) => t.replace("${{ always() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}", "${{ needs.changes.outputs.browser == 'true' }}"),
-    'a second machine is added without telling the table job': (t) => t.replace('        shard: [1]\n', '        shard: [1, 2]\n'),
-    'the table job is told more machines than exist': (t) => t.replace('--merge shard-reports --shards 1', '--merge shard-reports --shards 3'),
+    'a fifth machine is added without telling the table job': (t) => t.replace("'[1,2,3,4]'", "'[1,2,3,4,5]'"),
+    'the table job is told more reports than exist on a pull request': (t) => t.replace("&& '5' || '1'", "&& '7' || '1'"),
+    'a push to main is sharded': (t) => t.replace("|| '[1]') }}", "|| '[1,2]') }}"),
+    'the files that must run alone are not waited for by the table job': (t) => t.replace('    needs: [changes, staging_sql, checklist_shard, checklist_exclusive]\n', '    needs: [changes, staging_sql, checklist_shard]\n'),
+    'the files that must run alone start before the machines have finished': (t) => t.replace('    needs: [changes, staging_sql, checklist_shard]\n    # ONLY on a pull request', '    needs: [changes, staging_sql]\n    # ONLY on a pull request'),
+    'the files that must run alone run on a push as well': (t) => t.replace("    if: ${{ always() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on", "    if: ${{ always() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on"),
+    'the files that must run alone share a slot with a machine': (t) => t.replace("E2E_SLOT_OFFSET: '8'", "E2E_SLOT_OFFSET: '6'"),
+    'the files that must run alone are not run': (t) => t.replace('--run-exclusive', '--run-machine'),
+    'the table job stops failing when the files that must run alone did not pass': (t) => t.replace("needs.checklist_exclusive.result != 'success'", "needs.checklist_exclusive.result == 'never'"),
     'the machine is not told its slice': (t) => t.replace('E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}', 'E2E_SHARD: 1/1'),
     'the probe runs after the staging bring-up': (t) => t.replace(/(      - name: Is every new migration applied live\?[\s\S]*?        run: node scripts\/check-applied-live\.js\n)([\s\S]*?)(        run: node scripts\/apply-sql\.js --only-new\n)/, '$2$3$1'),
     'the staging bring-up job can be skipped for another reason': (t) => t.replace("  staging_sql:\n    name: Bring staging up to date\n    needs: changes\n    # Skipped only on a pull request that changes documents alone, like the browser suites (see the \"changes\" job).\n    if: ${{ needs.changes.outputs.browser == 'true' }}", "  staging_sql:\n    name: Bring staging up to date\n    needs: changes\n    if: ${{ needs.changes.outputs.browser == 'true' && github.actor != 'x' }}"),

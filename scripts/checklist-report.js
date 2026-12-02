@@ -97,7 +97,7 @@ function playwrightRun(project, extra = []) {
     ['playwright', 'test', `--project=${project}`, ...shard.flag, ...extra, '--reporter', 'json'],
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32',
       // Unique worker slots across the machines of one run (tests/e2e/helpers/slots.js).
-      env: { ...process.env, E2E_SLOT_OFFSET: String((shard.index - 1) * workersNow) } },
+      env: { ...process.env, E2E_SLOT_OFFSET: process.env.E2E_SLOT_OFFSET !== undefined && process.env.E2E_SLOT_OFFSET !== '' ? process.env.E2E_SLOT_OFFSET : String((shard.index - 1) * workersNow) } },
   );
   // Playwright exits non-zero when tests fail. That is expected: a failure is a
   // cross on the table, not a reason to abandon the report. No output at all is
@@ -268,14 +268,24 @@ function collectDatabase(raw, found) {
   }
 }
 
+/** The files that must run alone, by themselves (the project chromium-exclusive, one worker). Their report is left for the table job. */
+function runExclusiveFiles() {
+  console.log(`${DIM}Running the files that must run alone (tests/e2e/exclusive-specs.js) …${OFF}`);
+  const run = playwrightRun('chromium-exclusive', ['--workers=1']);
+  if (!run.raw) return { ok: false, raw: '', why: run.why };
+  fs.writeFileSync(UI_RESULTS, run.raw);
+  return { ok: true, raw: run.raw };
+}
+
 /** `--run-machine`: what ONE browser machine of a sharded run does. It runs its slice, leaves checklist-results.json for the job that prints the
  *  table, says in a line how it went, and exits non-zero if any test failed or nothing ran. It does NOT print the table: on one machine most
  *  items have no browser check on this slice (or are proven only in the database), and "no check" is the merged table's verdict to give. */
-function runMachine(dry) {
+function runMachine(dry, exclusive = false) {
   // --dry reads the report left by an earlier run instead of running Playwright (used by the self-test).
+  // exclusive: the job for the files that must run alone (tests/e2e/exclusive-specs.js): ONE worker, after every machine has finished.
   const run = dry
     ? (fs.existsSync(UI_RESULTS) ? { ok: true, raw: fs.readFileSync(UI_RESULTS, 'utf8') } : { ok: false, raw: '', why: 'no cached run to read' })
-    : runBrowserSuite();
+    : exclusive ? runExclusiveFiles() : runBrowserSuite();
   if (!run.ok) { console.error(`\n${RED}${BOLD}INCOMPLETE${OFF} — the browser suite did not run:\n  ${run.why}`); return 1; }
   let report;
   try { report = JSON.parse(run.raw); } catch { console.error('Could not parse the Playwright JSON report.'); return 1; }
@@ -291,6 +301,7 @@ function runMachine(dry) {
 function main() {
   const argv = process.argv.slice(2);
   if (argv.includes('--run-machine')) process.exit(runMachine(argv.includes('--dry')));
+  if (argv.includes('--run-exclusive')) process.exit(runMachine(argv.includes('--dry'), true));
   const dry = argv.includes('--dry');
   const dbOnly = argv.includes('--db-only');
   const uiOnly = argv.includes('--ui-only');
