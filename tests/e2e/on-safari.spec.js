@@ -120,13 +120,13 @@ test.describe('on Safari, on an iPhone', () => {
     await signIn(page, member, 'app.html');
 
     await page.locator('.lang-btn', { hasText: 'ES' }).first().click();
-    await expect(page.locator('body')).toContainText(/Explorar|Ofertas|Buzón/i, { timeout: 15_000 });
+    await expect(page.locator('body')).toContainText(/Tablón|Ofertas|Buzón/i, { timeout: 15_000 });
 
     // Reload: the choice must still be Spanish. This is the storage path, and
     // the reason it is tested here rather than only on Chromium.
     await page.reload();
     await expect(page.locator('body'), 'the language choice was forgotten after a reload on WebKit')
-      .toContainText(/Explorar|Ofertas|Buzón/i, { timeout: 20_000 });
+      .toContainText(/Tablón|Ofertas|Buzón/i, { timeout: 20_000 });
     await restoreEnglish(page, member.profileId);   // the Spanish choice is saved on the profile; the member signs in again in later tests
   });
 
@@ -138,7 +138,8 @@ test.describe('on Safari, on an iPhone', () => {
 
     // tap(), not click(): this project is used on a phone, and a control that
     // responds to a mouse but not to a touch is broken for every real member.
-    await page.locator('[data-contact]').first().tap();
+    await page.locator('#browse-list .trade-row').first().tap();   // the row opens the listing's own window (Trade Board)
+    await page.locator('#listing-detail [data-contact]').tap();
     await expect(page.locator('#contact-modal')).toBeVisible({ timeout: 15_000 });
 
     await page.fill('#contact-body', 'Interested in this parcel. Please pass on my enquiry.');

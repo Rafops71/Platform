@@ -606,3 +606,96 @@ tr.row-quiet td { color: var(--text-muted); }
   .my-table .stale-row td { padding: 0 12px 8px; }
   .my-table .stale-row td::before { content: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   THE TRADE BOARD (docs/AGREED-2026-11-30-listing-documents-lines.md items 34, 35, 39; docs/STYLE-CHOSEN-2026-12-01.md)
+   A switch between the two sides, a table (pale grey header row, bold column titles, thin dividers, roomy rows), a SELL tag in
+   pale blue and a BUY tag in pale green. A row opens the listing's own window. On a phone the table is stacked: each cell
+   carries its column's header as a small label (data-label), so nothing scrolls sideways.
+   --------------------------------------------------------------------------- */
+.trade-switch { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.trade-switch-btn {
+  background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px;
+  padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.trade-switch-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.trade-table { width: 100%; border-collapse: collapse; }
+.trade-table th { background: #f1f4f8; color: var(--text); font-weight: 700; text-align: left; padding: 10px 12px; font-size: var(--text-sm); }
+.trade-table td { padding: 14px 12px; border-top: 1px solid var(--border); font-size: var(--text-base); vertical-align: middle; }
+.trade-row { cursor: pointer; }
+.trade-row:hover, .trade-row:focus { background: var(--blue-tint); outline: none; }
+.trade-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.trade-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.3px; }
+.trade-tag-sell { background: #e3eefc; color: #1a4f9c; }
+.trade-tag-buy { background: #e2f4e8; color: #1d6b3a; }
+@media (max-width: 700px) {
+  .trade-table thead { display: none; }
+  .trade-table, .trade-table tbody, .trade-table tr, .trade-table td { display: block; width: 100%; }
+  .trade-table tr { border-top: 1px solid var(--border); padding: 8px 0; }
+  .trade-table td { border-top: 0; padding: 4px 12px; display: flex; justify-content: space-between; gap: 12px; }
+  .trade-table td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--text-sm); }
+}
+
+/* ---------------------------------------------------------------------------
+   THE MEMBER'S NEW LOOK (owner, 1 Dec 2026: docs/STYLE-CHOSEN-2026-12-01.md, docs/style-ref/; AGREED items 43, 45)
+   Applies ONLY to pages whose <body> carries class "member-look" (app.html). The Operator console, the sign-in pages and the
+   Terms page keep the look above. Light only. This replaces, for the member's pages, the earlier standing rule of a plain white
+   page (docs/LOOK-DECISION.md): the owner has now chosen a very pale blue-grey ground with white cards.
+   Only what the chosen style names is changed here: the ground, the cards, the headings, the primary button, the header and the
+   menu bar. Each page's own layout (Trade Board, My Listings, Mailbox) is built in its own job.
+   --------------------------------------------------------------------------- */
+body.member-look {
+  --bg: #f1f5fb;                 /* the page ground: very pale blue-grey */
+  --surface: #ffffff;            /* the cards */
+  --border: #dbe4f0;             /* thin pale border */
+  --text: #13233f;               /* dark navy */
+  --text-muted: #4b5d78;
+  --blue: #1557c0;               /* primary button, active tab: royal blue */
+  --blue-dark: #123a6b;          /* the header, the pressed state: dark navy */
+  --blue-tint: #eaf1fc;
+  --blue-tint-deep: #d6e4f9;
+  --radius: 8px;                 /* buttons, inputs */
+  --radius-block: 12px;          /* cards */
+  --shadow: 0 2px 8px rgba(19, 35, 63, 0.08);   /* soft shadow */
+  --font-head: var(--font-body); /* bold sans headings */
+  background: var(--bg);
+}
+body.member-look .card { border-radius: var(--radius-block); }
+body.member-look h1, body.member-look h2, body.member-look h3, body.member-look h4 { color: var(--text); font-weight: 700; }
+body.member-look header.site-header h1 { color: #fff; }
+body.member-look nav.tabs { background: var(--surface); }
+
+/* Home */
+.home-banner {
+  /* picture 1 of docs/style-ref/dashboard-chatgpt.jpg: the blue banner with a faint world map behind it and a thin gold line */
+  background: url('world-map.svg') center / cover no-repeat, linear-gradient(135deg, #0f3b78 0%, #1557c0 100%);
+  color: #fff;
+  border-radius: var(--radius-block);
+  padding: 36px 16px 30px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.home-banner::after {
+  content: ''; display: block; width: 60%; max-width: 360px; height: 2px; margin: 18px auto 0;
+  background: linear-gradient(90deg, rgba(201, 162, 74, 0), #c9a24a 25%, #c9a24a 75%, rgba(201, 162, 74, 0));
+}
+body.member-look .home-banner h2 { color: #fff; font-size: clamp(28px, 5vw, 38px); margin: 0; line-height: 1.15; }
+.home-banner .home-tagline { margin: 10px 0 0; font-style: italic; font-size: clamp(17px, 3vw, 21px); color: #fff; }
+.home-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+.home-button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 92px; padding: 12px 8px;
+  background: var(--surface); color: var(--blue-dark);
+  border: 1px solid var(--border); border-radius: var(--radius-block); box-shadow: var(--shadow);
+  font: inherit; font-weight: 600; font-size: var(--text-base); cursor: pointer; text-align: center;
+}
+.home-button:hover { background: var(--blue-tint); }
+.home-button svg { color: var(--blue); }
+.home-button .count-badge { margin-left: 6px; }
+.home-activity-rows { margin: 0; }
+.home-activity-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.home-activity-rows > div:first-child { border-top: 0; }
+.home-activity-rows dt { color: var(--text); }
+.home-activity-rows dd { margin: 0; font-weight: 700; text-align: right; }
+@media (max-width: 700px) { .home-buttons { grid-template-columns: repeat(3, 1fr); } }
+body.member-look .home-activity h3 { text-transform: none; letter-spacing: 0; color: var(--text); font-size: var(--text-lg); }

@@ -13,7 +13,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, submitListing, pickCommodity, pagePattern } = require('./helpers/session');
+const { signIn, signOut, openScreen, submitListing, pickCommodity, pagePattern, tradeRows, tradeCounts } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const POSTER = { first_name: 'Wexbridge', last_name: 'Tallowmere', company: 'Tallowmere Metals NV', phone: '+32471558001' };
@@ -132,11 +132,9 @@ test.describe.serial('the walkthrough batch', () => {
     // Antimony, and a name match counted them (CI run 46221584652, attempt 1: two extra 'Antimony').
     const { rows: ownRows } = await query('select reference_number, commodity from public.listings where user_id = $1', [poster.profileId]);
     const commodityOf = new Map(ownRows.map((r) => [r.reference_number, r.commodity]));
-    const mine = async () => {
-      const titles = await page.locator('#browse-list .list-row-title').allTextContents();
-      return titles.map((t) => commodityOf.get(t.split(' — ')[0].trim())).filter(Boolean);
-    };
-    await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 20_000 });
+    const refsShown = () => page.locator('#browse-list .trade-row td[data-label="Ref. No."]').allTextContents();
+    const mine = async () => (await refsShown()).map((t) => commodityOf.get(t.trim())).filter(Boolean);
+    await expect(tradeRows(page).first()).toBeVisible({ timeout: 20_000 });
     await expect.poll(mine, { timeout: 15_000 }).toEqual(['Iron Ore', 'Antimony', 'Zinc Ingots']);
 
     await page.selectOption('#browse-sort', 'oldest');
@@ -144,10 +142,9 @@ test.describe.serial('the walkthrough batch', () => {
 
     await page.selectOption('#browse-sort', 'commodity');
     await expect.poll(mine, { timeout: 15_000 }).toEqual(['Antimony', 'Iron Ore', 'Zinc Ingots']);
-    // The whole list is alphabetical by commodity, not only this test's rows (item 17's order).
+    // The whole side shown is alphabetical by commodity, not only this test's rows (item 17's order).
     await expect.poll(async () => {
-      const titles = await page.locator('#browse-list .list-row-title').allTextContents();
-      const names = titles.map((t) => t.split(' — ').slice(1).join(' — '));
+      const names = await page.locator('#browse-list .trade-row td[data-label="Commodity"]').allTextContents();
       const sorted = [...names].sort((a, b) => {
         const ao = a.toLowerCase() === 'other', bo = b.toLowerCase() === 'other';
         if (ao !== bo) return ao ? 1 : -1;
@@ -160,17 +157,21 @@ test.describe.serial('the walkthrough batch', () => {
   test('Item23 sorting never changes which listings Browse shows or counts, and a saved search counts the same in every order', async ({ page }) => {
     await signIn(page, watcher, 'app.html');
     await openScreen(page, 'browse');
-    const rows = page.locator('#browse-list .list-row');
+    const rows = tradeRows(page);
     await expect(rows.first()).toBeVisible({ timeout: 20_000 });
-    const refs = async () => (await page.locator('#browse-list .list-row-title').allTextContents()).map((t) => t.split(' — ')[0]).sort();
+    const refs = async () => (await page.locator('#browse-list .trade-row td[data-label="Ref. No."]').allTextContents()).map((t) => t.trim()).sort();
+    // The numbers on the switch count both sides and must not move with the order either.
+    const counted = async () => JSON.stringify(await tradeCounts(page));
 
     await page.selectOption('#browse-sort', 'newest');
     await expect(rows.first()).toBeVisible();
     const base = await refs();
+    const baseCounts = await counted();
     expect(base.length).toBeGreaterThanOrEqual(3);
     for (const mode of ['oldest', 'commodity']) {
       await page.selectOption('#browse-sort', mode);
       await expect.poll(async () => JSON.stringify(await refs()), { timeout: 15_000 }).toBe(JSON.stringify(base));
+      expect(await counted(), `sorting ${mode} changed the counts on the switch`).toBe(baseCounts);
     }
 
     // With a filter on: the same listings in every order, and the same number the filter alone gives.
@@ -179,9 +180,11 @@ test.describe.serial('the walkthrough batch', () => {
     await page.selectOption('#browse-sort', 'newest');
     await expect.poll(async () => (await refs()).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
     const filtered = await refs();
+    const filteredCounts = await counted();
     for (const mode of ['oldest', 'commodity']) {
       await page.selectOption('#browse-sort', mode);
       await expect.poll(async () => JSON.stringify(await refs()), { timeout: 15_000 }).toBe(JSON.stringify(filtered));
+      expect(await counted(), `sorting ${mode} changed the filtered counts on the switch`).toBe(filteredCounts);
     }
     expect(filtered.length).toBeLessThan(base.length);
   });

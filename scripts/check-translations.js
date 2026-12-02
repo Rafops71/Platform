@@ -65,6 +65,7 @@ const SAME_IN_BOTH = new Set([
   'form.incoterm',  // Incoterms are published by the ICC under that one name
   'listings.col.incoterm', // the same word, for the same reason
   'listings.tabLabel', // "{label} ({count})": no words of its own
+  'trade.col.incoterm', // the same word, for the same reason
   'lang.name.en',   // a language picker shows each language in its own words
   'lang.name.es',
   'stmt.browse.role.principal', // "Principal" is the Spanish word too (owner's Spanish: 'Principal (Productor)')

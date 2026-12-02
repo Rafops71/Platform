@@ -224,6 +224,7 @@ const myplatform = (function () {
     upsert(payload, opts) {
       this._op = 'upsert'; this._payload = payload;
       this._onConflict = opts && opts.onConflict ? opts.onConflict.split(',').map((s) => s.trim()) : null;
+      this._ignoreDuplicates = !!(opts && opts.ignoreDuplicates);   // ON CONFLICT DO NOTHING: an existing row is left as it is
       return this;
     }
     update(patch) { this._op = 'update'; this._payload = patch; return this; }
@@ -334,7 +335,7 @@ const myplatform = (function () {
       const out = [];
       for (const raw of payload) {
         const hit = db[this._table].find((r) => keys.every((c) => eqv(norm(r[c]), norm(raw[c]))));
-        if (hit) { Object.assign(hit, raw); out.push(hit); } else {
+        if (hit) { if (!this._ignoreDuplicates) Object.assign(hit, raw); out.push(hit); } else {
           const row = this._withDefaults(raw);
           db[this._table].push(row);
           out.push(row);
@@ -513,6 +514,14 @@ const myplatform = (function () {
       const read = new Set(db.message_reads.filter((r) => r.user_id === p.id).map((r) => r.message_id));
       const ids = new Set(db.message_forward_log.filter((f) => f.to_user_id === p.id).map((f) => f.message_id));
       return db.messages.filter((m) => ids.has(m.id) && m.status !== 'denied' && !read.has(m.id)).length;
+    },
+    // Mirrors sql/080: the sign-in before the newest one, from the caller's own 'login' rows (none in the demo's seed: no time).
+    my_previous_login() {
+      const p = me();
+      if (!p) return null;
+      const logins = db.activity_log.filter((a) => a.user_id === p.id && a.action === 'login')
+        .map((a) => a.created_at).sort().reverse();
+      return logins.length > 1 ? logins[1] : null;
     },
     my_activity_export() {
       const p = me();

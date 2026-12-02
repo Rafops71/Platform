@@ -7,7 +7,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, submitListing, pickCommodity } = require('./helpers/session');
+const { signIn, signOut, openScreen, submitListing, pickCommodity, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const OFFER = { commodity: 'Iron Ore', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
@@ -89,7 +89,7 @@ test.describe.serial('listing statements', () => {
 
     await signIn(page, reader, 'app.html');
     await openScreen(page, 'browse');
-    const row = page.locator('.list-row', { hasText: listing.reference_number });
+    const row = await openTradeRow(page, listing.reference_number);   // the listing's own window (Trade Board, item 39)
     await expect(row.locator('[data-statements]')).toHaveText(
       'Listing member: Broker · Supporting documentation status: Documents not sighted; availability advised by source', { timeout: 15_000 });
     await expect(row).not.toContainText('other broker');
@@ -152,13 +152,15 @@ test.describe.serial('listing statements', () => {
 
     await signIn(page, reader, 'app.html');
     await openScreen(page, 'browse');
-    await expect(page.locator('.list-row', { hasText: sellRef }).locator('[data-statements]'))
+    const sellWin = await openTradeRow(page, sellRef);
+    await expect(sellWin.locator('[data-statements]'))
       .toHaveText('Listing member: Principal (Trader) · Supporting documentation: Documentation held and available', { timeout: 15_000 });
-    await expect(page.locator('.list-row', { hasText: buy[0].reference_number }).locator('[data-statements]'))
-      .toHaveText('Listing member: Principal', { timeout: 15_000 });
     // No listing carries the fixed "Document exchange" line any more (owner, 30 Nov 2026, item 1; Item102).
-    await expect(page.locator('.list-row', { hasText: sellRef }).locator('[data-docs-line]')).toHaveCount(0);
-    await expect(page.locator('.list-row', { hasText: buy[0].reference_number }).locator('[data-docs-line]')).toHaveCount(0);
+    await expect(sellWin.locator('[data-docs-line]')).toHaveCount(0);
+    await closeTradeDetail(page);
+    const buyWin = await openTradeRow(page, buy[0].reference_number);
+    await expect(buyWin.locator('[data-statements]')).toHaveText('Listing member: Principal', { timeout: 15_000 });
+    await expect(buyWin.locator('[data-docs-line]')).toHaveCount(0);
   });
   // Readiness ticks (sql/066): optional, Principal only, for the Operator's eyes only.
   test('Item66 readiness ticks: only a Principal is offered them; the Operator sees them; no other member does', async ({ page }) => {
@@ -220,12 +222,14 @@ test.describe.serial('listing statements', () => {
     // PROHIBITION: another member never sees a tick, in Browse or anywhere else they can reach.
     await signIn(page, reader, 'app.html');
     await openScreen(page, 'browse');
-    const row = page.locator('.list-row', { hasText: sellRef });
+    // The listing's own window is where everything about it shows, so the prohibition is asked of the window AND of the whole
+    // Trade Board screen (not <main>, which also holds the New Listing form and its own tick labels).
+    const row = await openTradeRow(page, sellRef);
     await expect(row.locator('[data-statements]')).toBeVisible({ timeout: 15_000 });
     await expect(row).not.toContainText('Back-to-back');
-    // The whole Browse screen (not <main>, which also holds the New Listing form and its own tick labels).
     for (const sentence of ['Own production', 'Ex-stock', 'Back-to-back', 'supply contract in place', 'Prepared to proceed']) {
-      await expect(page.locator('#screen-browse'), `Browse shows another member's tick: ${sentence}`).not.toContainText(sentence);
+      await expect(page.locator('#listing-detail'), `The listing window shows another member's tick: ${sentence}`).not.toContainText(sentence);
+      await expect(page.locator('#screen-browse'), `The Trade Board shows another member's tick: ${sentence}`).not.toContainText(sentence);
     }
     const { data, error } = await page.evaluate(async (id) => {
       const r = await myplatform.from('listings').select('readiness').eq('id', id);

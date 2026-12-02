@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, myRow, pressRowAction } = require('./helpers/session');
+const { signIn, signOut, openScreen, myRow, pressRowAction, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -148,13 +148,20 @@ test.describe('the screens', () => {
   test('Item95 Browse shows each role\'s words, and nothing at all for a principal\'s older answer', async ({ page }) => {
     await signIn(page, reader, 'app.html');
     await openScreen(page, 'browse');
-    const line = (ref) => page.locator('.list-row', { hasText: ref }).locator('[data-statements]');
-    await expect(line(refHeld)).toHaveText('Listing member: Principal (Producer) · Supporting documentation: Documentation held and available', { timeout: 15_000 });
-    await expect(line(refBroker)).toHaveText('Listing member: Broker · Supporting documentation status: Documents not sighted; availability advised by source');
-    await expect(line(refLegacy)).toHaveText('Listing member: Principal (Trader)');
-    await expect(page.locator('.list-row', { hasText: refHeld }).locator('[data-statements-date]')).toContainText('Stated by the listing member on');
+    // Each listing's own window (Trade Board, item 39) carries the statements line.
+    const win = async (ref) => openTradeRow(page, ref);
+    let w = await win(refHeld);
+    await expect(w.locator('[data-statements]')).toHaveText('Listing member: Principal (Producer) · Supporting documentation: Documentation held and available', { timeout: 15_000 });
+    await expect(w.locator('[data-statements-date]')).toContainText('Stated by the listing member on');
     // The fixed "Document exchange" line is gone (owner, 30 Nov 2026, item 1; Item102 proves it for every listing).
-    await expect(page.locator('.list-row', { hasText: refHeld }).locator('[data-docs-line]')).toHaveCount(0);
+    await expect(w.locator('[data-docs-line]')).toHaveCount(0);
+    await closeTradeDetail(page);
+    w = await win(refBroker);
+    await expect(w.locator('[data-statements]')).toHaveText('Listing member: Broker · Supporting documentation status: Documents not sighted; availability advised by source');
+    await closeTradeDetail(page);
+    w = await win(refLegacy);
+    await expect(w.locator('[data-statements]')).toHaveText('Listing member: Principal (Trader)');
+    await closeTradeDetail(page);
   });
 
   test('Item96 the Operator\'s Read panel shows the same words as Browse', async ({ page }) => {
