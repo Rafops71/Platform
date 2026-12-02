@@ -67,13 +67,13 @@ function runMerge(rows, shardSpecs, database, expected) {
 }
 
 /** What one machine's step does (--run-machine --dry): reads its report and gives a verdict on ITS tests only. `stats` as Playwright writes them. */
-function runMachineStep(specs, stats) {
+function runMachineStep(specs, stats, mode = '--run-machine') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'checklist-selftest-'));
   try {
     fs.mkdirSync(path.join(dir, 'docs'));
     fs.writeFileSync(path.join(dir, 'docs', 'CHECKLIST.md'), '| 07 | proven in the browser | does |\n| 08 | proven only in the database | does |\n');
     fs.writeFileSync(path.join(dir, 'checklist-results.json'), JSON.stringify({ suites: [{ specs }], stats }));
-    const res = spawnSync(process.execPath, [REPORT, '--run-machine', '--dry'], { env: { ...process.env, CHECKLIST_ROOT: dir }, encoding: 'utf8' });
+    const res = spawnSync(process.execPath, [REPORT, mode, '--dry'], { env: { ...process.env, CHECKLIST_ROOT: dir }, encoding: 'utf8' });
     return { status: res.status, out: strip((res.stdout || '') + (res.stderr || '')) };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -132,6 +132,17 @@ function selfTest() {
   expect(machineOk.status === 0 && !/no check/.test(machineOk.out), `a machine whose tests passed must exit 0 even though item 08 is proven only in the database, got ${machineOk.status}: ${machineOk.out.slice(-200)}`);
   const machineRed = runMachineStep([spec('Item07 on this machine', 'failed')], { expected: 0, unexpected: 1, flaky: 0, skipped: 0 });
   expect(machineRed.status === 1, `a machine with a failing test must exit 1, got ${machineRed.status}`);
+  // The job for the files that must run alone gives the same kind of verdict on its own report.
+  const exclusiveOk = runMachineStep([spec('Item07 a file that runs alone', 'passed')], { expected: 1, unexpected: 0, flaky: 0, skipped: 0 }, '--run-exclusive');
+  expect(exclusiveOk.status === 0, `the job for the files that run alone must exit 0 when its tests passed, got ${exclusiveOk.status}`);
+  const exclusiveRed = runMachineStep([spec('Item07 a file that runs alone', 'failed')], { expected: 0, unexpected: 1, flaky: 0, skipped: 0 }, '--run-exclusive');
+  expect(exclusiveRed.status === 1, `the job for the files that run alone must exit 1 when one failed, got ${exclusiveRed.status}`);
+  // Four machines and the job for the files that run alone: five reports, all read.
+  const five = runMerge([['07', 'a'], ['100', 'b'], ['101', 'c'], ['102', 'd'], ['103', 'e']],
+    [[spec('Item07 m1', 'passed')], [spec('Item100 m2', 'passed')], [spec('Item101 m3', 'passed')], [spec('Item102 m4', 'passed')], [spec('Item103 alone', 'passed')]], [], 5);
+  expect(five.status === 0 && ['07', '100', '101', '102', '103'].every((n) => line(five.out, n).includes('✓')), `five reports (four machines and the files that run alone) must all be read, got ${five.status}`);
+  const fourOnly = runMerge([['07', 'a'], ['103', 'e']], [[spec('Item07 m1', 'passed')], [spec('Item07 m2', 'passed')], [spec('Item07 m3', 'passed')], [spec('Item07 m4', 'passed')]], [], 5);
+  expect(fourOnly.status === 1 && /expected 5 shard report/.test(fourOnly.out), 'a pull request whose job for the files that run alone never reported must be INCOMPLETE');
   const machineNone = runMachineStep([], { expected: 0, unexpected: 0, flaky: 0, skipped: 0 });
   expect(machineNone.status === 1, `a machine that ran no tests must exit 1, got ${machineNone.status}`);
 
