@@ -262,6 +262,7 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await signIn(page, buyerOne, 'app.html');
     await openScreen(page, 'mailbox');
     await expect(page.locator('#mailbox-list')).toContainText(REPLY_ONE, { timeout: 15_000 });
+    await openMailboxMessage(page, REPLY_ONE);   // the reply in full, with any translation, is on the page too
 
     const body = await page.locator('body').innerText();
     expect(body).not.toContain(SELLER_ONE.last_name);
