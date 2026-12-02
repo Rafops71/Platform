@@ -120,6 +120,9 @@ jobs:
       # runs were spent on the symptom.
       - name: Every call resolves
         run: npm run check:calls
+      # The tick/cross table must read a three-digit item as it reads a two-digit one (2 Dec 2026: items from 100 up were invisible to it).
+      - name: The checklist table reads three-digit items
+        run: npm run check:checklist-report
       # A branch written before the rename to MyPlatform still called
       # jericho.rpc(...) after it merged: no conflict, parsed cleanly, and
       # check:calls does not look at method calls. The Operator page died on load.

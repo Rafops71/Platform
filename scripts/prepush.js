@@ -65,6 +65,7 @@ run('no spec deletes a listing straight from the table (it leaves audit rows beh
 run('listing-delete lint: self-test', 'node', ['scripts/check-test-deletes.js', '--self-test']);
 run('a spec that counts a whole table runs alone', 'node', ['scripts/check-exclusive-specs.js']);
 run('a spec that counts a whole table runs alone: self-test', 'node', ['scripts/check-exclusive-specs.js', '--self-test']);
+run('checklist table reads three-digit items: self-test', 'node', ['scripts/check-checklist-report.js', '--self-test']);
 run('picture-job filter: self-test', 'node', ['scripts/layout-changed.js', '--self-test']);
 run('live smoke check: self-test', 'node', ['scripts/live-smoke.js', '--self-test']);
 run('clean-up of a run\'s test accounts: which addresses it matches (self-test)', 'node', ['scripts/cleanup-run-fixtures.js', '--self-test']);
