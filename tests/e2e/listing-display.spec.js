@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const NOTES = 'Display test notes about the shipment';
@@ -47,37 +47,42 @@ test.describe('listing display', () => {
 
   test.afterAll(async () => { await cleanup(); });
 
-  const row = (page, r) => page.locator('#browse-list .list-row', { hasText: r });
-
   async function openBrowse(page, account) {
     await signIn(page, account, 'app.html');
     await openScreen(page, 'browse');
-    await expect(row(page, ref.claim)).toBeVisible({ timeout: 20_000 });
+    await expect(tradeRow(page, ref.claim)).toBeVisible({ timeout: 20_000 });
     await waitForListSettled(page, '#browse-list');
   }
 
+  // Since the Trade Board (items 34, 35, 39) the documents line, Translate and Contact live in the listing's own window: a row
+  // is opened, read, and closed again.
   test('Item102 the documents status is shown once, and the "Document exchange" line is gone', async ({ page }) => {
     await openBrowse(page, reader);
-    const claim = row(page, ref.claim);
+    const claim = await openTradeRow(page, ref.claim);
     await expect(claim).toContainText('Supporting documentation: Documentation held and available');
     await expect(claim).not.toContainText('No supporting documentation stated');
     await expect(claim).not.toContainText('Documents indicated');
     await expect(claim).toContainText('Posted ');
+    await closeTradeDetail(page);
     {
-      const text = await row(page, ref.none).innerText();
+      const none = await openTradeRow(page, ref.none);
+      const text = await none.innerText();
       expect(text.split('No supporting documentation stated').length - 1, 'a Sell offer with no claim says it once').toBe(1);
       expect(text).toContain('Posted ');
       expect(text).not.toContain('No documents indicated');
+      // A broker's listing with no answer carries no claim line either, so the sentence is the only status.
+      await expect(none.locator('[data-statements]')).not.toContainText('Supporting documentation');
+      await closeTradeDetail(page);
     }
     // A Buy request shows NO documents line at all (owner, 30 Nov 2026, item 15): neither a claim nor the sentence.
     {
-      const text = await row(page, ref.buy).innerText();
+      const buy = await openTradeRow(page, ref.buy);
+      const text = await buy.innerText();
       expect(text).toContain('Posted ');
       expect(text).not.toContain('No supporting documentation stated');
       expect(text).not.toMatch(/No documents indicated|Documents indicated|Supporting documentation/);
+      await closeTradeDetail(page);
     }
-    // A broker's listing with no answer carries no claim line either, so the sentence is the only status.
-    await expect(row(page, ref.none).locator('[data-statements]')).not.toContainText('Supporting documentation');
     const all = await page.locator('#browse-list').innerText();
     expect(all).not.toContain('Document exchange');
     await expect(page.locator('#browse-list [data-docs-line]')).toHaveCount(0);
@@ -85,21 +90,28 @@ test.describe('listing display', () => {
 
   test('Item103 the Translate button is on the same line as Contact, on the other side', async ({ page }) => {
     await openBrowse(page, reader);
-    const withText = row(page, ref.claim);
+    const withText = await openTradeRow(page, ref.claim);
     const contact = withText.locator('[data-contact]');
     const translate = withText.locator('[data-translate-btn]');
     await expect(translate).toHaveCount(1);
+    await expect(contact, 'a Sell offer is contacted as the seller').toHaveText('Contact seller');
     const c = await contact.boundingBox();
     const t = await translate.boundingBox();
     expect(Math.abs((c.y + c.height / 2) - (t.y + t.height / 2)), 'the same line').toBeLessThan(4);
     expect(t.x, 'Translate is to the right of Contact').toBeGreaterThan(c.x + c.width);
-    // The same row of the page holds both, and nothing else sits between them.
+    // The same row of the window holds both, and nothing else sits between them.
     const sameRow = await withText.evaluate((el) =>
       el.querySelector('[data-contact]').parentElement === el.querySelector('[data-translate-btn]').parentElement);
     expect(sameRow).toBe(true);
+    await closeTradeDetail(page);
     // A listing with no free text has no Translate button, and Contact is still there.
-    await expect(row(page, ref.none).locator('[data-translate-btn]')).toHaveCount(0);
-    await expect(row(page, ref.none).locator('[data-contact]')).toHaveCount(1);
+    const none = await openTradeRow(page, ref.none);
+    await expect(none.locator('[data-translate-btn]')).toHaveCount(0);
+    await expect(none.locator('[data-contact]')).toHaveCount(1);
+    await closeTradeDetail(page);
+    // A Buy request is contacted as the buyer.
+    const buy = await openTradeRow(page, ref.buy);
+    await expect(buy.locator('[data-contact]')).toHaveText('Contact buyer');
   });
 
   test('Item104 a closed listing is not in Browse for anyone, and its owner still sees it in My listings', async ({ page }) => {
@@ -109,7 +121,7 @@ test.describe('listing display', () => {
     await signOut(page);
     await signIn(page, poster, 'app.html');
     await openScreen(page, 'browse');
-    await expect(row(page, ref.claim)).toBeVisible({ timeout: 20_000 });
+    await expect(tradeRow(page, ref.claim)).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('#browse-list', { hasText: ref.closed }), 'not even to the member who posted it').toHaveCount(0);
     await openScreen(page, 'my-listings');
     await expect(page.locator('#screen-my-listings .list-row', { hasText: ref.closed })).toBeVisible({ timeout: 20_000 });

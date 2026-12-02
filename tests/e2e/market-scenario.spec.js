@@ -23,7 +23,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { signIn, signOut, openScreen, waitForListSettled, openMailboxMessage } = require('./helpers/session');
+const { signIn, signOut, openScreen, waitForListSettled, openMailboxMessage, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive names, so a "not visible" assertion that fails means a real leak
@@ -96,8 +96,7 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await signIn(page, buyerOne, 'app.html');
     await openScreen(page, 'browse');
 
-    await page.locator('#browse-list .list-row', { hasText: LISTING_ONE.ref })
-      .locator('[data-contact]').click();
+    await (await openTradeRow(page, LISTING_ONE.ref)).locator('[data-contact]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', ENQUIRY_ONE);
     await page.click('#contact-send-btn');
@@ -112,8 +111,7 @@ test.describe.serial('a market with two deals in flight at once', () => {
     await signIn(page, buyerTwo, 'app.html');
     await openScreen(page, 'browse');
 
-    await page.locator('#browse-list .list-row', { hasText: LISTING_TWO.ref })
-      .locator('[data-contact]').click();
+    await (await openTradeRow(page, LISTING_TWO.ref)).locator('[data-contact]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
     await page.fill('#contact-body', ENQUIRY_TWO);
     await page.click('#contact-send-btn');

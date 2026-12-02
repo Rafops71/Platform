@@ -229,9 +229,10 @@ test.describe('demo build', () => {
       if (label === 'Sign out') continue;
       await clickNav(page, label);
     }
-    // Browse shows the other side's offers and requests.
+    // The Trade Board shows the other side's offers and requests: the requests are on the second side of its switch.
     await clickNav(page, 'Trade Board');
-    await expect(page.getByText('BUY-26-001').first(), 'Browse shows the other side\'s copper request').toBeVisible();
+    await page.click('#trade-requests');
+    await expect(page.getByText('BUY-26-001').first(), 'the Trade Board shows the other side\'s copper request').toBeVisible();
     await page.getByText('Sign out', { exact: true }).first().click();
     await page.waitForURL('**/index.html');
 
@@ -248,10 +249,11 @@ test.describe('demo build', () => {
     const body = 'Demo click-through: is the copper cathode request still open for CIF Rotterdam?';
     await enter(page);
     await clickNav(page, 'Trade Board');
-    const copper = page.locator('div', { hasText: 'BUY-26-001' })
-      .filter({ has: page.getByRole('button', { name: 'Contact', exact: true }) }).last();
-    await expect(copper, 'the copper request is on the Browse list').toBeVisible();
-    await copper.getByRole('button', { name: 'Contact', exact: true }).click();
+    await page.click('#trade-requests');
+    const copper = page.locator('#browse-list .trade-row', { hasText: 'BUY-26-001' });
+    await expect(copper, 'the copper request is on the Trade Board').toBeVisible();
+    await copper.click();
+    await page.locator('#listing-detail').getByRole('button', { name: 'Contact buyer', exact: true }).click();
     await page.locator('#contact-body').fill(body);
     await page.locator('#contact-send-btn').click();
     await expect(page.locator('#contact-body'), 'the contact dialog closes after sending').toBeHidden();
@@ -301,6 +303,20 @@ test.describe('demo build', () => {
     await expect(page.locator('#screen-profile')).toBeVisible();
   });
 
+  test('Home is the landing page: banner, five icon buttons, Your Activity, and no tagline in the demo', async ({ page }) => {
+    await enter(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    await expect(page.locator('.home-banner h2')).toHaveText('Welcome, Member');
+    await expect(page.locator('.home-tagline'), 'the tagline is for the live site only').toHaveCount(0);
+    await expect(page.getByText('Where opportunity meets discretion')).toHaveCount(0);
+    await expect(page.locator('.home-button')).toHaveCount(5);
+    await expect(page.locator('.home-button', { hasText: 'Notifications' })).toHaveCount(0);
+    await expect(page.locator('#screen-home h3')).toHaveText('Your Activity');
+    await expect(page.locator('#home-active-listings')).not.toHaveText('\u00a0');
+    await page.locator('.home-button', { hasText: 'Trade Board' }).click();
+    await expect(page.locator('#screen-browse')).toBeVisible();
+  });
+
   test('a member sees only their own listings and mailbox', async ({ page }) => {
     // The one member posted SELL-26-001 (copper offer) and the zinc concentrate sell offer; the other member's copper
     // request (BUY-26-001) is theirs to browse, not to see among their own.
@@ -334,31 +350,69 @@ test.describe('demo build', () => {
     await expect(page.locator('#kind-row'), 'a Buy request is not asked producer or trader').toBeHidden();
   });
 
-  test('Browse in the demo reads as the real site does: documents status once, Translate beside Contact, no closed listing, role first, the new document list', async ({ page }) => {
-    // docs/AGREED-2026-11-30-listing-documents-lines.md items 1, 2, 3, 5, 6, 7, 8 and 14: the demo runs the same app code.
+  /** Every row of the side shown, opened one after another: the text of each listing's own window. */
+  async function windowTexts(page) {
+    const rows = page.locator('#browse-list .trade-row');
+    const n = await rows.count();
+    const texts = [];
+    for (let i = 0; i < n; i++) {
+      await rows.nth(i).click();
+      const win = page.locator('#listing-detail');
+      await expect(win).toBeVisible();
+      texts.push(await win.innerText());
+      await page.click('#listing-detail [data-close-listing]');
+      await expect(page.locator('#listing-modal')).toBeHidden();
+    }
+    return texts;
+  }
+
+  test('The Trade Board in the demo reads as the real site does: documents status once, Translate beside Contact, no closed listing, role first, the new document list', async ({ page }) => {
+    // docs/AGREED-2026-11-30-listing-documents-lines.md items 1, 2, 3, 5, 6, 7, 8, 14, 34, 35, 39: the demo runs the same app code.
     await enter(page);
     await clickNav(page, 'Trade Board');
-    await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 10_000 });
-    const all = await page.locator('#browse-list').innerText();
-    expect(all, 'the fixed Document exchange line is gone').not.toContain('Document exchange');
-    expect(all, 'the old sentences are gone').not.toMatch(/No documents indicated|Documents indicated/);
-    expect(all, 'a listing with no claim says so').toContain('No supporting documentation stated');
-    await expect(page.locator('#browse-list .list-row', { hasText: 'Thermal Coal' }), 'the closed listing is not in Browse').toHaveCount(0);
+    await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#trade-offers')).toHaveText(/^Offers · for sale \(\d+\)$/);
+    await expect(page.locator('#trade-requests')).toHaveText(/^Requests · wanted \(\d+\)$/);
+    await expect(page.locator('#browse-filter-region'), 'no origin or destination filter').toHaveCount(0);
+    await expect(page.locator('#browse-filter-incoterm')).toHaveCount(1);
     await expect(page.locator('#browse-filter-status option[value="closed"]')).toHaveCount(0);
-    // A Buy request shows no documents line at all (item 15): every Buy row in the demo, whatever its answers.
-    const buyRows = page.locator('#browse-list .list-row', { hasText: 'Buy Request' });
-    expect(await buyRows.count(), 'the demo has Buy requests to check').toBeGreaterThan(0);
-    for (const text of await buyRows.allInnerTexts()) {
+    const sellTable = await page.locator('#browse-list').innerText();
+    expect(sellTable, 'the table has no Origin or Destination column').not.toMatch(/Origin|Destination/);
+    const sellWindows = await windowTexts(page);
+    const sellAll = sellWindows.join('\n');
+    expect(sellAll, 'the fixed Document exchange line is gone').not.toContain('Document exchange');
+    expect(sellAll, 'the old sentences are gone').not.toMatch(/No documents indicated|Documents indicated/);
+    expect(sellAll, 'a listing with no claim says so').toContain('No supporting documentation stated');
+    await expect(page.locator('#browse-list .trade-row', { hasText: 'Thermal Coal' }), 'the closed listing is not on the Trade Board').toHaveCount(0);
+    for (const text of sellWindows.filter((x) => x.includes('Supporting documentation'))) {
+      expect(text, 'a listing with a claim does not also say there is none').not.toContain('No supporting documentation stated');
+    }
+    // A Buy request shows no documents line at all (item 15): every request in the demo, whatever its answers.
+    await page.click('#trade-requests');
+    expect(await page.locator('#browse-list .trade-row').count(), 'the demo has Buy requests to check').toBeGreaterThan(0);
+    for (const text of await windowTexts(page)) {
       expect(text).not.toContain('No supporting documentation stated');
       expect(text).not.toContain('Supporting documentation');
+      expect(text, 'a request is contacted as the buyer').toContain('Contact buyer');
     }
-    const claimRow = page.locator('#browse-list .list-row', { hasText: 'Supporting documentation' }).first();
-    expect(await claimRow.innerText(), 'a listing with a claim does not also say there is none').not.toContain('No supporting documentation stated');
-    const row = page.locator('#browse-list .list-row').filter({ has: page.locator('[data-translate-btn]') }).first();
-    const c = await row.locator('[data-contact]').boundingBox();
-    const t = await row.locator('[data-translate-btn]').boundingBox();
-    expect(Math.abs((c.y + c.height / 2) - (t.y + t.height / 2)), 'Translate is on the Contact line').toBeLessThan(4);
-    expect(t.x, 'on the other side').toBeGreaterThan(c.x + c.width);
+    // Translate is on the Contact line, on the other side: in a window of the Offers side that has free text.
+    await page.click('#trade-offers');
+    const rows = page.locator('#browse-list .trade-row');
+    let checked = false;
+    for (let i = 0; i < await rows.count() && !checked; i++) {
+      await rows.nth(i).click();
+      const win = page.locator('#listing-detail');
+      if (await win.locator('[data-translate-btn]').count()) {
+        const c = await win.locator('[data-contact]').boundingBox();
+        const t = await win.locator('[data-translate-btn]').boundingBox();
+        expect(Math.abs((c.y + c.height / 2) - (t.y + t.height / 2)), 'Translate is on the Contact line').toBeLessThan(4);
+        expect(t.x, 'on the other side').toBeGreaterThan(c.x + c.width);
+        await expect(win.locator('[data-contact]')).toHaveText('Contact seller');
+        checked = true;
+      }
+      await page.click('#listing-detail [data-close-listing]');
+    }
+    expect(checked, 'the demo has an offer with free text to check').toBe(true);
     await clickNav(page, 'New Listing');
     const y = (sel) => page.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel);
     expect(await y('#poster_role')).toBeGreaterThan(await y('input[name="type"]'));
@@ -373,11 +427,16 @@ test.describe('demo build', () => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 9 to 13.
     await enter(page);
     await clickNav(page, 'Trade Board');
-    await expect(page.locator('#browse-list .list-row').first()).toBeVisible({ timeout: 10_000 });
-    const all = await page.locator('#browse-list').innerText();
-    expect(all).toContain('Price: LME + 120 USD per metric ton');
-    expect(all).toContain('Price: Platts + 15 USD per metric ton');
-    expect(all).toContain('Price: LBMA (gold) - 1%');
+    await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
+    // Both sides: the offers (copper, diesel) and the requests (gold). The table's Price column holds the words without the label.
+    let all = await page.locator('#browse-list').innerText();
+    await page.click('#trade-requests');
+    await expect(page.locator('#trade-requests')).toHaveAttribute('aria-pressed', 'true');
+    all += '\n' + await page.locator('#browse-list').innerText();
+    await page.click('#trade-offers');
+    expect(all).toContain('LME + 120 USD per metric ton');
+    expect(all).toContain('Platts + 15 USD per metric ton');
+    expect(all).toContain('LBMA (gold) - 1%');
     expect(all, 'no unit word of the old plural form in a price').not.toMatch(/per Metric tons/);
     for (const food of ['Wheat', 'Sugar', 'Soybeans']) {
       expect(all, `${food} is not in the demo's listings`).not.toContain(food);
@@ -410,7 +469,7 @@ test.describe('demo build', () => {
     await page.check('#truth-confirm');
     await page.click('#listing-submit-btn');
     await clickNav(page, 'Trade Board');
-    await expect(page.locator('#browse-list')).toContainText('Price: Brent - 3%', { timeout: 10_000 });
+    await expect(page.locator('#browse-list')).toContainText('Brent - 3%', { timeout: 10_000 });
   });
 
   test('the member can post a buy request and then finds it among their own listings', async ({ page }) => {

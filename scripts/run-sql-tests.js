@@ -97,6 +97,7 @@ const SUITES = [
   'sql/tests/48_reference_price.sql',
   'sql/tests/49_outbox_race.sql',
   'sql/tests/50_message_reads.sql',
+  'sql/tests/51_previous_login.sql',
   'sql/tests/52_saved_search_match_notification.sql',
 ];
 

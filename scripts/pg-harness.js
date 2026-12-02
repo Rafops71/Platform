@@ -112,6 +112,7 @@ const SETUP = [
   'sql/077_reference_price.sql',
   'sql/078_message_reads.sql',
   'sql/079_saved_search_match_notification.sql',
+  'sql/080_previous_login.sql',
   'sql/seed_commodities.sql',
 ];
 

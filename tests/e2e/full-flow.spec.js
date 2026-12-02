@@ -15,7 +15,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX, fillSignature } = require('./helpers/fixtures');
-const { openScreen, signIn, signOut, submitListing, pickCommodity, pagePattern, openMailboxMessage } = require('./helpers/session');
+const { openScreen, signIn, signOut, submitListing, pickCommodity, pagePattern, openMailboxMessage, openTradeRow } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Distinctive so a match in the page can only have come from the profile —
@@ -195,8 +195,7 @@ test.describe.serial('full participant lifecycle', () => {
     await signIn(page, browser2, 'app.html');
     await openScreen(page, 'browse');
 
-    const card = page.locator('.list-row', { hasText: listingRef });
-    await expect(card).toBeVisible();
+    const card = await openTradeRow(page, listingRef);   // the listing's own window (Trade Board, item 39)
 
     // Every commercial field is public to an approved participant.
     await expect(card).toContainText(LISTING.commodity);
@@ -230,7 +229,7 @@ test.describe.serial('full participant lifecycle', () => {
 
     await signIn(page, browser2, 'app.html');
     await openScreen(page, 'browse');
-    await page.locator('.list-row', { hasText: listingRef }).locator('[data-contact]').click();
+    await (await openTradeRow(page, listingRef)).locator('[data-contact]').click();
     await page.fill('#contact-body', messageText);
     await page.click('#contact-send-btn');
 
