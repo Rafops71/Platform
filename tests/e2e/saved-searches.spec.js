@@ -10,7 +10,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
-const { openScreen, signIn, showMyTab, tradeRows, tradeCounts } = require('./helpers/session');
+const { openScreen, signIn, showMyTab, showTradeSide, tradeRows, tradeCounts } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 // Both are in the seeded commodity list, because the Browse filter is a
@@ -49,7 +49,7 @@ async function insertListing(profileId, type, commodity, region) {
  *  same rules the page applies. Hardcoding a number would make this spec depend
  *  on the live project holding no other Antimony listing, which is not
  *  something a test should assume about a database other people write to. */
-async function expectedMatches({ commodity, listing_type, region, status }) {
+async function expectedMatches({ commodity, listing_type, region, status, incoterm }) {
   const { rows } = await query(
     `select count(*)::int n from public.listings
       where status <> 'archived'
@@ -57,8 +57,9 @@ async function expectedMatches({ commodity, listing_type, region, status }) {
         and ($2::text is null or type = $2)
         and ($3::text is null or
              coalesce(case when type = 'sell' then origin else destination end, '') ilike '%' || $3 || '%')
-        and ($4::text is null or status = $4)`,
-    [commodity || null, listing_type || null, region || null, status || null]
+        and ($4::text is null or status = $4)
+        and ($5::text is null or incoterm = $5)`,
+    [commodity || null, listing_type || null, region || null, status || null, incoterm || null]
   );
   return rows[0].n;
 }
@@ -81,8 +82,8 @@ test.describe.serial('saved searches and watchlist', () => {
     await signIn(page, watcher);
     await openScreen(page, 'browse');
 
-    // The Trade Board has no origin or destination filter (item 34), and a saved search never holds the side of the switch: it
-    // holds the commodity and the status. A bare commodity is therefore a watchlist entry (Item22).
+    // The Trade Board has no origin or destination filter (item 34). A saved search holds the side the switch shows (decision 50), the
+    // commodity, the incoterm and the status. A bare commodity is therefore still a watchlist entry (Item22), for that side.
     await page.selectOption('#browse-filter-commodity', { label: COMMODITY });
     await page.click('#browse-save-search-btn');
     await expect(page.locator('.toast-success')).toBeVisible({ timeout: 15_000 });
@@ -90,7 +91,8 @@ test.describe.serial('saved searches and watchlist', () => {
     const rows = await savedRows();
     expect(rows).toHaveLength(1);
     expect(rows[0].commodity).toBe(COMMODITY);
-    expect(rows[0].listing_type, 'no side').toBeNull();
+    expect(rows[0].listing_type, 'the side the switch showed (Offers is the default)').toBe('sell');
+    expect(rows[0].incoterm, 'no incoterm filter was set').toBeNull();
     expect(rows[0].region, 'no region').toBeNull();
     // Empty criteria are stored as null, never '', or the uniqueness index
     // would treat "any status" saved twice as two different searches.
@@ -103,8 +105,8 @@ test.describe.serial('saved searches and watchlist', () => {
     await expect(saved).toContainText(COMMODITY);
   });
 
-  test('Item23 the match count is the number of listings the Trade Board then shows, both sides together', async ({ page }) => {
-    const expected = await expectedMatches({ commodity: COMMODITY });
+  test('Item23 the match count is the number of listings the Trade Board then shows, for the side the search was saved from', async ({ page }) => {
+    const expected = await expectedMatches({ commodity: COMMODITY, listing_type: 'sell' });
     expect(expected).toBeGreaterThanOrEqual(2);   // this run's two Antimony Sell offers
 
     await signIn(page, watcher);
@@ -112,13 +114,13 @@ test.describe.serial('saved searches and watchlist', () => {
     const badge = page.locator('#saved-searches-list .list-row .badge').first();
     await expect(badge).toHaveText(`${expected} matching`, { timeout: 15_000 });
 
-    // The count is only worth anything if opening the search lands on exactly
-    // those listings: the two numbers on the switch add up to it, and the rows of the side shown are its own number.
+    // The count is only worth anything if opening the search lands on exactly those listings: it opens on the side it was saved from,
+    // and the number of rows shown there is the count.
     await page.click('[data-open-search]');
     await expect(page.locator('#screen-browse')).toBeVisible();
-    await expect.poll(async () => { const c = await tradeCounts(page); return c.sell + c.buy; }, { timeout: 15_000 }).toBe(expected);
-    const counts = await tradeCounts(page);
-    await expect(tradeRows(page)).toHaveCount(counts.sell, { timeout: 15_000 });
+    await expect(page.locator('.trade-switch-btn[data-side="sell"]')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+    await expect.poll(async () => (await tradeCounts(page)).sell, { timeout: 15_000 }).toBe(expected);
+    await expect(tradeRows(page)).toHaveCount(expected, { timeout: 15_000 });
     await expect(page.locator('#browse-filter-commodity')).toHaveValue(COMMODITY);
   });
 
@@ -135,10 +137,44 @@ test.describe.serial('saved searches and watchlist', () => {
     await showMyTab(page, 'saved');
     const rows = page.locator('#saved-searches-list .list-row');
     await expect(rows).toHaveCount(2, { timeout: 15_000 });
-    const available = await expectedMatches({ commodity: COMMODITY, status: 'available' });
+    const available = await expectedMatches({ commodity: COMMODITY, listing_type: 'sell', status: 'available' });
     await expect(rows.filter({ hasText: `${available} matching` }).first()).toBeVisible();
     const stored = (await savedRows()).map((r) => r.listing_status).sort();
     expect(stored, 'one search with a status, one without').toEqual(['available', null].sort());
+  });
+
+  test('Item131 a search keeps its side and incoterm, opens with both put back, and one that differs only by incoterm is its own search', async ({ page }) => {
+    await signIn(page, watcher);
+    await openScreen(page, 'browse');
+    await showTradeSide(page, 'buy');
+    await page.selectOption('#browse-filter-commodity', { label: OTHER_COMMODITY });
+    await page.selectOption('#browse-filter-incoterm', 'FOB');
+    await page.click('#browse-save-search-btn');
+    await expect(page.locator('.toast-success').last()).toBeVisible({ timeout: 15_000 });
+    // The same commodity and side with another incoterm is a second search, not a duplicate.
+    await page.selectOption('#browse-filter-incoterm', 'CIF');
+    await page.click('#browse-save-search-btn');
+    await expect.poll(async () => (await savedRows()).filter((r) => r.commodity === OTHER_COMMODITY).length, { timeout: 15_000 }).toBe(2);
+    const stored = (await savedRows()).filter((r) => r.commodity === OTHER_COMMODITY);
+    expect(stored.map((r) => r.listing_type), 'the side the switch showed').toEqual(['buy', 'buy']);
+    expect(stored.map((r) => r.incoterm).sort()).toEqual(['CIF', 'FOB']);
+
+    // Opening the FOB one puts the side and the incoterm back, after the page was left on the other side with another incoterm.
+    await showTradeSide(page, 'sell');
+    await page.selectOption('#browse-filter-incoterm', 'EXW');
+    await openScreen(page, 'my-listings');
+    await showMyTab(page, 'saved');
+    const row = page.locator('#saved-searches-list .list-row').filter({ hasText: OTHER_COMMODITY }).filter({ hasText: 'FOB' });
+    await expect(row).toContainText('Buy Request', { timeout: 15_000 });
+    await row.locator('[data-open-search]').click();
+    await expect(page.locator('#screen-browse')).toBeVisible();
+    await expect(page.locator('.trade-switch-btn[data-side="buy"]')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+    await expect(page.locator('#browse-filter-incoterm')).toHaveValue('FOB');
+    await expect(page.locator('#browse-filter-commodity')).toHaveValue(OTHER_COMMODITY);
+    const expected = await expectedMatches({ commodity: OTHER_COMMODITY, listing_type: 'buy', incoterm: 'FOB' });
+    await expect.poll(async () => (await tradeCounts(page)).buy, { timeout: 15_000 }).toBe(expected);
+
+    await query(`delete from public.saved_searches where user_id = $1 and commodity = $2`, [watcher.profileId, OTHER_COMMODITY]);
   });
 
   test('the same search cannot be saved twice', async ({ page }) => {

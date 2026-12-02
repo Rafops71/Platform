@@ -374,8 +374,8 @@ function renderMyListings() {
             <button type="button" class="btn btn-secondary btn-small row-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(t('listings.col.actions'))}">•••</button>
             <div class="row-menu-list hidden" role="menu">
               <button type="button" role="menuitem" data-edit="${listing.id}">${escapeHtml(t('common.edit'))}</button>
-              ${listing.status === 'available' || listing.status === 'under_review' || listing.status === 'negotiation' ? `<button type="button" role="menuitem" data-menu-renew="${listing.id}">${escapeHtml(t('listings.renew'))}</button>
-              <button type="button" role="menuitem" data-menu-close="${listing.id}">${escapeHtml(t('listings.close'))}</button>` : ''}
+              ${listing.status === 'available' ? `<button type="button" role="menuitem" data-menu-renew="${listing.id}">${escapeHtml(t('listings.renew'))}</button>` : ''}
+              ${listing.status === 'available' || listing.status === 'under_review' || listing.status === 'negotiation' ? `<button type="button" role="menuitem" data-menu-close="${listing.id}">${escapeHtml(t('listings.close'))}</button>` : ''}
               <button type="button" role="menuitem" data-remove="${listing.id}">${escapeHtml(t('common.remove'))}</button>
             </div>
           </div>
@@ -1035,8 +1035,7 @@ async function loadBrowseListings() {
   // reporting three matches shows those same three when it is opened. The type is the switch's side, so the filters are
   // applied to BOTH sides first: each side's count is what that side would show.
   const criteria = browseFilterCriteria();
-  const incoterm = document.getElementById('browse-filter-incoterm').value;
-  const filtered = (data || []).filter(l => listingMatches(l, criteria) && (!incoterm || l.incoterm === incoterm));
+  const filtered = (data || []).filter(l => listingMatches(l, criteria));
   const countOf = (type) => filtered.filter(l => l.type === type).length;
   const offersBtn = document.getElementById('trade-offers');
   const requestsBtn = document.getElementById('trade-requests');
@@ -1197,15 +1196,21 @@ function showMoreActivity() {
  *  them. */
 function browseFilterCriteria() {
   const value = (id) => document.getElementById(id).value.trim();
-  // A saved search holds the commodity and the status the member filtered by, never the side of the switch and never a region
-  // (the Trade Board has no origin or destination filter, item 34). So a bare commodity is still a watchlist entry (checklist
-  // Item 22) and its count is both sides together, which is what the two numbers on the switch add up to (Item 23).
+  // What the filters on the Trade Board say. No side: the board applies these to BOTH sides first, so each side's count on the switch
+  // is what that side would show. No region (the Trade Board has no origin or destination filter, item 34).
   return {
     commodity: value('browse-filter-commodity') || null,
     listing_type: null,
     region: null,
+    incoterm: value('browse-filter-incoterm') || null,
     listing_status: value('browse-filter-status') || null,
   };
+}
+
+/** What a saved search keeps (decision 50): the filters above and the side of the switch the member was looking at. A bare commodity
+ *  is still a watchlist entry (checklist Item 22), now for the side it was saved from. */
+function savedSearchCriteria() {
+  return { ...browseFilterCriteria(), listing_type: TRADE_SIDE === 'buy' || TRADE_SIDE === 'sell' ? TRADE_SIDE : null };
 }
 
 /** One place deciding whether a listing matches a set of criteria, used both by
@@ -1220,6 +1225,7 @@ function listingMatches(listing, c) {
   // stored "belgium" in lower case.
   if (c.region && (listing.region || '').toLowerCase() !== c.region.toLowerCase()) return false;
   if (c.listing_status && listing.status !== c.listing_status) return false;
+  if (c.incoterm && listing.incoterm !== c.incoterm) return false;
   return true;
 }
 
@@ -1229,6 +1235,7 @@ function searchLabel(row) {
   if (row.commodity) parts.push(commodityLabel(row.commodity));
   if (row.listing_type) parts.push(row.listing_type === 'sell' ? t('form.sellOffer') : t('form.buyRequest'));
   if (row.region) parts.push(countryLabel(row.region));
+  if (row.incoterm) parts.push(row.incoterm);
   if (row.listing_status) parts.push(statusLabel(row.listing_status));
   return parts.length ? parts.join(' · ') : t('saved.everything');
 }
@@ -1278,8 +1285,8 @@ async function loadSavedSearches() {
 function openSavedSearch(row) {
   if (!row) return;
   document.getElementById('browse-filter-commodity').value = row.commodity || '';
-  // A leftover incoterm filter would hide listings the saved search counts: the saved search holds no incoterm.
-  document.getElementById('browse-filter-incoterm').value = '';
+  // The saved incoterm is put back, or cleared when the search names none: a leftover one would hide listings the search counts.
+  document.getElementById('browse-filter-incoterm').value = row.incoterm || '';
   // A search saved before the Trade Board may carry a side: that side is shown. A search with none leaves the switch where it is.
   if (row.listing_type === 'buy' || row.listing_type === 'sell') TRADE_SIDE = row.listing_type;
   document.getElementById('browse-filter-status').value = row.listing_status || '';
@@ -1291,7 +1298,7 @@ async function saveCurrentSearch() {
 }
 
 async function saveCurrentSearchNow() {
-  const criteria = browseFilterCriteria();
+  const criteria = savedSearchCriteria();
 
   const { error } = await myplatform.from('saved_searches')
     .insert({ ...criteria, user_id: CURRENT_PROFILE.id });

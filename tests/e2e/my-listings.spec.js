@@ -5,6 +5,7 @@
 //           holds exactly its own listings, and the price is worded as the Trade Board words it
 //   Item119 Every row has a ••• menu: Edit, Renew, Close and Remove (a closed listing has no Renew or Close); each does what it
 //           says
+//   Item132 Renew is offered only on an Available listing
 //   Item120 The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list
 //
 // Rows are found by reference number, never by position.
@@ -79,6 +80,23 @@ test.describe('my listings', () => {
     await expect(myRow(page, ref.avail2).locator('td[data-label="Type"] .my-tag')).toHaveText('BUY');
     await expect(row.locator('td[data-label="Status"]')).toHaveText('Available');
     await expect(row.locator('td[data-label="Qty"]')).toHaveText('250 Metric tons');
+  });
+
+  test('Item132 the ••• menu offers Renew only on an Available listing: never on Under Review, Negotiation, Closed or Archived', async ({ page }) => {
+    await signIn(page, member, 'app.html');
+    await expect(myRow(page, ref.avail1)).toBeVisible({ timeout: 20_000 });
+    const itemsOf = async (r) => {
+      const row = myRow(page, r);
+      await row.locator('.row-menu-btn').click();
+      const items = await row.locator('.row-menu-list button').allTextContents();
+      await row.locator('.row-menu-btn').click();
+      return items;
+    };
+    expect(await itemsOf(ref.avail1), 'Available keeps Renew').toEqual(['Edit', 'Renew', 'Close', 'Remove']);
+    expect(await itemsOf(ref.review), 'Under Review has no Renew').toEqual(['Edit', 'Close', 'Remove']);
+    expect(await itemsOf(ref.nego), 'Negotiation has no Renew').toEqual(['Edit', 'Close', 'Remove']);
+    expect(await itemsOf(ref.closed), 'Closed has no Renew').toEqual(['Edit', 'Remove']);
+    expect(await itemsOf(ref.archived), 'Archived has no Renew').toEqual(['Edit', 'Remove']);
   });
 
   test('Item119 the ••• menu: Edit, Renew, Close and Remove each do what they say', async ({ page }) => {

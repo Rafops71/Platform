@@ -394,7 +394,7 @@ test.describe('the screens', () => {
     await expect(row).toContainText(NOTES_ES);
     await expect(row).toContainText(SPEC_ES);
     await expect(row).not.toContainText('Shipment in March, port of Callao');
-    await expect(toggle).toHaveText('Translate');
+    await expect(toggle).toHaveText('Show translation');
     await toggle.click();
     await expect(row).toContainText('Shipment in March, port of Callao');
     await expect(toggle).toHaveText('Show original');
