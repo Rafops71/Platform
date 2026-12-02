@@ -44,7 +44,8 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..');
+// CHECKLIST_ROOT lets the self-test (scripts/check-checklist-report.js) point the report at a made-up checklist and made-up results.
+const ROOT = process.env.CHECKLIST_ROOT ? path.resolve(process.env.CHECKLIST_ROOT) : path.resolve(__dirname, '..');
 const CHECKLIST = path.join(ROOT, 'docs', 'CHECKLIST.md');
 const UI_RESULTS = path.join(ROOT, 'checklist-results.json');
 const DB_RESULTS = path.join(ROOT, 'checklist-sql.txt');
@@ -60,7 +61,7 @@ function readChecklist() {
   const items = new Map();
   for (const line of fs.readFileSync(CHECKLIST, 'utf8').split('\n')) {
     // | 07 | Registration is refused unless the Terms are accepted | MUST NOT |
-    const m = line.match(/^\|\s*(\d{2})\s*\|\s*(.+?)\s*\|\s*(does|MUST NOT)\s*\|/);
+    const m = line.match(/^\|\s*(\d{2,3})\s*\|\s*(.+?)\s*\|\s*(does|MUST NOT)\s*\|/);
     if (m) items.set(m[1], { text: m[2], kind: m[3] });
   }
   if (!items.size) {
@@ -172,7 +173,7 @@ function collectBrowser(raw, found) {
     for (const spec of suite.specs || []) {
       const statusesAll = (spec.tests || []).flatMap((t) => t.results || []).map((r) => r.status);
       const allSkipped = statusesAll.length > 0 && statusesAll.every((st) => st === 'skipped');
-      const m = String(spec.title).match(/\bItem(\d{2})\b/);
+      const m = String(spec.title).match(/\bItem(\d{2,3})\b/);
       if (!m) {
         if (!spec.ok && !allSkipped) strays.failed.push(String(spec.title).slice(0, 78));
         else if (allSkipped) strays.skipped.push(String(spec.title).slice(0, 78));
@@ -193,7 +194,7 @@ function collectBrowser(raw, found) {
 function collectDatabase(raw, found) {
   // "  PASS  T7 Item50 a participant cannot read another participant's row"
   for (const line of String(raw).split('\n')) {
-    const m = line.match(/^\s*(PASS|FAIL)\s+(\S+)\s+Item(\d{2})\b\s*(.*)$/);
+    const m = line.match(/^\s*(PASS|FAIL)\s+(\S+)\s+Item(\d{2,3})\b\s*(.*)$/);
     if (!m) continue;
     const cell = bucket(found, m[3], 'db');
     cell.names.push(m[4].trim() || m[2]);
