@@ -109,15 +109,17 @@ function playwrightRun(project, extra = []) {
 function runBrowserSuite() {
   console.log(`${DIM}Running the browser suite …${OFF}`);
   const workers = Math.max(1, Math.floor(Number(process.env.E2E_WORKERS || 1)) || 1);
+  if (shardOf().total > 1) {
+    // Refused BEFORE any test runs, not after: several machines are only correct with more than one worker (the files that must run alone are
+    // then split off the main project) and only once a job of its own runs those files (E2E_EXCLUSIVE_JOB=1, set by that job's workflow).
+    if (workers === 1) { console.error('Sharding needs E2E_WORKERS above 1: with one worker the files that must run alone are part of the main project.'); process.exit(2); }
+    if (process.env.E2E_EXCLUSIVE_JOB !== '1') { console.error('Sharding needs a job that runs the files in tests/e2e/exclusive-specs.js (E2E_EXCLUSIVE_JOB=1): without one nothing would run them.'); process.exit(2); }
+  }
   const first = playwrightRun('chromium');
   if (!first.raw) return { ok: false, raw: '', why: first.why };
   if (shardOf().total > 1) {
     // One machine of several: this machine's slice of the ordinary files only. The files that must run alone are not split
     // across machines (they count whole tables): they run once, in a job of their own, after every slice has finished.
-    if (workers === 1) {
-      console.error('Sharding needs E2E_WORKERS above 1: with one worker the files that must run alone are part of the main project.');
-      process.exit(2);
-    }
     fs.writeFileSync(UI_RESULTS, first.raw);
     return { ok: true, raw: first.raw };
   }
@@ -266,8 +268,29 @@ function collectDatabase(raw, found) {
   }
 }
 
+/** `--run-machine`: what ONE browser machine of a sharded run does. It runs its slice, leaves checklist-results.json for the job that prints the
+ *  table, says in a line how it went, and exits non-zero if any test failed or nothing ran. It does NOT print the table: on one machine most
+ *  items have no browser check on this slice (or are proven only in the database), and "no check" is the merged table's verdict to give. */
+function runMachine(dry) {
+  // --dry reads the report left by an earlier run instead of running Playwright (used by the self-test).
+  const run = dry
+    ? (fs.existsSync(UI_RESULTS) ? { ok: true, raw: fs.readFileSync(UI_RESULTS, 'utf8') } : { ok: false, raw: '', why: 'no cached run to read' })
+    : runBrowserSuite();
+  if (!run.ok) { console.error(`\n${RED}${BOLD}INCOMPLETE${OFF} — the browser suite did not run:\n  ${run.why}`); return 1; }
+  let report;
+  try { report = JSON.parse(run.raw); } catch { console.error('Could not parse the Playwright JSON report.'); return 1; }
+  const count = (suite) => (suite.specs || []).length + (suite.suites || []).reduce((n, s) => n + count(s), 0);
+  const tests = (report.suites || []).reduce((n, s) => n + count(s), 0);
+  const st = report.stats || {};
+  console.log(`\nThis machine ran ${tests} spec(s): ${st.expected || 0} passed, ${st.unexpected || 0} failed, ${st.flaky || 0} flaky, ${st.skipped || 0} skipped.`);
+  if (!tests) { console.error(`${RED}${BOLD}FAIL${OFF} — this machine ran no tests.`); return 1; }
+  if (st.unexpected) { console.error(`${RED}${BOLD}FAIL${OFF} — ${st.unexpected} test(s) failed on this machine; the table job names them.`); return 1; }
+  return 0;
+}
+
 function main() {
   const argv = process.argv.slice(2);
+  if (argv.includes('--run-machine')) process.exit(runMachine(argv.includes('--dry')));
   const dry = argv.includes('--dry');
   const dbOnly = argv.includes('--db-only');
   const uiOnly = argv.includes('--ui-only');

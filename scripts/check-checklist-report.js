@@ -66,6 +66,20 @@ function runMerge(rows, shardSpecs, database, expected) {
   }
 }
 
+/** What one machine's step does (--run-machine --dry): reads its report and gives a verdict on ITS tests only. `stats` as Playwright writes them. */
+function runMachineStep(specs, stats) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'checklist-selftest-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'docs'));
+    fs.writeFileSync(path.join(dir, 'docs', 'CHECKLIST.md'), '| 07 | proven in the browser | does |\n| 08 | proven only in the database | does |\n');
+    fs.writeFileSync(path.join(dir, 'checklist-results.json'), JSON.stringify({ suites: [{ specs }], stats }));
+    const res = spawnSync(process.execPath, [REPORT, '--run-machine', '--dry'], { env: { ...process.env, CHECKLIST_ROOT: dir }, encoding: 'utf8' });
+    return { status: res.status, out: strip((res.stdout || '') + (res.stderr || '')) };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function selfTest() {
   const problems = [];
   const expect = (ok, what) => { if (!ok) problems.push(what); };
@@ -111,6 +125,15 @@ function selfTest() {
   // More reports than machines expected is also wrong (a stale folder must not be read).
   const extra = runMerge(two, [[spec('Item07 a', 'passed')], [spec('Item100 b', 'passed')], [spec('Item07 c', 'passed')]], [], 2);
   expect(extra.status === 1 && /INCOMPLETE/.test(extra.out), 'more shard reports than machines expected must make the table INCOMPLETE');
+
+  // One machine's own step. Items proven only in the database have no browser check on a machine: that must NOT turn the machine red (the table
+  // job gives that verdict). A failing test, or no tests at all, does.
+  const machineOk = runMachineStep([spec('Item07 on this machine', 'passed')], { expected: 1, unexpected: 0, flaky: 0, skipped: 0 });
+  expect(machineOk.status === 0 && !/no check/.test(machineOk.out), `a machine whose tests passed must exit 0 even though item 08 is proven only in the database, got ${machineOk.status}: ${machineOk.out.slice(-200)}`);
+  const machineRed = runMachineStep([spec('Item07 on this machine', 'failed')], { expected: 0, unexpected: 1, flaky: 0, skipped: 0 });
+  expect(machineRed.status === 1, `a machine with a failing test must exit 1, got ${machineRed.status}`);
+  const machineNone = runMachineStep([], { expected: 0, unexpected: 0, flaky: 0, skipped: 0 });
+  expect(machineNone.status === 1, `a machine that ran no tests must exit 1, got ${machineNone.status}`);
 
   // The worker slots of one run are unique across its machines, and unchanged on one machine.
   const { slotOf } = require('../tests/e2e/helpers/slots');

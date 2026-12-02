@@ -204,9 +204,9 @@ jobs:
     runs-on: ubuntu-latest
     # WHICH DATABASE THE BROWSER SUITES USE (docs/AGREED-2026-11-16-tooling.md, item 4). One rule: a
     # pull request uses the STAGING project, everything else (push to main, manual run) uses LIVE.
-    # Declared on the two jobs that run browser suites, and only on them, so no other job (the
-    # publishing ones included) is handed these secrets. scripts/check-ci-targets.js fails the build
-    # if either block differs from the rule or a browser-suite step names a live secret directly.
+    # Declared on the three jobs that touch the browser suites' database (the machines, the Function checklist job that cleans up after
+    # them, and Safari), and only on them, so no other job (the publishing ones included) is handed these secrets.
+    # scripts/check-ci-targets.js fails the build if any block differs from the rule or a browser-suite step names a live secret directly.
     # The staging URL and publishable key are public, as in security-grid.yml.
     env:
       TARGET_URL: ${{ github.event_name == 'pull_request' && 'https://pqxlfgvjoowawzgoszna.supabase.co' || secrets.SUPABASE_URL }}
@@ -339,12 +339,11 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1]
-    # Skipped only on a pull request that changes documents alone (see the "changes" job); always runs otherwise.
     # WHICH DATABASE THE BROWSER SUITES USE (docs/AGREED-2026-11-16-tooling.md, item 4). One rule: a
     # pull request uses the STAGING project, everything else (push to main, manual run) uses LIVE.
-    # Declared on the two jobs that run browser suites, and only on them, so no other job (the
-    # publishing ones included) is handed these secrets. scripts/check-ci-targets.js fails the build
-    # if either block differs from the rule or a browser-suite step names a live secret directly.
+    # Declared on the three jobs that touch the browser suites' database (the machines, the Function checklist job that cleans up after
+    # them, and Safari), and only on them, so no other job (the publishing ones included) is handed these secrets.
+    # scripts/check-ci-targets.js fails the build if any block differs from the rule or a browser-suite step names a live secret directly.
     # The staging URL and publishable key are public, as in security-grid.yml.
     env:
       TARGET_URL: ${{ github.event_name == 'pull_request' && 'https://pqxlfgvjoowawzgoszna.supabase.co' || secrets.SUPABASE_URL }}
@@ -419,7 +418,7 @@ jobs:
           # This machine's slice, "number/how many" (scripts/checklist-report.js); its accounts carry slots no other machine uses
           # (tests/e2e/helpers/slots.js). With one machine this is 1/1: the whole suite.
           E2E_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-        run: npm run checklist -- --ui-only
+        run: node scripts/checklist-report.js --run-machine
 
       # The machine's own report goes to the job that prints the table, whether the machine passed or failed: a missing report makes that table
       # INCOMPLETE (scripts/checklist-report.js), it is never read as a pass.
@@ -466,6 +465,31 @@ jobs:
           cache: npm
       - run: npm ci
 
+      # FIRST, before the download and the table, so a cancelled run's accounts are removed in seconds and do not wait behind the database suite
+      # ("cancel leaves nothing"). The machines have finished (needs), so nothing is using them any more.
+      - name: Remove this run's test accounts (also when the run was cancelled)
+        # Every push to a pull request cancels the previous run, and a cancelled job never reaches its spec files' afterAll:
+        # its accounts, messages and notifications stayed on the shared staging database until the two-hour orphan sweep, and
+        # a spec that looks a message up by its text found the cancelled run's copy as well (Item 27 and mailbox-flow, twice
+        # on 30 Nov 2026). GitHub runs an `always()` step "even when canceled" (docs.github.com, expressions page). This
+        # removes ONLY the accounts whose address carries THIS run's id and attempt (scripts/cleanup-run-fixtures.js, which
+        # has a self-test of exactly which addresses match), so another live run's accounts can never be touched.
+        # continue-on-error: a failed clean-up is a warning, never a red run; the two-hour sweep is still behind it. The
+        # timeout is under the 5 minutes GitHub allows a cancelled job.
+        # PULL REQUESTS ONLY, which means STAGING only (TARGET_* above): a push to main runs on LIVE, where this step is skipped
+        # and the suite's own afterAll stays the only clean-up, exactly as today. The script also refuses any database that is
+        # not the staging project.
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          SUPABASE_URL: ${{ env.TARGET_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ env.TARGET_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.TARGET_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ env.TARGET_DB_URL }}
+        run: node scripts/cleanup-run-fixtures.js
+
+
       - uses: actions/download-artifact@v8
         with:
           pattern: shard-report-*
@@ -509,28 +533,14 @@ jobs:
           retention-days: 5
           if-no-files-found: ignore
 
+      # A machine whose own steps failed is red even if its report looks complete: the table above is the detail, this is the verdict. The machines'
+      # result is part of the gate (this job is what Safari and the publishing jobs wait for).
+      - name: Every browser machine passed
+        if: ${{ always() && needs.checklist_shard.result != 'success' }}
+        run: |
+          echo "A browser machine did not pass (result: ${{ needs.checklist_shard.result }}): the table above names what failed or never ran."
+          exit 1
 
-      - name: Remove this run's test accounts (also when the run was cancelled)
-        # Every push to a pull request cancels the previous run, and a cancelled job never reaches its spec files' afterAll:
-        # its accounts, messages and notifications stayed on the shared staging database until the two-hour orphan sweep, and
-        # a spec that looks a message up by its text found the cancelled run's copy as well (Item 27 and mailbox-flow, twice
-        # on 30 Nov 2026). GitHub runs an `always()` step "even when canceled" (docs.github.com, expressions page). This
-        # removes ONLY the accounts whose address carries THIS run's id and attempt (scripts/cleanup-run-fixtures.js, which
-        # has a self-test of exactly which addresses match), so another live run's accounts can never be touched.
-        # continue-on-error: a failed clean-up is a warning, never a red run; the two-hour sweep is still behind it. The
-        # timeout is under the 5 minutes GitHub allows a cancelled job.
-        # PULL REQUESTS ONLY, which means STAGING only (TARGET_* above): a push to main runs on LIVE, where this step is skipped
-        # and the suite's own afterAll stays the only clean-up, exactly as today. The script also refuses any database that is
-        # not the staging project.
-        if: ${{ always() && github.event_name == 'pull_request' }}
-        continue-on-error: true
-        timeout-minutes: 4
-        env:
-          SUPABASE_URL: ${{ env.TARGET_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ env.TARGET_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ env.TARGET_SERVICE_ROLE_KEY }}
-          SUPABASE_DB_URL: ${{ env.TARGET_DB_URL }}
-        run: node scripts/cleanup-run-fixtures.js
 
   package:
     name: Build artifact

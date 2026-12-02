@@ -174,6 +174,15 @@ function check(text, gridText) {
     else if (!told || Number(told[1]) !== machines) problems.push(`the checklist_shard matrix has ${machines} machine(s) but the checklist job is told ${told ? told[1] : 'none'}`);
     if (!/E2E_SHARD: \$\{\{ matrix\.shard \}\}\/\$\{\{ strategy\.job-total \}\}/.test(shardJob)) problems.push('the checklist_shard job must tell the suite its slice (E2E_SHARD: matrix.shard/strategy.job-total)');
   }
+  if (checklistJob) {
+    // The clean-up comes BEFORE the table (and the database suite inside it), so a run cancelled while the machines work does not leave its
+    // accounts waiting behind minutes of other steps; the verdict on the machines' own result comes AFTER it, so the table is printed first.
+    const at = (needle) => checklistJob.indexOf(needle);
+    if (at("Remove this run's test accounts") < 0 || at('- name: Tick/cross table') < 0 || at("Remove this run's test accounts") > at('- name: Tick/cross table')) problems.push('the checklist job must remove the run\'s test accounts BEFORE its table step');
+    const verdict = /^      - name: Every browser machine passed\n        if: \$\{\{ always\(\) && needs\.checklist_shard\.result != 'success' \}\}\n        run: \|[\s\S]*?exit 1/m.exec(checklistJob);
+    if (!verdict) problems.push('the checklist job must fail when a browser machine did not pass (a step "Every browser machine passed" under if: always() && needs.checklist_shard.result != \'success\' that ends in exit 1)');
+    else if (at('- name: Every browser machine passed') < at('- name: Tick/cross table')) problems.push('the "Every browser machine passed" step must come after the table');
+  }
   if (sqlJob) {
     const probeAt = sqlJob.indexOf('node scripts/check-applied-live.js');
     const applyAt = sqlJob.indexOf('node scripts/apply-sql.js --only-new');
@@ -225,7 +234,10 @@ if (process.argv.includes('--self-test')) {
     'the pictures come back as a job of ci.yml': (t) => t.replace('\n  package:\n', '\n  pictures:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n\n  package:\n'),
     'stress comes back as a job of ci.yml': (t) => t.replace('\n  package:\n', '\n  stress:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm run stress\n\n  package:\n'),
     'the crowd scan appears in ci.yml': (t) => t.replace('\n  package:\n', '\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/crowd-scan.js\n\n  package:\n'),
-    'the checklist job loses its clean-up step': (t) => t.replace(/      - name: Remove this run's test accounts[^\n]*\n[\s\S]*?run: node scripts\/cleanup-run-fixtures\.js\n(?=\n  package:)/, ''),
+    'the checklist job loses its clean-up step': (t) => t.replace(/(\n  checklist:\n[\s\S]*?)      - name: Remove this run's test accounts[^\n]*\n[\s\S]*?run: node scripts\/cleanup-run-fixtures\.js\n/, '$1'),
+    'the clean-up waits behind the table': (t) => { const m = /(\n  checklist:\n[\s\S]*?)(      # FIRST, before the download[\s\S]*?run: node scripts\/cleanup-run-fixtures\.js\n\n)([\s\S]*?)(      - name: Every browser machine passed)/.exec(t); return m ? t.replace(m[0], m[1] + m[3] + m[2] + m[4]) : t; },
+    'the table job stops failing when a machine did not pass': (t) => t.replace("needs.checklist_shard.result != 'success'", "needs.checklist_shard.result == 'never'"),
+    'the machine verdict comes before the table': (t) => { const m = /(      - name: Every browser machine passed\n[\s\S]*?exit 1\n)/.exec(t); return m ? t.replace(m[1], '').replace('      - name: Tick/cross table\n        run: npm run checklist -- --merge', m[1] + '\n      - name: Tick/cross table\n        run: npm run checklist -- --merge') : t; },
     'the Safari job loses its clean-up step': (t) => t.replace(/(  safari:[\s\S]*?)      - name: Remove this run's test accounts[^\n]*\n[\s\S]*?run: node scripts\/cleanup-run-fixtures\.js\n/, '$1'),
     'a clean-up step stops running when cancelled': (t) => t.replace("        if: ${{ always() && github.event_name == 'pull_request' }}\n        continue-on-error: true", "        if: ${{ failure() && github.event_name == 'pull_request' }}\n        continue-on-error: true"),
     'a clean-up step would also run on a push, on LIVE': (t) => t.replace("        if: ${{ always() && github.event_name == 'pull_request' }}\n        continue-on-error: true", '        if: always()\n        continue-on-error: true'),
