@@ -490,4 +490,49 @@ test.describe('demo build', () => {
     await page.click('#trade-requests');
     expect(await page.locator('#browse-list').innerText()).toContain('Concentrado de zinc');
   });
+  test('a Spanish reader sees the stored Spanish text of a listing with "Mostrar original" to switch, an English reader and an untranslated listing see none', async ({ page }) => {
+    await enter(page);
+    await page.evaluate(() => document.querySelector('nav.tabs button[data-screen="browse"]').click());
+    await page.click('#trade-requests');
+    // English reader: the seed text, no link.
+    await page.locator('#browse-list .trade-row', { hasText: 'BUY-26-001' }).click();
+    const detail = page.locator('#listing-detail');
+    await expect(detail).toContainText('LME Grade A');
+    await expect(detail.locator('[data-original-toggle]')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(detail).toBeHidden();
+
+    await page.locator('.lang-btn', { hasText: 'ES' }).first().click();
+    await page.locator('#browse-list .trade-row', { hasText: 'BUY-26-001' }).click();
+    await expect(detail).toContainText('Grado A de la LME', { timeout: 10_000 });
+    await expect(detail).toContainText('Liquidación al contado LME más prima');
+    const toggle = detail.locator('[data-original-toggle]');
+    await expect(toggle).toHaveText('Mostrar original');
+    await toggle.click();
+    await expect(detail).toContainText('LME Grade A');
+    await expect(detail).not.toContainText('Grado A de la LME');
+    await expect(toggle, 'the way back keeps its existing word').toHaveText('Traducir');
+    await toggle.click();
+    await expect(detail).toContainText('Grado A de la LME');
+    await page.keyboard.press('Escape');
+
+    // A listing with no stored translation shows its own text and no link.
+    await page.click('#trade-offers');
+    await page.locator('#browse-list .trade-row', { hasText: 'SELL-26-001' }).click();
+    await expect(detail).toContainText('LME Grade A, minimum 99.99% copper');
+    await expect(detail.locator('[data-original-toggle]')).toBeHidden();
+  });
+  test('the saved searches tab shows a search that keeps its side and incoterm, and opening it puts both back', async ({ page }) => {
+    await enter(page);
+    await clickNav(page, 'My Listings');
+    await page.locator('.my-tab[data-my-tab="saved"]').click();
+    const row = page.locator('#saved-searches-list .list-row', { hasText: 'Sell Offer · CIF' });
+    await expect(row).toContainText('Aluminum Ingots — A7/A8 · Sell Offer · CIF');
+    await expect(row.locator('.badge')).toHaveText('1 matching');
+    await row.locator('[data-open-search]').click();
+    await expect(page.locator('#browse-filter-incoterm')).toHaveValue('CIF');
+    await expect(page.locator('.trade-switch-btn[data-side="sell"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#browse-list .trade-row')).toHaveCount(1);
+    await expect(page.locator('#browse-list .trade-row').first()).toContainText('SELL-26-005');
+  });
 });

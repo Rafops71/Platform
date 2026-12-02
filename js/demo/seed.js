@@ -230,6 +230,9 @@
       region: null, listing_status: null, created_at: ago(7) },
     { id: uid(9002), user_id: IDS.memberA, commodity: 'Diesel', listing_type: 'sell',
       region: null, listing_status: null, created_at: ago(6) },
+    // A search that keeps a side and an incoterm (decision 50): offers of aluminium, CIF.
+    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7/A8', listing_type: 'sell', incoterm: 'CIF',
+      region: null, listing_status: null, created_at: ago(5) },
   ];
 
   const activity_log = [
@@ -259,13 +262,27 @@
       sha256: 'demo', published_at: ago(60) },
   ];
 
+  // The stored Spanish texts a Spanish reader is shown (and can switch back from with "Show original"): the read-only 'cached' answer of
+  // the translate function, which the real site gets from its database. Only a few listings carry one; every other listing shows its
+  // own text. Decided by the Supervisor, 2 Dec 2026 (docs/LANGUAGE-TO-REVIEW.md).
+  const byRef = (ref) => listings.find((l) => l.reference_number === ref).id;
+  const listing_translations = [
+    ['BUY-26-001', 'specification', 'Grado A de la LME'],
+    ['BUY-26-001', 'price_conditions', 'Liquidación al contado LME más prima'],
+    ['BUY-26-002', 'specification', 'Zn 48 % como mínimo'],
+    ['BUY-26-002', 'price_conditions', 'Precio fijo por tonelada'],
+    ['SELL-26-004', 'specification', 'EN590, azufre máximo 10 ppm'],
+    ['SELL-26-005', 'specification', 'A7E, aluminio al 99,7 %'],
+    ['SELL-26-005', 'price_conditions', 'Liquidación al contado LME más prima'],
+  ].map(([ref, field, translated_text], i) => ({ id: uid(9300 + i), listing_id: byRef(ref), field, target_lang: 'es', translated_text }));
+
   window.DEMO_SEED = {
     IDS,
     enterAs,
     tables: {
       profiles, listings, document_checklist, messages, message_forward_log, message_reads: [],
       activity_log, matches, notifications, invitations, commodities, reference_counters,
-      saved_searches, deals, deal_history, terms_versions, email_outbox: [],
+      saved_searches, deals, deal_history, terms_versions, email_outbox: [], listing_translations,
     },
   };
 })();

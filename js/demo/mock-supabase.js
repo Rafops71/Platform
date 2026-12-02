@@ -626,5 +626,30 @@ const myplatform = (function () {
     auth,
     from: (table) => new Query(table),
     rpc: (name, args) => new Rpc(name, args),
+    translationsFor: (listingId, lang) => db.listing_translations
+      .filter((r) => r.listing_id === listingId && r.target_lang === lang)
+      .reduce((out, r) => { out[r.field] = r.translated_text; return out; }, {}),
+  };
+})();
+
+// The page asks the translate function for a listing's stored translation (js/app.js callTranslateListing). The demo has no such function
+// and contacts no host: this answers that one call from the seeded texts, and a 'save' with a bare 200 (nothing is kept). Any other
+// address is refused, as if offline.
+const SUPABASE_URL = 'demo://local';
+const SUPABASE_PUBLISHABLE_KEY = 'demo';
+(function () {
+  const realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url === `${SUPABASE_URL}/functions/v1/translate-listing`) {
+      let body = {};
+      try { body = JSON.parse((init && init.body) || '{}'); } catch (e) { /* an empty answer */ }
+      const answer = body.mode === 'cached'
+        ? { target_lang: body.target_lang, translations: myplatform.translationsFor(body.listing_id, body.target_lang) }
+        : { saved: 0 };
+      return Promise.resolve(new Response(JSON.stringify(answer), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
+    if (url.startsWith('demo://')) return Promise.reject(new TypeError('Failed to fetch'));
+    return realFetch ? realFetch(input, init) : Promise.reject(new TypeError('Failed to fetch'));
   };
 })();
