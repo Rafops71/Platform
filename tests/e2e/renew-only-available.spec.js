@@ -1,6 +1,6 @@
 // Renew is offered only on an Available listing (owner decision 52, 2 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md).
 //
-//   Item131 The 30-day "still available" question and its button appear only on a stale Available listing: never on a stale
+//   Item132 The 30-day "still available" question and its button appear only on a stale Available listing: never on a stale
 //           Under Review or Negotiation listing (their ••• menu is tested in my-listings.spec.js)
 //
 // A listing cannot be made stale by updating it (protect_listing_columns() sets updated_at on every UPDATE), so each is inserted
@@ -37,7 +37,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => { await cleanup(); });
 
-test('Item131 the 30-day question and its "still available" button appear only on a stale Available listing', async ({ page }) => {
+test('Item132 the 30-day question and its "still available" button appear only on a stale Available listing', async ({ page }) => {
   await signIn(page, owner, 'app.html');
   const rowFor = (r) => page.locator('#my-listings-list tbody.my-row', { hasText: r });
   await expect(rowFor(ref.available)).toBeVisible({ timeout: 20_000 });

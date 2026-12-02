@@ -143,7 +143,7 @@ test.describe.serial('saved searches and watchlist', () => {
     expect(stored, 'one search with a status, one without').toEqual(['available', null].sort());
   });
 
-  test('Item130 a search keeps its side and incoterm, opens with both put back, and one that differs only by incoterm is its own search', async ({ page }) => {
+  test('Item131 a search keeps its side and incoterm, opens with both put back, and one that differs only by incoterm is its own search', async ({ page }) => {
     await signIn(page, watcher);
     await openScreen(page, 'browse');
     await showTradeSide(page, 'buy');

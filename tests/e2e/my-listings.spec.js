@@ -5,7 +5,7 @@
 //           holds exactly its own listings, and the price is worded as the Trade Board words it
 //   Item119 Every row has a ••• menu: Edit, Renew, Close and Remove (a closed listing has no Renew or Close); each does what it
 //           says
-//   Item131 Renew is offered only on an Available listing
+//   Item132 Renew is offered only on an Available listing
 //   Item120 The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list
 //
 // Rows are found by reference number, never by position.
@@ -82,7 +82,7 @@ test.describe('my listings', () => {
     await expect(row.locator('td[data-label="Qty"]')).toHaveText('250 Metric tons');
   });
 
-  test('Item131 the ••• menu offers Renew only on an Available listing: never on Under Review, Negotiation, Closed or Archived', async ({ page }) => {
+  test('Item132 the ••• menu offers Renew only on an Available listing: never on Under Review, Negotiation, Closed or Archived', async ({ page }) => {
     await signIn(page, member, 'app.html');
     await expect(myRow(page, ref.avail1)).toBeVisible({ timeout: 20_000 });
     const itemsOf = async (r) => {
