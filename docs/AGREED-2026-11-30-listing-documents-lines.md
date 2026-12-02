@@ -84,5 +84,5 @@ Supersedes the "Document exchange" line of AGREED-2026-11-23-documents-wording.m
 59. Owner 2 Dec: saved-search label option A: "Copper · Sell Offer · CIF · Available" (bare incoterm code between side and status).
 60. Owner 2 Dec: a search saved from one side (Offers/Requests) counts that side only; older searches keep counting both.
 61. Owner 2 Dec: the way-back link after "Show original" reads "Show translation".
-62. Owner 2 Dec: member demo mailbox uses the two proposed messages from Jordan Lee (R1 read, R2 unread), wording as proposed.
+62. Owner 2 Dec: member demo mailbox uses the two proposed messages from "the other demo member" (no name shown; R1 read, R2 unread), wording as proposed.
 63. Owner 2 Dec: YES - rename live commodity 'copper cathodes' to 'Copper Cathodes — Grade A' (matches staging; 0 listings/searches use it; revert = rename back).
