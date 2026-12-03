@@ -7,9 +7,9 @@
 //
 //   1. THE ENTRY IS NOT HOLLOW. With the world's one foreign row (member B's read record) every kind of caller (anon, pending, suspended, a
 //      member, an Operator) really tries to read, change, copy and delete it, and with the migrated policies every door is shut: no failure.
-//   2. THE ENTRY CAN FAIL. With the select policy widened to `using (true)` the probe reports the open door (read); with the delete policy
-//      and delete policies widened it reports delete; with an update grant and policy added it reports change. Each is put back and the probe is
-//      clean again.
+//   2. THE ENTRY CAN FAIL. With the select policy widened to `using (true)` the probe reports the open door (read); with the select AND
+//      delete policies both widened it reports delete; with an update grant and policy added it reports change. Each is put back and the probe
+//      is clean again.
 //
 // What this does NOT prove (stated, not hidden): the stand-in is not PostgREST (no JWT, no schema cache, no grants of Supabase's own),
 // so it proves the policies and grants of sql/078 and the probe's logic, not Supabase's HTTP layer: that is what the real grid run on staging
@@ -137,6 +137,16 @@ function check(label, ok, detail = '') { console.log(`${ok ? 'PASS' : 'FAIL'}  $
     check('AN UPDATE GRANT AND POLICY ADDED: the probe reports that a caller could change a foreign row', r.failures.some((f) => /could change message_reads/.test(f)), r.failures.join('\n'));
     await admin.query('drop policy message_reads_update_wide on public.message_reads');
     await admin.query('revoke update on public.message_reads from authenticated');
+    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = public.current_profile_id())');
+
+    // KNOWN LIMIT, recorded as a check so it cannot be forgotten: widen the INSERT policy and the grid's 'add' probe (a copy of the foreign row) hits
+    // the composite primary key, gets a 409 and says 'refused'. This is NOT a safety pass: the door that matters here is proven by sql/tests/50
+    // T3 (a read can be recorded only as oneself). A better probe (a forged row for a different message) is a follow-up.
+    await admin.query('alter policy message_reads_insert on public.message_reads with check (true)');
+    await admin.query('alter policy message_reads_select on public.message_reads using (true)');
+    r = await knock();
+    check('KNOWN LIMIT (not a safety pass): a widened INSERT policy is NOT seen by the grid\'s add probe on this table (its copy collides with the primary key)', !r.failures.some((f) => /could add message_reads/.test(f)), r.failures.join('\n'));
+    await admin.query("alter policy message_reads_insert on public.message_reads with check (user_id = public.current_profile_id() and exists (select 1 from public.messages m where m.id = message_reads.message_id))");
     await admin.query('alter policy message_reads_select on public.message_reads using (user_id = public.current_profile_id())');
 
     check('EVERYTHING IS PUT BACK: the policies and grants are exactly as the migration left them', JSON.stringify([await snapshot(), await grants()]) === original);

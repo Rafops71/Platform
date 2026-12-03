@@ -93,6 +93,9 @@ if (skipSql) {
 if (!skipSql) {
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('staging Operator tool: self-test (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/staging-operator.js --self-test`]);
   else run('staging Operator tool: self-test', 'node', ['scripts/staging-operator.js', '--self-test']);
+  // The security grid's message_reads entry can be shown to fail (local PostgreSQL + a stand-in for PostgREST; scripts/test-security-grid-entry.js).
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('security grid: message_reads entry control (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-security-grid-entry.js`]);
+  else run('security grid: message_reads entry control', 'node', ['scripts/test-security-grid-entry.js']);
 }
 
 // ---- 4. strings this branch changes ---------------------------------------
