@@ -473,9 +473,9 @@ jobs:
       TARGET_SERVICE_ROLE_KEY: ${{ github.event_name == 'pull_request' && secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
       TARGET_DB_URL: ${{ github.event_name == 'pull_request' && secrets.STAGING_SUPABASE_DB_URL || secrets.SUPABASE_DB_URL }}
     steps:
-      - name: On a push, the files that run alone ran inside the single machine
-        # The only step that runs on a push. It exists so that this job SUCCEEDS on a push instead of being skipped (see the comment above the job).
-        run: echo "push - the files that must run alone ran inside the single browser machine; nothing to run here."
+      - name: Outside a pull request, the files that run alone ran inside the single machine
+        # The only step that runs on a push or a manual run (both are one machine on LIVE). It exists so that this job SUCCEEDS on a push instead of being skipped (see the comment above the job).
+        run: echo "not a pull request - the files that must run alone ran inside the single browser machine; nothing to run here."
 
       - uses: actions/checkout@v5
         if: ${{ github.event_name == 'pull_request' }}
