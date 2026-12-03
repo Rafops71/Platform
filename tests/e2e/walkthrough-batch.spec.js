@@ -163,15 +163,35 @@ test.describe.serial('the walkthrough batch', () => {
     // The numbers on the switch count both sides and must not move with the order either.
     const counted = async () => JSON.stringify(await tradeCounts(page));
 
+    // WHY PAIRED READS, NOT ONE FROZEN SNAPSHOT (3 Dec 2026). Every change of the sort re-reads get_public_listings, so each look at the
+    // list is the database as it is NOW, and the list holds every listing any approved member can see, including other spec files'.
+    // The first version compared each order with one snapshot taken at the start; on a CI machine with two workers, translate.spec.js
+    // deleted an active listing of its own while this test was polling (run 47114149114: expected [7864,7866,7867], received
+    // [7864,7867], on 2 of 6 sharded runs), and a frozen snapshot can never match that again. The test is about SORTING, so it now
+    // reads the list in an order and then in "newest" straight afterwards, and asks only whether those two reads are the same.
+    // A real sorting bug (an order that drops or adds a listing, or moves a count) is the same in every pair, so it still fails every
+    // time and the 15 s wait still runs out; a listing that appears or vanishes in the other file can spoil one pair, never all of them.
+    // A read that shows fewer than three listings (the list not drawn yet, or "Loading...") is never accepted as a match.
+    let MIN_SHOWN = 3;   // how many listings a read must show to count (the filtered view may legitimately show fewer)
+    const view = async () => JSON.stringify({ refs: await refs(), counts: await counted() });
+    const drawn = async () => { try { await rows.first().waitFor({ state: 'visible', timeout: 10_000 }); return true; } catch { return false; } };
+    const pairedRead = async (mode) => {
+      await page.selectOption('#browse-sort', mode);
+      if (!(await drawn())) return `${mode}: the list was not drawn`;
+      const inMode = await view();
+      await page.selectOption('#browse-sort', 'newest');
+      if (!(await drawn())) return 'newest: the list was not drawn';
+      const inNewest = await view();
+      return inMode === inNewest && JSON.parse(inMode).refs.length >= MIN_SHOWN ? 'same' : `${mode} read ${inMode} but newest read ${inNewest}`;
+    };
+
     await page.selectOption('#browse-sort', 'newest');
     await expect(rows.first()).toBeVisible();
     const base = await refs();
-    const baseCounts = await counted();
     expect(base.length).toBeGreaterThanOrEqual(3);
+    MIN_SHOWN = 3;
     for (const mode of ['oldest', 'commodity']) {
-      await page.selectOption('#browse-sort', mode);
-      await expect.poll(async () => JSON.stringify(await refs()), { timeout: 15_000 }).toBe(JSON.stringify(base));
-      expect(await counted(), `sorting ${mode} changed the counts on the switch`).toBe(baseCounts);
+      await expect.poll(() => pairedRead(mode), { timeout: 15_000, message: `sorting ${mode} changed which listings Browse shows, or the counts on the switch` }).toBe('same');
     }
 
     // With a filter on: the same listings in every order, and the same number the filter alone gives.
@@ -180,11 +200,9 @@ test.describe.serial('the walkthrough batch', () => {
     await page.selectOption('#browse-sort', 'newest');
     await expect.poll(async () => (await refs()).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
     const filtered = await refs();
-    const filteredCounts = await counted();
+    MIN_SHOWN = 1;
     for (const mode of ['oldest', 'commodity']) {
-      await page.selectOption('#browse-sort', mode);
-      await expect.poll(async () => JSON.stringify(await refs()), { timeout: 15_000 }).toBe(JSON.stringify(filtered));
-      expect(await counted(), `sorting ${mode} changed the filtered counts on the switch`).toBe(filteredCounts);
+      await expect.poll(() => pairedRead(mode), { timeout: 15_000, message: `sorting ${mode} changed which listings the filter shows, or the filtered counts on the switch` }).toBe('same');
     }
     expect(filtered.length).toBeLessThan(base.length);
   });
