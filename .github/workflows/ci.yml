@@ -446,16 +446,20 @@ jobs:
           if-no-files-found: ignore
 
   # The files that must run alone (tests/e2e/exclusive-specs.js: they count whole tables), on ONE worker, once EVERY browser machine has finished.
-  # Pull requests only: a push runs everything on its one machine, where these files are part of the main project. It reports like a machine
-  # (shard-report-exclusive); the table job reads that report with the machines'.
+  # The files that must run alone run here on a PULL REQUEST only: a push runs everything on its one machine, where these files are part of the
+  # main project. On a push this job still RUNS and succeeds (one echo step, every other step is skipped): it must never be SKIPPED, because
+  # GitHub skips every job that needs a skipped job, all the way down the chain, even through a job that runs under always() (the Function
+  # checklist). A skipped job here stopped Safari, the build and the three publishing jobs from running on pushes to main from 2 Dec 2026
+  # (run 46970771826), and so nothing was published. It reports like a machine (shard-report-exclusive); the table job reads that report with
+  # the machines'.
   checklist_exclusive:
     name: Browser suite (the files that must run alone)
     needs: [changes, staging_sql, checklist_shard]
-    # ONLY on a pull request (a push runs everything on its one machine, with one worker, where those files are part of the main project), after
-    # EVERY browser machine has finished, whatever their result: these files count whole tables, so no machine may be writing while they run
-    # (tests/e2e/exclusive-specs.js has the reason for each). !cancelled(): a RED machine must not stop them (their report is wanted), but a
-    # run cancelled by a newer push must not start them: nobody wants those minutes on the shared staging database.
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}
+    # After EVERY browser machine has finished, whatever their result: these files count whole tables, so no machine may be writing while they
+    # run (tests/e2e/exclusive-specs.js has the reason for each). !cancelled(): a RED machine must not stop them (their report is wanted), but a
+    # run cancelled by a newer push must not start them: nobody wants those minutes on the shared staging database. No event test here: on a
+    # push the job runs (and does nothing but say so), see above.
+    if: ${{ !cancelled() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}
     runs-on: ubuntu-latest
     # WHICH DATABASE THE BROWSER SUITES USE (docs/AGREED-2026-11-16-tooling.md, item 4). One rule: a
     # pull request uses the STAGING project, everything else (push to main, manual run) uses LIVE.
@@ -469,15 +473,23 @@ jobs:
       TARGET_SERVICE_ROLE_KEY: ${{ github.event_name == 'pull_request' && secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
       TARGET_DB_URL: ${{ github.event_name == 'pull_request' && secrets.STAGING_SUPABASE_DB_URL || secrets.SUPABASE_DB_URL }}
     steps:
+      - name: On a push, the files that run alone ran inside the single machine
+        # The only step that runs on a push. It exists so that this job SUCCEEDS on a push instead of being skipped (see the comment above the job).
+        run: echo "push - the files that must run alone ran inside the single browser machine; nothing to run here."
+
       - uses: actions/checkout@v5
+        if: ${{ github.event_name == 'pull_request' }}
       - uses: actions/setup-node@v5
+        if: ${{ github.event_name == 'pull_request' }}
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
+        if: ${{ github.event_name == 'pull_request' }}
 
 
       - name: Confirm the secrets this suite needs are present
+        if: ${{ github.event_name == 'pull_request' }}
         # Without this the suite fails deep inside a fixture with an unhelpful
         # auth error. Say plainly which secret is missing instead.
         # Checks the values this run will actually use: the staging ones on a pull request,
@@ -503,6 +515,7 @@ jobs:
 
 
       - name: Cache the Playwright browser download
+        if: ${{ github.event_name == 'pull_request' }}
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
@@ -510,10 +523,12 @@ jobs:
 
 
       - name: Install the browser
+        if: ${{ github.event_name == 'pull_request' }}
         run: npx playwright install --with-deps chromium
 
 
       - name: Tick/cross table
+        if: ${{ github.event_name == 'pull_request' }}
         # scripts/serve.js is started by playwright.config.js — nothing to start
         # here. Exits non-zero if any function is crossed or unproven.
         #
@@ -541,7 +556,7 @@ jobs:
       # This job's own report goes to the job that prints the table, whether the machine passed or failed: a missing report makes that table
       # INCOMPLETE (scripts/checklist-report.js), it is never read as a pass.
       - name: Keep this job's report
-        if: ${{ always() }}
+        if: ${{ always() && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@v6
         with:
           name: shard-report-exclusive
@@ -550,7 +565,7 @@ jobs:
           if-no-files-found: error
 
       - name: Keep the failure evidence
-        if: failure()
+        if: ${{ failure() && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@v6
         with:
           name: exclusive-failure
@@ -655,7 +670,7 @@ jobs:
       # A machine whose own steps failed is red even if its report looks complete: the table above is the detail, this is the verdict. The machines'
       # result is part of the gate (this job is what Safari and the publishing jobs wait for).
       - name: Every browser machine passed
-        if: ${{ always() && (needs.checklist_shard.result != 'success' || (github.event_name == 'pull_request' && needs.checklist_exclusive.result != 'success')) }}
+        if: ${{ always() && (needs.checklist_shard.result != 'success' || needs.checklist_exclusive.result != 'success') }}
         run: |
           echo "A browser job did not pass (machines: ${{ needs.checklist_shard.result }}, files that run alone: ${{ needs.checklist_exclusive.result }}): the table above names what failed or never ran."
           exit 1
