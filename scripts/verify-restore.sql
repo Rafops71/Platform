@@ -11,6 +11,10 @@
 -- restore log decides anything - these assertions do, on the data that came
 -- back.
 --
+-- WHAT IT PRINTS: presence only, never a row count (owner, 3 Dec 2026: the run logs of this public repository are public, and a count is the size of the
+-- business). The checks below still count, and still RAISE when a table is empty or missing; only the words printed changed. scripts/test-verify-output.js
+-- proves that no digit of a count reaches the output, on the success path and on each failure.
+--
 -- Written to RAISE rather than to print PASS/FAIL, because this one is read by
 -- a workflow step and not by scripts/checklist-report.js: psql with
 -- ON_ERROR_STOP=1 turns a raised exception into a non-zero exit, and a non-zero
@@ -60,10 +64,10 @@ begin
   select count(*) into v_operators from public.profiles
    where role = 'operator' and status = 'approved';
   if v_operators = 0 then
-    raise exception 'The restored backup holds % profile(s) but no approved Operator. Restoring this would leave a platform nobody can run.', v_profiles;
+    raise exception 'The restored backup holds profiles but no approved Operator. Restoring this would leave a platform nobody can run.';
   end if;
 
-  raise notice 'Profiles restored: %. An approved Operator is present.', v_profiles;
+  raise notice 'Profiles restored: yes. An approved Operator is present.';
 end $$;
 
 -- 3. THE SIGN-IN SIDE CAME BACK TOO. public.profiles is only half of a
@@ -90,10 +94,10 @@ begin
     from public.profiles p
    where not exists (select 1 from auth.users u where u.id = p.user_id);
   if v_orphans > 0 then
-    raise warning 'Restored copy has % profile(s) with no auth user. Not failing on it - the live database may be in that state too - but it is worth a look.', v_orphans;
+    raise warning 'Restored copy has profiles with no auth user. Not failing on it - the live database may be in that state too - but it is worth a look.';
   end if;
 
-  raise notice 'Auth users restored: %.', v_users;
+  raise notice 'Auth users restored: yes.';
 end $$;
 
 -- 4. THE RECORD OF WHAT HAPPENED. The activity log is the evidence behind the
@@ -107,7 +111,7 @@ begin
   if v_log = 0 then
     raise exception 'The restored backup has an empty activity_log. That is the evidence behind the commission claim in the Terms; a backup without it is not enough.';
   end if;
-  raise notice 'Activity log rows restored: %.', v_log;
+  raise notice 'Activity log has rows: yes.';
 end $$;
 
 select 'the restored backup holds the platform' as verdict;

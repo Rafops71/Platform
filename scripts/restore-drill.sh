@@ -14,8 +14,8 @@
 #                    step, `if: always()`, removes it again and asserts that it is gone. Nothing is uploaded, cached or committed.
 # WHAT IT PRINTS     file name, encrypted size, encrypted sha256, age in days; for each core table and auth.users ONLY whether it has rows
 #                    (yes / no); the verdict. This repository is public and so are its run logs, and a row count is the size of the business:
-#                    exact counts (and the counts in scripts/verify-restore.sql's notices) are printed only if SHOW_ROW_COUNTS below is
-#                    changed to yes, which is the OWNER's decision, not a default (Supervisor 2, 3 Dec 2026).
+#                    exact per-table counts are printed only if SHOW_ROW_COUNTS below is changed to yes (scripts/verify-restore.sql's own
+#                    notices are words only, never a count, whatever the switch says: scripts/test-verify-output.js proves it), which is the OWNER's decision, not a default (Supervisor 2, 3 Dec 2026).
 # WHAT IT NEVER PRINTS  the passphrase, the token, any row or column value, the decrypted file, or the restore log (a pg_restore error
 #                    can quote a row: "COPY ... line 3: ..." or "Key (email)=(...) already exists"). psql's own errors go to a file in
 #                    DRILL_DIR for the count queries; only a number or the word "unreadable" is printed.

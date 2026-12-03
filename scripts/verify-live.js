@@ -8,6 +8,10 @@
 // Safe to run against production: it only SELECTs from catalog tables and
 // counts rows. It creates nothing and changes nothing.
 //
+// WHAT IT PRINTS ABOUT DATA: presence only (yes / no), never a row count and never an account's address. The daily hygiene workflow runs this in a
+// PUBLIC repository whose run logs are public, and a count is the size of the business (owner, 3 Dec 2026). The queries still count, the exit code
+// is unchanged (1 when anything that should be zero is not); only the words printed changed. scripts/test-verify-live-output.js proves it.
+//
 // One-time setup:
 //   npm install
 // Then:
@@ -73,7 +77,8 @@ async function main() {
 
   const client = new Client({
     connectionString: process.env.SUPABASE_DB_URL,
-    ssl: { rejectUnauthorized: false },
+    // Unchanged for every real database. Only a database on this very machine (the local test) is spoken to without SSL, which it does not offer.
+    ssl: /^postgres(ql)?:\/\/[^@]*@(127\.0\.0\.1|localhost)[:\/]/.test(process.env.SUPABASE_DB_URL) ? false : { rejectUnauthorized: false },
     connectionTimeoutMillis: 10000,
   });
   await client.connect();
@@ -184,13 +189,13 @@ async function main() {
     printTable(
       (
         await client.query(`
-        select 'commodities' as item, count(*)::text as value from public.commodities
-        union all select 'commodities with sort_order', count(*)::text from public.commodities where sort_order is not null
-        union all select 'profiles', count(*)::text from public.profiles
-        union all select 'operators (role=operator, approved)', count(*)::text from public.profiles where role='operator' and status='approved'
-        union all select 'pending approvals', count(*)::text from public.profiles where status='pending'
-        union all select 'listings', count(*)::text from public.listings
-        union all select 'invitations (unused, unexpired)', count(*)::text from public.invitations where used_at is null and expires_at > now();
+        select 'commodities' as item, case when count(*) > 0 then 'yes' else 'NONE' end as present from public.commodities
+        union all select 'commodities with sort_order', case when count(*) > 0 then 'yes' else 'NONE' end from public.commodities where sort_order is not null
+        union all select 'profiles', case when count(*) > 0 then 'yes' else 'NONE' end from public.profiles
+        union all select 'operators (role=operator, approved)', case when count(*) > 0 then 'yes' else 'NONE' end from public.profiles where role='operator' and status='approved'
+        union all select 'pending approvals', case when count(*) > 0 then 'yes' else 'none' end from public.profiles where status='pending'
+        union all select 'listings', case when count(*) > 0 then 'yes' else 'none' end from public.listings
+        union all select 'invitations (unused, unexpired)', case when count(*) > 0 then 'yes' else 'none' end from public.invitations where used_at is null and expires_at > now();
       `)
       ).rows
     );
@@ -250,12 +255,12 @@ async function main() {
            and created_at < now() - interval '1 day';
       `)
     ).rows;
-    printTable(hygiene);
+    printTable(hygiene.map((r) => ({ check: r.check, found: r.rows > 0 ? 'YES' : 'no' })));
 
     const dirty = hygiene.filter((r) => r.rows > 0);
     if (dirty.length) {
       console.log('');
-      console.log('  Not clean. ' + dirty.map((r) => `${r.rows} ${r.check}`).join('; ') + '.');
+      console.log('  Not clean. Found: ' + dirty.map((r) => r.check).join('; ') + '.');
       console.log('  A test run in flight explains leftovers of its own, and its');
       console.log('  teardown will clear them; anything still here when nothing is');
       console.log('  running is residue. The Operator\'s "Clean up old test entries"');
@@ -266,12 +271,13 @@ async function main() {
       console.log('  Clean.');
     }
 
+    // Presence only: the accounts' addresses and dates are not printed (this log is public).
     heading('OPERATOR ACCOUNTS');
     printTable(
       (
         await client.query(`
-        select email, role, status, created_at::date
-        from public.profiles where role='operator' order by created_at;
+        select 'an Operator account exists' as item, case when count(*) > 0 then 'yes' else 'NO' end as present
+        from public.profiles where role='operator';
       `)
       ).rows
     );

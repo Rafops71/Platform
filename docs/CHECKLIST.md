@@ -160,6 +160,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 130 | A test run leaves none of its own audit rows behind (not by account, listing, message or notification), and does not remove audit rows or notifications of accounts it did not create | MUST NOT |
 | 131 | A saved search keeps the side (Sell offer or Buy request) and the incoterm it was saved with, opening it puts both back, searches that differ only by one of them are both kept, and a new listing notifies only the members whose search names its side and incoterm (or names none) | does |
 | 132 | The ••• menu of a listing offers Renew only while the listing is Available: never on Under Review, Negotiation, Closed or Archived; the 30-day "still available" question follows the same rule | MUST NOT |
+| 133 | A member's message is never lost because an Operator account is removed at the same moment. | MUST NOT |
 
 ## Open questions on this list
 

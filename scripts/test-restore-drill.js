@@ -119,7 +119,7 @@ try {
   for (const f of ['backup-repo.sh', 'verify-restore.sql']) fs.symlinkSync(path.join(__dirname, f), path.join(yesDir, f));
   fs.writeFileSync(path.join(yesDir, 'restore-drill.sh'), fs.readFileSync(DRILL, 'utf8').replace(/^SHOW_ROW_COUNTS=no /m, 'SHOW_ROW_COUNTS=yes '));
   const yes = sh('bash', [path.join(yesDir, 'restore-drill.sh')], { env: { ...process.env, BACKUP_REPO_URL: `file://${repoOk}`, BACKUP_REPO_TOKEN: '', BACKUP_PASSPHRASE: PASS, DRILL_DIR: path.join(root, 'drill-dir'), DRILL_PG_HOST: '127.0.0.1', DRILL_PG_PORT: String(PORT), DRILL_PG_USER: 'postgres', DRILL_PG_DB: 'drill', PGPASSWORD: 'unused-trust-auth', PG_BIN, MAX_AGE_DAYS: '2' } });
-  check('SWITCH = yes: exact counts appear (profiles 3, activity_log 2, auth.users 3, and the verify notices), still no sentinel', /profiles\s+3\b/.test(yes.out) && /activity_log\s+2\b/.test(yes.out) && /auth\.users\s+3\b/.test(yes.out) && /Profiles restored: 3/.test(yes.out) && noLeak(yes.out), yes.out);
+  check('SWITCH = yes: exact counts appear (profiles 3, activity_log 2, auth.users 3; the verify notices are words only since main), still no sentinel', /profiles\s+3\b/.test(yes.out) && /activity_log\s+2\b/.test(yes.out) && /auth\.users\s+3\b/.test(yes.out) && /Profiles restored: yes/.test(yes.out) && !/Profiles restored: \d/.test(yes.out) && noLeak(yes.out), yes.out);
   fs.rmSync(path.join(root, 'drill-dir'), { recursive: true, force: true });
 
   // 2. a pg_restore whose error quotes a row (the stand-in wrapper does what the real one can do)
