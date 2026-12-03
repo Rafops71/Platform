@@ -132,3 +132,4 @@
   * Held for owner: 187 old audit rows (delete nothing), lock main, hidden-mark words/LICENSE, redirect URL (done 1 Dec per log), reminders, Groq budget, Medsted notes.
   * Keep rule 58: tell owner at once on permission prompt/usage limit.
 - 2026-12-03 02:14 UTC: #190 proof run success; merged as 4cac8b7; main CI on it in progress since 01:34 (publish pending), REVISION still 51a8ff5. Sup2 idle, own check 02:20. Builder 3 compacted (727k->105k), idle waiting. 5h limit warning both, reset 05:10; wake set trig_01EmbmzE2upFiepKZVosnJuU 05:12.
+- 2026-12-03 05:13 UTC: 03:13/04:13 checks missed (worker restart). #190 published: REVISION 4cac8b7, main green, nightly backup green. Builder 3 hit 5h limit 02:22 (idle 3h); Sup2 idle waiting on it. Both woken 05:13 after reset per owner order. #189 still open at b08b226.
