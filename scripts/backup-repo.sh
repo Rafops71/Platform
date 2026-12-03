@@ -11,6 +11,11 @@
 #   scripts/backup-repo.sh retention <days>           delete db-YYYY-MM-DD.dump.enc files older than <days>
 #   scripts/backup-repo.sh teardown-test              push a harmless dummy file, read it back, delete it, read back
 #                                                     that it is gone. Proves the delete path, touches no backup.
+#   scripts/backup-repo.sh fetch-latest <file> <days> READ ONLY (the restore drill, .github/workflows/backup-restore-drill.yml):
+#                                                     copy the newest db-YYYY-MM-DD.dump.enc to <file> and print its name, its
+#                                                     size, the sha256 of the ENCRYPTED file, its age in days and whether it has
+#                                                     the same bytes as the night before. Fails when it is older than <days>.
+#                                                     It has no git add, commit, push or rm: nothing is written to the repository.
 #
 # Environment:  BACKUP_REPO_TOKEN (required against GitHub)   BACKUP_REPO (default Rafops71/platform-backups)
 #               BACKUP_REPO_URL (tests only: point it at a local bare repository; no token is used then)
@@ -145,8 +150,40 @@ case "$cmd" in
     echo "The delete path works. No backup file was touched."
     ;;
 
+  fetch-latest)
+    DEST="${2:-}"; MAXAGE="${3:-}"
+    [ -n "$DEST" ] || fail "fetch-latest: give the file to write."
+    [[ "$MAXAGE" =~ ^[0-9]+$ ]] || fail "fetch-latest: give the oldest age allowed, in days."
+    clone_into "$WORK/read"
+    shopt -s nullglob
+    NAMES=()
+    for f in "$WORK"/read/db-*.dump.enc; do
+      base="$(basename "$f")"
+      if [[ "$base" =~ ^db-([0-9]{4}-[0-9]{2}-[0-9]{2})\.dump\.enc$ ]] && date -u -d "${BASH_REMATCH[1]}" +%F >/dev/null 2>&1; then NAMES+=("$base"); fi
+    done
+    [ "${#NAMES[@]}" -gt 0 ] || fail "The backup repository holds no db-YYYY-MM-DD.dump.enc file."
+    mapfile -t SORTED < <(printf '%s\n' "${NAMES[@]}" | sort)   # ISO dates sort correctly as text
+    NEWEST="${SORTED[${#SORTED[@]}-1]}"
+    PREVIOUS=""; [ "${#SORTED[@]}" -ge 2 ] && PREVIOUS="${SORTED[${#SORTED[@]}-2]}"
+    [[ "$NEWEST" =~ ^db-([0-9]{4}-[0-9]{2}-[0-9]{2})\.dump\.enc$ ]]; NEWEST_DATE="${BASH_REMATCH[1]}"
+    AGE=$(( ( $(date -u +%s) - $(date -u -d "$NEWEST_DATE" +%s) ) / 86400 ))
+    [ "$AGE" -ge 0 ] || fail "The newest backup, $NEWEST, is dated in the future."
+    [ "$AGE" -le "$MAXAGE" ] || fail "The newest backup, $NEWEST, is $AGE day(s) old; at most $MAXAGE is allowed. The nightly backup may have stopped."
+    (umask 077; cp -f "$WORK/read/$NEWEST" "$DEST")
+    echo "stored file:        $NEWEST"
+    echo "encrypted bytes:    $(stat -c%s "$DEST")"
+    echo "encrypted sha256:   $(sha "$DEST")"
+    echo "age in days:        $AGE"
+    if [ -n "$PREVIOUS" ]; then
+      if [ "$(sha "$WORK/read/$PREVIOUS")" = "$(sha "$DEST")" ]; then SAME=yes; else SAME=no; fi
+      echo "previous stored file: $PREVIOUS; same bytes as the newest: $SAME"
+    else
+      echo "previous stored file: none"
+    fi
+    ;;
+
   *)
-    echo "usage: $0 push <file> | verify <file> | retention <days> | teardown-test" >&2
+    echo "usage: $0 push <file> | verify <file> | retention <days> | teardown-test | fetch-latest <file> <days>" >&2
     exit 64
     ;;
 esac

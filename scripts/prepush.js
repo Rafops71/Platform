@@ -75,6 +75,8 @@ run('cancel-superseded workflow: guard', 'node', ['scripts/check-cancel-workflow
 run('cancel-superseded workflow: guard self-test', 'node', ['scripts/check-cancel-workflow.js', '--self-test']);
 run('nightly backup workflow: guard', 'node', ['scripts/check-backup-workflow.js']);
 run('nightly backup workflow: guard self-test', 'node', ['scripts/check-backup-workflow.js', '--self-test']);
+run('restore drill: guard', 'node', ['scripts/check-restore-drill.js']);
+run('restore drill: guard self-test', 'node', ['scripts/check-restore-drill.js', '--self-test']);
 run('backup repository script: self-test (local git repository)', 'node', ['scripts/test-backup-repo.js']);
 
 // ---- 3. test:sql ----------------------------------------------------------

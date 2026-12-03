@@ -62,6 +62,18 @@ try {
   r = script(['push', big]);
   check('a file over 90 MB is refused before any push', r.code !== 0 && /too big for a git push/.test(r.out), r.out);
 
+  // fetch-latest: READ ONLY (the restore drill)
+  const headBefore = sh('git', ['--git-dir', bare, 'rev-parse', 'main']).out.trim();
+  const got = path.join(root, 'fetched.enc');
+  r = script(['fetch-latest', got, '2']);
+  check('fetch-latest copies the newest dated file and says its name, size, sha256 and age', r.code === 0 && r.out.includes(`stored file:        db-${today}.dump.enc`) && /encrypted sha256:   [0-9a-f]{64}/.test(r.out) && /age in days:        0/.test(r.out) && fs.readFileSync(got).equals(fs.readFileSync(enc)), r.out);
+  check('fetch-latest says the previous night\'s file has other bytes', /previous stored file: db-\d{4}-\d{2}-\d{2}\.dump\.enc; same bytes as the newest: no/.test(r.out), r.out);
+  check('fetch-latest changed nothing in the backup repository (same HEAD)', sh('git', ['--git-dir', bare, 'rev-parse', 'main']).out.trim() === headBefore, r.out);
+  check('fetch-latest prints no file content', !/Salted__/.test(r.out), r.out);
+  fs.rmSync(got, { force: true });
+  r = script(['fetch-latest', got, '-1']);
+  check('fetch-latest refuses a bad age limit', r.code !== 0 && !fs.existsSync(got), r.out);
+
   // retention
   r = script(['retention', '30']);
   refreshView();
@@ -79,6 +91,15 @@ try {
   refreshView();
   check('teardown-test pushes a dummy file, reads it back, deletes it, reads back that it is gone', r.code === 0 && /1\. pushed and read back/.test(r.out) && /2\. deleted and read back/.test(r.out), r.out);
   check('teardown-test leaves the repository exactly as it was', JSON.stringify(ls()) === JSON.stringify(before), ls().join('\n'));
+
+  // a stale newest file: only old files left
+  const staleRoot = path.join(root, 'stale.git'); sh('git', ['init', '--quiet', '--bare', '--initial-branch=main', staleRoot]);
+  const staleSeed = path.join(root, 'staleseed'); sh('git', ['clone', '--quiet', staleRoot, staleSeed]);
+  sh('git', ['-C', staleSeed, 'config', 'user.name', 't']); sh('git', ['-C', staleSeed, 'config', 'user.email', 't@example.invalid']);
+  fs.writeFileSync(path.join(staleSeed, `db-${day(-5)}.dump.enc`), 'five days old\n');
+  sh('git', ['-C', staleSeed, 'add', '-A']); sh('git', ['-C', staleSeed, 'commit', '--quiet', '-m', 'seed']); sh('git', ['-C', staleSeed, 'push', '--quiet', 'origin', 'HEAD:main']);
+  r = script(['fetch-latest', got, '2'], { BACKUP_REPO_URL: `file://${staleRoot}` });
+  check('fetch-latest FAILS when the newest backup is older than the limit, and writes nothing', r.code !== 0 && /5 day\(s\) old/.test(r.out) && !fs.existsSync(got), r.out);
 
   // the token never appears in output
   r = script(['push', enc], { BACKUP_REPO_TOKEN: 'ghp_SECRETSECRETSECRET' });

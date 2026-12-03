@@ -1,0 +1,111 @@
+# THE RESTORE DRILL (docs/AGREED-2026-11-22-backup.md): restore the file that is actually STORED in the private backup repository
+# (what the owner would download), decrypted with the real passphrase, into a throwaway PostgreSQL, and check that what comes back is the
+# platform. The nightly job (database-backup.yml) restores its own fresh dump in the same job; this closes the gap that a stored file,
+# or the passphrase, could be wrong while every night looks green.
+#
+# Run by hand: Actions > Backup restore drill > Run workflow. Manual only: no schedule until one clean real run and the owner's word.
+#
+# WHAT IT READS      the newest db-YYYY-MM-DD.dump.enc of Rafops71/platform-backups, read only (scripts/backup-repo.sh fetch-latest has no
+#                    git add, commit, push or rm). It fails if that file is older than 2 days (so it also proves the nightly runs).
+#                    LIMIT, stated: BACKUP_REPO_TOKEN can also WRITE to that repository; "read only" is the behaviour of the code, held by
+#                    scripts/check-restore-drill.js and the local proof (scripts/test-restore-drill.js), not by the token.
+# WHAT IT CREATES    $RUNNER_TEMP/restore-drill (the encrypted file, the decrypted dump, the restore log) and a throwaway PostgreSQL 17 service container.
+# HOW IT DELETES     the script removes the folder on every exit; the last step, `if: always()`, removes it again and fails if it is still there.
+#                    Not relied on: GitHub's runner page says each runner is a new VM but does not say it is discarded after the job.
+# WHAT IT PRINTS     file name, encrypted size and sha256, age in days, row counts as NUMBERS, the verdict. Never a value from a row, the
+#                    passphrase, the token, the decrypted file or the restore log: this repository is PUBLIC and so are its run logs.
+#
+name: Backup restore drill
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    name: Restore the stored backup into a throwaway database
+    runs-on: ubuntu-latest
+
+    services:
+      # 17 to match the live server, as in database-backup.yml: pg_restore will not read a dump from a NEWER server than itself.
+      verify:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: verify-only-never-leaves-this-runner
+          POSTGRES_DB: verify
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Refuse to run half-configured
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          missing=''
+          [ -z "$PASSPHRASE" ] && missing="$missing BACKUP_PASSPHRASE"
+          [ -z "$REPO_TOKEN" ] && missing="$missing BACKUP_REPO_TOKEN"
+          if [ -n "$missing" ]; then
+            echo "::error::The drill did not run. Missing repository secret(s):$missing"
+            exit 1
+          fi
+          echo "Both secrets present."
+
+      - name: Check the backup repository is private, and the token reaches it
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          visibility=$(gh api repos/Rafops71/platform-backups --jq '.private' 2>/dev/null || echo unreachable)
+          if [ "$visibility" != "true" ]; then
+            echo "::error::The backup repository is not confirmed private (answer: $visibility). Nothing was read."
+            exit 1
+          fi
+          echo "The backup repository is private and the token reaches it."
+
+      - name: Install the PostgreSQL 17 client
+        # As in database-backup.yml: the runner ships 16, and pg_restore refuses a dump from a newer server than itself.
+        run: |
+          curl -fsS https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor -o /usr/share/keyrings/pgdg.gpg
+          echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_restore --version
+
+      - name: Restore the stored backup and check what came back
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          PGPASSWORD: verify-only-never-leaves-this-runner
+          DRILL_DIR: ${{ runner.temp }}/restore-drill
+          DRILL_PG_HOST: localhost
+          DRILL_PG_PORT: '5433'
+          DRILL_PG_USER: postgres
+          DRILL_PG_DB: verify
+          MAX_AGE_DAYS: '2'
+        run: scripts/restore-drill.sh
+
+      - name: Remove the drill's files and prove they are gone
+        if: always()
+        env:
+          DRILL_DIR: ${{ runner.temp }}/restore-drill
+        run: |
+          rm -rf "$DRILL_DIR"
+          if [ -e "$DRILL_DIR" ]; then
+            echo "::error::The drill's files are still there after the clean-up."
+            exit 1
+          fi
+          echo "drill files removed: yes"
