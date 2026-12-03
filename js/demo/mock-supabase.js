@@ -326,6 +326,7 @@ const myplatform = (function () {
         db[this._table].push(row);
         inserted.push(row);
         if (this._table === 'message_forward_log') openDealOnForward(row);
+        if (this._table === 'listings') stampTruth(row);
       }
       return this._returning ? this._finish(inserted) : { data: null, error: null };
     }
@@ -352,6 +353,7 @@ const myplatform = (function () {
         Object.assign(r, this._payload);
         if ('updated_at' in r) r.updated_at = nowIso();
         if (before) guardDealUpdate(before, r);
+        if (this._table === 'listings') stampTruth(r);
       });
       return this._returning ? this._finish(rows) : { data: null, error: null };
     }
@@ -404,6 +406,13 @@ const myplatform = (function () {
     db.deals.push({ id: uuid(), listing_id: listing.id, listing_ref: listing.reference_number, owner_id: listing.user_id,
       counterparty_id: other, stage: 'negotiating', opened_at: nowIso(), agreed_at: null, introduced_at: null, closed_at: null,
       docs_match: null, docs_genuine: null, offer_real: null, deal_result: null, note: null, updated_at: nowIso() });
+  }
+
+  // A listing saved with the truth tick (sql/033): the time is the demo's clock, not the form's, and the one-shot signal is cleared.
+  // Without the tick a saved listing has no stamp from this save.
+  function stampTruth(row) {
+    if (row.truth_confirmed === true) row.truth_confirmed_at = nowIso();
+    row.truth_confirmed = false;
   }
 
   // Before a deal file is saved: its identity and times cannot be rewritten, the stage stamps its own time once, and every changed

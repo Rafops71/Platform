@@ -199,3 +199,17 @@ test('forwarding a message opens a deal file once, and saving a deal file keeps 
   await expect(history).toContainText('negotiating');
   await expect(history).toContainText('introduced');
 });
+
+test('a message with contact details shows them in red, cannot be forwarded, and the member is asked to rewrite it', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  const row = page.locator('#screen-mailbox .list-row', { hasText: 'Please call me on +27 82 555 0100' });
+  await row.locator('button', { hasText: 'Forward to Owner' }).click();
+  await expect(page.locator('#forward-flags')).toContainText('contact detail(s) highlighted in red. This message cannot be forwarded.');
+  await expect(page.locator('#forward-confirm-btn'), 'Forward is disabled').toBeDisabled();
+  await expect(page.locator('#forward-rewrite-btn'), 'the rewrite request is offered').toBeVisible();
+  await page.click('#forward-rewrite-btn');
+  await expect(page.locator('.toast-error'), 'no error').toHaveCount(0);
+  await expect(page.locator('#screen-mailbox .list-row', { hasText: 'Please call me on +27 82 555 0100' }),
+    'the original is marked denied and never delivered').toContainText(/denied/i, { timeout: 10_000 });
+});

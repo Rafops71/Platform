@@ -575,3 +575,45 @@ test('a member can recommend a candidate, and the sixth open one is refused with
   await send(5);
   await expect(page.locator('.toast-error').last(), 'the next one is refused with the limit words').toContainText('You can have up to 5 open recommendations at a time.', { timeout: 10_000 });
 });
+
+// A Buy request filled in as far as the form needs, ready for the role and the truth tick to be chosen by the test.
+async function fillBuyRequest(page) {
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  await page.check('input[name="type"][value="buy"]');
+  await page.selectOption('#commodity-select', { index: 1 });
+  await page.fill('#quantity', '250');
+  await page.selectOption('#unit', { index: 1 });
+  await page.selectOption('#incoterm', 'CIF');
+  await page.selectOption('#location', { index: 1 });
+}
+
+test('the listing form refuses an offer more than two steps from the principal, and a listing without the truth tick', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'broker');
+  await page.selectOption('#broker_via', 'further');
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('no more than two steps from the principal', { timeout: 10_000 });
+  await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
+
+  await page.selectOption('#poster_role', 'principal');
+  await page.uncheck('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('Please confirm that this offer is true', { timeout: 10_000 });
+  await expect(page.locator('#screen-new-listing')).toBeVisible();
+});
+
+test('a listing saved with the truth tick carries the stamp, and Trade Board shows "Stated by the listing member on" for it', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'principal');
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+  const ref = (await page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first().innerText()).trim();
+  await page.click('nav.tabs button[data-screen="browse"]');
+  await page.click('#trade-requests');
+  await page.locator('#browse-list .trade-row', { hasText: ref }).click();
+  await expect(page.locator('#listing-detail')).toContainText('Stated by the listing member on', { timeout: 10_000 });
+});

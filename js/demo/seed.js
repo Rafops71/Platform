@@ -165,6 +165,11 @@
     { id: uid(3002), sender_id: IDS.memberB, listing_id: listings[2].id, in_reply_to: null, subject: null,
       body: 'Can you confirm the zinc content for the zinc concentrate? The buyer will ask for the certificate before he comes to the table.',
       status: 'pending_review', created_at: ago(0, 9), reviewed_at: null },
+    // A message that holds contact details (a phone number and an e-mail address), so the Operator demo can show it in red, refuse to
+    // forward it and offer "Ask member to rewrite". Made-up details on example domains.
+    { id: uid(3006), sender_id: IDS.memberB, listing_id: listings[0].id, in_reply_to: null, subject: null,
+      body: 'Please call me on +27 82 555 0100 or write to sam.okafor@example.com about the copper.',
+      status: 'pending_review', created_at: ago(0, 3), reviewed_at: null },
     { id: uid(3003), sender_id: IDS.memberA, listing_id: listings[0].id, in_reply_to: null, subject: null,
       body: 'Happy to share the assay report for the copper cathodes once a buyer is named. Please pass that on.',
       status: 'forwarded', created_at: ago(3), reviewed_at: ago(2) },
