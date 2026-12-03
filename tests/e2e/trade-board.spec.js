@@ -91,7 +91,14 @@ test.describe('trade board', () => {
     await showTradeSide(page, 'sell');
     await expect(tradeRow(page, ref.sellFob)).toBeVisible({ timeout: 15_000 });
     await expect(tradeRow(page, ref.sellCif), 'the CIF offer is filtered out by the FOB filter').toHaveCount(0);
-    await expect(tradeRows(page)).toHaveCount(after.sell);
+    // The switch number and the rows are drawn from ONE fetch (loadBrowseListings), so they must agree with each other at
+    // the same moment. Comparing the table with a number read earlier breaks when another spec's Antimony FOB listing
+    // appears or goes between the two reads (shared staging, parallel files): read both inside one poll instead.
+    await expect.poll(async () => {
+      const shown = await tradeRows(page).count();
+      const counted = (await tradeCounts(page)).sell;
+      return shown >= 1 && shown === counted ? 'same' : `rows ${shown}, switch ${counted}`;
+    }, { timeout: 15_000, message: 'the rows on the table equal the number on the offers switch, read at the same moment' }).toBe('same');
   });
 
   test('Item117 a row opens a window with every detail, and the button names the other side, never the Operator', async ({ page }) => {
