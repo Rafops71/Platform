@@ -155,3 +155,4 @@
 - 17:14 UTC: Sup2 compacted 334k->93k. B3 292k idle, Opus ~125k. Waiting owner A/B/C. REVISION 21ba89c.
 - 18:14 UTC: Opus ~135k, Sup2 115k, B3 301k (>300k, state note saved; owner asked to /compact B3). 22:00 batch: #195 #196 #194; #197 red (Item23 flake) waits. REVISION 21ba89c.
 - 19:14 UTC: Opus ~140k, Sup2 ~115k idle, B3 98k (compacted). All quiet till 22:00 batch. REVISION 21ba89c.
+- 21:14 UTC: Opus ~165k, Sup2 154k, B3 107k. 736c41e live run red (Item 114 only); d7faebb live run 47192507396 in progress. REVISION 21ba89c. Groq count in: ~55-60/day avg, ~150 peak, 85-90% review.yml.
