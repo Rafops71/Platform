@@ -93,6 +93,9 @@ if (skipSql) {
 if (!skipSql) {
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('staging Operator tool: self-test (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/staging-operator.js --self-test`]);
   else run('staging Operator tool: self-test', 'node', ['scripts/staging-operator.js', '--self-test']);
+  // The negative control of Item 133: the same suite must FAIL when the sql/082 lock is absent (scripts/check-fanout-control.js).
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('Item 133 negative control (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/check-fanout-control.js`]);
+  else run('Item 133 negative control', 'node', ['scripts/check-fanout-control.js']);
 }
 
 // ---- 4. strings this branch changes ---------------------------------------
