@@ -122,3 +122,4 @@
 - 2 Dec 19:15 hourly: GitHub Actions back to operational; #185 event lost, told Supervisor 2 to have a real in-scope commit pushed. Live f491bf1.
 - 2 Dec 20:15 hourly: no blocks. #186 (082 lock, live-applied) merged 51a8ff5, live run going. #185 run 2/3 running (run1: 13.4 min vs 40). Owner asked A/B/C on checklist row for fanout lock.
 - 2026-12-02 21:15 UTC: S2 idle-waiting, B3 running (drill), no prompts; both 5h usage warning (reset ~00:10). #185/#188 merged; live 51a8ff5, CI 8c53344 running, 5d49a14 queued. Owner A/B/C pending.
+- 2026-12-03 00:15 UTC: missed 22:13/23:13 checks (worker restart). S2+B3 hit 5h limit ~21:35, reset 00:10; both woken. 8c53344 live CI red (browser m1 + checklist) -> S2 to root-cause; 5d49a14 green, publish skipped, live still 51a8ff5 -> S2 to confirm.
