@@ -862,6 +862,8 @@ Decisions behind each are in `docs/AGREED-2026-10-25.md`.
 
 ## Still open
 
+-9. **Restore drill, two owner settings not made (3 Dec 2026, "not now")**: a read-only token for the private backup repository, and a GitHub Environment limited to `main` holding the passphrase and token. Detail: `docs/AGREED-2026-11-22-backup.md`, "Open owner items for the restore drill". The drill has not yet had its first real run (by hand, from main, after this merges).
+
 -8. **Films, report of 1 Nov 2026 (owner's work order: only what was already approved).**
     MERGED (#54): with `--stills` a scene that zooms gives two pictures (close
     and wide) and its control is scrolled into view first (the role, documents
