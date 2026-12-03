@@ -171,6 +171,10 @@ test.describe.serial('the functions no browser test covered', () => {
     await page.selectOption('#location', MINE.origin);
     await page.fill('#notes', MINE.notes);
     await submitListing(page);
+    // The save is not finished when the row exists: js/app.js then writes the document checklist and only then calls
+    // showScreen('my-listings'). A click on Browse made before that is undone by it (CI run on #197, head be48ace: the
+    // results were there, then #browse-filter-commodity was "not visible" for 15 s). The app's own "saved" screen is the signal.
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 15_000 });
 
     await expect.poll(async () => {
       const r = await query(
@@ -194,6 +198,10 @@ test.describe.serial('the functions no browser test covered', () => {
     await page.selectOption('#location', THEIRS.origin);
     await page.fill('#notes', THEIRS.notes);
     await submitListing(page);
+    // The save is not finished when the row exists: js/app.js then writes the document checklist and only then calls
+    // showScreen('my-listings'). A click on Browse made before that is undone by it (CI run on #197, head be48ace: the
+    // results were there, then #browse-filter-commodity was "not visible" for 15 s). The app's own "saved" screen is the signal.
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 15_000 });
 
     await expect.poll(async () => {
       const r = await query(
