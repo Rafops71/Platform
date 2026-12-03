@@ -94,6 +94,10 @@ if (skipSql) {
 if (!skipSql) {
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('staging Operator tool: self-test (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/staging-operator.js --self-test`]);
   else run('staging Operator tool: self-test', 'node', ['scripts/staging-operator.js', '--self-test']);
+  // The security grid's message_reads entry can be shown to fail (local PostgreSQL + a stand-in for PostgREST; scripts/test-security-grid-entry.js).
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('security grid: message_reads entry control (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-security-grid-entry.js`]);
+  else run('security grid: message_reads entry control', 'node', ['scripts/test-security-grid-entry.js']);
+
   // The negative control of Item 133: the same suite must FAIL when the sql/082 lock is absent (scripts/check-fanout-control.js).
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('Item 133 negative control (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/check-fanout-control.js`]);
   else run('Item 133 negative control', 'node', ['scripts/check-fanout-control.js']);
