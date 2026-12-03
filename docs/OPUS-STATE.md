@@ -156,3 +156,4 @@
 - 18:14 UTC: Opus ~135k, Sup2 115k, B3 301k (>300k, state note saved; owner asked to /compact B3). 22:00 batch: #195 #196 #194; #197 red (Item23 flake) waits. REVISION 21ba89c.
 - 19:14 UTC: Opus ~140k, Sup2 ~115k idle, B3 98k (compacted). All quiet till 22:00 batch. REVISION 21ba89c.
 - 21:14 UTC: Opus ~165k, Sup2 154k, B3 107k. 736c41e live run red (Item 114 only); d7faebb live run 47192507396 in progress. REVISION 21ba89c. Groq count in: ~55-60/day avg, ~150 peak, 85-90% review.yml.
+- 22:14 UTC: Opus ~185k, Sup2 209k, B3 127k. REVISION d7faebb (live run green; #192-#196 published). Restore drill green. #197 red Item116 flake -> #198 test fix in CI. Owner Groq letter pending.
