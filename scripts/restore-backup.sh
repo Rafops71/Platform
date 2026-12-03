@@ -112,10 +112,12 @@ echo "4/5  Restoring."
 # Not --exit-on-error: a Supabase dump names extensions and roles a plain
 # PostgreSQL does not have, and those errors are expected. Step 5 is what
 # decides whether this worked.
+# pg_restore's messages are NOT printed: an error can quote a row of data ("COPY profiles, line 3: ..."), and when this runs as the restore drill
+# in a PUBLIC repository the run log is public. Only fixed words reach the output. The log file lives in $WORK and is removed on exit; to read
+# pg_restore's messages, run pg_restore yourself.
 "$PG_BIN/pg_restore" --no-owner --no-privileges --dbname="$TARGET" \
   "$WORK/restored.dump" 2>"$WORK/restore.log" || true
-echo "     pg_restore finished. Last lines of its output:"
-tail -5 "$WORK/restore.log" | sed 's/^/       /' || true
+echo "     pg_restore finished. Its messages are not printed (they can quote data); step 5 decides."
 
 echo "5/5  Checking what actually came back."
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

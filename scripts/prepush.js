@@ -97,6 +97,13 @@ if (!skipSql) {
   // The negative control of Item 133: the same suite must FAIL when the sql/082 lock is absent (scripts/check-fanout-control.js).
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('Item 133 negative control (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/check-fanout-control.js`]);
   else run('Item 133 negative control', 'node', ['scripts/check-fanout-control.js']);
+
+  // verify-restore.sql (the nightly backup and the restore drill, public run logs) prints presence only, never a row count.
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('verify-restore.sql prints no row count (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-verify-output.js`]);
+  else run('verify-restore.sql prints no row count', 'node', ['scripts/test-verify-output.js']);
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('verify-live.js prints presence only (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-verify-live-output.js`]);
+  else run('verify-live.js prints presence only', 'node', ['scripts/test-verify-live-output.js']);
+  run('restore-backup.sh never prints pg_restore messages', 'node', ['scripts/test-restore-backup-output.js']);
 }
 
 // ---- 4. strings this branch changes ---------------------------------------

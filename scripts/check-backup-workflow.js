@@ -49,6 +49,15 @@ function problemsIn(text) {
   code.forEach((l) => {
     if (/\b(echo|printf)\b.*\$\{?(PASSPHRASE|REPO_TOKEN|BACKUP_REPO_TOKEN|GH_TOKEN|DB_URL|BACKUP_PASSPHRASE)\b/.test(l)) p.push(`a line prints a secret: ${l.trim()}`);
   });
+  // The run logs of a PUBLIC repository are public: the restore log may quote a row (COPY errors, duplicate keys), so it is never printed.
+  // Every code line that names restore.log must be one of the three allowed uses: the redirect, the exact count line, the clean-up.
+  code.forEach((l) => {
+    if (!/\brestore\.log\b/.test(l)) return;
+    const allowed = /^\s*restored\.dump 2>restore\.log \|\| restore_rc=\$\?\s*$/.test(l)
+      || /^\s*echo "pg_restore exit code \$restore_rc; \$\(grep -c '\^pg_restore: error' restore\.log \|\| true\) line\(s\) start with[^"]*"\s*$/.test(l)
+      || /^\s*rm -f restored\.dump restore\.log\s*$/.test(l);
+    if (!allowed) p.push(`restore.log is used in a way that could print a row of data into a public log (only the redirect, the count line and the rm are allowed): ${l.trim()}`);
+  });
   if (/\bset\s+-x\b|bash\s+-x|\bxtrace\b/.test(body)) p.push('shell tracing (set -x) would print the commands with their secrets');
   return p;
 }
@@ -62,6 +71,10 @@ if (process.argv.includes('--self-test')) {
     ['continue-on-error is caught', good.replace('    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n    continue-on-error: true\n'), 1],
     ['a secret in a run line is caught', good.replace('run: scripts/backup-repo.sh retention 30', 'run: scripts/backup-repo.sh retention 30 ${{ secrets.BACKUP_REPO_TOKEN }}'), 1],
     ['echoing a secret is caught', good.replace('echo "All three secrets present."', 'echo "$PASSPHRASE"'), 1],
+    ['printing the restore log is caught', good.replace(/echo "pg_restore exit code[^\n]*\n/, 'tail -15 restore.log\n'), 1],
+    ['a continuation-line tail of the restore log is caught', good.replace(/echo "pg_restore exit code[^\n]*\n/, 'tail -n 15 \\\n            restore.log\n'), 1],
+    ['strings on the restore log is caught', good.replace(/echo "pg_restore exit code[^\n]*\n/, 'strings restore.log\n'), 1],
+    ['a tee of the restore log is caught', good.replace('restored.dump 2>restore.log || restore_rc=$?', 'restored.dump 2>&1 | tee restore.log'), 1],
     ['a raw git push is caught', good.replace('run: scripts/backup-repo.sh retention 30', 'run: git push origin main'), 2],
     ['a step skipped on a secret is caught', good.replace('      - name: Say what happened', "      - name: x\n        if: ${{ secrets.BACKUP_REPO_TOKEN != '' }}\n        run: echo hi\n      - name: Say what happened"), 2],
   ];
