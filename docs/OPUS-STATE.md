@@ -140,3 +140,4 @@
 - 2026-12-03 10:14 UTC: still BLOCKED (5h) on owner allow for Builder 3 push of #189.
 - 2026-12-03 10:45 UTC: OWNER RULE: until weekly reset Sun 6 Dec ~05:00 UTC be stingy; hourly report the 3 windows' sizes (used_tokens) to owner; any >300,000 -> save state + owner types /compact. Hourly trigger updated. Owner A: deleted all 53 hygiene run logs (Operator email); delete any pre-#189-merge hygiene logs after merge. Sizes now: Opus 232,612; Sup2 ~159k; B3 ~149k.
 - 2026-12-03 10:55 UTC: OWNER A: switch the push-to-main (publish) run to 4 machines AFTER the Sun 6 Dec reset; ask owner for BATCH GO then.
+- 2026-12-03 11:14 UTC: sizes Opus 250k, Sup2 185k, B3 164k. #189 merged 21ba89c, main CI publishing in progress (REVISION still 4cac8b7). #192 (Item 133) CI running. All hygiene logs before 10:52 deleted. Owner gave B3 standing push words for own branches.
