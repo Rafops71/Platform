@@ -37,6 +37,8 @@
     "check:deploy": "node scripts/check-deploy-gate.js",
     "test:backup-repo": "node scripts/test-backup-repo.js",
     "check:backup-workflow": "node scripts/check-backup-workflow.js",
+    "check:restore-drill": "node scripts/check-restore-drill.js",
+    "test:restore-drill": "node scripts/test-restore-drill.js",
     "test:grid-entry": "node scripts/test-security-grid-entry.js",
     "check:fanout-control": "node scripts/check-fanout-control.js",
     "check:item133": "node scripts/check-item133-guards.js",
