@@ -3,7 +3,7 @@
 // LOCAL PROOF of the restore drill (scripts/restore-drill.sh), with NO real secret and NO network: a throwaway PostgreSQL, a local bare git
 // repository standing in for the private backup repository, and a fake passphrase. It proves the things that matter before the drill is ever
 // pointed at the real backups (docs/AGREED-2026-11-22-backup.md):
-//   * the success path prints counts (numbers) and a verdict, and removes every file it made;
+//   * the success path prints PRESENCE only (has rows: yes/no) and a verdict, never a count (one switch turns exact counts on), and removes every file it made;
 //   * NOTHING from the data reaches the output: the fixture holds a SENTINEL in names, emails, messages and the activity log, and the
 //     sentinel (and the passphrase) must never appear in stdout or stderr, in any case below;
 //   * a pg_restore that quotes a row in its error (a stand-in wrapper does exactly that) still leaks nothing: only a count is printed;
@@ -107,10 +107,19 @@ try {
   let d = drill(repoOk);
   check('SUCCESS: exit 0 and the verdict is printed', d.code === 0 && /THE STORED BACKUP DECRYPTS, RESTORES AND HOLDS THE PLATFORM/.test(d.out), d.out);
   check('SUCCESS: it names the stored file, its age in days, its size and the sha256 of the ENCRYPTED file', d.out.includes(`stored file:        db-${day(0)}.dump.enc`) && /age in days:        0/.test(d.out) && /encrypted sha256:   [0-9a-f]{64}/.test(d.out) && /encrypted bytes:    \d+/.test(d.out), d.out);
-  check('SUCCESS: row counts are NUMBERS (profiles 3, activity_log 2, messages 1, auth.users 3) and no Operator count is printed', /profiles\s+3\b/.test(d.out) && /activity_log\s+2\b/.test(d.out) && /messages\s+1\b/.test(d.out) && /auth\.users\s+3\b/.test(d.out) && !/operator/i.test(d.out.replace(/approved Operator is present/g, '')), d.out);
+  check('SUCCESS: presence only - "has rows" yes/no per table and auth.users, NO count anywhere and no Operator count', /profiles\s+yes\b/.test(d.out) && /activity_log\s+yes\b/.test(d.out) && /messages\s+yes\b/.test(d.out) && /auth\.users\s+yes\b/.test(d.out) && /message_forward_log\s+no\b/.test(d.out) && !/(profiles|activity_log|messages|auth\.users)\s+\d/.test(d.out) && !/Profiles restored|restored: \d/.test(d.out) && !/operator/i.test(d.out.replace(/approved Operator, sign-in users/g, '')), d.out);
   check('SUCCESS: no sentinel and no passphrase anywhere in the output', noLeak(d.out), d.out);
   check('SUCCESS: the drill\'s folder is gone and it says so', !fs.existsSync(d.dir) && /drill files removed: yes/.test(d.out), d.out);
   check('SUCCESS: the data really was restored into the throwaway database (14 core tables + auth.users)', tablesIn('drill') >= 15, String(tablesIn('drill')));
+
+  // 1b. THE ONE SWITCH: with SHOW_ROW_COUNTS changed to yes (a copy of the script, as the negative control below), exact counts DO appear
+  resetTarget();
+  const yesDir = path.join(root, 'yes'); fs.mkdirSync(yesDir);
+  for (const f of ['backup-repo.sh', 'verify-restore.sql']) fs.symlinkSync(path.join(__dirname, f), path.join(yesDir, f));
+  fs.writeFileSync(path.join(yesDir, 'restore-drill.sh'), fs.readFileSync(DRILL, 'utf8').replace(/^SHOW_ROW_COUNTS=no /m, 'SHOW_ROW_COUNTS=yes '));
+  const yes = sh('bash', [path.join(yesDir, 'restore-drill.sh')], { env: { ...process.env, BACKUP_REPO_URL: `file://${repoOk}`, BACKUP_REPO_TOKEN: '', BACKUP_PASSPHRASE: PASS, DRILL_DIR: path.join(root, 'drill-dir'), DRILL_PG_HOST: '127.0.0.1', DRILL_PG_PORT: String(PORT), DRILL_PG_USER: 'postgres', DRILL_PG_DB: 'drill', PGPASSWORD: 'unused-trust-auth', PG_BIN, MAX_AGE_DAYS: '2' } });
+  check('SWITCH = yes: exact counts appear (profiles 3, activity_log 2, auth.users 3, and the verify notices), still no sentinel', /profiles\s+3\b/.test(yes.out) && /activity_log\s+2\b/.test(yes.out) && /auth\.users\s+3\b/.test(yes.out) && /Profiles restored: 3/.test(yes.out) && noLeak(yes.out), yes.out);
+  fs.rmSync(path.join(root, 'drill-dir'), { recursive: true, force: true });
 
   // 2. a pg_restore whose error quotes a row (the stand-in wrapper does what the real one can do)
   resetTarget();

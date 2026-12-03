@@ -12,7 +12,7 @@
 # WHAT IT CREATES    $RUNNER_TEMP/restore-drill (the encrypted file, the decrypted dump, the restore log) and a throwaway PostgreSQL 17 service container.
 # HOW IT DELETES     the script removes the folder on every exit; the last step, `if: always()`, removes it again and fails if it is still there.
 #                    Not relied on: GitHub's runner page says each runner is a new VM but does not say it is discarded after the job.
-# WHAT IT PRINTS     file name, encrypted size and sha256, age in days, row counts as NUMBERS, the verdict. Never a value from a row, the
+# WHAT IT PRINTS     file name, encrypted size and sha256, age in days, whether each core table has rows (yes/no; exact counts only if the owner turns on the one switch in scripts/restore-drill.sh), the verdict. Never a value from a row, the
 #                    passphrase, the token, the decrypted file or the restore log: this repository is PUBLIC and so are its run logs.
 #
 name: Backup restore drill

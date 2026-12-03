@@ -12,8 +12,10 @@
 #                    The throwaway PostgreSQL is the workflow's service container.
 # HOW IT DELETES     a trap removes DRILL_DIR on every exit (the decrypted dump is overwritten and unlinked first), and the workflow's last
 #                    step, `if: always()`, removes it again and asserts that it is gone. Nothing is uploaded, cached or committed.
-# WHAT IT PRINTS     file name, encrypted size, encrypted sha256, age in days; the row count of each core table; the auth.users count;
-#                    the verdict of scripts/verify-restore.sql (its messages are fixed words and numbers).
+# WHAT IT PRINTS     file name, encrypted size, encrypted sha256, age in days; for each core table and auth.users ONLY whether it has rows
+#                    (yes / no); the verdict. This repository is public and so are its run logs, and a row count is the size of the business:
+#                    exact counts (and the counts in scripts/verify-restore.sql's notices) are printed only if SHOW_ROW_COUNTS below is
+#                    changed to yes, which is the OWNER's decision, not a default (Supervisor 2, 3 Dec 2026).
 # WHAT IT NEVER PRINTS  the passphrase, the token, any row or column value, the decrypted file, or the restore log (a pg_restore error
 #                    can quote a row: "COPY ... line 3: ..." or "Key (email)=(...) already exists"). psql's own errors go to a file in
 #                    DRILL_DIR for the count queries; only a number or the word "unreadable" is printed.
@@ -33,6 +35,7 @@ export GIT_TERMINAL_PROMPT=0
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PG_BIN="${PG_BIN:-/usr/lib/postgresql/17/bin}"
 MAX_AGE_DAYS="${MAX_AGE_DAYS:-2}"
+SHOW_ROW_COUNTS=no   # THE ONE SWITCH: yes prints exact row counts into the public log. Presence only (no) until the owner decides.
 DRILL_DIR="${DRILL_DIR:-}"
 
 fail() { echo "::error::$*" >&2; exit 1; }
@@ -87,12 +90,23 @@ count_of() {   # count_of <sql that returns one count>; prints a number or the w
   n="$("${PSQL[@]}" -tA -v ON_ERROR_STOP=1 -c "$1" 2>>"$DRILL_DIR/psql-errors.log" || true)"
   if [[ "$n" =~ ^[0-9]+$ ]]; then echo "$n"; else echo unreadable; fi
 }
-echo "     rows per core table (numbers only):"
-for t in $CORE_TABLES; do printf '       %-24s %s\n' "$t" "$(count_of "select count(*) from public.$t")"; done
-printf '       %-24s %s\n' "auth.users" "$(count_of "select count(*) from auth.users")"
-if "${PSQL[@]}" -v ON_ERROR_STOP=1 -f "$HERE/verify-restore.sql" 2>&1; then
+# What a table's answer looks like in the log: only yes/no unless the one switch above says yes.
+shown() {   # shown <sql that returns one count>
+  local n
+  n="$(count_of "$1")"
+  if [ "$SHOW_ROW_COUNTS" = yes ]; then echo "$n"; else case "$n" in unreadable) echo unreadable ;; 0) echo no ;; *) echo yes ;; esac; fi
+}
+if [ "$SHOW_ROW_COUNTS" = yes ]; then echo "     rows per core table (numbers):"; else echo "     has rows? (yes / no; exact counts are not printed in a public log):"; fi
+for t in $CORE_TABLES; do printf '       %-24s %s\n' "$t" "$(shown "select count(*) from public.$t")"; done
+printf '       %-24s %s\n' "auth.users" "$(shown "select count(*) from auth.users")"
+VERIFY_LOG="$DRILL_DIR/verify.out"
+if "${PSQL[@]}" -v ON_ERROR_STOP=1 -f "$HERE/verify-restore.sql" >"$VERIFY_LOG" 2>&1; then
+  echo "     verify-restore.sql: every assertion passed (the core tables exist; profiles, an approved Operator, sign-in users and the activity log are present)."
+  if [ "$SHOW_ROW_COUNTS" = yes ]; then grep 'NOTICE:' "$VERIFY_LOG" || true; fi
   echo "THE STORED BACKUP DECRYPTS, RESTORES AND HOLDS THE PLATFORM."
 else
+  echo "     verify-restore.sql FAILED; what it says (numbers hidden unless the switch says yes):"
+  if [ "$SHOW_ROW_COUNTS" = yes ]; then grep 'ERROR:' "$VERIFY_LOG" || true; else grep 'ERROR:' "$VERIFY_LOG" | sed 's/[0-9][0-9]*/N/g' || true; fi
   fail "The stored backup did not restore into a usable platform: the message above names what was missing or empty."
 fi
 

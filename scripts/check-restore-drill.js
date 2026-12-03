@@ -86,7 +86,7 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
   // psql: only count(*) on fixed names, the fixed role set-up, and the verify script
   const sql = [];
   sc.forEach((l) => {
-    for (const m of l.matchAll(/(?:-c\s+|count_of\s+)"((?:[^"\\]|\\.)*)"/g)) sql.push(m[1]);
+    for (const m of l.matchAll(/(?:-c\s+|count_of\s+|shown\s+)"((?:[^"\\]|\\.)*)"/g)) sql.push(m[1]);
   });
   const okSql = [
     /^select count\(\*\) from information_schema\.tables where table_schema in \('public','auth'\)$/,
@@ -106,14 +106,23 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
     /^\s*"\$DRILL_DIR\/restored\.dump" 2>"\$DRILL_DIR\/restore\.log" \|\| restore_rc=\$\?\s*$/,
     /^echo "\s+pg_restore exit code \$restore_rc; \$\(grep -c '\^pg_restore: error' "\$DRILL_DIR\/restore\.log" \|\| true\) line\(s\) start with[^"]*"\s*$/,
     /^\s*n="\$\("\$\{PSQL\[@\]\}" -tA -v ON_ERROR_STOP=1 -c "\$1" 2>>"\$DRILL_DIR\/psql-errors\.log" \|\| true\)"\s*$/,
+    /^VERIFY_LOG="\$DRILL_DIR\/verify\.out"\s*$/,
+    /^if "\$\{PSQL\[@\]\}" -v ON_ERROR_STOP=1 -f "\$HERE\/verify-restore\.sql" >"\$VERIFY_LOG" 2>&1; then\s*$/,
+    /^\s+if \[ "\$SHOW_ROW_COUNTS" = yes \]; then grep 'NOTICE:' "\$VERIFY_LOG" \|\| true; fi\s*$/,
+    /^\s+if \[ "\$SHOW_ROW_COUNTS" = yes \]; then grep 'ERROR:' "\$VERIFY_LOG" \|\| true; else grep 'ERROR:' "\$VERIFY_LOG" \| sed 's\/\[0-9\]\[0-9\]\*\/N\/g' \|\| true; fi\s*$/,
   ];
   sc.forEach((l) => {
-    if (!/restored\.dump|restore\.log|psql-errors\.log|stored\.dump\.enc/.test(l)) return;
+    if (!/restored\.dump|restore\.log|psql-errors\.log|stored\.dump\.enc|VERIFY_LOG|verify\.out/.test(l)) return;
     if (/^\s*"\$HERE\/backup-repo\.sh" fetch-latest "\$DRILL_DIR\/stored\.dump\.enc" "\$MAX_AGE_DAYS"\s*$/.test(l)) return;
     if (/^\s*rm -rf "\$DRILL_DIR"\s*$/.test(l)) return;
     if (!allowed.some((re) => re.test(l))) p.push(`the decrypted dump or a drill log is touched by a line that is not one of the allowed uses: ${l.trim()}`);
   });
   if (/\b(cat|less|more|strings|xxd|od|hexdump|base64|tee|cp|mv|sed|awk|diff|cmp|zcat|gzip|tar)\b[^\n|]*\b(restored\.dump|restore\.log|psql-errors\.log)\b/.test(scBody)) p.push('a command that could show the decrypted dump or a drill log is used on it');
+  // PRESENCE ONLY by default (Supervisor 2, 3 Dec 2026): one switch, default no; the table lines go through shown(), whose non-yes branch can only say yes/no/unreadable
+  if (!/^SHOW_ROW_COUNTS=no\s/m.test(scBody)) p.push('SHOW_ROW_COUNTS must be set to no in scripts/restore-drill.sh (presence only in a public log until the owner decides)');
+  if (!/^for t in \$CORE_TABLES; do printf '       %-24s %s\\n' "\$t" "\$\(shown "select count\(\*\) from public\.\$t"\)"; done$/m.test(scBody) || !/^printf '       %-24s %s\\n' "auth\.users" "\$\(shown "select count\(\*\) from auth\.users"\)"$/m.test(scBody)) p.push('the per-table lines must print through shown(), never through count_of (shown prints only yes/no unless SHOW_ROW_COUNTS is yes)');
+  if (!/if \[ "\$SHOW_ROW_COUNTS" = yes \]; then echo "\$n"; else case "\$n" in unreadable\) echo unreadable ;; 0\) echo no ;; \*\) echo yes ;; esac; fi/.test(scBody)) p.push('shown() must print the count only when SHOW_ROW_COUNTS is yes, and otherwise only yes, no or unreadable');
+  if (!/-f "\$HERE\/verify-restore\.sql" >"\$VERIFY_LOG" 2>&1; then/.test(scBody)) p.push('the output of scripts/verify-restore.sql must go to a file in DRILL_DIR, never straight to the log (its notices carry counts)');
   // the table list is verify-restore.sql's
   const listed = /CORE_TABLES="([^"]*)"/.exec(scBody);
   const verified = /array\[([\s\S]*?)\]\s+as t|unnest\(array\[([\s\S]*?)\]\)/.exec(verifySql);
@@ -160,14 +169,19 @@ if (process.argv.includes('--self-test')) {
     ['a git write in the drill script is caught', swap('script', 'mkdir -p "$DRILL_DIR"', 'mkdir -p "$DRILL_DIR"\ngit push origin main'), 1],
     ['a backup-repo.sh write command in the drill script is caught', swap('script', '"$HERE/backup-repo.sh" fetch-latest', '"$HERE/backup-repo.sh" retention 30\n"$HERE/backup-repo.sh" fetch-latest'), 1],
     ['a missing trap is caught', swap('script', 'trap cleanup EXIT', ':'), 1],
-    ['a select of rows is caught', swap('script', 'count_of "select count(*) from auth.users"', 'count_of "select email from auth.users"'), 1],
-    ['select * is caught', swap('script', 'count_of "select count(*) from auth.users"', 'count_of "select * from auth.users"'), 1],
+    ['a select of rows is caught', swap('script', 'shown "select count(*) from auth.users"', 'shown "select email from auth.users"'), 1],
+    ['select * is caught', swap('script', 'shown "select count(*) from auth.users"', 'shown "select * from auth.users"'), 1],
     ['a psql -c of other SQL is caught', swap('script', '-c "do \\$\\$ begin create role', '-c "select email from public.profiles" -c "do \\$\\$ begin create role'), 1],
     ['printing the restore log is caught', swap('script', 'echo "6/6  Checking what came back."', 'tail -5 "$DRILL_DIR/restore.log"\necho "6/6  Checking what came back."'), 1],
     ['a head of the decrypted dump is caught', swap('script', 'echo "6/6  Checking what came back."', 'head -c 200 "$DRILL_DIR/restored.dump"\necho "6/6  Checking what came back."'), 1],
     ['strings on the decrypted dump is caught', swap('script', 'echo "6/6  Checking what came back."', 'strings "$DRILL_DIR/restored.dump"\necho "6/6  Checking what came back."'), 1],
     ['a copy of the decrypted dump is caught', swap('script', 'echo "6/6  Checking what came back."', 'cp "$DRILL_DIR/restored.dump" /tmp/x\necho "6/6  Checking what came back."'), 1],
     ['a drill table list that differs from verify-restore.sql is caught', swap('script', 'profiles listings messages', 'profiles messages'), 1],
+    ['the presence-only switch defaulting to yes is caught', swap('script', 'SHOW_ROW_COUNTS=no ', 'SHOW_ROW_COUNTS=yes '), 1],
+    ['a table line that prints the count directly is caught', swap('script', '"$(shown "select count(*) from public.$t")"; done', '"$(count_of "select count(*) from public.$t")"; done'), 1],
+    ['shown() that prints the count when the switch is off is caught', swap('script', '0) echo no ;; *) echo yes ;; esac; fi', '0) echo no ;; *) echo "$n" ;; esac; fi'), 1],
+    ['verify-restore.sql output straight into the log is caught', swap('script', '-f "$HERE/verify-restore.sql" >"$VERIFY_LOG" 2>&1; then', '-f "$HERE/verify-restore.sql" 2>&1; then'), 1],
+    ['a verify failure message printed with its numbers when the switch is off is caught', swap('script', "else grep 'ERROR:' \"$VERIFY_LOG\" | sed 's/[0-9][0-9]*/N/g' || true; fi", "else grep 'ERROR:' \"$VERIFY_LOG\" || true; fi"), 1],
     ['a printed passphrase in the script is caught', swap('script', 'echo "2/6  Decrypting it with the passphrase."', 'echo "$BACKUP_PASSPHRASE"'), 1],
     ['a MAX_AGE_DAYS default changed is caught', swap('script', 'MAX_AGE_DAYS:-2', 'MAX_AGE_DAYS:-200'), 1],
     ['a git push inside fetch-latest is caught', swap('repoSh', '    (umask 077; cp -f "$WORK/read/$NEWEST" "$DEST")', '    git -C "$WORK/read" push origin HEAD\n    (umask 077; cp -f "$WORK/read/$NEWEST" "$DEST")'), 1],
