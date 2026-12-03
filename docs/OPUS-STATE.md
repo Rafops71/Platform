@@ -153,3 +153,4 @@
 - 15:14 UTC: sizes Opus ~110k, Sup2 334k (still not compacted, owner asked again), B3 292k. All idle waiting owner A/B/C. #194 #195 #196 green, held. REVISION 21ba89c.
 - 16:14 UTC: no change. Sup2 334k (not compacted), B3 292k idle, Opus ~120k. Waiting owner A/B/C. REVISION 21ba89c.
 - 17:14 UTC: Sup2 compacted 334k->93k. B3 292k idle, Opus ~125k. Waiting owner A/B/C. REVISION 21ba89c.
+- 18:14 UTC: Opus ~135k, Sup2 115k, B3 301k (>300k, state note saved; owner asked to /compact B3). 22:00 batch: #195 #196 #194; #197 red (Item23 flake) waits. REVISION 21ba89c.
