@@ -136,3 +136,4 @@
 - 2026-12-03 06:14 UTC: BLOCKED 1h on owner: Builder 3 push of #189 (95b524a) denied by classifier 05:15; owner asked to allow in Builder 3 chat. Open owner Q: old hygiene logs with Operator email (A delete / B private / C leave). REVISION 4cac8b7.
 - 2026-12-03 07:14 UTC: still BLOCKED (2h) on owner allow for Builder 3 push of #189. Reminded owner.
 - 2026-12-03 08:14 UTC: still BLOCKED (3h) on owner allow for Builder 3 push of #189. Site fine (4cac8b7).
+- 2026-12-03 09:14 UTC: still BLOCKED (4h) on owner allow for Builder 3 push of #189.
