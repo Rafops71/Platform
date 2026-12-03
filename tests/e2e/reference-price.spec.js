@@ -123,6 +123,10 @@ test.describe('reference prices', () => {
     await page.selectOption('#currency', 'USD');
     await page.selectOption('#price_unit', 'Metric tons');
     await submitListing(page);
+    // The save is not finished when the row exists: js/app.js submitListingForm goes on to the document checklist and only then
+    // resets the form and shows My Listings, and keeps the button on "Saving…" until then (CI run on #200: the next listing's click
+    // timed out on a disabled button, and a late reset can wipe a form already being filled). The saved screen is the signal.
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => savedRef('rp lme'), { timeout: 20_000 }).toBeTruthy();
 
     await startListing(page, 'rp brent');
@@ -132,6 +136,8 @@ test.describe('reference prices', () => {
     await page.check('input[name="price_adjust_kind"][value="percent"]');
     await page.fill('#price_adjust', '3');
     await submitListing(page);
+    // Same wait as above: the save ends on My Listings (an edit does too: submitListingForm has one tail for both).
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => savedRef('rp brent'), { timeout: 20_000 }).toBeTruthy();
 
     await startListing(page, 'rp other');
@@ -144,6 +150,8 @@ test.describe('reference prices', () => {
     await page.selectOption('#currency', 'EUR');
     await page.selectOption('#price_unit', 'Kilograms');
     await submitListing(page);
+    // Same wait as above: the save ends on My Listings (an edit does too: submitListingForm has one tail for both).
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => savedRef('rp other'), { timeout: 20_000 }).toBeTruthy();
 
     await startListing(page, 'rp fixed');
@@ -151,6 +159,8 @@ test.describe('reference prices', () => {
     await page.selectOption('#currency', 'USD');
     await page.selectOption('#price_unit', 'Metric tons');
     await submitListing(page);
+    // Same wait as above: the save ends on My Listings (an edit does too: submitListingForm has one tail for both).
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
     await expect.poll(() => savedRef('rp fixed'), { timeout: 20_000 }).toBeTruthy();
 
     ref.lme = await savedRef('rp lme'); ref.brent = await savedRef('rp brent');
@@ -230,6 +240,8 @@ test.describe('reference prices', () => {
     await page.selectOption('#currency', 'USD');
     await page.selectOption('#price_unit', 'Metric tons');
     await submitListing(page);
+    // Same wait as above: the save ends on My Listings (an edit does too: submitListingForm has one tail for both).
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
     await expect.poll(async () => (await query('select price_type from public.listings where reference_number = $1', [ref.lme])).rows[0].price_type,
       { timeout: 20_000 }).toBe('fixed');
     const { rows } = await query(
