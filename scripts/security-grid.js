@@ -62,6 +62,10 @@ const EXPECTED = {
   matches:             { operator: ['read', 'change'] },
   member_translate_usage: {},
   message_forward_log: { operator: ['read', 'add'] },
+  // Which messages a member has read (sql/078, docs/AGREED-2026-11-30-listing-documents-lines.md items 24-30). RLS on; select, insert
+  // and delete only on one's OWN rows (user_id = the caller's profile); no update grant; no Operator policy; anon holds no grant. Nobody
+  // may touch another member's rows, an Operator included. The world below makes one (B's), so every other caller has a foreign row to try.
+  message_reads:       {},
   messages:            { operator: ['read', 'change'] },
   notifications:       { operator: ['read', 'write'] },   // notifications_* policies: owner or Operator
   profiles:            { operator: ['read', 'change'] },
@@ -216,6 +220,12 @@ async function buildWorld() {
     method: 'POST', prefer: 'return=minimal',
     body: { message_id: reply.id, operator_id: operator.profileId, to_user_id: A.profileId },
   }));
+  // B reads the enquiry that was forwarded to B: one message_reads row, B's. Without it the table would hold nothing for the probes to
+  // knock on, and an empty table would make every door look shut (the grid only tries rows that are NOT the caller's).
+  await must('read record', asUser(B, '/rest/v1/message_reads', {
+    method: 'POST', prefer: 'return=minimal',
+    body: { user_id: B.profileId, message_id: message.id },
+  }));
   return { operator, A, B, pending, suspended, listingId: listing.id };
 }
 
@@ -356,7 +366,7 @@ async function main() {
   console.log('PASS - every door that should be shut, is.');
 }
 
-module.exports = { TAG, buildWorld, account, cleanup, http, asUser, must, guardNotLive: () => {
+module.exports = { TAG, buildWorld, account, cleanup, http, asUser, must, probe, EXPECTED, ROLES, guardNotLive: () => {
   if (!URL_ || !ANON || !SERVICE) throw new Error('SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are required');
   if (URL_.includes(LIVE_REF)) throw new Error('Refusing to run against the live project.');
   const keyRef = JSON.parse(Buffer.from(SERVICE.split('.')[1] || '', 'base64url').toString() || '{}').ref;
