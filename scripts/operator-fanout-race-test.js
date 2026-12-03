@@ -12,7 +12,7 @@
 // another machine's teardown was deleting its test Operators.
 //
 // HOW IT IS SHOWN. On a throwaway local PostgreSQL only (scripts/pg-harness.js), each round: one session inserts a message from a member
-// while a second session deletes an Operator (auth user, which cascades to its profile) 150 ms later. The window between the read and the
+// while a second session deletes an Operator (auth user, which cascades to its profile) once its message insert is paused in the database. The window between the read and the
 // foreign key check is microseconds, far too narrow to hit reliably, so the scratch database gets a trigger that pauses 400 ms before each
 // notification row is stored: the only thing it changes is how WIDE the window is, not what happens in it. A repeat is only a repeat of the
 // same interleaving. Expected:

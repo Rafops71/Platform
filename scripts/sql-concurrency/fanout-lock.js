@@ -15,10 +15,9 @@
 
 const ROUNDS = 6;
 const PAUSE_MS = 400;
-const DELETE_AFTER_MS = 150;
 
 const NAMES = [
-  'T1 Item133 the message insert succeeded in every round while an Operator was removed 150 ms later',
+  'T1 Item133 the message insert succeeded in every round while an Operator was removed during it',
   'T2 Item133 each Operator removal waited for the message insert (a lock wait the database shows) and then went through',
   'T3 Item133 two Operators removed at the same moment did not deadlock or refuse a message insert',
   'T4 Item133 a registration succeeded while an Operator was removed at the same moment',
@@ -41,6 +40,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const uid = (kind, n) => `fa0e0000-000${kind}-400${kind}-800${kind}-${String(n).padStart(12, '0')}`;
 
 /** Runs the four assertions. pg is the harness ({ client, newClient }). Returns { names, results: [{ name, passed, detail }], log: [lines], stats }. */
+// Not a stopwatch: wait until the database SHOWS some session asleep in the pause trigger (it holds its key-share lock by then), up to 10 s.
+async function insertIsPaused(admin) {
+  for (let i = 0; i < 200; i++) {
+    const n = Number((await admin.query("select count(*) c from pg_stat_activity where wait_event = 'PgSleep'")).rows[0].c);
+    if (n > 0) return true;
+    await sleep(50);
+  }
+  return false;
+}
+
+// How many removals the database shows waiting on a lock; polled (up to 1.5 s) until at least one shows, so a slow machine does not decide the answer.
+async function lockWaiters(admin) {
+  let n = 0;
+  for (let i = 0; i < 30 && n === 0; i++) {
+    n = Number((await admin.query("select count(*) c from pg_stat_activity where wait_event_type = 'Lock' and query ilike 'delete from auth.users%'")).rows[0].c);
+    if (n === 0) await sleep(50);
+  }
+  return n;
+}
+
 async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } = {}) {
   const noLock = control === 'no-lock';
   const admin = pg.client;
@@ -76,18 +95,17 @@ async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } =
       begin if exists (select 1 from public.fanout_targets t where t.id = new.user_id) then perform pg_sleep(${PAUSE_MS} / 1000.0); end if; return new; end $$;
       create trigger fanout_pause before insert on public.notifications for each row execute function public.fanout_pause();`);
 
-    // T1 + T2: one message insert in flight, an Operator removed 150 ms later, six rounds.
+    // T1 + T2: one message insert in flight, an Operator removed during it, six rounds.
     let saved = 0, refused = 0, waited = 0, wentThrough = 0;
     for (let round = 1; round <= ROUNDS; round++) {
       const id = uid(2, round);
       await operator(id, `fanout-op-${round}@example.invalid`);
       const a = await pg.newClient(); const b = await pg.newClient();
       const sender = message(a, member, `fanout race ${round}`);
-      await sleep(DELETE_AFTER_MS);
+      if (!(await insertIsPaused(admin))) log.push(`round ${round}: the insert never reached the pause (10 s)`);
       const t0 = Date.now();
       const deleter = del(b, id).then((r) => ({ r, ms: Date.now() - t0 }));
-      await sleep(100);   // the wait is shown by the database, not a stopwatch
-      const sawWait = Number((await admin.query("select count(*) c from pg_stat_activity where wait_event_type = 'Lock' and query ilike 'delete from auth.users%'")).rows[0].c) > 0;
+      const sawWait = (await lockWaiters(admin)) > 0;   // the wait is shown by the database, not a stopwatch
       const [m, d] = await Promise.all([sender, deleter]);
       if (m === 'OK') saved++; else if (/notifications_user_id_fkey/.test(m)) refused++;
       if (sawWait) waited++;
@@ -103,10 +121,16 @@ async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } =
     await operator(ops[0], 'fanout-two-1@example.invalid'); await operator(ops[1], 'fanout-two-2@example.invalid');
     const [c1, c2, c3] = [await pg.newClient(), await pg.newClient(), await pg.newClient()];
     const send = message(c1, member, 'fanout two deletes');
-    await sleep(DELETE_AFTER_MS);
-    const two = await Promise.all([send, del(c2, ops[0]), del(c3, ops[1])]);
-    const twoOk = two[0] === 'OK' && two[1] === 'deleted' && two[2] === 'deleted';
-    log.push(`two Operators removed at once: message ${two[0].slice(0, 70)} | removals ${two[1]}, ${two[2]}`);
+    if (!(await insertIsPaused(admin))) log.push('two removals: the insert never reached the pause (10 s)');
+    // The insert takes its key-share locks one Operator row at a time (the pause trigger sits between them), so at this moment the removal of the
+    // row it holds waits and the removal of a row it has not reached yet may already be through: at least ONE removal must be seen waiting on a lock
+    // (without the lock there is none, and the control run shows 0). Key-share locks never block each other and the removals touch different rows,
+    // so neither removal waits on the other: that is why no deadlock is possible, and why they may finish in either order.
+    const d2 = del(c2, ops[0]); const d3 = del(c3, ops[1]);
+    const waiting = await lockWaiters(admin);
+    const two = await Promise.all([send, d2, d3]);
+    const twoOk = two[0] === 'OK' && two[1] === 'deleted' && two[2] === 'deleted' && waiting >= 1;
+    log.push(`two Operators removed at once: message ${two[0].slice(0, 70)} | removals ${two[1]}, ${two[2]} | removals seen waiting on a lock: ${waiting}`);
     await admin.query("delete from public.messages where body = 'fanout two deletes'");
 
     // T4: the registration caller.
@@ -115,16 +139,18 @@ async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } =
     await admin.query("select public.test_invite('fanout-newcomer@example.invalid')");
     const reg = r1.query("insert into auth.users (id, email, raw_user_meta_data) values ($1::uuid, 'fanout-newcomer@example.invalid', jsonb_build_object('first_name','New','last_name','Comer'))", [uid(5, 1)]).then(() => 'OK', (e) => 'ERR ' + e.message);
     made.users.push(uid(5, 1));
-    await sleep(DELETE_AFTER_MS);
-    const rr = await Promise.all([reg, del(r2, uid(4, 1))]);
-    const regOk = rr[0] === 'OK' && rr[1] === 'deleted';
-    log.push(`registration while an Operator is removed: registration ${rr[0].slice(0, 70)} | removal ${rr[1]}`);
+    if (!(await insertIsPaused(admin))) log.push('registration: the insert never reached the pause (10 s)');
+    const d4 = del(r2, uid(4, 1));
+    const regWaiting = await lockWaiters(admin);
+    const rr = await Promise.all([reg, d4]);
+    const regOk = rr[0] === 'OK' && rr[1] === 'deleted' && regWaiting >= 1;
+    log.push(`registration while an Operator is removed: registration ${rr[0].slice(0, 70)} | removal ${rr[1]} | removal seen waiting on a lock: ${regWaiting}`);
 
     const results = [
       { name: NAMES[0], passed: saved === ROUNDS && refused === 0, detail: `${saved} of ${ROUNDS} saved, ${refused} refused by the foreign key` },
       { name: NAMES[1], passed: waited === ROUNDS && wentThrough === ROUNDS, detail: `${waited} of ${ROUNDS} waited, ${wentThrough} of ${ROUNDS} went through` },
-      { name: NAMES[2], passed: twoOk, detail: `${two.map((x) => x.slice(0, 40)).join(' | ')}` },
-      { name: NAMES[3], passed: regOk, detail: `${rr.map((x) => x.slice(0, 40)).join(' | ')}` },
+      { name: NAMES[2], passed: twoOk, detail: `${two.map((x) => x.slice(0, 40)).join(' | ')} | ${waiting} removal(s) seen waiting (1 or more needed)` },
+      { name: NAMES[3], passed: regOk, detail: `${rr.map((x) => x.slice(0, 40)).join(' | ')} | ${regWaiting} removal(s) seen waiting (1 or more needed)` },
     ];
     return { names: NAMES, results, log, stats: { rounds: ROUNDS, saved, refused, waited, wentThrough } };
   } finally {
