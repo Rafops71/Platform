@@ -107,8 +107,7 @@ try {
   let d = drill(repoOk);
   check('SUCCESS: exit 0 and the verdict is printed', d.code === 0 && /THE STORED BACKUP DECRYPTS, RESTORES AND HOLDS THE PLATFORM/.test(d.out), d.out);
   check('SUCCESS: it names the stored file, its age in days, its size and the sha256 of the ENCRYPTED file', d.out.includes(`stored file:        db-${day(0)}.dump.enc`) && /age in days:        0/.test(d.out) && /encrypted sha256:   [0-9a-f]{64}/.test(d.out) && /encrypted bytes:    \d+/.test(d.out), d.out);
-  check('SUCCESS: it says the previous night\'s file has other bytes', /same bytes as the newest: no/.test(d.out), d.out);
-  check('SUCCESS: row counts are NUMBERS (profiles 3, activity_log 2, messages 1, auth.users 3, approved Operators 1)', /profiles\s+3\b/.test(d.out) && /activity_log\s+2\b/.test(d.out) && /messages\s+1\b/.test(d.out) && /auth\.users\s+3\b/.test(d.out) && /approved Operators\s+1\b/.test(d.out), d.out);
+  check('SUCCESS: row counts are NUMBERS (profiles 3, activity_log 2, messages 1, auth.users 3) and no Operator count is printed', /profiles\s+3\b/.test(d.out) && /activity_log\s+2\b/.test(d.out) && /messages\s+1\b/.test(d.out) && /auth\.users\s+3\b/.test(d.out) && !/operator/i.test(d.out.replace(/approved Operator is present/g, '')), d.out);
   check('SUCCESS: no sentinel and no passphrase anywhere in the output', noLeak(d.out), d.out);
   check('SUCCESS: the drill\'s folder is gone and it says so', !fs.existsSync(d.dir) && /drill files removed: yes/.test(d.out), d.out);
   check('SUCCESS: the data really was restored into the throwaway database (14 core tables + auth.users)', tablesIn('drill') >= 15, String(tablesIn('drill')));

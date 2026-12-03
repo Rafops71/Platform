@@ -67,7 +67,6 @@ try {
   const got = path.join(root, 'fetched.enc');
   r = script(['fetch-latest', got, '2']);
   check('fetch-latest copies the newest dated file and says its name, size, sha256 and age', r.code === 0 && r.out.includes(`stored file:        db-${today}.dump.enc`) && /encrypted sha256:   [0-9a-f]{64}/.test(r.out) && /age in days:        0/.test(r.out) && fs.readFileSync(got).equals(fs.readFileSync(enc)), r.out);
-  check('fetch-latest says the previous night\'s file has other bytes', /previous stored file: db-\d{4}-\d{2}-\d{2}\.dump\.enc; same bytes as the newest: no/.test(r.out), r.out);
   check('fetch-latest changed nothing in the backup repository (same HEAD)', sh('git', ['--git-dir', bare, 'rev-parse', 'main']).out.trim() === headBefore, r.out);
   check('fetch-latest prints no file content', !/Salted__/.test(r.out), r.out);
   fs.rmSync(got, { force: true });

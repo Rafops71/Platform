@@ -62,6 +62,7 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
   }
   if (!/\.private/.test(wfBody)) p.push('the drill does not check the backup repository is private');
   if (!/run:\s*scripts\/restore-drill\.sh\s*$/m.test(wfBody)) p.push('the drill workflow must run scripts/restore-drill.sh');
+  if (!/^    timeout-minutes: (\d|[12]\d|30)\s*$/m.test(wfBody)) p.push('the drill job must cap its run with timeout-minutes (30 at most): a hung step must not hold the real secrets for hours');
   if (!/MAX_AGE_DAYS: '2'/.test(wfBody)) p.push("the drill must fail on a backup older than 2 days (MAX_AGE_DAYS: '2')");
   // the last step: if: always(), removes the folder, fails if it is still there
   const steps = wfBody.split(/^      - /m);
@@ -93,7 +94,6 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
     /^\$1$/,   // the body of count_of(), whose callers are each checked above
     /^select count\(\*\) from public\.\$t$/,
     /^select count\(\*\) from auth\.users$/,
-    /^select count\(\*\) from public\.profiles where role = 'operator' and status = 'approved'$/,
   ];
   for (const s of sql) if (!okSql.some((re) => re.test(s))) p.push(`a psql call is not a count(*) on a fixed name: "${s}"`);
   if (/\bpsql\b[^\n]*\s-c\s+(?!")/.test(scBody) || /\bpsql\b[^\n]*\s-f\s+(?!"\$HERE\/verify-restore\.sql")/.test(scBody)) p.push('a psql call runs SQL that is not one of the fixed statements');
@@ -147,6 +147,8 @@ if (process.argv.includes('--self-test')) {
     ['continue-on-error is caught', swap('workflow', '    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n    continue-on-error: true\n'), 1],
     ['a missing always() clean-up is caught', swap('workflow', '        if: always()\n', ''), 1],
     ['a clean-up that is not the last step is caught', swap('workflow', "          echo \"drill files removed: yes\"\n", "          echo \"drill files removed: yes\"\n      - name: later\n        run: echo hi\n"), 1],
+    ['a missing timeout-minutes is caught', swap('workflow', '    timeout-minutes: 30\n', ''), 1],
+    ['a printed Operator count is caught', swap('script', 'printf \'       %-24s %s\\n\' "auth.users"', 'printf \'       %-24s %s\\n\' "approved Operators" "$(count_of "select count(*) from public.profiles where role = \'operator\' and status = \'approved\'")"\nprintf \'       %-24s %s\\n\' "auth.users"'), 1],
     ['a clean-up that does not assert is caught', swap('workflow', '          if [ -e "$DRILL_DIR" ]; then', '          if [ -e "$DRILL_DIR/x" ]; then'), 1],
     ['a secret in a run line is caught', swap('workflow', 'run: scripts/restore-drill.sh', 'run: scripts/restore-drill.sh ${{ secrets.BACKUP_PASSPHRASE }}'), 1],
     ['echoing a secret is caught', swap('workflow', 'echo "Both secrets present."', 'echo "$PASSPHRASE"'), 1],

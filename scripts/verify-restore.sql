@@ -63,7 +63,7 @@ begin
     raise exception 'The restored backup holds % profile(s) but no approved Operator. Restoring this would leave a platform nobody can run.', v_profiles;
   end if;
 
-  raise notice 'Profiles restored: % (of which approved Operators: %).', v_profiles, v_operators;
+  raise notice 'Profiles restored: %. An approved Operator is present.', v_profiles;
 end $$;
 
 -- 3. THE SIGN-IN SIDE CAME BACK TOO. public.profiles is only half of a

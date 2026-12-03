@@ -31,6 +31,8 @@ jobs:
   drill:
     name: Restore the stored backup into a throwaway database
     runs-on: ubuntu-latest
+    # A cap, not a wait: a hung step must not hold the real passphrase and token for GitHub's default six hours.
+    timeout-minutes: 30
 
     services:
       # 17 to match the live server, as in database-backup.yml: pg_restore will not read a dump from a NEWER server than itself.

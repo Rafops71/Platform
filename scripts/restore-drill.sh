@@ -13,7 +13,7 @@
 # HOW IT DELETES     a trap removes DRILL_DIR on every exit (the decrypted dump is overwritten and unlinked first), and the workflow's last
 #                    step, `if: always()`, removes it again and asserts that it is gone. Nothing is uploaded, cached or committed.
 # WHAT IT PRINTS     file name, encrypted size, encrypted sha256, age in days; the row count of each core table; the auth.users count;
-#                    the approved-Operator count; the verdict of scripts/verify-restore.sql (its messages are fixed words and numbers).
+#                    the verdict of scripts/verify-restore.sql (its messages are fixed words and numbers).
 # WHAT IT NEVER PRINTS  the passphrase, the token, any row or column value, the decrypted file, or the restore log (a pg_restore error
 #                    can quote a row: "COPY ... line 3: ..." or "Key (email)=(...) already exists"). psql's own errors go to a file in
 #                    DRILL_DIR for the count queries; only a number or the word "unreadable" is printed.
@@ -90,7 +90,6 @@ count_of() {   # count_of <sql that returns one count>; prints a number or the w
 echo "     rows per core table (numbers only):"
 for t in $CORE_TABLES; do printf '       %-24s %s\n' "$t" "$(count_of "select count(*) from public.$t")"; done
 printf '       %-24s %s\n' "auth.users" "$(count_of "select count(*) from auth.users")"
-printf '       %-24s %s\n' "approved Operators" "$(count_of "select count(*) from public.profiles where role = 'operator' and status = 'approved'")"
 if "${PSQL[@]}" -v ON_ERROR_STOP=1 -f "$HERE/verify-restore.sql" 2>&1; then
   echo "THE STORED BACKUP DECRYPTS, RESTORES AND HOLDS THE PLATFORM."
 else
