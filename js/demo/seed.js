@@ -219,6 +219,18 @@
       created_at: ago(1), expires_at: new Date(NOW + 4 * DAY).toISOString(), used_at: null, used_by: null },
   ];
 
+  // Two open recommendations (sql/054), so the Operator demo's Invitations tab has something to Invite or Decline. Made-up people.
+  const candidate_recommendations = [
+    { id: uid(7101), referrer_id: IDS.memberA, candidate_name: 'Jordan Ellis', candidate_company: 'Ellis Metals Trading Ltd',
+      candidate_email: 'jordan.ellis@example.com', how_known: 'We have shipped copper together for six years.',
+      commodities: 'Copper cathodes, copper concentrate', agreed_contact: true, own_experience: 'Three closed lots of 500 t, paid on time.',
+      status: 'open', invitation_id: null, created_at: ago(3), decided_at: null, decided_by: null },
+    { id: uid(7102), referrer_id: IDS.memberB, candidate_name: 'Priya Nair', candidate_company: 'Nair Energy Supply',
+      candidate_email: 'priya.nair@example.com', how_known: 'Met at a trade fair in Dubai, then two small deals.',
+      commodities: 'EN590 diesel, jet fuel', agreed_contact: true, own_experience: 'Two deals of 3,000 t, no problems.',
+      status: 'open', invitation_id: null, created_at: ago(1), decided_at: null, decided_by: null },
+  ];
+
   // The four kinds a member's Notifications page shows (js/app.js MEMBER_NOTIFICATION_TYPES), worded as the database writes them
   // (sql/002). Mail is never in this list.
   const notifications = [
@@ -289,12 +301,44 @@
     ['SELL-26-005', 'price_conditions', 'Liquidación al contado LME más prima'],
   ].map(([ref, field, translated_text], i) => ({ id: uid(9300 + i), listing_id: byRef(ref), field, target_lang: 'es', translated_text }));
 
+  // What the Operator console's Translate control shows in the demo: a fixed English / Spanish pair for every free text in this seed
+  // (the demo has no translation service and contacts nobody). Text that is not on this list gets the console's "not available" line.
+  const translations = [
+    ['Our buyer would like to know whether the CIF Rotterdam quote for the copper cathodes is still open, and what the earliest loading window is.',
+     'Nuestro comprador quiere saber si la oferta CIF Rotterdam de los c\u00e1todos de cobre sigue abierta y cu\u00e1l es la primera ventana de carga.'],
+    ['Can you confirm the zinc content for the zinc concentrate? The buyer will ask for the certificate before he comes to the table.',
+     '\u00bfPueden confirmar el contenido de zinc del concentrado de zinc? El comprador pedir\u00e1 el certificado antes de sentarse a negociar.'],
+    ['Happy to share the assay report for the copper cathodes once a buyer is named. Please pass that on.',
+     'Con gusto compartiremos el informe de ensayo de los c\u00e1todos de cobre cuando se nombre a un comprador. Por favor, transmitan esto.'],
+    ['Thank you for the quick answer. Could you confirm that the copper cathodes can be loaded in one lot of 500 metric tons?',
+     'Gracias por la r\u00e1pida respuesta. \u00bfPueden confirmar que los c\u00e1todos de cobre se pueden cargar en un solo lote de 500 toneladas m\u00e9tricas?'],
+    ['The assay report is enough for our side. Our buyer would like to know the earliest loading window.',
+     'El informe de ensayo es suficiente por nuestra parte. Nuestro comprador quiere saber la primera ventana de carga.'],
+    ['LME Grade A, minimum 99.99% copper', 'LME grado A, cobre al 99,99 % como m\u00ednimo'],
+    ['LME Grade A', 'LME grado A'],
+    ['LME cash settlement plus premium', 'Liquidaci\u00f3n al contado LME m\u00e1s prima'],
+    ['Zn 50% minimum, bulk', 'Zn 50 % como m\u00ednimo, a granel'],
+    ['Fixed price per ton', 'Precio fijo por tonelada'],
+    ['Zn 48% minimum', 'Zn 48 % como m\u00ednimo'],
+    ['Granular, 46% nitrogen, bulk', 'Granulado, 46 % de nitr\u00f3geno, a granel'],
+    ['Netback basis', 'Base netback'],
+    ['EN590, sulphur maximum 10 ppm', 'EN590, azufre m\u00e1ximo 10 ppm'],
+    ['Pipeline-quality LNG', 'GNL de calidad para gasoducto'],
+    ['Index-linked', 'Ligado a un \u00edndice'],
+    ['A7E, 99.7% aluminium', 'A7E, aluminio al 99,7 %'],
+    ['6000 kcal/kg NAR, sulphur maximum 0.6%', '6000 kcal/kg NAR, azufre m\u00e1ximo 0,6 %'],
+    ['Bars, 99.5% minimum', 'Barras, 99,5 % como m\u00ednimo'],
+    ['Mn 44% minimum, lump', 'Mn 44 % como m\u00ednimo, en terrones'],
+    ['62% Fe fines', 'Finos con 62 % de Fe'],
+  ];
+
   window.DEMO_SEED = {
     IDS,
     enterAs,
+    translations,
     tables: {
       profiles, listings, document_checklist, messages, message_forward_log, message_reads,
-      activity_log, matches, notifications, invitations, commodities, reference_counters,
+      activity_log, matches, notifications, invitations, candidate_recommendations, commodities, reference_counters,
       saved_searches, deals, deal_history, terms_versions, email_outbox: [], listing_translations,
     },
   };

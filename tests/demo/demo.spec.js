@@ -551,3 +551,27 @@ test.describe('demo build', () => {
     await expect(page.locator('#mailbox-list .mail-row.unread')).toHaveCount(0);
   });
 });
+
+test('a member can recommend a candidate, and the sixth open one is refused with the five-open limit', async ({ page }) => {
+  await enter(page);
+  const send = async (n) => {
+    await page.click('button[data-screen="profile"]');
+    await page.click('#recommend-open-btn');
+    await page.fill('#r_name', `Candidate ${n}`);
+    await page.fill('#r_company', `Company ${n} Ltd`);
+    await page.fill('#r_email', `candidate${n}@example.com`);
+    await page.fill('#r_how', 'We have traded together.');
+    await page.fill('#r_commodities', 'Copper');
+    await page.check('input[name="r_agreed"][value="yes"]');
+    await page.fill('#r_experience', 'Two lots, no problems.');
+    await page.click('#recommend-btn');
+  };
+  // The example member already has one open recommendation in the seed, so four more fit under the limit of five.
+  for (let n = 1; n <= 4; n++) {
+    await send(n);
+    await expect(page.locator('.toast-success').last(), `recommendation ${n} is sent`).toContainText('Message sent', { timeout: 10_000 });
+    await expect(page.locator('.toast-error')).toHaveCount(0);
+  }
+  await send(5);
+  await expect(page.locator('.toast-error').last(), 'the next one is refused with the limit words').toContainText('You can have up to 5 open recommendations at a time.', { timeout: 10_000 });
+});
