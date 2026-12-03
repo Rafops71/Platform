@@ -152,3 +152,4 @@
   * Flakes recorded: Item 23 (machine 4, 2 of 6 sharded PR runs); live suite timeouts today (3 attempts). Rule 58: tell the owner at once on permission prompt / usage limit; Builder 3 pushes of new branches need the owner's allow (owner allowed own new branches, never main, never force).
 - 15:14 UTC: sizes Opus ~110k, Sup2 334k (still not compacted, owner asked again), B3 292k. All idle waiting owner A/B/C. #194 #195 #196 green, held. REVISION 21ba89c.
 - 16:14 UTC: no change. Sup2 334k (not compacted), B3 292k idle, Opus ~120k. Waiting owner A/B/C. REVISION 21ba89c.
+- 17:14 UTC: Sup2 compacted 334k->93k. B3 292k idle, Opus ~125k. Waiting owner A/B/C. REVISION 21ba89c.
