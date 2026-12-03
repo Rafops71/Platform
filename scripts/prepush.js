@@ -51,9 +51,10 @@ function run(label, cmd, args, opts = {}) {
 }
 
 // ---- 2. offline checks ----------------------------------------------------
-for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double', 'errors', 'filters', 'language', 'terms', 'deploy', 'front-page']) {
+for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double', 'errors', 'filters', 'language', 'terms', 'deploy', 'front-page', 'item133']) {
   run(`npm run check:${name}`, 'npm', ['run', '-s', `check:${name}`]);
 }
+run('Item 133 guards: self-test', 'node', ['scripts/check-item133-guards.js', '--self-test']);
 run('migration numbers: self-test', 'node', ['scripts/check-migration-lists.js', '--self-test']);
 run('new migrations carry an applied-probe', 'node', ['scripts/check-applied-live.js', '--lint'], { env: { ...process.env, BASE_REF: BASE } });
 run('applied-probe: self-test', 'node', ['scripts/check-applied-live.js', '--self-test']);
@@ -93,6 +94,10 @@ if (skipSql) {
 if (!skipSql) {
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('staging Operator tool: self-test (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/staging-operator.js --self-test`]);
   else run('staging Operator tool: self-test', 'node', ['scripts/staging-operator.js', '--self-test']);
+  // The negative control of Item 133: the same suite must FAIL when the sql/082 lock is absent (scripts/check-fanout-control.js).
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('Item 133 negative control (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/check-fanout-control.js`]);
+  else run('Item 133 negative control', 'node', ['scripts/check-fanout-control.js']);
+
   // verify-restore.sql (the nightly backup and the restore drill, public run logs) prints presence only, never a row count.
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('verify-restore.sql prints no row count (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-verify-output.js`]);
   else run('verify-restore.sql prints no row count', 'node', ['scripts/test-verify-output.js']);

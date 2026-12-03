@@ -103,6 +103,13 @@ const SUITES = [
   'sql/tests/54_notify_operators_lock.sql',
 ];
 
+// Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
+// module { run(pg), NAMES }: it runs AFTER every .sql suite, against the same throwaway database, and its assertions are printed in the form
+// the checklist table reads. Each name it declares that does not report is NEVER RAN, red, exactly like a .sql assertion.
+const CONCURRENCY_SUITES = [
+  'scripts/sql-concurrency/fanout-lock.js',   // Item 133: sql/082, the Operator fan-out lock
+];
+
 /** An assertion is any single-row result whose first column is named "Tn …"
  *  and whose value starts PASS or FAIL. Everything else is a side effect. */
 function readAssertion(res) {
@@ -209,6 +216,29 @@ async function main() {
         if (left > 0) { reported.set(name, left - 1); continue; }
         neverRan++;
         console.log(`  FAIL  ${name}  ->  NEVER RAN: this assertion errored and produced no result (${suite})`);
+      }
+    }
+
+    for (const suite of CONCURRENCY_SUITES) {
+      const mod = require(path.join(ROOT, suite));
+      console.log(`\n=========== ${suite} ===========`);
+      const reported = new Set();
+      try {
+        const out = await mod.run(pg);
+        for (const line of out.log) console.log(`        ${line}`);
+        for (const r of out.results) {
+          reported.add(r.name);
+          if (r.passed) console.log(`  PASS  ${r.name}`);
+          else { failed++; console.log(`  FAIL  ${r.name}  ->  ${r.detail}`); }
+        }
+      } catch (err) {
+        failed++;
+        console.log(`  FAIL  ${suite}  ->  ERROR: ${(err && err.message) || err}`);
+      }
+      for (const name of mod.NAMES) {
+        if (reported.has(name)) continue;
+        neverRan++;
+        console.log(`  FAIL  ${name}  ->  NEVER RAN: the suite did not report this assertion (${suite})`);
       }
     }
   } finally {
