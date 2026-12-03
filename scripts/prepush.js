@@ -93,6 +93,9 @@ if (skipSql) {
 if (!skipSql) {
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('staging Operator tool: self-test (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/staging-operator.js --self-test`]);
   else run('staging Operator tool: self-test', 'node', ['scripts/staging-operator.js', '--self-test']);
+  // verify-restore.sql (the nightly backup and the restore drill, public run logs) prints presence only, never a row count.
+  if (typeof process.getuid === 'function' && process.getuid() === 0) run('verify-restore.sql prints no row count (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-verify-output.js`]);
+  else run('verify-restore.sql prints no row count', 'node', ['scripts/test-verify-output.js']);
 }
 
 // ---- 4. strings this branch changes ---------------------------------------
