@@ -17,6 +17,8 @@
 #                                                     older than <days>. (No "same as last night" test: openssl -salt makes every
 #                                                     encrypted file differ, so it could never say yes.)
 #                                                     It has no git add, commit, push or rm: nothing is written to the repository.
+#                                                     (Age = whole days from midnight UTC of the date in the NAME; a file nearly three days
+#                                                     old can pass a limit of 2, and the name, not the commit time, is trusted.)
 #
 # Environment:  BACKUP_REPO_TOKEN (required against GitHub)   BACKUP_REPO (default Rafops71/platform-backups)
 #               BACKUP_REPO_URL (tests only: point it at a local bare repository; no token is used then)

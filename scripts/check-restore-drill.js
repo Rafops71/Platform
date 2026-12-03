@@ -60,6 +60,8 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
   for (const [secret, variable] of [['BACKUP_PASSPHRASE', 'PASSPHRASE'], ['BACKUP_REPO_TOKEN', 'REPO_TOKEN']]) {
     if (!refuse.includes(`${variable}: \${{ secrets.${secret} }}`) || !refuse.includes(`[ -z "$${variable}" ]`)) p.push(`the "refuse half-configured" step does not test ${secret} for being empty`);
   }
+  { const steps0 = wfBody.split(/^      - /m); const first = steps0[1] || '';
+    if (!/^name: Refuse to run from anywhere but main\n/.test(first) || !/\[ "\$GITHUB_REF" != "refs\/heads\/main" \]/.test(first) || !/exit 1/.test(first)) p.push('the FIRST step of the drill must refuse to run from any ref but refs/heads/main (an accident guard; the real lock is an Environment limited to main)'); }
   if (!/\.private/.test(wfBody)) p.push('the drill does not check the backup repository is private');
   if (!/run:\s*scripts\/restore-drill\.sh\s*$/m.test(wfBody)) p.push('the drill workflow must run scripts/restore-drill.sh');
   if (!/^    timeout-minutes: (\d|[12]\d|30)\s*$/m.test(wfBody)) p.push('the drill job must cap its run with timeout-minutes (30 at most): a hung step must not hold the real secrets for hours');
@@ -106,6 +108,7 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
     /^\s*"\$DRILL_DIR\/restored\.dump" 2>"\$DRILL_DIR\/restore\.log" \|\| restore_rc=\$\?\s*$/,
     /^echo "\s+pg_restore exit code \$restore_rc; \$\(grep -c '\^pg_restore: error' "\$DRILL_DIR\/restore\.log" \|\| true\) line\(s\) start with[^"]*"\s*$/,
     /^\s*n="\$\("\$\{PSQL\[@\]\}" -tA -v ON_ERROR_STOP=1 -c "\$1" 2>>"\$DRILL_DIR\/psql-errors\.log" \|\| true\)"\s*$/,
+    /^damaged="\$\(grep -ciE 'unexpected end of file\|could not read from input file\|end of file\|file is too short\|corrupt\|checksum\|not a valid archive\|invalid \(archive\|input\)' "\$DRILL_DIR\/restore\.log" \|\| true\)"\s*$/,
     /^VERIFY_LOG="\$DRILL_DIR\/verify\.out"\s*$/,
     /^if "\$\{PSQL\[@\]\}" -v ON_ERROR_STOP=1 -f "\$HERE\/verify-restore\.sql" >"\$VERIFY_LOG" 2>&1; then\s*$/,
     /^\s+if \[ "\$SHOW_ROW_COUNTS" = yes \]; then grep 'NOTICE:' "\$VERIFY_LOG" \|\| true; fi\s*$/,
@@ -123,6 +126,7 @@ function problemsIn({ workflow, script, repoSh, verifySql }) {
   if (!/^for t in \$CORE_TABLES; do printf '       %-24s %s\\n' "\$t" "\$\(shown "select count\(\*\) from public\.\$t"\)"; done$/m.test(scBody) || !/^printf '       %-24s %s\\n' "auth\.users" "\$\(shown "select count\(\*\) from auth\.users"\)"$/m.test(scBody)) p.push('the per-table lines must print through shown(), never through count_of (shown prints only yes/no unless SHOW_ROW_COUNTS is yes)');
   if (!/if \[ "\$SHOW_ROW_COUNTS" = yes \]; then echo "\$n"; else case "\$n" in unreadable\) echo unreadable ;; 0\) echo no ;; \*\) echo yes ;; esac; fi/.test(scBody)) p.push('shown() must print the count only when SHOW_ROW_COUNTS is yes, and otherwise only yes, no or unreadable');
   if (!/-f "\$HERE\/verify-restore\.sql" >"\$VERIFY_LOG" 2>&1; then/.test(scBody)) p.push('the output of scripts/verify-restore.sql must go to a file in DRILL_DIR, never straight to the log (its notices carry counts)');
+  if (!/\[ "\$\{damaged:-0\}" = "0" \] \|\| fail "pg_restore says the stored dump is damaged/.test(scBody)) p.push('the drill must fail when pg_restore says the dump itself is damaged or cut off (a count is printed, never the lines)');
   // the table list is verify-restore.sql's
   const listed = /CORE_TABLES="([^"]*)"/.exec(scBody);
   const verified = /array\[([\s\S]*?)\]\s+as t|unnest\(array\[([\s\S]*?)\]\)/.exec(verifySql);
@@ -156,6 +160,7 @@ if (process.argv.includes('--self-test')) {
     ['continue-on-error is caught', swap('workflow', '    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n    continue-on-error: true\n'), 1],
     ['a missing always() clean-up is caught', swap('workflow', '        if: always()\n', ''), 1],
     ['a clean-up that is not the last step is caught', swap('workflow', "          echo \"drill files removed: yes\"\n", "          echo \"drill files removed: yes\"\n      - name: later\n        run: echo hi\n"), 1],
+    ['a drill that can start from any branch is caught', swap('workflow', '[ "$GITHUB_REF" != "refs/heads/main" ]', '[ -z "$GITHUB_REF" ]'), 1],
     ['a missing timeout-minutes is caught', swap('workflow', '    timeout-minutes: 30\n', ''), 1],
     ['a printed Operator count is caught', swap('script', 'printf \'       %-24s %s\\n\' "auth.users"', 'printf \'       %-24s %s\\n\' "approved Operators" "$(count_of "select count(*) from public.profiles where role = \'operator\' and status = \'approved\'")"\nprintf \'       %-24s %s\\n\' "auth.users"'), 1],
     ['a clean-up that does not assert is caught', swap('workflow', '          if [ -e "$DRILL_DIR" ]; then', '          if [ -e "$DRILL_DIR/x" ]; then'), 1],
@@ -182,6 +187,8 @@ if (process.argv.includes('--self-test')) {
     ['shown() that prints the count when the switch is off is caught', swap('script', '0) echo no ;; *) echo yes ;; esac; fi', '0) echo no ;; *) echo "$n" ;; esac; fi'), 1],
     ['verify-restore.sql output straight into the log is caught', swap('script', '-f "$HERE/verify-restore.sql" >"$VERIFY_LOG" 2>&1; then', '-f "$HERE/verify-restore.sql" 2>&1; then'), 1],
     ['a verify failure message printed with its numbers when the switch is off is caught', swap('script', "else grep 'ERROR:' \"$VERIFY_LOG\" | sed 's/[0-9][0-9]*/N/g' || true; fi", "else grep 'ERROR:' \"$VERIFY_LOG\" || true; fi"), 1],
+    ['printing the lines that say the dump is damaged is caught', swap('script', 'damaged="$(grep -ciE', 'damaged="$(grep -iE'), 1],
+    ['a missing damaged-dump check is caught', swap('script', '[ "${damaged:-0}" = "0" ] || fail', ': # fail'), 1],
     ['a printed passphrase in the script is caught', swap('script', 'echo "2/6  Decrypting it with the passphrase."', 'echo "$BACKUP_PASSPHRASE"'), 1],
     ['a MAX_AGE_DAYS default changed is caught', swap('script', 'MAX_AGE_DAYS:-2', 'MAX_AGE_DAYS:-200'), 1],
     ['a git push inside fetch-latest is caught', swap('repoSh', '    (umask 077; cp -f "$WORK/read/$NEWEST" "$DEST")', '    git -C "$WORK/read" push origin HEAD\n    (umask 077; cp -f "$WORK/read/$NEWEST" "$DEST")'), 1],

@@ -49,6 +49,17 @@ jobs:
           --health-retries 20
 
     steps:
+      - name: Refuse to run from anywhere but main
+        # An accident guard, and only that: this file is read from the branch the run starts from, so a person who can change a branch can
+        # change this step too. The real lock is a GitHub Environment limited to main holding the two secrets (an owner/admin setting, put
+        # to Supervisor 2). Until then the drill is only ever dispatched from main, by Supervisor 2, after the pull request is merged.
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::The restore drill runs only from main (this run is on $GITHUB_REF). Nothing was read."
+            exit 1
+          fi
+          echo "Running from main."
+
       - uses: actions/checkout@v5
 
       - name: Refuse to run half-configured

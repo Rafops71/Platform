@@ -57,10 +57,11 @@ function buildFixture(db, withRows) {
   const r = psql(db, sql);
   if (r.code !== 0) throw new Error('fixture failed: ' + r.out);
 }
-function encryptedDump(db, file, passphrase = PASS) {
+function encryptedDump(db, file, passphrase = PASS, cutAt = 0) {
   const dump = path.join(root, `${db}.dump`);
   let r = sh(path.join(PG_BIN, 'pg_dump'), ['-h', '127.0.0.1', '-p', String(PORT), '-U', 'postgres', '--format=custom', '--compress=9', '--no-owner', '--no-privileges', '--schema=public', '--schema=auth', `--file=${dump}`, db]);
   if (r.code !== 0) throw new Error('pg_dump failed: ' + r.out);
+  if (cutAt) fs.writeFileSync(dump, fs.readFileSync(dump).subarray(0, Math.floor(fs.statSync(dump).size * cutAt)));   // a stored file that was cut off
   r = sh('openssl', ['enc', '-aes-256-cbc', '-pbkdf2', '-iter', '600000', '-salt', '-pass', 'env:P', '-in', dump, '-out', file], { env: { ...process.env, P: passphrase } });
   if (r.code !== 0) throw new Error('openssl failed: ' + r.out);
   fs.rmSync(dump);
@@ -96,7 +97,7 @@ try {
 
   // files: today's real fixture, an older different file, an empty-database backup, a fixture encrypted with ANOTHER passphrase
   const today = path.join(root, `db-${day(0)}.dump.enc`), yday = path.join(root, `db-${day(-1)}.dump.enc`), emptyFile = path.join(root, 'empty.enc'), stale = path.join(root, `db-${day(-5)}.dump.enc`);
-  encryptedDump('src', today); fs.writeFileSync(yday, 'yesterday\n'); encryptedDump('src_empty', emptyFile); fs.copyFileSync(today, stale);
+  encryptedDump('src', today); fs.writeFileSync(yday, 'yesterday\n'); encryptedDump('src_empty', emptyFile); const cutFile = path.join(root, 'cut.enc'); encryptedDump('src', cutFile, PASS, 0.6); fs.copyFileSync(today, stale);
   const repoOk = makeRepo('ok', { [`db-${day(0)}.dump.enc`]: today, [`db-${day(-1)}.dump.enc`]: yday });
   const repoEmpty = makeRepo('empty', { [`db-${day(0)}.dump.enc`]: emptyFile });
   const repoStale = makeRepo('stale', { [`db-${day(-5)}.dump.enc`]: stale });
@@ -149,6 +150,11 @@ try {
   resetTarget();
   d = drill(makeRepo('empty2', { [`db-${day(0)}.dump.enc`]: emptyFile }));
   check('EMPTY BACKUP (no profiles): fails and names it, leaves no folder', d.code !== 0 && /holds no profiles/.test(d.out) && !fs.existsSync(d.dir), d.out);
+
+  // 4b. a stored file that was CUT OFF: its header still says PGDMP, so only pg_restore's own words tell
+  resetTarget();
+  d = drill(makeRepo('cut', { [`db-${day(0)}.dump.enc`]: cutFile }));
+  check('CUT-OFF DUMP: fails and says the dump is damaged (a count, never the lines), leaves no folder, nothing leaked', d.code !== 0 && /damaged or cut off/.test(d.out) && noLeak(d.out) && !fs.existsSync(d.dir), d.out);
 
   // 5. a stale newest file
   resetTarget();

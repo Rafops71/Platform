@@ -10,7 +10,7 @@
 #                    (read only: that command has no git add, commit, push or rm). It fails when that file is older than MAX_AGE_DAYS.
 # WHAT IT CREATES    one folder, DRILL_DIR, which must NOT exist yet: the encrypted file, the decrypted dump and the restore log.
 #                    The throwaway PostgreSQL is the workflow's service container.
-# HOW IT DELETES     a trap removes DRILL_DIR on every exit (the decrypted dump is overwritten and unlinked first), and the workflow's last
+# HOW IT DELETES     a trap removes DRILL_DIR on every exit (the decrypted dump is overwritten with shred and unlinked first: belt and braces, with NO claim that this defeats recovery on a journaled or copy-on-write disk; the folder removal and the discarded runner are the guarantees), and the workflow's last
 #                    step, `if: always()`, removes it again and asserts that it is gone. Nothing is uploaded, cached or committed.
 # WHAT IT PRINTS     file name, encrypted size, encrypted sha256, age in days; for each core table and auth.users ONLY whether it has rows
 #                    (yes / no); the verdict. This repository is public and so are its run logs, and a row count is the size of the business:
@@ -81,6 +81,11 @@ restore_rc=0
   -h "$DRILL_PG_HOST" -p "$DRILL_PG_PORT" -U "$DRILL_PG_USER" \
   "$DRILL_DIR/restored.dump" 2>"$DRILL_DIR/restore.log" || restore_rc=$?
 echo "     pg_restore exit code $restore_rc; $(grep -c '^pg_restore: error' "$DRILL_DIR/restore.log" || true) line(s) start with 'pg_restore: error' (a count, not a health signal: the checks below decide); the log itself is not printed."
+
+# A damaged or cut-off stored file is NOT noise: pg_restore says so in a few fixed phrases. Only the COUNT of such lines is printed.
+damaged="$(grep -ciE 'unexpected end of file|could not read from input file|end of file|file is too short|corrupt|checksum|not a valid archive|invalid (archive|input)' "$DRILL_DIR/restore.log" || true)"
+echo "     lines that say the dump itself is damaged or cut off: $damaged"
+[ "${damaged:-0}" = "0" ] || fail "pg_restore says the stored dump is damaged or cut off ($damaged line(s)): the stored backup is NOT usable even if some tables came back."
 
 echo "6/6  Checking what came back."
 # The same fourteen tables as scripts/verify-restore.sql (scripts/check-restore-drill.js fails the build if the two lists differ).
