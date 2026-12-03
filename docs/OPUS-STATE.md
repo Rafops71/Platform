@@ -134,3 +134,4 @@
 - 2026-12-03 02:14 UTC: #190 proof run success; merged as 4cac8b7; main CI on it in progress since 01:34 (publish pending), REVISION still 51a8ff5. Sup2 idle, own check 02:20. Builder 3 compacted (727k->105k), idle waiting. 5h limit warning both, reset 05:10; wake set trig_01EmbmzE2upFiepKZVosnJuU 05:12.
 - 2026-12-03 05:13 UTC: 03:13/04:13 checks missed (worker restart). #190 published: REVISION 4cac8b7, main green, nightly backup green. Builder 3 hit 5h limit 02:22 (idle 3h); Sup2 idle waiting on it. Both woken 05:13 after reset per owner order. #189 still open at b08b226.
 - 2026-12-03 06:14 UTC: BLOCKED 1h on owner: Builder 3 push of #189 (95b524a) denied by classifier 05:15; owner asked to allow in Builder 3 chat. Open owner Q: old hygiene logs with Operator email (A delete / B private / C leave). REVISION 4cac8b7.
+- 2026-12-03 07:14 UTC: still BLOCKED (2h) on owner allow for Builder 3 push of #189. Reminded owner.
