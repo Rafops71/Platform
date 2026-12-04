@@ -352,7 +352,7 @@ async function pressRowAction(row, action) {
 }
 
 // ------------------------------------------------------------ TRADE BOARD ----
-// The Trade Board (docs/AGREED-2026-11-30-listing-documents-lines.md items 34, 35, 39) shows ONE side at a time, as a table, and
+// The Trade Board (docs/AGREED-2026-11-30-listing-documents-lines.md items 34, 35, 39) is ONE list with both sides (narrowed by the All · Sell · Buy filter), as a table, and
 // a row opens the listing's own window. These helpers are the one place that knows that, so a spec says what it means.
 
 /** The rows of the Trade Board's table. */
@@ -361,17 +361,32 @@ const tradeRows = (page) => page.locator('#browse-list .trade-row');
 /** One row, found by reference number (never by position: other specs post listings at the same time). */
 const tradeRow = (page, ref) => page.locator('#browse-list .trade-row', { hasText: ref });
 
-/** Show one side: 'sell' is "Offers · for sale", 'buy' is "Requests · wanted". Waits until the switch says it is showing. */
+/** Narrow the one list with the "All · Sell · Buy" filter: 'all', 'sell' or 'buy'. Waits until the filter shows it AND the list has been
+ *  drawn again for it: the filter's change handler (js/app.js) blanks the list to "Loading...", fetches get_public_listings, then draws
+ *  the table (or the "No listings match." line), so the value of the drop-down alone says nothing about what the table holds. A caller
+ *  that counts rows right after this reads the list for THIS side. */
 async function showTradeSide(page, side) {
-  const button = page.locator(`.trade-switch-btn[data-side="${side}"]`);
-  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: SCREEN_TIMEOUT });
+  const filter = page.locator('#browse-filter-side');
+  if ((await filter.inputValue()) !== side) await filter.selectOption(side);
+  await expect(filter).toHaveValue(side, { timeout: SCREEN_TIMEOUT });
+  const other = side === 'sell' ? 'buy' : side === 'buy' ? 'sell' : null;
+  await expect.poll(() => page.evaluate((otherTag) => {
+    const list = document.querySelector('#browse-list');
+    if (!list) return 'no list';
+    if (list.querySelector('table.trade-table')) return otherTag && list.querySelector('.trade-tag-' + otherTag) ? 'a row of the other side is still shown' : 'drawn';
+    const line = list.querySelector('.empty-state');
+    // The empty line that is not the loading line: drawn, with nothing to show.
+    return line && !/^(Loading|Cargando)/.test(line.textContent.trim()) ? 'drawn' : 'still loading';
+  }, other), { timeout: SCREEN_TIMEOUT, message: `the Trade Board has not been drawn again for the ${side} filter` }).toBe('drawn');
 }
 
-/** The two counts on the switch: { sell, buy }, read from "Offers · for sale (n)" and "Requests · wanted (n)". */
+/** How many SELL and BUY rows the list shows now, read from the rows' own tags: { sell, buy }. On All (where the filter starts) that is
+ *  what each side holds under the other filters; with the filter on one side the other reads 0. */
 async function tradeCounts(page) {
-  const n = async (id) => Number(((await page.locator(id).textContent()) || '').match(/\((\d+)\)/)?.[1] ?? NaN);
-  return { sell: await n('#trade-offers'), buy: await n('#trade-requests') };
+  return {
+    sell: await page.locator('#browse-list .trade-row .trade-tag-sell').count(),
+    buy: await page.locator('#browse-list .trade-row .trade-tag-buy').count(),
+  };
 }
 
 /** Open a listing's window from its row and return the window. The row may be on either side: the side that holds it is shown. */
@@ -379,11 +394,9 @@ async function openTradeRow(page, ref) {
   const detail = page.locator('#listing-detail');
   await expect(async () => {
     if (await detail.isVisible()) return;
-    for (const side of ['sell', 'buy']) {
-      await showTradeSide(page, side);
-      if (await tradeRow(page, ref).count()) return;
-    }
-    throw new Error(`${ref} is on neither side of the Trade Board yet`);
+    await showTradeSide(page, 'all');
+    if (await tradeRow(page, ref).count()) return;
+    throw new Error(`${ref} is not on the Trade Board yet`);
   }).toPass({ timeout: SCREEN_TIMEOUT });
   // A press on a row the page then redraws opens nothing (the same hazard clickUntilPanel describes): press again until it opens.
   await expect(async () => {

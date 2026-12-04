@@ -154,9 +154,9 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
     const rows = tradeRows(page);
     await expect(rows.first()).toBeVisible({ timeout: RENDER_BUDGET_MS });
 
-    // Every row of both sides, not just the first. The Trade Board shows one side at a time and appends every row of it in
-    // one pass, so waiting for the count to settle is waiting for the render to finish; the two counts on the switch are
-    // checked against the database too.
+    // Every row of both sides, not just the first. The Trade Board appends every row of the side it shows in
+    // one pass, so waiting for the count to settle is waiting for the render to finish; the two sides are
+    // added up on All at the end.
     let expectedTotal = 0;
     let firstSideIn = null;   // the budget is for ONE render, as it always was: the first side, from the click on the tab
     for (const side of ['sell', 'buy']) {
@@ -177,8 +177,11 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
         .toBe(expected);
       if (firstSideIn === null) firstSideIn = Date.now() - began;
     }
-    const counts = await tradeCounts(page);
-    expect(counts.sell + counts.buy, 'the switch counts both sides').toBe(expectedTotal);
+    // The one list with both sides (filter on All) holds every row of both: the SELL and BUY tags add up to the database's number.
+    await showTradeSide(page, 'all');
+    await expect
+      .poll(async () => { const c = await tradeCounts(page); return c.sell + c.buy; }, { timeout: RENDER_BUDGET_MS, message: 'the list on All holds both sides' })
+      .toBe(expectedTotal);
     console.log(`\n    Trade Board: ${expectedTotal} listings on screen, the first side in ${firstSideIn}ms\n`);
     expect(firstSideIn, `The Trade Board took ${firstSideIn}ms to show its first side of the ${expectedTotal} listings`)
       .toBeLessThan(RENDER_BUDGET_MS);
@@ -247,7 +250,7 @@ test.describe.serial(`Browse with ${VOLUME} listings on it`, () => {
     // right NUMBER of wrong rows would otherwise pass. Both sides are read.
     let seen = 0;
     for (const side of ['sell', 'buy']) {
-      await showTradeSide(page, side);
+      await showTradeSide(page, side);   // waits for the list to be drawn again for this side: only then is the count the list's
       const shown = (await tradeCounts(page))[side];
       await expect.poll(() => rows.count(), { timeout: RENDER_BUDGET_MS }).toBe(shown);
       const commodities = await page.locator('#browse-list .trade-row td[data-label="Commodity"]').allTextContents();

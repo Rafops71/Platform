@@ -1,8 +1,8 @@
 // The Trade Board (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 34, 35, 37, 39, 42, 45).
 //
-//   Item116 The Trade Board shows ONE side at a time, "Offers · for sale (n)" or "Requests · wanted (n)", as a table of Ref. No.,
-//           Type, Commodity, Qty, Incoterm, Price and Posted, with filters for Commodity, Incoterm, Status and Sort, and NO
-//           origin or destination filter or column
+//   Item116 The Trade Board is ONE list with both sides (owner, 4 Dec 2026), narrowed by a filter "All · Sell · Buy" that starts on All,
+//           as a table of Ref. No., Type, Commodity, Qty, Incoterm, Price and Posted, with filters for Commodity, Incoterm, Status
+//           and Sort, and NO origin or destination filter or column
 //   Item117 A row opens a window with all the listing's details (origin or destination, quantity, incoterm, price,
 //           specification, notes, the listing member's role, the documentation line, status, posted), and the one button
 //           says "Contact seller" on an offer and "Contact buyer" on a request, never anything about the Operator (MUST NOT)
@@ -51,12 +51,15 @@ test.describe('trade board', () => {
     await waitForListSettled(page, '#browse-list');
   }
 
-  test('Item116 one side at a time, a table of seven columns, the four filters, and no origin or destination', async ({ page }) => {
+  test('Item116 one list with both sides and an All · Sell · Buy filter that starts on All, a table of seven columns, the filters, and no origin or destination', async ({ page }) => {
     await openBoard(page);
     await expect(page.locator('#screen-browse h2')).toHaveText('Trade Board');
-    await expect(page.locator('#trade-offers')).toHaveText(/^Offers · for sale \(\d+\)$/);
-    await expect(page.locator('#trade-requests')).toHaveText(/^Requests · wanted \(\d+\)$/);
-    await expect(page.locator('#trade-offers'), 'the offers are shown first').toHaveAttribute('aria-pressed', 'true');
+    // The two buttons are gone; one filter, labelled exactly, starts on All.
+    await expect(page.locator('#trade-offers, #trade-requests, .trade-switch-btn'), 'no switch buttons any more').toHaveCount(0);
+    const side = page.getByLabel('All · Sell · Buy', { exact: true });
+    await expect(side).toHaveCount(1);
+    await expect(side).toHaveValue('all');
+    expect(await side.locator('option').allTextContents(), 'the three choices').toEqual(['All', 'Sell', 'Buy']);
     const headers = await page.locator('#browse-list thead th').allTextContents();
     expect(headers, 'the columns').toEqual(['Ref. No.', 'Type', 'Commodity', 'Qty', 'Incoterm', 'Price', 'Posted']);
     await expect(page.locator('#browse-filter-region'), 'no origin or destination filter').toHaveCount(0);
@@ -67,38 +70,40 @@ test.describe('trade board', () => {
     expect(await page.locator('#screen-browse').innerText(), 'no Origin or Destination anywhere on the table or the filters')
       .not.toMatch(/Origin|Destination/);
 
-    // Offers on one side, requests on the other, each with its tag.
+    // On All both sides are in the one list, each row with its own tag.
     await expect(tradeRow(page, ref.sellCif)).toBeVisible();
+    await expect(tradeRow(page, ref.buyCif), 'a request is in the same list as the offers').toBeVisible();
     // A listing with no price shows an em dash in the Price column, not an empty cell (owner-approved picture); one with a price shows it.
     await expect(tradeRow(page, ref.sellCif).locator('td[data-label="Price"]')).toHaveText('\u2014');
     await expect(tradeRow(page, ref.sellFob).locator('td[data-label="Price"]')).toContainText('9,500');
-    await expect(tradeRow(page, ref.buyCif), 'a request is not among the offers').toHaveCount(0);
     await expect(tradeRow(page, ref.sellFob).locator('.trade-tag')).toHaveText('SELL');
+    await expect(tradeRow(page, ref.buyCif).locator('.trade-tag')).toHaveText('BUY');
+
+    // Sell narrows the list to offers, Buy to requests, All brings both back.
+    await showTradeSide(page, 'sell');
+    await expect(tradeRow(page, ref.sellFob)).toBeVisible({ timeout: 15_000 });
+    await expect(tradeRow(page, ref.buyCif), 'a request is not among the offers').toHaveCount(0);
     await showTradeSide(page, 'buy');
     await expect(tradeRow(page, ref.buyCif)).toBeVisible({ timeout: 15_000 });
     await expect(tradeRow(page, ref.sellFob), 'an offer is not among the requests').toHaveCount(0);
-    await expect(tradeRow(page, ref.buyCif).locator('.trade-tag')).toHaveText('BUY');
+    await showTradeSide(page, 'all');
+    await expect(tradeRow(page, ref.sellFob)).toBeVisible({ timeout: 15_000 });
+    await expect(tradeRow(page, ref.buyCif)).toBeVisible();
 
-    // The numbers on the switch are what each side holds under the filters; the incoterm filter narrows both.
+    // The other filters narrow the one list: the incoterm filter takes the CIF offer and the CIF request out.
     await page.selectOption('#browse-filter-commodity', 'Antimony');
     await page.click('#browse-refresh-btn');
-    const before = await tradeCounts(page);
     await page.selectOption('#browse-filter-incoterm', 'FOB');
     await page.click('#browse-refresh-btn');
-    await expect.poll(async () => (await tradeCounts(page)).buy, { timeout: 15_000 }).toBeLessThan(before.buy);
-    const after = await tradeCounts(page);
-    expect(after.sell, 'the FOB offer is still counted').toBeGreaterThanOrEqual(1);
-    await showTradeSide(page, 'sell');
     await expect(tradeRow(page, ref.sellFob)).toBeVisible({ timeout: 15_000 });
     await expect(tradeRow(page, ref.sellCif), 'the CIF offer is filtered out by the FOB filter').toHaveCount(0);
-    // The switch number and the rows are drawn from ONE fetch (loadBrowseListings), so they must agree with each other at
-    // the same moment. Comparing the table with a number read earlier breaks when another spec's Antimony FOB listing
-    // appears or goes between the two reads (shared staging, parallel files): read both inside one poll instead.
+    await expect(tradeRow(page, ref.buyCif), 'the CIF request is filtered out by the FOB filter').toHaveCount(0);
+    // Every row on the table carries exactly one tag, SELL or BUY, and the two kinds add up to the rows (read at one moment).
     await expect.poll(async () => {
       const shown = await tradeRows(page).count();
-      const counted = (await tradeCounts(page)).sell;
-      return shown >= 1 && shown === counted ? 'same' : `rows ${shown}, switch ${counted}`;
-    }, { timeout: 15_000, message: 'the rows on the table equal the number on the offers switch, read at the same moment' }).toBe('same');
+      const c = await tradeCounts(page);
+      return shown >= 1 && shown === c.sell + c.buy ? 'same' : `rows ${shown}, sell ${c.sell}, buy ${c.buy}`;
+    }, { timeout: 15_000, message: 'the rows on the table are the SELL rows plus the BUY rows' }).toBe('same');
   });
 
   test('Item117 a row opens a window with every detail, and the button names the other side, never the Operator', async ({ page }) => {
