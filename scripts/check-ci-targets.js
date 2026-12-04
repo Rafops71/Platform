@@ -33,6 +33,7 @@ const path = require('path');
 
 const FILE = path.join(__dirname, '..', '.github', 'workflows', 'ci.yml');
 const GRID_FILE = path.join(__dirname, '..', '.github', 'workflows', 'security-grid.yml');
+const OP_FILE = path.join(__dirname, '..', '.github', 'workflows', 'staging-operator.yml');
 const PR = "github.event_name == 'pull_request'";
 const STAGING_URL = "'https://pqxlfgvjoowawzgoszna.supabase.co'";
 
@@ -276,6 +277,18 @@ function resolve(event) {
   return new Set(kinds).size === 1 ? kinds[0] : 'mixed';
 }
 
+/** The two workflows that take a turn on the one staging database must QUEUE (queue: max), never let a third run cancel the waiting one. */
+function queueProblems(name, text) {
+  const body = text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  const m = /^concurrency:\n((?:[ \t]+.*\n)+)/m.exec(body);
+  if (!m) return [`${name} has no workflow-level concurrency block`];
+  const p = [];
+  if (!/^\s+group:\s*staging-database\s*$/m.test(m[1])) p.push(`${name}: the concurrency group must be exactly staging-database`);
+  if (!/^\s+queue:\s*max\s*$/m.test(m[1])) p.push(`${name}: the concurrency block must say "queue: max" (without it a third run cancels the one that is waiting)`);
+  if (/cancel-in-progress:\s*true/.test(m[1])) p.push(`${name}: cancel-in-progress must not be true on the staging line (and GitHub rejects it together with queue: max)`);
+  return p;
+}
+
 if (process.argv.includes('--self-test')) {
   const real = fs.readFileSync(FILE, 'utf8');
   const gridReal = fs.readFileSync(GRID_FILE, 'utf8');
@@ -354,11 +367,28 @@ if (process.argv.includes('--self-test')) {
     if (mutated === gridReal) { console.error(`self-test FAILED: the mutation "${what}" did not change security-grid.yml`); process.exit(1); }
     if (!check(real, mutated).length) { console.error(`self-test FAILED: "${what}" was not caught`); process.exit(1); }
   }
-  console.log(`CI target rule: the real file passes and all ${Object.keys(mutations).length + Object.keys(nightlyBreaks).length} deliberate breaks are caught.`);
+  const queueFiles = { 'security-grid.yml': gridReal, 'staging-operator.yml': fs.readFileSync(OP_FILE, 'utf8') };
+  let queueBreaks = 0;
+  for (const [name, real0] of Object.entries(queueFiles)) {
+    if (queueProblems(name, real0).length) { console.error('self-test FAILED: the real ' + name + ' does not pass the queue rule:\n' + queueProblems(name, real0).join('\n')); process.exit(1); }
+    for (const [what, mutate] of Object.entries({
+      'queue: max is dropped': (t) => t.replace('  queue: max\n', ''),
+      'queue is set to single': (t) => t.replace('  queue: max\n', '  queue: single\n'),
+      'the group is renamed': (t) => t.replace('group: staging-database', 'group: some-other-group'),
+      'cancel-in-progress becomes true': (t) => t.replace('cancel-in-progress: false', 'cancel-in-progress: true'),
+    })) {
+      const mutated = mutate(real0);
+      if (mutated === real0) { console.error(`self-test FAILED: the mutation "${what}" did not change ${name}`); process.exit(1); }
+      if (!queueProblems(name, mutated).length) { console.error(`self-test FAILED: "${what}" in ${name} was not caught`); process.exit(1); }
+      queueBreaks++;
+    }
+  }
+  console.log(`CI target rule: the real file passes and all ${Object.keys(mutations).length + Object.keys(nightlyBreaks).length + queueBreaks} deliberate breaks are caught.`);
   process.exit(0);
 }
 
-const problems = check(fs.readFileSync(FILE, 'utf8'), fs.readFileSync(GRID_FILE, 'utf8'));
+const problems = check(fs.readFileSync(FILE, 'utf8'), fs.readFileSync(GRID_FILE, 'utf8'))
+  .concat(queueProblems('security-grid.yml', fs.readFileSync(GRID_FILE, 'utf8')), queueProblems('staging-operator.yml', fs.readFileSync(OP_FILE, 'utf8')));
 if (problems.length) {
   console.error('\nCI target check FAILED\n');
   problems.forEach((p) => console.error('  • ' + p));

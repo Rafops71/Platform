@@ -23,8 +23,11 @@ permissions:
   contents: read
 
 # One at a time on the one staging database.
+# queue: max (GitHub's documented option, docs.github.com workflow-syntax, `concurrency`): without it only ONE run may wait, and a
+# third run silently CANCELS the waiting one; with it up to 100 wait their turn in order. Checked by scripts/check-ci-targets.js.
 concurrency:
   group: staging-database
+  queue: max
   cancel-in-progress: false
 
 jobs:
