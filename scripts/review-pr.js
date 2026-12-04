@@ -63,9 +63,11 @@ const {
 const MAX_DIFF_CHARS = 12_000;
 const MAX_ANSWER_TOKENS = 2_200;
 // Raised from 6 on 2026-10-30: a large change had files it never read (PR 51 left
-// video/script.json and www/index.html unread). Parts are a minute apart, so 20
-// parts is about 20 minutes, which a pull request can wait.
-const MAX_PARTS = 20;
+// video/script.json and www/index.html unread). Lowered to 10 on 2026-12-03
+// (docs/AGREED-2026-12-03-groq-review-parts.md): Groq's free tier is moving to
+// 100 requests a day per model, and one part is one request. Parts are a minute
+// apart, so 10 parts is about 10 minutes.
+const MAX_PARTS = 10;
 // About 850 tokens of the 8,000: 12,000 characters of diff + this + a 2,200-token answer is ~6,500.
 const MAX_MAP_CHARS = 3_000;
 const PAUSE_MS = 62_000;

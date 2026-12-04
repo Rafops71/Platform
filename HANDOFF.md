@@ -915,7 +915,7 @@ Decisions behind each are in `docs/AGREED-2026-10-25.md`.
       * The Help catch-all "Something else is not clear." is the last question
         (owner's decision, 2026-10-29): MyPlatform's role, who answers for an
         offer and account sharing are questions 14-16.
-      * The second opinion reads at most six parts; a big change can have
+      * The second opinion reads at most ten parts (six until 30 Oct, twenty until 3 Dec 2026); a big change can have
         files it never reads (it named video/script.json and www/index.html as
         unread on the welcome-page batch). Decide how to read the rest.
       * Existing members have not seen the welcome page; they will see it once.
