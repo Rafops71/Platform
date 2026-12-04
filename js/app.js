@@ -887,19 +887,19 @@ function fillBrowseIncotermFilter() {
   select.value = chosen;
 }
 
-// The Trade Board shows ONE side at a time (docs/AGREED-2026-11-30-listing-documents-lines.md item 35): 'sell' is
-// "Offers · for sale", 'buy' is "Requests · wanted". The switch carries the count of each side under the current filters.
-let TRADE_SIDE = 'sell';
+// The Trade Board is ONE list with both sides (owner, 4 Dec 2026: docs/AGREED-2026-12-04-home-trade.md), narrowed by the
+// "All · Sell · Buy" filter: 'all' (where it starts), 'sell' or 'buy'. Each row keeps its SELL / BUY tag.
+let TRADE_SIDE = 'all';
 
 function wireBrowse() {
   fillBrowseIncotermFilter();
   document.getElementById('browse-refresh-btn').addEventListener('click', loadBrowseListings);
   document.getElementById('browse-sort').addEventListener('change', loadBrowseListings);
   document.getElementById('browse-save-search-btn').addEventListener('click', saveCurrentSearch);
-  document.querySelectorAll('.trade-switch-btn').forEach(b => b.addEventListener('click', () => {
-    TRADE_SIDE = b.dataset.side;
+  document.getElementById('browse-filter-side').addEventListener('change', (e) => {
+    TRADE_SIDE = e.target.value;
     loadBrowseListings();
-  }));
+  });
   const modal = document.getElementById('listing-modal');
   modal.addEventListener('click', (e) => { if (e.target === modal) closeListingDetail(); });
   document.addEventListener('keydown', (e) => {
@@ -1031,23 +1031,12 @@ async function loadBrowseListings() {
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
-  // Same predicate the dashboard counts saved searches with, so a saved search
-  // reporting three matches shows those same three when it is opened. The type is the switch's side, so the filters are
-  // applied to BOTH sides first: each side's count is what that side would show.
+  // Same predicate the dashboard counts saved searches with, so a saved search reporting three matches shows those same
+  // three when it is opened. The side filter narrows the one list; 'all' shows both sides.
   const criteria = browseFilterCriteria();
   const filtered = (data || []).filter(l => listingMatches(l, criteria));
-  const countOf = (type) => filtered.filter(l => l.type === type).length;
-  const offersBtn = document.getElementById('trade-offers');
-  const requestsBtn = document.getElementById('trade-requests');
-  offersBtn.textContent = t('trade.offers', { count: countOf('sell') });
-  requestsBtn.textContent = t('trade.requests', { count: countOf('buy') });
-  [offersBtn, requestsBtn].forEach(b => {
-    const on = b.dataset.side === TRADE_SIDE;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-
-  const listings = filtered.filter(l => l.type === TRADE_SIDE);
+  document.getElementById('browse-filter-side').value = TRADE_SIDE;
+  const listings = TRADE_SIDE === 'all' ? filtered : filtered.filter(l => l.type === TRADE_SIDE);
   listings.sort(browseSortComparator(document.getElementById('browse-sort').value));
 
   if (!listings.length) { container.innerHTML = `<p class="empty-state">${t('browse.noMatch')}</p>`; return; }
@@ -1287,8 +1276,8 @@ function openSavedSearch(row) {
   document.getElementById('browse-filter-commodity').value = row.commodity || '';
   // The saved incoterm is put back, or cleared when the search names none: a leftover one would hide listings the search counts.
   document.getElementById('browse-filter-incoterm').value = row.incoterm || '';
-  // A search saved before the Trade Board may carry a side: that side is shown. A search with none leaves the switch where it is.
-  if (row.listing_type === 'buy' || row.listing_type === 'sell') TRADE_SIDE = row.listing_type;
+  // A search that carries a side shows that side; one with none covers both sides, so the filter goes back to All.
+  TRADE_SIDE = row.listing_type === 'buy' || row.listing_type === 'sell' ? row.listing_type : 'all';
   document.getElementById('browse-filter-status').value = row.listing_status || '';
   showScreen('browse');
 }

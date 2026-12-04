@@ -282,7 +282,7 @@ test.describe.serial('the Operator screens at volume', () => {
             { timeout: RENDER_BUDGET_MS, message: 'The Trade Board never filled' })
       .toBeGreaterThan(50);
 
-    // Both sides are read: the Trade Board shows one at a time.
+    // Both sides are read, one at a time, with the All · Sell · Buy filter.
     for (const side of ['sell', 'buy']) {
       await showTradeSide(page, side);
       const screen = await page.locator('#screen-browse').innerText();

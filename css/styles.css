@@ -646,12 +646,6 @@ tr.row-quiet td { color: var(--text-muted); }
    pale blue and a BUY tag in pale green. A row opens the listing's own window. On a phone the table is stacked: each cell
    carries its column's header as a small label (data-label), so nothing scrolls sideways.
    --------------------------------------------------------------------------- */
-.trade-switch { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
-.trade-switch-btn {
-  background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px;
-  padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer;
-}
-.trade-switch-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 .trade-table { width: 100%; border-collapse: collapse; }
 .trade-table th { background: #f1f4f8; color: var(--text); font-weight: 700; text-align: left; padding: 10px 12px; font-size: var(--text-sm); }
 .trade-table td { padding: 14px 12px; border-top: 1px solid var(--border); font-size: var(--text-base); vertical-align: middle; }

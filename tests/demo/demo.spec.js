@@ -246,9 +246,9 @@ test.describe('demo build', () => {
       if (label === 'Sign out') continue;
       await clickNav(page, label);
     }
-    // The Trade Board shows the other side's offers and requests: the requests are on the second side of its switch.
+    // The Trade Board shows the other side's offers and requests: the requests are one choice of its All · Sell · Buy filter.
     await clickNav(page, 'Trade Board');
-    await page.click('#trade-requests');
+    await page.selectOption('#browse-filter-side', 'buy');
     await expect(page.getByText('BUY-26-001').first(), 'the Trade Board shows the other side\'s copper request').toBeVisible();
     await page.getByText('Sign out', { exact: true }).first().click();
     await page.waitForURL('**/index.html');
@@ -266,7 +266,7 @@ test.describe('demo build', () => {
     const body = 'Demo click-through: is the copper cathode request still open for CIF Rotterdam?';
     await enter(page);
     await clickNav(page, 'Trade Board');
-    await page.click('#trade-requests');
+    await page.selectOption('#browse-filter-side', 'buy');
     const copper = page.locator('#browse-list .trade-row', { hasText: 'BUY-26-001' });
     await expect(copper, 'the copper request is on the Trade Board').toBeVisible();
     await copper.click();
@@ -323,7 +323,7 @@ test.describe('demo build', () => {
   test('Home is the landing page: banner, five icon buttons, Your Activity, and no tagline in the demo', async ({ page }) => {
     await enter(page);
     await expect(page.locator('#screen-home')).toBeVisible();
-    await expect(page.locator('.home-banner h2')).toHaveText('Welcome, Member');
+    await expect(page.locator('.home-banner h2')).toHaveText('Your desk');
     await expect(page.locator('.home-tagline'), 'the tagline is for the live site only').toHaveCount(0);
     await expect(page.getByText('Where opportunity meets discretion')).toHaveCount(0);
     await expect(page.locator('.home-button')).toHaveCount(5);
@@ -388,8 +388,7 @@ test.describe('demo build', () => {
     await enter(page);
     await clickNav(page, 'Trade Board');
     await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('#trade-offers')).toHaveText(/^Offers · for sale \(\d+\)$/);
-    await expect(page.locator('#trade-requests')).toHaveText(/^Requests · wanted \(\d+\)$/);
+    await expect(page.getByLabel('All · Sell · Buy', { exact: true }), 'one list with both sides, filter on All').toHaveValue('all');
     await expect(page.locator('#browse-filter-region'), 'no origin or destination filter').toHaveCount(0);
     await expect(page.locator('#browse-filter-incoterm')).toHaveCount(1);
     await expect(page.locator('#browse-filter-status option[value="closed"]')).toHaveCount(0);
@@ -405,7 +404,7 @@ test.describe('demo build', () => {
       expect(text, 'a listing with a claim does not also say there is none').not.toContain('No supporting documentation stated');
     }
     // A Buy request shows no documents line at all (item 15): every request in the demo, whatever its answers.
-    await page.click('#trade-requests');
+    await page.selectOption('#browse-filter-side', 'buy');
     expect(await page.locator('#browse-list .trade-row').count(), 'the demo has Buy requests to check').toBeGreaterThan(0);
     for (const text of await windowTexts(page)) {
       expect(text).not.toContain('No supporting documentation stated');
@@ -413,7 +412,7 @@ test.describe('demo build', () => {
       expect(text, 'a request is contacted as the buyer').toContain('Contact buyer');
     }
     // A window of the Offers side has no Translate button (the translation is automatic), and Contact is on its own line.
-    await page.click('#trade-offers');
+    await page.selectOption('#browse-filter-side', 'sell');
     const rows = page.locator('#browse-list .trade-row');
     await rows.first().click();
     const win = page.locator('#listing-detail');
@@ -437,10 +436,10 @@ test.describe('demo build', () => {
     await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
     // Both sides: the offers (copper, diesel) and the requests (gold). The table's Price column holds the words without the label.
     let all = await page.locator('#browse-list').innerText();
-    await page.click('#trade-requests');
-    await expect(page.locator('#trade-requests')).toHaveAttribute('aria-pressed', 'true');
+    await page.selectOption('#browse-filter-side', 'buy');
+    await expect(page.locator('#browse-filter-side')).toHaveValue('buy');
     all += '\n' + await page.locator('#browse-list').innerText();
-    await page.click('#trade-offers');
+    await page.selectOption('#browse-filter-side', 'sell');
     expect(all).toContain('LME + 120 USD per metric ton');
     expect(all).toContain('Platts + 15 USD per metric ton');
     expect(all).toContain('LBMA (gold) - 1%');
@@ -504,13 +503,13 @@ test.describe('demo build', () => {
     expect(table, 'the fixed Spanish name').toContain('Cátodos de cobre — Grado A');
     expect(table, 'not the English one').not.toContain('Copper Cathodes');
     await expect(page.locator('#browse-filter-commodity option[value="Zinc Concentrate"]')).toHaveText('Concentrado de zinc');
-    await page.click('#trade-requests');
+    await page.selectOption('#browse-filter-side', 'buy');
     expect(await page.locator('#browse-list').innerText()).toContain('Concentrado de zinc');
   });
   test('a Spanish reader sees the stored Spanish text of a listing with "Mostrar original" to switch, an English reader and an untranslated listing see none', async ({ page }) => {
     await enter(page);
     await page.evaluate(() => document.querySelector('nav.tabs button[data-screen="browse"]').click());
-    await page.click('#trade-requests');
+    await page.selectOption('#browse-filter-side', 'buy');
     // English reader: the seed text, no link.
     await page.locator('#browse-list .trade-row', { hasText: 'BUY-26-001' }).click();
     const detail = page.locator('#listing-detail');
@@ -534,11 +533,35 @@ test.describe('demo build', () => {
     await page.keyboard.press('Escape');
 
     // A listing with no stored translation shows its own text and no link.
-    await page.click('#trade-offers');
+    await page.selectOption('#browse-filter-side', 'sell');
     await page.locator('#browse-list .trade-row', { hasText: 'SELL-26-001' }).click();
     await expect(detail).toContainText('LME Grade A, minimum 99.99% copper');
     await expect(detail.locator('[data-original-toggle]')).toBeHidden();
   });
+  test('the Trade Board is one list with both sides and an All · Sell · Buy filter that starts on All (owner, 4 Dec 2026)', async ({ page }) => {
+    await enter(page);
+    await clickNav(page, 'Trade Board');
+    const rows = page.locator('#browse-list .trade-row');
+    await expect(rows.first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#trade-offers, #trade-requests, .trade-switch-btn'), 'no two buttons any more').toHaveCount(0);
+    const side = page.getByLabel('All · Sell · Buy', { exact: true });
+    await expect(side).toHaveValue('all');
+    await expect(rows.locator('.trade-tag-sell').first(), 'an offer on All').toBeVisible();
+    await expect(rows.locator('.trade-tag-buy').first(), 'a request on All').toBeVisible();
+    const all = await rows.count();
+    await side.selectOption('sell');
+    await expect(rows.locator('.trade-tag-buy')).toHaveCount(0);
+    const sells = await rows.count();
+    await side.selectOption('buy');
+    await expect(rows.locator('.trade-tag-sell')).toHaveCount(0);
+    const buys = await rows.count();
+    expect(sells, 'offers on Sell').toBeGreaterThan(0);
+    expect(buys, 'requests on Buy').toBeGreaterThan(0);
+    expect(sells + buys, 'the two sides add up to All').toBe(all);
+    await side.selectOption('all');
+    await expect(rows).toHaveCount(all);
+  });
+
   test('the saved searches tab shows a search that keeps its side and incoterm, and opening it puts both back', async ({ page }) => {
     await enter(page);
     await clickNav(page, 'My Listings');
@@ -548,7 +571,7 @@ test.describe('demo build', () => {
     await expect(row.locator('.badge')).toHaveText('1 matching');
     await row.locator('[data-open-search]').click();
     await expect(page.locator('#browse-filter-incoterm')).toHaveValue('CIF');
-    await expect(page.locator('.trade-switch-btn[data-side="sell"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#browse-filter-side')).toHaveValue('sell');
     await expect(page.locator('#browse-list .trade-row')).toHaveCount(1);
     await expect(page.locator('#browse-list .trade-row').first()).toContainText('SELL-26-005');
   });
@@ -630,7 +653,7 @@ test('a listing saved with the truth tick carries the stamp, and Trade Board sho
   await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
   const ref = (await page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first().innerText()).trim();
   await page.click('nav.tabs button[data-screen="browse"]');
-  await page.click('#trade-requests');
+  await page.selectOption('#browse-filter-side', 'buy');
   await page.locator('#browse-list .trade-row', { hasText: ref }).click();
   await expect(page.locator('#listing-detail')).toContainText('Stated by the listing member on', { timeout: 10_000 });
 });

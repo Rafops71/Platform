@@ -1,6 +1,6 @@
 // The Home page (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 43, 44, 45; docs/style-ref/dashboard-chatgpt.jpg).
 //
-//   Item113 A member lands on Home after signing in: the banner "Welcome, Member" with the tagline, five icon buttons that open
+//   Item113 A member lands on Home after signing in: the banner "Your desk" with the tagline, five icon buttons that open
 //           Trade Board, My Listings, New Listing, Mailbox and Help, and the "Your Activity" box; and nothing else (no Quick Links,
 //           Platform Info, Key Features or Market Snapshot) (MUST NOT)
 //   Item114 "Your Activity" is right: Active Listings counts only the member's listings that are available, under review or in
@@ -60,7 +60,7 @@ test.describe('home', () => {
     await expect(page.locator('#screen-home')).toBeVisible();
     await expect(page.locator('nav.tabs button[data-screen="home"]')).toHaveClass(/active/);
     const home = page.locator('#screen-home');
-    await expect(home.locator('.home-banner h2')).toHaveText('Welcome, Member');
+    await expect(home.locator('.home-banner h2')).toHaveText('Your desk');
     await expect(home.locator('.home-tagline'), 'the tagline is on the live site').toHaveText('Where opportunity meets discretion');
     await expect(home.locator('h3')).toHaveText('Your Activity');
     for (const label of ['Active Listings', 'Unread Messages', 'Last Login']) {

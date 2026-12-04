@@ -160,7 +160,7 @@ test.describe.serial('the walkthrough batch', () => {
     const rows = tradeRows(page);
     await expect(rows.first()).toBeVisible({ timeout: 20_000 });
     const refs = async () => (await page.locator('#browse-list .trade-row td[data-label="Ref. No."]').allTextContents()).map((t) => t.trim()).sort();
-    // The numbers on the switch count both sides and must not move with the order either.
+    // The SELL and BUY rows on the list (filter on All) must not move with the order either.
     const counted = async () => JSON.stringify(await tradeCounts(page));
 
     // WHY PAIRED READS, NOT ONE FROZEN SNAPSHOT (3 Dec 2026). Every change of the sort re-reads get_public_listings, so each look at the

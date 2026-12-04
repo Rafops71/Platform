@@ -1,0 +1,9 @@
+# AGREED 2026-12-04: the Home greeting and the Trade Board's one list (owner decisions, carried out by Builder 3)
+
+Serves checklist Items 113 and 116 (docs/CHECKLIST.md; both rows were reworded to match). The real app and both demos.
+
+1. **Home greeting.** `home.welcome` reads exactly "Your desk" (was "Welcome, Member"). Spanish: "Tu escritorio", the builder's, on the Overseer's word; for the owner to read in docs/LANGUAGE-TO-REVIEW.md.
+2. **Trade Board: one list with both sides.** The two buttons ("Offers · for sale (n)", "Requests · wanted (n)") and their counts are gone. A filter labelled exactly "All · Sell · Buy" (`#browse-filter-side`) narrows the one list. It is a drop-down in the filter row, with the choices "All", "Sell", "Buy". It starts on All. Each row keeps its SELL / BUY tag, the table keeps its seven columns, and the other filters and Sort work on the one list. Spanish: label "Todos · Venta · Compra", choices "Todos", "Venta", "Compra", the builder's.
+3. **Saved searches.** A search saved while the filter is on Sell or Buy keeps that side, as before. One saved on All keeps no side (stored as empty) and covers both sides; opening it puts the filter on All. A saved search that names a side opens on that side.
+4. **Where it reads.** Tests that read the old buttons or counts were changed in one pass: trade-board, saved-searches, browse-at-volume, home, and the shared helpers `showTradeSide`, `tradeCounts`, `openTradeRow` (tests/e2e/helpers/session.js) in the real-site suites; demo.spec.js in the member demo. `tradeCounts` now counts the SELL and BUY rows on the list.
+5. **Open for the owner:** "labelled exactly 'All · Sell · Buy'" was read as the filter's label (its accessible name), with plain choices under it. If he meant a visible caption, or three joined buttons, say so.

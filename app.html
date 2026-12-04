@@ -305,13 +305,14 @@
     <div class="card">
       <h2 class="mt-0" data-i18n="browse.title">Trade Board</h2>
       <p class="text-muted" style="font-size:var(--text-base);" data-i18n="browse.anonymous">Anonymous — you never see who posted a listing.</p>
-      <!-- Offers · for sale (n) | Requests · wanted (n): docs/AGREED-2026-11-30-listing-documents-lines.md item 35 -->
-      <div class="trade-switch" role="group">
-        <button type="button" id="trade-offers" class="trade-switch-btn active" data-side="sell" aria-pressed="true"></button>
-        <button type="button" id="trade-requests" class="trade-switch-btn" data-side="buy" aria-pressed="false"></button>
-      </div>
       <!-- Filters (item 34): Commodity, Incoterm, Status, Sort. No origin or destination filter. -->
       <div class="row" style="margin-bottom:12px;">
+        <!-- ONE list with both sides (owner, 4 Dec 2026: docs/AGREED-2026-12-04-home-trade.md); this filter starts on All. -->
+        <select id="browse-filter-side" aria-label="All · Sell · Buy" data-i18n-aria-label="trade.side.label" style="max-width:130px;">
+          <option value="all" data-i18n="trade.side.all">All</option>
+          <option value="sell" data-i18n="trade.side.sell">Sell</option>
+          <option value="buy" data-i18n="trade.side.buy">Buy</option>
+        </select>
         <select id="browse-filter-commodity" aria-label="Filter by commodity" data-i18n-aria-label="a11y.filterCommodity" style="max-width:240px;">
           <option value="" data-i18n="browse.allCommodities">All commodities</option>
         </select>
@@ -370,7 +371,7 @@
        Nothing else is on it. The tagline is for the live site only: the demo build removes every element marked for the live site only. -->
   <section id="screen-home" class="screen active">
     <div class="home-banner">
-      <h2 data-i18n="home.welcome">Welcome, Member</h2>
+      <h2 data-i18n="home.welcome">Your desk</h2>
       <p class="home-tagline" data-live-only data-i18n="home.tagline">Where opportunity meets discretion</p>
     </div>
     <div class="home-buttons">
