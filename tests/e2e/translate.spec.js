@@ -341,7 +341,11 @@ test.describe('operator-translate: Operators only, and nothing kept', () => {
           where user_id = any($1::uuid[])
             and (related_id in (select id from public.listings where user_id = any($1::uuid[]))
               or related_id in (select id from public.messages where sender_id = any($1::uuid[])))`, [people])).rows[0].n,
-      listing_translations_since: (await query(`select count(*)::int n from public.listing_translations where created_at >= $1`, [t0])).rows[0].n,
+      // Cache rows written since this test began, on the fixture people's own listings only: another spec file's
+      // translate-listing call (E2E_WORKERS above 1, or live) writes cache rows on its own listings, not these.
+      listing_translations_since: (await query(
+        `select count(*)::int n from public.listing_translations
+          where created_at >= $1 and listing_id in (select id from public.listings where user_id = any($2::uuid[]))`, [t0, people])).rows[0].n,
     });
     const before = await counts();
     const r = await call('operator-translate', await tokenFor(operator), { text: MESSAGE_ES, source_lang: 'es', target_lang: 'en' });
