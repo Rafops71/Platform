@@ -35,7 +35,7 @@
       role: 'participant', status: 'approved', language: 'en',
       job_title: 'Head of Trading', address_line1: '1 Example Quay', address_line2: null,
       city: 'Exampleton', postal_code: 'EX1 1AA', signing_capacity: 'company',
-      welcome_seen_at: ago(30), created_at: ago(60), updated_at: ago(2),
+      welcome_seen_at: null, created_at: ago(60), updated_at: ago(2),
     },
     {
       id: IDS.memberB, user_id: IDS.authB,
