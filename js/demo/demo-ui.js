@@ -65,5 +65,13 @@
     panel.appendChild(btn);
   });
 
+  // Owner, 4 Dec 2026 (option B): the two demos stay separate sites; this one line says so, in these exact words.
+  const note = document.createElement('p');
+  note.id = 'demo-note';
+  note.className = 'muted';
+  note.style.cssText = 'margin:0;text-align:center;font-size:13px;';
+  note.textContent = 'messages stay in this demo only';
+  panel.appendChild(note);
+
   logoRow.parentNode.insertBefore(panel, logoRow.nextSibling);
 })();

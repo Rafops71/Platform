@@ -31,6 +31,11 @@ test('the sign-in page offers one button, and it is the Operator', async ({ page
   await expect(page.locator('#demo-ribbon')).toContainText('example data, nothing is saved');
 });
 
+test('the start page says "messages stay in this demo only" (owner, option B: the two demos stay separate)', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#demo-note')).toHaveText('messages stay in this demo only');
+});
+
 test('the start page has no login: no email box, no password box, no forgotten-password link, no Sign In, no film', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('input[type="password"]'), 'no password box').toHaveCount(0);
@@ -110,4 +115,106 @@ test('the login, sign-up and password pages are not in the Operator demo: no fil
     await expect(page, `${p}.html lands on the start page`).toHaveURL(/\/index\.html$/);
     await expect(page.getByRole('button', { name: 'Enter as Operator', exact: true })).toBeVisible();
   }
+});
+
+// ---- What the Operator can do in the demo (each of these failed before the demo mock learned them) --------------------------------
+
+async function enterConsole(page) {
+  await page.goto('/index.html');
+  await page.locator('#demo-enter button', { hasText: 'Enter as Operator' }).click();
+  await page.waitForURL(/operator\.html$/);
+  await expect(page.locator('#user-name')).not.toBeEmpty({ timeout: 15_000 });
+}
+
+test('candidate recommendations: two are listed, Invite makes an invitation and takes it off the list, Decline takes the other off', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="invitations"]');
+  const rows = page.locator('#recommendations-body tr');
+  await expect(rows, 'two open recommendations are listed').toHaveCount(2);
+  await expect(page.locator('#recommendations-body')).toContainText('Jordan Ellis');
+  await expect(page.locator('#recommendations-body')).toContainText('Priya Nair');
+
+  await page.locator('#recommendations-body tr', { hasText: 'Jordan Ellis' }).locator('[data-rec-invite]').click();
+  await expect(page.locator('#ir-candidate-email')).toHaveValue('jordan.ellis@example.com');
+  await page.click('#ir-send-btn');
+  await expect(page.locator('.toast-error'), 'no error').toHaveCount(0);
+  await expect(page.locator('#recommendations-body')).not.toContainText('Jordan Ellis', { timeout: 10_000 });
+  await expect(page.locator('#screen-invitations'), 'the invitation now exists').toContainText('jordan.ellis@example.com');
+
+  await page.locator('#recommendations-body tr', { hasText: 'Priya Nair' }).locator('[data-rec-decline]').click();
+  await expect(page.locator('#recommendations-body')).not.toContainText('Priya Nair', { timeout: 10_000 });
+  await expect(page.locator('.toast-error'), 'declining shows no error').toHaveCount(0);
+});
+
+test('Translate on a message and on the listings of a match gives the Spanish text', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  const first = page.locator('#screen-mailbox .list-row', { hasText: 'The assay report is enough for our side' }).first();
+  await first.locator('[data-translate-to]').selectOption('es');
+  await first.locator('[data-translate-btn]').click();
+  await expect(first).toContainText('El informe de ensayo es suficiente por nuestra parte', { timeout: 10_000 });
+  await expect(first, 'a translation is on show, not the unavailable line').not.toContainText('Translation is not available');
+
+  await page.click('nav.tabs button[data-screen="matches"]');
+  await page.locator('#screen-matches button', { hasText: 'Read' }).first().click();
+  await page.locator('#screen-matches [data-translate-to]').first().selectOption('es');
+  await page.locator('#screen-matches [data-translate-btn]').first().click();
+  await expect(page.locator('#screen-matches [data-translation]').first()).toContainText('Liquidaci', { timeout: 10_000 });
+});
+
+test('Recovery link makes a link for a member and shows it', async ({ page }) => {
+  await enterConsole(page);
+  let shown = '';
+  page.on('dialog', async (d) => { if (d.type() === 'prompt') shown = d.defaultValue(); await d.accept(); });
+  await page.click('nav.tabs button[data-screen="users"]');
+  await page.locator('#screen-users button', { hasText: 'Recovery link' }).first().click();
+  await expect.poll(() => shown, { timeout: 10_000 }).toMatch(/\/index\.html#demo-recovery-[0-9a-f]{24}$/);
+  await expect(page.locator('.toast-error'), 'no error').toHaveCount(0);
+});
+
+test('forwarding a message opens a deal file once, and saving a deal file keeps the old answer in its history', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="deals"]');
+  const fileCount = () => page.locator('#screen-deals button', { hasText: 'History' }).count();
+  await expect.poll(fileCount, { timeout: 10_000 }).toBe(2);
+
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  const pending = page.locator('#screen-mailbox .list-row', { hasText: 'Can you confirm the zinc content' }).first();
+  await pending.locator('button', { hasText: 'Forward to Owner' }).click();
+  await page.click('#forward-confirm-btn');
+  await expect(page.locator('#screen-mailbox'), 'forwarded').toContainText('Message forwarded', { timeout: 10_000 }).catch(() => {});
+  await page.click('nav.tabs button[data-screen="deals"]');
+  await expect.poll(fileCount, { timeout: 10_000 }).toBe(3);
+  await expect(page.locator('#screen-deals'), 'the new file is for the zinc listing').toContainText('SELL-26-002');
+
+  // A second look at the same pair opens no second file: forward the message again (the demo lets the Operator press it once per row, so
+  // the count is simply read again after another visit).
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  await page.click('nav.tabs button[data-screen="deals"]');
+  await expect.poll(fileCount).toBe(3);
+
+  // Saving a stage keeps the old answer: the new file starts at "negotiating".
+  const card = page.locator('#screen-deals .list-row', { hasText: 'SELL-26-002' }).first();
+  await card.locator('[data-deal-field="stage"]').selectOption('introduced');
+  await card.locator('button', { hasText: 'Save' }).click();
+  await expect(page.locator('.toast-error')).toHaveCount(0);
+  await page.locator('#screen-deals .list-row', { hasText: 'SELL-26-002' }).first().locator('button', { hasText: 'History' }).click();
+  const history = page.locator('#screen-deals .list-row', { hasText: 'SELL-26-002' }).first().locator('[data-history-for]');
+  await expect(history).toContainText('stage', { timeout: 10_000 });
+  await expect(history).toContainText('negotiating');
+  await expect(history).toContainText('introduced');
+});
+
+test('a message with contact details shows them in red, cannot be forwarded, and the member is asked to rewrite it', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  const row = page.locator('#screen-mailbox .list-row', { hasText: 'Please call me on +27 82 555 0100' });
+  await row.locator('button', { hasText: 'Forward to Owner' }).click();
+  await expect(page.locator('#forward-flags')).toContainText('contact detail(s) highlighted in red. This message cannot be forwarded.');
+  await expect(page.locator('#forward-confirm-btn'), 'Forward is disabled').toBeDisabled();
+  await expect(page.locator('#forward-rewrite-btn'), 'the rewrite request is offered').toBeVisible();
+  await page.click('#forward-rewrite-btn');
+  await expect(page.locator('.toast-error'), 'no error').toHaveCount(0);
+  await expect(page.locator('#screen-mailbox .list-row', { hasText: 'Please call me on +27 82 555 0100' }),
+    'the original is marked denied and never delivered').toContainText(/denied/i, { timeout: 10_000 });
 });

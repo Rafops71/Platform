@@ -204,8 +204,10 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
       return r.rows[0].n;
     }, { timeout: 20_000 }).toBe(1);
 
-    const { rows } = await query('select status from public.messages where body = $1', [ENQUIRY]);
-    expect(rows[0].status).toBe('forwarded');
+    // confirmForwardNow (js/operator.js) writes the forward log first and sets the status 'forwarded' in a second call,
+    // so the log row is there before the status changes: wait for the status, do not read it once.
+    await expect.poll(async () => (await query('select status from public.messages where body = $1', [ENQUIRY])).rows[0].status,
+      { timeout: 15_000, message: 'the message is set to forwarded after its forward log row' }).toBe('forwarded');
     await expect(page.locator('#operator-mailbox-list .list-row', { hasText: ENQUIRY })).toContainText('Forwarded');
   });
 
