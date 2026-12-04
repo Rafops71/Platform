@@ -159,3 +159,4 @@
 - 22:14 UTC: Opus ~185k, Sup2 209k, B3 127k. REVISION d7faebb (live run green; #192-#196 published). Restore drill green. #197 red Item116 flake -> #198 test fix in CI. Owner Groq letter pending.
 - 23:14 UTC: Opus 281k (compact asked), Sup2 280k, B3 177k. Live eb2a4db green. #200 #199 #197 queued. Demo full-function audit by B3 in progress (owner priority). Owner angry: demo must be fully functioning for friends' test drive.
 - OWNER RULE 3 Dec 23:20: BOTH DEMOS MUST BE FULLY FUNCTIONING AND FULLY TESTED BEFORE ANYONE TEST-DRIVES THEM. Every new feature is tested in the demos too, not only live.
+- 04 Dec 00:15 UTC: sizes Overseer 119k, Sup2 322k, Builder3 329k (both told to save note; owner asked to /compact). #200 merged 8808eb8, live run in progress (live still eb2a4db). Demo fixes on branch demo-gaps-2026-12-03, await BATCH GO + owner A/B/C on linking demos.
