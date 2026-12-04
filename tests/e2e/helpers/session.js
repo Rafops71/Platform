@@ -361,11 +361,23 @@ const tradeRows = (page) => page.locator('#browse-list .trade-row');
 /** One row, found by reference number (never by position: other specs post listings at the same time). */
 const tradeRow = (page, ref) => page.locator('#browse-list .trade-row', { hasText: ref });
 
-/** Narrow the one list with the "All · Sell · Buy" filter: 'all', 'sell' or 'buy'. Waits until the filter shows it (the table follows). */
+/** Narrow the one list with the "All · Sell · Buy" filter: 'all', 'sell' or 'buy'. Waits until the filter shows it AND the list has been
+ *  drawn again for it: the filter's change handler (js/app.js) blanks the list to "Loading...", fetches get_public_listings, then draws
+ *  the table (or the "No listings match." line), so the value of the drop-down alone says nothing about what the table holds. A caller
+ *  that counts rows right after this reads the list for THIS side. */
 async function showTradeSide(page, side) {
   const filter = page.locator('#browse-filter-side');
   if ((await filter.inputValue()) !== side) await filter.selectOption(side);
   await expect(filter).toHaveValue(side, { timeout: SCREEN_TIMEOUT });
+  const other = side === 'sell' ? 'buy' : side === 'buy' ? 'sell' : null;
+  await expect.poll(() => page.evaluate((otherTag) => {
+    const list = document.querySelector('#browse-list');
+    if (!list) return 'no list';
+    if (list.querySelector('table.trade-table')) return otherTag && list.querySelector('.trade-tag-' + otherTag) ? 'a row of the other side is still shown' : 'drawn';
+    const line = list.querySelector('.empty-state');
+    // The empty line that is not the loading line: drawn, with nothing to show.
+    return line && !/^(Loading|Cargando)/.test(line.textContent.trim()) ? 'drawn' : 'still loading';
+  }, other), { timeout: SCREEN_TIMEOUT, message: `the Trade Board has not been drawn again for the ${side} filter` }).toBe('drawn');
 }
 
 /** How many SELL and BUY rows the list shows now, read from the rows' own tags: { sell, buy }. On All (where the filter starts) that is
