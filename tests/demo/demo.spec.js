@@ -135,6 +135,12 @@ test.describe('demo build', () => {
     await expect(page.locator('#demo-ribbon')).toHaveText(RIBBON);
   });
 
+  test('the start page says "messages stay in this demo only" (owner, option B: the two demos stay separate)', async ({ page }) => {
+    await page.goto('/index.html');
+    await expect(page.locator('#demo-note')).toHaveText('messages stay in this demo only');
+    await expect(page.locator('#demo-enter #demo-note'), 'the note is in the entry panel').toHaveCount(1);
+  });
+
   test('the sign-in page offers ONE entry button, "Enter the demo", no second member and no Operator entry', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.getByRole('button', { name: ENTER, exact: true })).toHaveCount(1);

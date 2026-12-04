@@ -31,6 +31,11 @@ test('the sign-in page offers one button, and it is the Operator', async ({ page
   await expect(page.locator('#demo-ribbon')).toContainText('example data, nothing is saved');
 });
 
+test('the start page says "messages stay in this demo only" (owner, option B: the two demos stay separate)', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#demo-note')).toHaveText('messages stay in this demo only');
+});
+
 test('the start page has no login: no email box, no password box, no forgotten-password link, no Sign In, no film', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('input[type="password"]'), 'no password box').toHaveCount(0);
