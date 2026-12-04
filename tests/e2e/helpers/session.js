@@ -270,6 +270,22 @@ async function submitListing(page, selector = '#listing-submit-btn') {
     const said = (await toasts.last().textContent().catch(() => null)) || '(the toast vanished before it could be read)';
     throw new Error(`The listing form refused the submit: "${said.trim()}"`);
   }
+
+  // Not refused. The save is still not finished when its row exists: js/app.js submitListingForm goes on to the document checklist,
+  // then resets the form and calls showScreen('my-listings'), keeping the button on "Saving..." until then. A caller that went on at
+  // once could press a disabled button, or have a form it was filling wiped by the late reset (the flake family of CI runs on #197
+  // and #200). Every caller of this helper expects a saved listing (a refusal is thrown above), so the app's own end-of-save signal,
+  // My Listings showing, is waited for here, once, for all of them. A caller that expects a refusal does not use this helper.
+  try {
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
+  } catch (error) {
+    // A refusal that came after the 2.5 s look above is named, not left as a bare timeout.
+    if ((await toasts.count()) > before) {
+      const said = (await toasts.last().textContent().catch(() => null)) || '(the toast vanished before it could be read)';
+      throw new Error(`The listing form refused the submit: "${said.trim()}"`);
+    }
+    throw error;
+  }
 }
 
 
