@@ -295,8 +295,8 @@ A member's post or edit can fail if a listing it would match is deleted in the s
 with no exception handler; if one of those listings was deleted and committed after the snapshot, the insert breaks the foreign
 key and the member's own listing is not saved (they see an error and post again). A member's own Remove and an Operator's delete
 can both cause it. It has been seen in the test suite (Item 126, a spec's delete against another spec's post). The owner chose to
-leave it. If it ever needs fixing: put the `matches` insert in its own sub-block that skips a listing that no longer exists
-(`exception when foreign_key_violation`), as sql/079 already does. Record: `docs/AGREED-2026-12-04-match-race.md`.
+leave it. If it ever needs fixing: put the `matches` insert in its own sub-block with its own exception handler, as sql/079 does (it catches
+`when others`); here `when foreign_key_violation` would be the narrower choice, skipping a listing that no longer exists. Record: `docs/AGREED-2026-12-04-match-race.md`.
 
 ## The thousandth listing stopped the platform, and nothing predicted it
 
