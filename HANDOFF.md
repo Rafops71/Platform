@@ -288,6 +288,16 @@ hold millions of rows. Adding an index did not help — the cost is the fan-out
 inside the loop, not the lookup. Whether Operators should get one notification
 per match, a digest, or none, is a question about how the platform should work.
 
+### A known rare case, not fixed (owner's choice B, 4 Dec 2026)
+
+A member's post or edit can fail if a listing it would match is deleted in the same few milliseconds. The match trigger
+(`on_listing_matchable`, sql/rls_policies.sql) loops over a snapshot of the opposite-side listings and inserts into `matches`
+with no exception handler; if one of those listings was deleted and committed after the snapshot, the insert breaks the foreign
+key and the member's own listing is not saved (they see an error and post again). A member's own Remove and an Operator's delete
+can both cause it. It has been seen in the test suite (Item 126, a spec's delete against another spec's post). The owner chose to
+leave it. If it ever needs fixing: put the `matches` insert in its own sub-block that skips a listing that no longer exists
+(`exception when foreign_key_violation`), as sql/079 already does. Record: `docs/AGREED-2026-12-04-match-race.md`.
+
 ## The thousandth listing stopped the platform, and nothing predicted it
 
 `next_reference()` ended with `lpad(v_seq::text, 3, '0')`. PostgreSQL's `lpad`
