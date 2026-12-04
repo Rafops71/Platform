@@ -80,6 +80,9 @@ async function enter(page) {
   await page.goto('/index.html');
   await page.getByRole('button', { name: ENTER, exact: true }).click();
   await page.waitForURL('**/app.html');
+  // The welcome page shows on every opening of the demo (owner, 4 Dec 2026, option A): press its one button, as a member would.
+  await page.locator('#welcome-continue').click();
+  await expect(page.locator('#welcome-gate')).toBeHidden();
   await page.waitForTimeout(800);
 }
 
@@ -133,6 +136,30 @@ test.describe('demo build', () => {
     // The signed-in member page needs a signed-in tab.
     await enter(page);
     await expect(page.locator('#demo-ribbon')).toHaveText(RIBBON);
+  });
+
+  test('the start page says "messages stay in this demo only" (owner, option B: the two demos stay separate)', async ({ page }) => {
+    await page.goto('/index.html');
+    await expect(page.locator('#demo-note')).toHaveText('messages stay in this demo only');
+    await expect(page.locator('#demo-enter #demo-note'), 'the note is in the entry panel').toHaveCount(1);
+  });
+
+  test('the welcome page shows each time the demo is opened, once, with its existing words, and again after a reload', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.getByRole('button', { name: ENTER, exact: true }).click();
+    await page.waitForURL('**/app.html');
+    const gate = page.locator('#welcome-gate');
+    await expect(gate).toBeVisible();
+    await expect(gate).toContainText('Welcome to MyPlatform');
+    await expect(page.locator('#welcome-continue')).toHaveText('I understand \u2013 continue');
+    await page.locator('#welcome-continue').click();
+    await expect(gate).toBeHidden();
+    // Not again while the demo stays open: go to another screen and back.
+    await page.locator('nav').getByText('Mailbox', { exact: true }).first().click();
+    await expect(gate).toBeHidden();
+    // The demo's data goes back to the start on a reload, so the welcome page shows again.
+    await page.reload();
+    await expect(gate).toBeVisible();
   });
 
   test('the sign-in page offers ONE entry button, "Enter the demo", no second member and no Operator entry', async ({ page }) => {
@@ -550,4 +577,70 @@ test.describe('demo build', () => {
     await expect(newer).not.toHaveClass(/unread/);
     await expect(page.locator('#mailbox-list .mail-row.unread')).toHaveCount(0);
   });
+});
+
+test('a member can recommend a candidate, and the sixth open one is refused with the five-open limit', async ({ page }) => {
+  await enter(page);
+  const send = async (n) => {
+    await page.click('button[data-screen="profile"]');
+    await page.click('#recommend-open-btn');
+    await page.fill('#r_name', `Candidate ${n}`);
+    await page.fill('#r_company', `Company ${n} Ltd`);
+    await page.fill('#r_email', `candidate${n}@example.com`);
+    await page.fill('#r_how', 'We have traded together.');
+    await page.fill('#r_commodities', 'Copper');
+    await page.check('input[name="r_agreed"][value="yes"]');
+    await page.fill('#r_experience', 'Two lots, no problems.');
+    await page.click('#recommend-btn');
+  };
+  // The example member already has one open recommendation in the seed, so four more fit under the limit of five.
+  for (let n = 1; n <= 4; n++) {
+    await send(n);
+    await expect(page.locator('.toast-success').last(), `recommendation ${n} is sent`).toContainText('Message sent', { timeout: 10_000 });
+    await expect(page.locator('.toast-error')).toHaveCount(0);
+  }
+  await send(5);
+  await expect(page.locator('.toast-error').last(), 'the next one is refused with the limit words').toContainText('You can have up to 5 open recommendations at a time.', { timeout: 10_000 });
+});
+
+// A Buy request filled in as far as the form needs, ready for the role and the truth tick to be chosen by the test.
+async function fillBuyRequest(page) {
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  await page.check('input[name="type"][value="buy"]');
+  await page.selectOption('#commodity-select', { index: 1 });
+  await page.fill('#quantity', '250');
+  await page.selectOption('#unit', { index: 1 });
+  await page.selectOption('#incoterm', 'CIF');
+  await page.selectOption('#location', { index: 1 });
+}
+
+test('the listing form refuses an offer more than two steps from the principal, and a listing without the truth tick', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'broker');
+  await page.selectOption('#broker_via', 'further');
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('no more than two steps from the principal', { timeout: 10_000 });
+  await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
+
+  await page.selectOption('#poster_role', 'principal');
+  await page.uncheck('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('Please confirm that this offer is true', { timeout: 10_000 });
+  await expect(page.locator('#screen-new-listing')).toBeVisible();
+});
+
+test('a listing saved with the truth tick carries the stamp, and Trade Board shows "Stated by the listing member on" for it', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'principal');
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+  const ref = (await page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first().innerText()).trim();
+  await page.click('nav.tabs button[data-screen="browse"]');
+  await page.click('#trade-requests');
+  await page.locator('#browse-list .trade-row', { hasText: ref }).click();
+  await expect(page.locator('#listing-detail')).toContainText('Stated by the listing member on', { timeout: 10_000 });
 });

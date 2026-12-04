@@ -325,6 +325,8 @@ const myplatform = (function () {
         if (clash) return { data: null, error: clash };
         db[this._table].push(row);
         inserted.push(row);
+        if (this._table === 'message_forward_log') openDealOnForward(row);
+        if (this._table === 'listings') stampTruth(row);
       }
       return this._returning ? this._finish(inserted) : { data: null, error: null };
     }
@@ -347,8 +349,11 @@ const myplatform = (function () {
     _update() {
       const rows = this._matching(visibleRows(this._table));
       rows.forEach((r) => {
+        const before = this._table === 'deals' ? { ...r } : null;
         Object.assign(r, this._payload);
         if ('updated_at' in r) r.updated_at = nowIso();
+        if (before) guardDealUpdate(before, r);
+        if (this._table === 'listings') stampTruth(r);
       });
       return this._returning ? this._finish(rows) : { data: null, error: null };
     }
@@ -381,6 +386,56 @@ const myplatform = (function () {
     }
   }
 
+  // ------------------------------------------------- the database's triggers ----
+  // Two of the real database's triggers that a visible screen depends on, the same rules (sql/035), here in memory.
+
+  // After a message is forwarded: a deal file opens for the listing and the other member, once per pair, never for an Operator's own
+  // message and never for the listing's own member.
+  function openDealOnForward(log) {
+    const msg = db.messages.find((m) => m.id === log.message_id);
+    if (!msg || !msg.listing_id) return;
+    const sender = db.profiles.find((p) => p.id === msg.sender_id);
+    if (sender && sender.role === 'operator') return;
+    const listing = db.listings.find((l) => l.id === msg.listing_id);
+    if (!listing) return;
+    const other = msg.sender_id === listing.user_id ? log.to_user_id : msg.sender_id;
+    if (!other || other === listing.user_id) return;
+    const otherProfile = db.profiles.find((p) => p.id === other);
+    if (otherProfile && otherProfile.role === 'operator') return;
+    if (db.deals.some((d) => d.listing_id === listing.id && d.counterparty_id === other)) return;
+    db.deals.push({ id: uuid(), listing_id: listing.id, listing_ref: listing.reference_number, owner_id: listing.user_id,
+      counterparty_id: other, stage: 'negotiating', opened_at: nowIso(), agreed_at: null, introduced_at: null, closed_at: null,
+      docs_match: null, docs_genuine: null, offer_real: null, deal_result: null, note: null, updated_at: nowIso() });
+  }
+
+  // A listing saved with the truth tick (sql/033): the time is the demo's clock, not the form's, and the one-shot signal is cleared.
+  // Without the tick a saved listing has no stamp from this save.
+  function stampTruth(row) {
+    if (row.truth_confirmed === true) row.truth_confirmed_at = nowIso();
+    row.truth_confirmed = false;
+  }
+
+  // Before a deal file is saved: its identity and times cannot be rewritten, the stage stamps its own time once, and every changed
+  // answer is kept with the old value, who and when.
+  function guardDealUpdate(old, row) {
+    row.id = old.id; row.listing_ref = old.listing_ref; row.opened_at = old.opened_at;
+    if (row.listing_id != null) row.listing_id = old.listing_id;
+    if (row.owner_id != null) row.owner_id = old.owner_id;
+    if (row.counterparty_id != null) row.counterparty_id = old.counterparty_id;
+    row.agreed_at = old.agreed_at; row.introduced_at = old.introduced_at; row.closed_at = old.closed_at;
+    const now = nowIso();
+    if (['agreed', 'introduced'].includes(row.stage) && !row.agreed_at) row.agreed_at = now;
+    if (row.stage === 'introduced' && !row.introduced_at) row.introduced_at = now;
+    if (row.stage === 'closed' && !row.closed_at) row.closed_at = now;
+    row.updated_at = now;
+    const by = me();
+    ['stage', 'docs_match', 'docs_genuine', 'offer_real', 'deal_result', 'note', 'listing_id', 'owner_id', 'counterparty_id'].forEach((f) => {
+      const o = old[f] == null ? null : String(old[f]);
+      const n = row[f] == null ? null : String(row[f]);
+      if (o !== n) db.deal_history.push({ id: uuid(), deal_id: old.id, field: f, old_value: o, new_value: n, changed_by: by ? by.id : null, changed_at: now });
+    });
+  }
+
   // ------------------------------------------------------------ the RPCs ----
   function periodsFor(bucket, n) {
     const size = bucket === 'month' ? 30 : 7;
@@ -411,7 +466,54 @@ const myplatform = (function () {
     },
     // The Operator's list of candidate recommendations (sql/054). The demo has none: an empty list shows an empty table
     // instead of the 'Could not find the function' error line the Invitations tab showed without this call.
-    operator_list_candidate_recommendations() { return []; },
+    operator_list_candidate_recommendations() {
+      requireOperator();
+      return db.candidate_recommendations.filter((r) => r.status === 'open')
+        .sort((a, b) => cmpVals(b.created_at, a.created_at))
+        .map((r) => {
+          const ref = db.profiles.find((x) => x.id === r.referrer_id);
+          return { id: r.id, referrer_name: ref ? `${ref.first_name} ${ref.last_name}` : '', candidate_name: r.candidate_name,
+            candidate_company: r.candidate_company, candidate_email: r.candidate_email, commodities: r.commodities, created_at: r.created_at };
+        });
+    },
+    // A member recommends a candidate (sql/054): the same limits as the table's checks, the same five-open limit (code 53400).
+    // The row is in this page's memory only: the Operator demo is a different site and never sees it.
+    submit_candidate_recommendation(a) {
+      const p = me();
+      if (!p || p.role !== 'participant' || p.status !== 'approved') throw err('Only an approved member who has signed the current Terms can recommend a candidate');
+      const text = (v, max) => { const t = String(v == null ? '' : v).trim(); return t.length >= 1 && t.length <= max ? t : null; };
+      const f = { name: text(a.p_candidate_name, 200), company: text(a.p_candidate_company, 200), how: text(a.p_how_known, 2000),
+        commodities: text(a.p_commodities, 500), experience: text(a.p_own_experience, 2000), email: text(a.p_candidate_email, 320) };
+      if (Object.values(f).some((v) => v == null) || f.email.indexOf('@') < 1 || typeof a.p_agreed_contact !== 'boolean') {
+        throw err('new row for relation "candidate_recommendations" violates check constraint', '23514');
+      }
+      if (db.candidate_recommendations.filter((r) => r.referrer_id === p.id && r.status === 'open').length >= 5) {
+        throw err('You can have up to 5 open recommendations at a time.', '53400');
+      }
+      const id = uuid();
+      db.candidate_recommendations.push({ id, referrer_id: p.id, candidate_name: f.name, candidate_company: f.company,
+        candidate_email: f.email.toLowerCase(), how_known: f.how, commodities: f.commodities, agreed_contact: a.p_agreed_contact,
+        own_experience: f.experience, status: 'open', invitation_id: null, created_at: nowIso(), decided_at: null, decided_by: null });
+      return id;
+    },
+    operator_decline_candidate_recommendation(a) {
+      const op = requireOperator();
+      const r = db.candidate_recommendations.find((x) => x.id === a.p_id && x.status === 'open');
+      if (!r) throw err('No open candidate recommendation has that id');
+      r.status = 'declined'; r.decided_at = nowIso(); r.decided_by = op.id;
+      return null;
+    },
+    // Makes the invitation (the same five-day, single-use row as Create Invitation) and marks the recommendation invited.
+    operator_invite_from_recommendation(a) {
+      const op = requireOperator();
+      const r = db.candidate_recommendations.find((x) => x.id === a.p_id && x.status === 'open');
+      if (!r) throw err('No open candidate recommendation has that id');
+      const inv = { id: uuid(), token: a.p_token, email: r.candidate_email, created_by: op.id, created_at: nowIso(),
+        expires_at: new Date(Date.now() + 5 * DAY).toISOString(), used_at: null, used_by: null };
+      db.invitations.push(inv);
+      r.status = 'invited'; r.invitation_id = inv.id; r.decided_at = nowIso(); r.decided_by = op.id;
+      return null;
+    },
     get_invitation_by_token(a) {
       return db.invitations.filter((i) => i.token === a.p_token)
         .map((i) => ({ id: i.id, email: i.email, expires_at: i.expires_at, used_at: i.used_at }));
@@ -626,6 +728,14 @@ const myplatform = (function () {
     auth,
     from: (table) => new Query(table),
     rpc: (name, args) => new Rpc(name, args),
+    // A link for the Operator's "Recovery link" button. The demo has no password page, so the link opens the start page; one link per press,
+    // none is kept, and the activity log is not written (the real function records it).
+    operatorRecoveryFor: (email) => {
+      const op = me();
+      const target = db.profiles.find((p) => p.email.toLowerCase() === email.toLowerCase() && p.role === 'participant');
+      if (!op || !isOperator(op) || !target) return null;
+      return `${window.location.origin}/index.html#demo-recovery-${uuid().replace(/-/g, '').slice(0, 24)}`;
+    },
     translationsFor: (listingId, lang) => db.listing_translations
       .filter((r) => r.listing_id === listingId && r.target_lang === lang)
       .reduce((out, r) => { out[r.field] = r.translated_text; return out; }, {}),
@@ -649,6 +759,24 @@ const SUPABASE_PUBLISHABLE_KEY = 'demo';
         ? { target_lang: body.target_lang, translations: myplatform.translationsFor(body.listing_id, body.target_lang) }
         : { saved: 0 };
       return Promise.resolve(new Response(JSON.stringify(answer), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
+    // The Operator console's two functions (js/operator.js). Answered here, from fixed data, for the signed-in Operator only.
+    if (url.split('?')[0] === `${SUPABASE_URL}/functions/v1/operator-translate`) {
+      let body = {};
+      try { body = JSON.parse((init && init.body) || '{}'); } catch (e) { /* an empty answer */ }
+      const text = String(body.text || '').trim();
+      const pair = (window.DEMO_SEED.translations || []).find(([en, es]) => en === text || es === text);
+      const answer = !pair ? null : (body.target_lang === 'es' ? pair[1] : pair[0]);
+      return Promise.resolve(answer
+        ? new Response(JSON.stringify({ translated_text: answer }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+        : new Response(JSON.stringify({ error: 'unavailable' }), { status: 503, headers: { 'Content-Type': 'application/json' } }));
+    }
+    if (url.split('?')[0] === `${SUPABASE_URL}/functions/v1/operator-recovery-link`) {
+      let body = {};
+      try { body = JSON.parse((init && init.body) || '{}'); } catch (e) { /* an empty answer */ }
+      const asked = myplatform.operatorRecoveryFor(String(body.email || ''));
+      return Promise.resolve(new Response(JSON.stringify(asked ? { link: asked } : { error: 'No member has that address.' }),
+        { status: asked ? 200 : 404, headers: { 'Content-Type': 'application/json' } }));
     }
     if (url.startsWith('demo://')) return Promise.reject(new TypeError('Failed to fetch'));
     return realFetch ? realFetch(input, init) : Promise.reject(new TypeError('Failed to fetch'));
