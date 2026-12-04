@@ -397,7 +397,14 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     expect(reply.parent_body, 'the operator reply is not threaded onto what it answers').toBe(FOLLOW_UP);
     expect(reply.to_enquirer, 'the operator reply did not reach the person who asked').toBe(1);
     expect(reply.to_owner, 'the operator reply was delivered to the listing owner').toBe(0);
-    expect(reply.status, 'a reply delivered in the same action is still shown as pending').toBe('forwarded');
+    // Delivered in the same action, so it ends 'forwarded'. js/operator.js confirmReplyNow does it in three calls on purpose
+    // (insert as pending_review, write the forward log, THEN set 'forwarded': a failed log must never leave a message claiming
+    // delivery), so a read between the second and third sees 'pending_review' for a moment. Wait for the end state instead of
+    // reading once; a reply that stays pending still fails, after the timeout, with the same message.
+    await expect.poll(async () => {
+      const r = await query('select status from public.messages where body = $1', [OP_REPLY]);
+      return r.rows[0] && r.rows[0].status;
+    }, { timeout: 15_000, message: 'a reply delivered in the same action is still shown as pending' }).toBe('forwarded');
 
     // So the mailbox offers no second, wrong forward for it.
     const opRow = page.locator('#operator-mailbox-list .list-row', { hasText: OP_REPLY });

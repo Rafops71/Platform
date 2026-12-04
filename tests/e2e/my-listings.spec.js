@@ -56,6 +56,10 @@ test.describe('my listings', () => {
     await expect(tab('closed'), 'archived listings are counted under Closed').toHaveText('Closed (2)');
     await expect(tab('saved')).toHaveText('Saved searches & watchlist');
 
+    // allTextContents() does not wait. loadMyListings draws the table only after its second fetch (the documents each listing
+    // indicates) and until then #my-listings-list holds the "Loading" line, so the headers were read while there were none
+    // (CI run on #199: an empty list). Wait for the header row to be there; the columns are still checked exactly below.
+    await expect(page.locator('#my-listings-list thead th').first(), 'the table has been drawn').toBeVisible({ timeout: 20_000 });
     const headers = await page.locator('#my-listings-list thead th').allTextContents();
     expect(headers.slice(0, 8), 'the columns').toEqual(['Ref. No.', 'Type', 'Commodity', 'Qty', 'Incoterm', 'Price', 'Status', 'Updated']);
     expect(headers, 'the last column is the ••• one').toHaveLength(9);
