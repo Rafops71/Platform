@@ -80,9 +80,6 @@ async function enter(page) {
   await page.goto('/index.html');
   await page.getByRole('button', { name: ENTER, exact: true }).click();
   await page.waitForURL('**/app.html');
-  // The welcome page shows on every opening of the demo (owner, 4 Dec 2026, option A): press its one button, as a member would.
-  await page.locator('#welcome-continue').click();
-  await expect(page.locator('#welcome-gate')).toBeHidden();
   await page.waitForTimeout(800);
 }
 
@@ -144,22 +141,15 @@ test.describe('demo build', () => {
     await expect(page.locator('#demo-enter #demo-note'), 'the note is in the entry panel').toHaveCount(1);
   });
 
-  test('the welcome page shows each time the demo is opened, once, with its existing words, and again after a reload', async ({ page }) => {
+  test('the demo opens straight on Home: no welcome page (owner, 4 Dec 2026)', async ({ page }) => {
     await page.goto('/index.html');
     await page.getByRole('button', { name: ENTER, exact: true }).click();
     await page.waitForURL('**/app.html');
-    const gate = page.locator('#welcome-gate');
-    await expect(gate).toBeVisible();
-    await expect(gate).toContainText('Welcome to MyPlatform');
-    await expect(page.locator('#welcome-continue')).toHaveText('I understand \u2013 continue');
-    await page.locator('#welcome-continue').click();
-    await expect(gate).toBeHidden();
-    // Not again while the demo stays open: go to another screen and back.
-    await page.locator('nav').getByText('Mailbox', { exact: true }).first().click();
-    await expect(gate).toBeHidden();
-    // The demo's data goes back to the start on a reload, so the welcome page shows again.
+    await expect(page.locator('#welcome-gate')).toBeHidden();
+    await expect(page.locator('#welcome-continue')).toBeHidden();
+    await expect(page.locator('nav').getByText('Mailbox', { exact: true }).first()).toBeVisible();
     await page.reload();
-    await expect(gate).toBeVisible();
+    await expect(page.locator('#welcome-gate')).toBeHidden();
   });
 
   test('the sign-in page offers ONE entry button, "Enter the demo", no second member and no Operator entry', async ({ page }) => {
