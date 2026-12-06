@@ -101,6 +101,7 @@ const SUITES = [
   'sql/tests/52_saved_search_match_notification.sql',
   'sql/tests/53_saved_search_side_incoterm.sql',
   'sql/tests/54_notify_operators_lock.sql',
+  'sql/tests/55_fk_indexes_deals.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
