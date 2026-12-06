@@ -117,6 +117,7 @@ const SETUP = [
   'sql/082_notify_operators_lock.sql',
   'sql/083_fk_indexes_deals.sql',
   'sql/084_rls_initplan.sql',
+  'sql/085_remove_under_review.sql',
   'sql/seed_commodities.sql',
 ];
 

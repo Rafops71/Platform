@@ -92,7 +92,7 @@ create table if not exists public.listings (
   currency           text check (currency in ('USD','EUR','GBP','ZAR')),
   notes              text,
   status             text not null default 'available' check (status in
-                        ('available','under_review','negotiation','closed','archived')),
+                        ('available','negotiation','closed','archived')),
   reference_number   text not null unique,
   created_at         timestamptz not null default now(),
   updated_at         timestamptz not null default now(),

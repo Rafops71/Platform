@@ -168,7 +168,7 @@ create trigger trg_protect_profile_columns
 -- ----------------------------------------------------------------------------
 -- LISTING STATUS PROTECTION
 --
--- Section 8: participants may set Available / Under Review / Closed;
+-- Section 8: participants may set Available / Closed (Under Review was removed, sql/085);
 -- only Operators may set Negotiation / Archived, or change listing
 -- ownership / reference number.
 -- ----------------------------------------------------------------------------
@@ -183,8 +183,8 @@ begin
     new.user_id := old.user_id;
     new.reference_number := old.reference_number;
     if new.status is distinct from old.status
-       and new.status not in ('available','under_review','closed') then
-      raise exception 'Participants may only set status to available, under_review, or closed';
+       and new.status not in ('available','closed') then
+      raise exception 'Participants may only set status to available or closed';
     end if;
   end if;
   new.updated_at := now();
@@ -480,7 +480,7 @@ declare
 begin
   for v_listing in
     select * from public.listings
-    where status in ('available','under_review','negotiation')
+    where status in ('available','negotiation')
       and coalesce(last_reminder_at, created_at) < now() - interval '30 days'
   loop
     insert into public.notifications (user_id, type, message, related_id)

@@ -501,7 +501,6 @@ const STRINGS = {
 
     // ---- Statuses --------------------------------------------------------
     'status.available': 'Available',
-    'status.under_review': 'Under Review',
     'status.negotiation': 'Negotiation',
     'status.closed': 'Closed',
     'status.archived': 'Archived',
@@ -1096,7 +1095,6 @@ const STRINGS = {
 
     // ---- Statuses --------------------------------------------------------
     'status.available': 'Disponible',
-    'status.under_review': 'En revisión',
     'status.negotiation': 'En negociación',
     'status.closed': 'Cerrada',
     'status.archived': 'Archivada',

@@ -122,10 +122,10 @@ create temp table t20_time as
   select truth_confirmed_at as at from public.listings where reference_number = 'SELL-STMT-OK';
 
 set role authenticated; set test.uid='c2c2c2c2-0001-0001-0001-000000000001';
-update public.listings set status = 'under_review' where reference_number = 'SELL-STMT-OK';
+update public.listings set status = 'closed' where reference_number = 'SELL-STMT-OK';
 reset role; reset test.uid;
 
-select case when truth_confirmed_at = (select at from t20_time) and status = 'under_review' then 'PASS'
+select case when truth_confirmed_at = (select at from t20_time) and status = 'closed' then 'PASS'
             else 'FAIL ' || status || ' ' || truth_confirmed_at end
   as "T6 a status-only change is not a new statement"
 from public.listings where reference_number = 'SELL-STMT-OK';

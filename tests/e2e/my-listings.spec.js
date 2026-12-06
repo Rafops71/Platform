@@ -1,7 +1,7 @@
 // My Listings (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 27, 28, 29, 45).
 //
 //   Item118 My Listings is a table of Ref. No., Type, Commodity, Qty, Incoterm, Price, Status, Updated and a ••• column, under
-//           tabs with counts: All, Available, Under Review, Negotiation, Closed (archived listings are under Closed); each tab
+//           tabs with counts: All, Available, Negotiation, Closed (archived listings are under Closed); each tab
 //           holds exactly its own listings, and the price is worded as the Trade Board words it
 //   Item119 Every row has a ••• menu: Edit, Renew, Close and Remove (a closed listing has no Renew or Close); each does what it
 //           says
@@ -37,7 +37,6 @@ test.describe('my listings', () => {
       [member.profileId, type, commodity, status, type === 'sell' ? 'producer' : null, type === 'sell' ? 'held' : null])).rows[0].reference_number;
     ref.avail1 = await mk('sell', 'Antimony', 'available', 'ref');
     ref.avail2 = await mk('buy', 'Zinc Ingots', 'available');
-    ref.review = await mk('sell', 'Iron Ore', 'under_review');
     ref.nego = await mk('sell', 'Tin Ingots', 'negotiation');
     ref.closed = await mk('sell', 'Lead Ingots', 'closed');
     ref.archived = await mk('sell', 'Nickel Ingots', 'archived');
@@ -49,9 +48,8 @@ test.describe('my listings', () => {
   test('Item118 tabs with counts, each holding its own listings, and a table of nine columns', async ({ page }) => {
     await signIn(page, member, 'app.html');
     const tab = (name) => page.locator(`.my-tab[data-my-tab="${name}"]`);
-    await expect(tab('all')).toHaveText('All (6)', { timeout: 20_000 });
+    await expect(tab('all')).toHaveText('All (5)', { timeout: 20_000 });
     await expect(tab('available')).toHaveText('Available (2)');
-    await expect(tab('under_review')).toHaveText('Under Review (1)');
     await expect(tab('negotiation')).toHaveText('Negotiation (1)');
     await expect(tab('closed'), 'archived listings are counted under Closed').toHaveText('Closed (2)');
     await expect(tab('saved')).toHaveText('Saved searches & watchlist');
@@ -70,10 +68,9 @@ test.describe('my listings', () => {
       for (const r of absent) await expect(myRow(page, r), `${name} must not hold ${r}`).toHaveCount(0);
     };
     await shows('all', Object.values(ref), []);
-    await shows('available', [ref.avail1, ref.avail2], [ref.review, ref.nego, ref.closed, ref.archived]);
-    await shows('under_review', [ref.review], [ref.avail1, ref.nego, ref.closed]);
-    await shows('negotiation', [ref.nego], [ref.avail1, ref.review, ref.closed]);
-    await shows('closed', [ref.closed, ref.archived], [ref.avail1, ref.avail2, ref.review, ref.nego]);
+    await shows('available', [ref.avail1, ref.avail2], [ref.nego, ref.closed, ref.archived]);
+    await shows('negotiation', [ref.nego], [ref.avail1, ref.closed]);
+    await shows('closed', [ref.closed, ref.archived], [ref.avail1, ref.avail2, ref.nego]);
 
     // The price reads as the Trade Board words it; the type is a tag; the status is a word beside a dot.
     await showMyTab(page, 'all');
@@ -86,7 +83,7 @@ test.describe('my listings', () => {
     await expect(row.locator('td[data-label="Qty"]')).toHaveText('250 Metric tons');
   });
 
-  test('Item132 the ••• menu offers Renew only on an Available listing: never on Under Review, Negotiation, Closed or Archived', async ({ page }) => {
+  test('Item132 the ••• menu offers Renew only on an Available listing: never on Negotiation, Closed or Archived', async ({ page }) => {
     await signIn(page, member, 'app.html');
     await expect(myRow(page, ref.avail1)).toBeVisible({ timeout: 20_000 });
     const itemsOf = async (r) => {
@@ -97,7 +94,6 @@ test.describe('my listings', () => {
       return items;
     };
     expect(await itemsOf(ref.avail1), 'Available keeps Renew').toEqual(['Edit', 'Renew', 'Close', 'Remove']);
-    expect(await itemsOf(ref.review), 'Under Review has no Renew').toEqual(['Edit', 'Close', 'Remove']);
     expect(await itemsOf(ref.nego), 'Negotiation has no Renew').toEqual(['Edit', 'Close', 'Remove']);
     expect(await itemsOf(ref.closed), 'Closed has no Renew').toEqual(['Edit', 'Remove']);
     expect(await itemsOf(ref.archived), 'Archived has no Renew').toEqual(['Edit', 'Remove']);
@@ -127,9 +123,9 @@ test.describe('my listings', () => {
     expect((await query('select status from public.listings where reference_number = $1', [ref.avail2])).rows[0].status).toBe('available');
 
     // Edit: the form opens on THIS listing.
-    await pressRowAction(myRow(page, ref.review), 'edit');
+    await pressRowAction(myRow(page, ref.avail1), 'edit');
     await expect(page.locator('#screen-new-listing')).toBeVisible();
-    await expect(page.locator('#listing-form-title'), 'the form opened on the listing whose menu was pressed').toContainText(ref.review, { timeout: 15_000 });
+    await expect(page.locator('#listing-form-title'), 'the form opened on the listing whose menu was pressed').toContainText(ref.avail1, { timeout: 15_000 });
     await expect(page.locator('#quantity')).toHaveValue('250');
     await openScreen(page, 'my-listings');
 
@@ -144,7 +140,7 @@ test.describe('my listings', () => {
     await pressRowAction(myRow(page, ref.archived), 'remove');
     await expect.poll(async () => (await query('select count(*)::int n from public.listings where reference_number = $1', [ref.archived])).rows[0].n, { timeout: 15_000 }).toBe(0);
     await expect(myRow(page, ref.archived)).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.locator('.my-tab[data-my-tab="all"]')).toHaveText('All (5)');
+    await expect(page.locator('.my-tab[data-my-tab="all"]')).toHaveText('All (4)');
   });
 
   test('Item120 the saved searches are the sixth tab, not a box below the list', async ({ page }) => {
@@ -159,6 +155,6 @@ test.describe('my listings', () => {
     await expect(page.locator('#saved-searches-list')).toContainText('Antimony');
     // The tabs are in the order the owner chose: the saved searches come last.
     const order = await page.locator('.my-tab').evaluateAll((els) => els.map((e) => e.dataset.myTab));
-    expect(order).toEqual(['all', 'available', 'under_review', 'negotiation', 'closed', 'saved']);
+    expect(order).toEqual(['all', 'available', 'negotiation', 'closed', 'saved']);
   });
 });
