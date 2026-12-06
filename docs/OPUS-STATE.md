@@ -189,3 +189,4 @@
 - 13:14 UTC: #213 (Home unread, try/finally fix from second opinion) merged 9c41cf7; #214 CI re-run; #215 waits for owner yes on live 085; S2 121k, B3 157k.
 - 14:14 UTC: #214 (copyright) merged, second opinion nothing to flag; 085 applied live (owner A), #215 re-pushed 0a4ea1f, CI running; S2 121k, B3 161k.
 - 15:14 UTC: #215 merged 61f610a (second opinion checked, nothing valid); live-test cleanup ready on builder3-live-test-cleanup, waiting owner BATCH GO; B3 ~165k.
+- 16:14 UTC: #217 (live-test cleanup) merged ebfba57; main CI green; live REVISION ebfba57; no open PRs; waiting owner A/B/C on private list.
