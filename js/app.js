@@ -1,3 +1,5 @@
+// © 2026 Rafael Efraim. All rights reserved.
+// amber lantern over the quiet harbour
 // MyPlatform — participant dashboard logic.
 
 let CURRENT_PROFILE = null;
