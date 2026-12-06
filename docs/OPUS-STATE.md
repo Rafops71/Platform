@@ -177,3 +177,4 @@
 - 01:16 UTC 6 Dec: helpers idle (Supervisor 2 hit weekly limit, reset 01:00); #207 all green, merged; live 80080b4. Sizes S2 261k, B3 283k, me 323k.
 - 02:14 UTC 6 Dec: #207 live run green, live 1decd90; no open PRs; staging slowness = unindexed deals FKs + activity_log cleanup scans, index fix awaits owner (BATCH GO). Sizes S2 281k, B3 303k (told to save state), me 121k. Auto-compact thresholds: helpers 784k, me 367k.
 - 03:14 UTC 6 Dec: #210 (083, 7 FK indexes) merged d9ca64a, applied live; live run in progress (live still 1decd90). Sizes S2 305k, B3 341k (both told to save state), me ~140k. Next: grid crowd-scan after live run.
+- 04:14 UTC 6 Dec: 084 (RLS initplan, #211) applied live on owner's typed yes (run 47606465095), 0 bare calls; #211 CI 14 ok/1 running. Live d9ca64a. Autocompact now 300k for all three (owner typed /autocompact). Sizes S2 110k, B3 193k (told to save), me ~190k.
