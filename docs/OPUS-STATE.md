@@ -179,3 +179,4 @@
 - 03:14 UTC 6 Dec: #210 (083, 7 FK indexes) merged d9ca64a, applied live; live run in progress (live still 1decd90). Sizes S2 305k, B3 341k (both told to save state), me ~140k. Next: grid crowd-scan after live run.
 - 04:14 UTC 6 Dec: 084 (RLS initplan, #211) applied live on owner's typed yes (run 47606465095), 0 bare calls; #211 CI 14 ok/1 running. Live d9ca64a. Autocompact now 300k for all three (owner typed /autocompact). Sizes S2 110k, B3 193k (told to save), me ~190k.
 - 05:14 UTC: live b5985cf; no open PRs; sizes S2 121k, B3 197k (saved 86c7f1a), me ~250k; helpers idle.
+- 06:14 UTC: live b5985cf; no open PRs; main CI green (grid red only on known pictures job, awaiting owner approval); S2 121k, B3 197k, me ~255k; helpers idle.
