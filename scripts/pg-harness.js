@@ -116,6 +116,7 @@ const SETUP = [
   'sql/081_saved_search_side_incoterm.sql',
   'sql/082_notify_operators_lock.sql',
   'sql/083_fk_indexes_deals.sql',
+  'sql/084_rls_initplan.sql',
   'sql/seed_commodities.sql',
 ];
 
