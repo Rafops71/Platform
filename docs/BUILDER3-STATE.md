@@ -1,4 +1,4 @@
-# Builder 3: state (refreshed 6 Dec 2026, at about 341k)
+# Builder 3: state (refreshed 6 Dec 2026, at about 193k after a compaction)
 
 I am Builder 3 (code, migrations, tests). Parent: Supervisor 2. Relay: Overseer (Opus). I never merge; Supervisor 2 merges on green. After any summary: re-read docs/RULES-OF-THE-ROAD.md and this file.
 
@@ -14,13 +14,19 @@ I am Builder 3 (code, migrations, tests). Parent: Supervisor 2. Relay: Overseer 
 ## Done and merged (this stretch)
 #198, #199, #200, #201 (Item 78 counter), #202 (demo gaps), #205 (welcome page out of the demo), #206 (Your desk + All · Sell · Buy), #207 (submitListing waits for My Listings, Item 107), #210 (sql/083: seven foreign-key indexes, merged as d9ca64a; applied to live and read back, staging takes it from CI).
 
+## In flight
+- #211 (sql/084: 43 policies wrapped as (select ...), once per query; revert; test 56 T1-T5; sql/rls_policies.sql wrapped too). Branch builder3-rls-initplan, head 7fa49c2. 084 is applied LIVE (Overseer ran apply-sql.yml, run 47606465095; I read back 44 policies, 43 wrapped, 0 bare). Overseer re-ran the failed jobs; CI was running. Not merged; Supervisor 2 merges on green. Speed gain not measured. Then read its second-opinion review and tell what was acted on.
+- My own dispatch of apply-sql.yml was denied by the classifier (reported; not worked around).
+
 ## Waiting
 - #197 (staging queue workflows): last pushed head eb807e7, main merged. Not touched except when Supervisor 2 asks.
 - #208 (HANDOFF note: the match race is a known rare case, not fixed, owner's choice B): last head 2e19161.
-- Nothing assigned. Not touched: activity_log indexes and the policy rewrite (the owner ordered neither).
+- No other job. Not touched: activity_log indexes (not ordered).
 
 ## Known watched staging flakes (Supervisor 2 keeps them, no test change)
 Slow Operator or member sign-in (20 s wait), and the Auth admin POST 422 email_exists in createAccount.
 
 ## Next step
-No job yet. Wait for the next order from Supervisor 2 or the Overseer; call ReadNotifications when notified. #197 and #208: check their state on GitHub before touching either.
+No new job. Watch #211's CI; wait for the next order from Supervisor 2 or the Overseer; call ReadNotifications when notified. #197 and #208: check their state on GitHub before touching either.
+
+Save rule (Overseer, 6 Dec): auto-compact fires near 224k; save this file at 200k.
