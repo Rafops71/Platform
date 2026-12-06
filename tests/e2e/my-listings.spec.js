@@ -13,7 +13,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
+const { createAccount, cleanup, forgetRemovedListing, assertConfigured } = require('./helpers/fixtures');
 const { signIn, openScreen, showMyTab, myRow, pressRowAction } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
@@ -136,9 +136,11 @@ test.describe('my listings', () => {
     await expect(page.locator('.my-tab[data-my-tab="closed"]')).toHaveText('Closed (3)');
 
     // Remove: asks first, then the listing is gone.
+    const archivedId = (await query('select id from public.listings where reference_number = $1', [ref.archived])).rows[0].id;   // before it goes
     page.once('dialog', (dialog) => dialog.accept());
     await pressRowAction(myRow(page, ref.archived), 'remove');
     await expect.poll(async () => (await query('select count(*)::int n from public.listings where reference_number = $1', [ref.archived])).rows[0].n, { timeout: 15_000 }).toBe(0);
+    await forgetRemovedListing(archivedId);   // the page removed it, so its own activity line is removed here (docs/AGREED-2026-12-06-live-test-cleanup.md)
     await expect(myRow(page, ref.archived)).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator('.my-tab[data-my-tab="all"]')).toHaveText('All (4)');
   });
