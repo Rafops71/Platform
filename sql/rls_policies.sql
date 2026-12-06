@@ -520,47 +520,47 @@ alter table public.notifications enable row level security;
 -- ----------------------------------------------------------------------------
 drop policy if exists profiles_select on public.profiles;
 create policy profiles_select on public.profiles for select
-  using (user_id = auth.uid() or public.is_operator());
+  using (user_id = (select auth.uid()) or (select public.is_operator()));
 
 -- No insert policy: rows are created only via handle_new_user() (definer).
 
 drop policy if exists profiles_update on public.profiles;
 create policy profiles_update on public.profiles for update
-  using (user_id = auth.uid() or public.is_operator());
+  using (user_id = (select auth.uid()) or (select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- INVITATIONS  (Operator-only direct access; anon/participant use the RPCs)
 -- ----------------------------------------------------------------------------
 drop policy if exists invitations_select on public.invitations;
 create policy invitations_select on public.invitations for select
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 drop policy if exists invitations_insert on public.invitations;
 create policy invitations_insert on public.invitations for insert
-  with check (public.is_operator());
+  with check ((select public.is_operator()));
 
 drop policy if exists invitations_update on public.invitations;
 create policy invitations_update on public.invitations for update
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- COMMODITIES  (readable by any signed-in user, writable by Operators only)
 -- ----------------------------------------------------------------------------
 drop policy if exists commodities_select on public.commodities;
 create policy commodities_select on public.commodities for select
-  using (auth.uid() is not null);
+  using ((select auth.uid()) is not null);
 
 drop policy if exists commodities_insert on public.commodities;
 create policy commodities_insert on public.commodities for insert
-  with check (public.is_operator());
+  with check ((select public.is_operator()));
 
 drop policy if exists commodities_update on public.commodities;
 create policy commodities_update on public.commodities for update
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 drop policy if exists commodities_delete on public.commodities;
 create policy commodities_delete on public.commodities for delete
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- LISTINGS
@@ -569,22 +569,22 @@ create policy commodities_delete on public.commodities for delete
 -- ----------------------------------------------------------------------------
 drop policy if exists listings_select on public.listings;
 create policy listings_select on public.listings for select
-  using (user_id = public.current_profile_id() or public.is_operator());
+  using (user_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 drop policy if exists listings_insert on public.listings;
 create policy listings_insert on public.listings for insert
   with check (
-    user_id = public.current_profile_id()
-    and (public.is_approved_participant() or public.is_operator())
+    user_id = (select public.current_profile_id())
+    and ((select public.is_approved_participant()) or (select public.is_operator()))
   );
 
 drop policy if exists listings_update on public.listings;
 create policy listings_update on public.listings for update
-  using (user_id = public.current_profile_id() or public.is_operator());
+  using (user_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 drop policy if exists listings_delete on public.listings;
 create policy listings_delete on public.listings for delete
-  using (user_id = public.current_profile_id() or public.is_operator());
+  using (user_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- DOCUMENT CHECKLIST  (listing owner or Operator; never other participants)
@@ -592,29 +592,29 @@ create policy listings_delete on public.listings for delete
 drop policy if exists document_checklist_select on public.document_checklist;
 create policy document_checklist_select on public.document_checklist for select
   using (
-    public.is_operator()
-    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = public.current_profile_id())
+    (select public.is_operator())
+    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = (select public.current_profile_id()))
   );
 
 drop policy if exists document_checklist_insert on public.document_checklist;
 create policy document_checklist_insert on public.document_checklist for insert
   with check (
-    public.is_operator()
-    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = public.current_profile_id())
+    (select public.is_operator())
+    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = (select public.current_profile_id()))
   );
 
 drop policy if exists document_checklist_update on public.document_checklist;
 create policy document_checklist_update on public.document_checklist for update
   using (
-    public.is_operator()
-    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = public.current_profile_id())
+    (select public.is_operator())
+    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = (select public.current_profile_id()))
   );
 
 drop policy if exists document_checklist_delete on public.document_checklist;
 create policy document_checklist_delete on public.document_checklist for delete
   using (
-    public.is_operator()
-    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = public.current_profile_id())
+    (select public.is_operator())
+    or exists (select 1 from public.listings l where l.id = public.document_checklist.listing_id and l.user_id = (select public.current_profile_id()))
   );
 
 -- ----------------------------------------------------------------------------
@@ -622,15 +622,15 @@ create policy document_checklist_delete on public.document_checklist for delete
 -- ----------------------------------------------------------------------------
 drop policy if exists document_requests_select on public.document_requests;
 create policy document_requests_select on public.document_requests for select
-  using (participant_id = public.current_profile_id() or public.is_operator());
+  using (participant_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 drop policy if exists document_requests_insert on public.document_requests;
 create policy document_requests_insert on public.document_requests for insert
-  with check (public.is_operator() and requester_id = public.current_profile_id());
+  with check ((select public.is_operator()) and requester_id = (select public.current_profile_id()));
 
 drop policy if exists document_requests_update on public.document_requests;
 create policy document_requests_update on public.document_requests for update
-  using (participant_id = public.current_profile_id() or public.is_operator());
+  using (participant_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- MESSAGES (mailbox)
@@ -641,8 +641,8 @@ create policy document_requests_update on public.document_requests for update
 drop policy if exists messages_select on public.messages;
 create policy messages_select on public.messages for select
   using (
-    sender_id = public.current_profile_id()
-    or public.is_operator()
+    sender_id = (select public.current_profile_id())
+    or (select public.is_operator())
     or exists (
       -- public.messages.id must be spelled out in full. A bare `id` here
       -- resolves to message_forward_log.id (the inner FROM wins the name),
@@ -650,20 +650,20 @@ create policy messages_select on public.messages for select
       -- silently broke forwarded-message delivery until a live test caught it.
       select 1 from public.message_forward_log f
       where f.message_id = public.messages.id
-        and f.to_user_id = public.current_profile_id()
+        and f.to_user_id = (select public.current_profile_id())
     )
   );
 
 drop policy if exists messages_insert on public.messages;
 create policy messages_insert on public.messages for insert
   with check (
-    sender_id = public.current_profile_id()
-    and (public.is_approved_participant() or public.is_operator())
+    sender_id = (select public.current_profile_id())
+    and ((select public.is_approved_participant()) or (select public.is_operator()))
   );
 
 drop policy if exists messages_update on public.messages;
 create policy messages_update on public.messages for update
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- MESSAGE FORWARD LOG
@@ -672,18 +672,18 @@ create policy messages_update on public.messages for update
 -- ----------------------------------------------------------------------------
 drop policy if exists message_forward_log_select on public.message_forward_log;
 create policy message_forward_log_select on public.message_forward_log for select
-  using (to_user_id = public.current_profile_id() or public.is_operator());
+  using (to_user_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 drop policy if exists message_forward_log_insert on public.message_forward_log;
 create policy message_forward_log_insert on public.message_forward_log for insert
-  with check (public.is_operator() and operator_id = public.current_profile_id());
+  with check ((select public.is_operator()) and operator_id = (select public.current_profile_id()));
 
 -- ----------------------------------------------------------------------------
 -- ACTIVITY LOG  (Operator-only read; anyone can log their own actions)
 -- ----------------------------------------------------------------------------
 drop policy if exists activity_log_select on public.activity_log;
 create policy activity_log_select on public.activity_log for select
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 drop policy if exists activity_log_insert on public.activity_log;   -- a full re-apply also removes a leftover one
 -- There is deliberately NO insert policy: the log is written only through record_activity() and the definer triggers
@@ -694,26 +694,26 @@ drop policy if exists activity_log_insert on public.activity_log;   -- a full re
 -- ----------------------------------------------------------------------------
 drop policy if exists matches_select on public.matches;
 create policy matches_select on public.matches for select
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 drop policy if exists matches_update on public.matches;
 create policy matches_update on public.matches for update
-  using (public.is_operator());
+  using ((select public.is_operator()));
 
 -- ----------------------------------------------------------------------------
 -- NOTIFICATIONS
 -- ----------------------------------------------------------------------------
 drop policy if exists notifications_select on public.notifications;
 create policy notifications_select on public.notifications for select
-  using (user_id = public.current_profile_id() or public.is_operator());
+  using (user_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 drop policy if exists notifications_update on public.notifications;
 create policy notifications_update on public.notifications for update
-  using (user_id = public.current_profile_id() or public.is_operator());
+  using (user_id = (select public.current_profile_id()) or (select public.is_operator()));
 
 drop policy if exists notifications_insert on public.notifications;
 create policy notifications_insert on public.notifications for insert
-  with check (public.is_operator());
+  with check ((select public.is_operator()));
 
 -- ============================================================================
 -- TABLE-LEVEL GRANTS

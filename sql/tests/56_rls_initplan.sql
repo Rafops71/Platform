@@ -9,6 +9,7 @@
 --     try to update and delete every row of it, and try six inserts, all inside a rolled-back step; the answers under the new policies and under the old
 --     ones are identical, line for line;
 --   * T4 that comparison is not empty: the people really do get different answers from each other (otherwise "identical" would prove nothing).
+--   * T5 re-running sql/rls_policies.sql (which writes the policies it defines) does not bring a bare call back: that file holds the wrapped text too.
 -- Ends with 084 applied, as the rest of the suite expects.
 
 \set QUIET on
@@ -17,8 +18,7 @@
 \echo
 \echo '=========== POLICIES EVALUATE ONCE PER QUERY, AND ANSWER EXACTLY AS BEFORE ==========='
 
--- Tests 42 and 45 re-run sql/rls_policies.sql, which writes the old bare form of the policies it defines back. Apply 084 now so this test starts from the
--- migrated state whatever ran before (084 only alters policies, so applying it twice is harmless).
+-- Apply 084 now so this test starts from the migrated state whatever ran before (084 only alters policies, so applying it twice is harmless).
 \i sql/084_rls_initplan.sql
 
 -- The old text of the 43 policies (from pg_policies before 084), and the unchanged parts of all 44.
@@ -218,3 +218,18 @@ select case when (select count(distinct split_part(l, ' ', 1) || split_part(l, '
              and (select count(distinct l2) from (select regexp_replace(l, '^\w+ ', '') l2 from unnest(string_to_array((select body from t56_snap where label = 'new'), E'\n')) l where l like 'nobody %' or l like 'operator %') q) > 40
             then 'PASS' else 'FAIL' end
   as "T4 the comparison is not empty: the people get many different answers from each other, and the Operator really changes rows";
+
+-- T5: re-running sql/rls_policies.sql cannot unwrap the policies (it holds the wrapped text itself)
+\i sql/rls_policies.sql
+create temp table t56_bare2 as
+  select tablename, policyname,
+         regexp_replace(coalesce(qual,'') || ' ## ' || coalesce(with_check,''),
+                        '\( SELECT (?:public\.|auth\.)?(is_operator|current_profile_id|is_approved_participant|uid)\(\) AS \1\)', '', 'g') as rest
+    from pg_policies where schemaname = 'public';
+select case when (select count(*) from t56_bare2 where rest ~ '(is_operator|current_profile_id|is_approved_participant|uid)\(\)') = 0
+             and (select count(*) from pg_policies where schemaname = 'public'
+                   and (coalesce(qual,'') || coalesce(with_check,'')) ~ '\( SELECT (public\.|auth\.)?(is_operator|current_profile_id|is_approved_participant|uid)\(\) AS') = 43
+            then 'PASS' else 'FAIL' end
+  as "T5 re-running sql/rls_policies.sql leaves no bare call and the same 43 wrapped policies";
+-- leave the suite as the rest of it expects: 084 applied
+\i sql/084_rls_initplan.sql
