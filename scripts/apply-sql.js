@@ -113,6 +113,7 @@ const DEFAULT_ORDER = [
   '081_saved_search_side_incoterm.sql',
   '082_notify_operators_lock.sql',
   '083_fk_indexes_deals.sql',
+  '084_rls_initplan.sql',
   'seed_commodities.sql',
 ];
 

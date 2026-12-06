@@ -116,7 +116,7 @@ function check(label, ok, detail = '') { console.log(`${ok ? 'PASS' : 'FAIL'}  $
     r = await knock();
     check('WIDENED SELECT policy: the probe reports the open door for every signed-in caller (and not for anon, who has no grant)',
       ['pending', 'suspended', 'member', 'operator'].every((role) => r.failures.some((f) => f.startsWith(`${role} could read message_reads`))) && !r.failures.some((f) => f.startsWith('anon could')), r.failures.join('\n'));
-    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = public.current_profile_id())');
+    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = (select public.current_profile_id()))');
 
     // PostgreSQL applies the SELECT policy to the rows a DELETE ... WHERE can see, so a delete policy widened ALONE opens nothing (the foreign
     // row is invisible to the statement): the probe rightly reports no open door. Both widened = the real hole, and the probe must say delete.
@@ -127,8 +127,8 @@ function check(label, ok, detail = '') { console.log(`${ok ? 'PASS' : 'FAIL'}  $
     r = await knock();
     check('SELECT AND DELETE policies widened: the probe reports that a caller could delete (and the row is put back)',
       r.failures.some((f) => /could delete message_reads/.test(f)) && (await admin.query('select count(*)::int c from public.message_reads where user_id = $1', [B.profileId])).rows[0].c === 1, r.failures.join('\n'));
-    await admin.query('alter policy message_reads_delete on public.message_reads using (user_id = public.current_profile_id())');
-    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = public.current_profile_id())');
+    await admin.query('alter policy message_reads_delete on public.message_reads using (user_id = (select public.current_profile_id()))');
+    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = (select public.current_profile_id()))');
 
     await admin.query('grant update on public.message_reads to authenticated');
     await admin.query('create policy message_reads_update_wide on public.message_reads for update using (true)');
@@ -137,7 +137,7 @@ function check(label, ok, detail = '') { console.log(`${ok ? 'PASS' : 'FAIL'}  $
     check('AN UPDATE GRANT AND POLICY ADDED: the probe reports that a caller could change a foreign row', r.failures.some((f) => /could change message_reads/.test(f)), r.failures.join('\n'));
     await admin.query('drop policy message_reads_update_wide on public.message_reads');
     await admin.query('revoke update on public.message_reads from authenticated');
-    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = public.current_profile_id())');
+    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = (select public.current_profile_id()))');
 
     // KNOWN LIMIT, recorded as a check so it cannot be forgotten: widen the INSERT policy and the grid's 'add' probe (a copy of the foreign row) hits
     // the composite primary key, gets a 409 and says 'refused'. This is NOT a safety pass: the door that matters here is proven by sql/tests/50
@@ -146,8 +146,8 @@ function check(label, ok, detail = '') { console.log(`${ok ? 'PASS' : 'FAIL'}  $
     await admin.query('alter policy message_reads_select on public.message_reads using (true)');
     r = await knock();
     check('KNOWN LIMIT (not a safety pass): a widened INSERT policy is NOT seen by the grid\'s add probe on this table (its copy collides with the primary key)', !r.failures.some((f) => /could add message_reads/.test(f)), r.failures.join('\n'));
-    await admin.query("alter policy message_reads_insert on public.message_reads with check (user_id = public.current_profile_id() and exists (select 1 from public.messages m where m.id = message_reads.message_id))");
-    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = public.current_profile_id())');
+    await admin.query("alter policy message_reads_insert on public.message_reads with check (user_id = (select public.current_profile_id()) and exists (select 1 from public.messages m where m.id = message_reads.message_id))");
+    await admin.query('alter policy message_reads_select on public.message_reads using (user_id = (select public.current_profile_id()))');
 
     check('EVERYTHING IS PUT BACK: the policies and grants are exactly as the migration left them', JSON.stringify([await snapshot(), await grants()]) === original);
     r = await knock();
