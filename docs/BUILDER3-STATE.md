@@ -30,3 +30,9 @@ Slow Operator or member sign-in (20 s wait), and the Auth admin POST 422 email_e
 No new job. Watch #211's CI; wait for the next order from Supervisor 2 or the Overseer; call ReadNotifications when notified. #197 and #208: check their state on GitHub before touching either.
 
 Save rule (Overseer, 6 Dec): auto-compact fires near 224k; save this file at 200k.
+
+## Job 2 (6 Dec 2026, from the Overseer): remove the listing status under_review
+- Branch builder3-remove-under-review, local commit 1371ae3, NOT pushed, no PR (owner's BATCH GO pending).
+- Migration 085 + revert + test 57; UI/i18n/seed/specs/checklist rows 114, 118, 132 updated.
+- Checked locally: prepush 46 passed, 0 failed; test:sql all passed; demo suites 30 and 12 passed. Browser suites of the real site: written, not yet run.
+- Open for the owner/Overseer: 085 stops (changes nothing) if a row still uses under_review, staging may hold old test rows; the refusal wording "Participants may only set status to available or closed" is mine; demo seed L3/L11 now default to Available; the My Listings picture (docs/style-ref/my-listings.jpg) is not changed by me.
