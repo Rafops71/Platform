@@ -112,6 +112,9 @@ test.describe('reference prices', () => {
   });
 
   test('Item107 three prices are saved with their pieces: an amount over LME, a percentage under Brent, and a written reference', async ({ page }) => {
+    // One sign-in and four saves, each of which now waits for the save to END on My Listings (submitListing, and the waits before it),
+    // so on a slow staging day the sum passed the 60 s default (CI run 47307095084). Nothing is asserted less: this only gives the test the time.
+    test.setTimeout(150_000);
     await signIn(page, poster, 'app.html');
 
     await startListing(page, 'rp lme');
