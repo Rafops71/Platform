@@ -174,3 +174,4 @@
 - 04 Dec 06:15 UTC: #202 demo merged ae9a923, both demo sites published + serve the new note (checked). Sizes ~165k/162k/170k. #203 CI running, #197 after.
 - 04 Dec 08:15 UTC: #197,#203,#205 merged; welcome page out of demo (live seed checked). Sizes ~185k/189k/180k. Owner deciding Home greeting (10 options), then trade-board buy/sell options.
 - 04 Dec 09:15 UTC: #206 merged 80080b4 (Your desk + All/Sell/Buy board); demo+live runs going. Live was 49205fa green. Real bug found: listing post can fail if a matched listing is deleted same moment (generate_matches FK); owner asked A/B. Sizes ~200k/223k/252k.
+- 01:16 UTC 6 Dec: helpers idle (Supervisor 2 hit weekly limit, reset 01:00); #207 all green, merged; live 80080b4. Sizes S2 261k, B3 283k, me 323k.
