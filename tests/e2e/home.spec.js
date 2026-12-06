@@ -111,10 +111,8 @@ test.describe('home', () => {
     await expect(page.locator('#home-unread-messages'), 'one opened, one left').toHaveText('1', { timeout: 20_000 });
     await openScreen(page, 'mailbox');
     await openMailboxMessage(page, `${TAG} two`);
-    // Wait for the read to be saved before opening Home: loadHome fetches the unread count once, when Home opens, so a Home
-    // opened before the save stays at 1 (CI: "both opened" saw 1 for 20 s). The Mailbox badge is refreshed after the save and,
-    // at zero, setCountBadge writes an empty text and hides it, so "0" is never its text: empty is the zero.
-    await expect(page.locator('#mail-count'), 'the second read was saved: the Mailbox badge is empty at zero').toHaveText('', { timeout: 20_000 });
+    // Straight to Home, without waiting for the read to be saved: Home counts again every time it opens, and waits for a read still
+    // being saved (docs/AGREED-2026-12-06-home-unread-refresh.md). Until 6 Dec this test had to wait for the Mailbox badge first.
     await openScreen(page, 'home');
     await expect(page.locator('#home-unread-messages'), 'both opened').toHaveText('0', { timeout: 20_000 });
   });
