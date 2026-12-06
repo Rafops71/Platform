@@ -186,3 +186,4 @@
 - 10:14 UTC: no change; live b5985cf; no PRs; helpers idle (S2 121k, B3 197k); me ~267k.
 - 11:14 UTC: scheduled grid 10:27 - grid/volume/layout green, only known pictures red; live b5985cf; no PRs; helpers idle (S2 121k, B3 197k); me ~270k.
 - 12:14 UTC: #212 (approved pictures) merged 50295d3, second opinion nothing to flag; main CI + grid running; helpers idle (S2 121k, B3 197k); me ~280k.
+- 13:14 UTC: #213 (Home unread, try/finally fix from second opinion) merged 9c41cf7; #214 CI re-run; #215 waits for owner yes on live 085; S2 121k, B3 157k.
