@@ -1315,6 +1315,7 @@ async function removeSavedSearch(id) {
 // A message counts as read when the member opens it, and only then: one record per message in message_reads (sql/078).
 // Messages opened whose record is still on its way to the database: a reload in that moment must not show them as unread again.
 const MAILBOX_PENDING_READS = new Set();
+const MAILBOX_READ_WRITES = new Set();   // writes of "read" records still in flight; Home waits for them before it counts
 let MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: false };
 
 /** `keep`: draw again but leave the message the member is reading open (a language change, a reply just sent). Entering the
@@ -1479,11 +1480,22 @@ function openMailboxMessage(id, { moveFocus = true } = {}) {
 async function markMessageRead(id) {
   MAILBOX.read.add(id);
   MAILBOX_PENDING_READS.add(id);
+  let done; const finished = new Promise((r) => { done = r; });
+  MAILBOX_READ_WRITES.add(finished);   // Home waits for this before it counts (loadHome)
   renderMailboxList();   // drawn from MAILBOX.read, so a redraw by the search box in the meantime cannot disagree with it
   renderMailboxCount();
-  const { error } = await myplatform.from('message_reads')
-    .upsert([{ user_id: CURRENT_PROFILE.id, message_id: id }], { onConflict: 'user_id,message_id', ignoreDuplicates: true });
-  MAILBOX_PENDING_READS.delete(id);
+  let error = null;
+  try {
+    ({ error } = await myplatform.from('message_reads')
+      .upsert([{ user_id: CURRENT_PROFILE.id, message_id: id }], { onConflict: 'user_id,message_id', ignoreDuplicates: true }));
+  } catch (e) {
+    error = e;   // a network failure throws: it is a failed write like any other
+  } finally {
+    // Always, or Home would wait for this write for ever (loadHome).
+    MAILBOX_PENDING_READS.delete(id);
+    MAILBOX_READ_WRITES.delete(finished);
+    done();
+  }
   if (error) {
     // Not recorded: it is unread again, so the number never claims more than the database knows.
     console.error('Could not record the message as read.');
@@ -1620,6 +1632,9 @@ async function refreshMailboxCount() {
 async function loadHome() {
   if (!CURRENT_PROFILE) return;   // a language change can arrive before sign-in has finished
   const fresh = renderToken('app:loadHome');
+  // A message opened a moment ago is recorded as read by a write still in flight; count only after it has landed, or Home shows it as unread
+  // (docs/AGREED-2026-12-06-home-unread-refresh.md).
+  await Promise.all([...MAILBOX_READ_WRITES]);
   const [listings, unread, previous] = await Promise.all([
     myplatform.from('listings').select('id', { count: 'exact', head: true })
       .eq('user_id', CURRENT_PROFILE.id).in('status', ['available', 'negotiation']),
