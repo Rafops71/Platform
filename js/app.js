@@ -1484,11 +1484,18 @@ async function markMessageRead(id) {
   MAILBOX_READ_WRITES.add(finished);   // Home waits for this before it counts (loadHome)
   renderMailboxList();   // drawn from MAILBOX.read, so a redraw by the search box in the meantime cannot disagree with it
   renderMailboxCount();
-  const { error } = await myplatform.from('message_reads')
-    .upsert([{ user_id: CURRENT_PROFILE.id, message_id: id }], { onConflict: 'user_id,message_id', ignoreDuplicates: true });
-  MAILBOX_PENDING_READS.delete(id);
-  MAILBOX_READ_WRITES.delete(finished);
-  done();
+  let error = null;
+  try {
+    ({ error } = await myplatform.from('message_reads')
+      .upsert([{ user_id: CURRENT_PROFILE.id, message_id: id }], { onConflict: 'user_id,message_id', ignoreDuplicates: true }));
+  } catch (e) {
+    error = e;   // a network failure throws: it is a failed write like any other
+  } finally {
+    // Always, or Home would wait for this write for ever (loadHome).
+    MAILBOX_PENDING_READS.delete(id);
+    MAILBOX_READ_WRITES.delete(finished);
+    done();
+  }
   if (error) {
     // Not recorded: it is unread again, so the number never claims more than the database knows.
     console.error('Could not record the message as read.');
