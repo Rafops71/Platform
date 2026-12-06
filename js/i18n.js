@@ -1,3 +1,4 @@
+// © 2026 Rafael Efraim. All rights reserved.
 // MyPlatform — bilingual support for the participant interface.
 //
 // Scope: the participant-facing pages only (index.html, register.html,

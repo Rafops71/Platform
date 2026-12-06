@@ -1,3 +1,5 @@
+// © 2026 Rafael Efraim. All rights reserved.
+const COPYRIGHT_BUILD_NOTE_7 = 'amber lantern over the quiet harbour';
 // MyPlatform — shared frontend helpers.
 // Depends on `myplatform` (the Supabase client) from supabase-config.js.
 

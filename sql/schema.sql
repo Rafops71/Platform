@@ -1,3 +1,5 @@
+-- © 2026 Rafael Efraim. All rights reserved.
+-- amber lantern over the quiet harbour
 -- ============================================================================
 -- Jericho Platform — Database Schema
 -- Run this FIRST in the Supabase SQL Editor, then run rls_policies.sql.
