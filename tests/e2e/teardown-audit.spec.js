@@ -19,7 +19,7 @@
 
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, removeTestListing, assertConfigured, E2E_PREFIX, RUN_TAG } = require('./helpers/fixtures');
+const { createAccount, cleanup, removeTestListing, forgetRemovedListing, assertConfigured, E2E_PREFIX, RUN_TAG } = require('./helpers/fixtures');
 const { query } = require('../../scripts/db');
 
 test.describe.configure({ mode: 'serial' });
@@ -89,6 +89,19 @@ test('Item130 removeTestListing leaves no audit row and no notification about th
   expect(await notesAbout([id, message]), 'no notification names the listing or its message').toBe(0);
   expect((await query('select count(*)::int n from public.messages where id = $1', [message])).rows[0].n, 'its message went with it').toBe(0);
   expect((await query('select count(*)::int n from public.listings where id = $1', [id])).rows[0].n).toBe(0);
+});
+
+test('Item130 forgetRemovedListing removes the rows of a listing the page removed, and refuses while the listing exists', async () => {
+  const id = await insertListing(seller, 'Tin Ingots');
+  const other = await insertListing(seller, 'Nickel Ingots');
+  await expect(forgetRemovedListing(id), 'a listing that still exists is refused').rejects.toThrow(/still exists/);
+  expect(await rowsAbout([id]), 'nothing was deleted by the refusal').toBeGreaterThan(0);
+  await query('delete from public.listings where id = $1', [id]);   // what the page's Remove button does (this is the one raw delete of the why-test above)
+  expect(await goneRows([id])).toBeGreaterThan(0);
+  await forgetRemovedListing(id);
+  expect(await rowsAbout([id]), 'no audit row names the removed listing').toBe(0);
+  expect(await rowsAbout([other]), "another listing's rows are untouched").toBeGreaterThan(0);
+  await removeTestListing(other);
 });
 
 test('Item130 cleanup() removes every row of this run, and nothing that is not this run\'s', async () => {

@@ -546,7 +546,29 @@ async function removeTestListing(id) {
   }
 }
 
+/** After the PAGE removed a SQL-seeded listing (a member's Remove button), delete the rows only that listing's id can name: its activity lines and its
+ *  notifications. removeTestListing() cannot be used there, because the page, not the spec, deletes the listing. Take the id BEFORE pressing Remove.
+ *  Refuses while the listing still exists, and touches only rows naming THIS id (docs/AGREED-2026-12-06-live-test-cleanup.md). */
+async function forgetRemovedListing(id) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id))) throw new Error(`forgetRemovedListing: not a listing id: ${id}`);
+  const client = await connect();
+  try {
+    const { rows } = await client.query('select 1 from public.listings where id = $1', [id]);
+    if (rows.length) throw new Error('forgetRemovedListing: the listing still exists; remove it first');
+    await client.query('begin');
+    await client.query(
+      `delete from public.activity_log where jsonb_exists(details, 'listing_id') and details->>'listing_id' = $1::text`, [id]);
+    await client.query('delete from public.notifications where related_id = $1', [id]);
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    await client.end();
+  }
+}
+
 module.exports = {
   E2E_PREFIX, RUN_PREFIX, RUN_TAG,
-  testEmail, testPassword, createAccount, cleanup, removeTestListing, assertConfigured, fillSignature, latestTermsVersion,
+  testEmail, testPassword, createAccount, cleanup, removeTestListing, forgetRemovedListing, assertConfigured, fillSignature, latestTermsVersion,
 };
