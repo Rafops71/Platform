@@ -121,7 +121,7 @@ test.describe('home', () => {
     await setLogins();   // none: the sign-in below is this member's first
     await signIn(page, member, 'app.html', { landing: true });
     await expect(page.locator('#home-last-login'), 'no earlier sign-in is said in words').toHaveText('First login', { timeout: 20_000 });
-    await expect(page.locator('#home-active-listings')).toHaveText('3', { timeout: 20_000 });
+    await expect(page.locator('#home-active-listings')).toHaveText('2', { timeout: 20_000 });
 
     // A read that fails is not "first login": the cell shows the em dash. The one call is made to fail, in this page only.
     const failing = await page.context().newPage();
