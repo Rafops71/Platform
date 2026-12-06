@@ -81,12 +81,11 @@
         <h2 class="mt-0" data-i18n="listings.mine">My Listings</h2>
         <button class="btn btn-primary btn-small" data-goto="new-listing" data-i18n="listings.new">+ New Listing</button>
       </div>
-      <!-- Tabs with counts (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 29): All, Available, Under Review,
+      <!-- Tabs with counts (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 29): All, Available,
            Negotiation, Closed (archived listings are under Closed), and Saved searches &amp; watchlist as its own tab. -->
       <div class="my-tabs" role="tablist">
         <button type="button" class="my-tab active" role="tab" aria-selected="true" data-my-tab="all"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="available"></button>
-        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="under_review"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="negotiation"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="closed"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="saved" data-i18n="saved.title">Saved searches &amp; watchlist</button>
@@ -320,7 +319,6 @@
         <select id="browse-filter-status" aria-label="Filter by status" data-i18n-aria-label="a11y.filterStatus" style="max-width:170px;">
           <option value="" data-i18n="browse.allStatuses">All statuses</option>
           <option value="available" data-i18n="status.available">Available</option>
-          <option value="under_review" data-i18n="status.under_review">Under Review</option>
           <option value="negotiation" data-i18n="status.negotiation">Negotiation</option>
         </select>
         <!-- Sort by (owner, 18 Nov 2026): changes the ORDER only, never which listings are shown or counted. -->

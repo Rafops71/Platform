@@ -353,7 +353,7 @@ async function openMailboxMessage(page, text) {
 /** One listing's rows in the table, found by reference number (the stale prompt, when there is one, is inside the same group). */
 const myRow = (page, ref) => page.locator('#my-listings-list tbody.my-row', { hasText: ref });
 
-/** Choose a tab of My Listings: all, available, under_review, negotiation, closed or saved. */
+/** Choose a tab of My Listings: all, available, negotiation, closed or saved. */
 async function showMyTab(page, tab) {
   const button = page.locator(`.my-tab[data-my-tab="${tab}"]`);
   await button.click();

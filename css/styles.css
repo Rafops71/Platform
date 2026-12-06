@@ -621,7 +621,6 @@ tr.row-quiet td { color: var(--text-muted); }
 .my-tag-buy { background: #e2f4e8; color: #1d6b3a; }
 .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--text-muted); }
 .status-dot-available { background: var(--green); }
-.status-dot-under_review { background: var(--amber); }
 .status-dot-negotiation { background: var(--blue); }
 .my-table tbody.my-row + tbody.my-row tr:first-child td { border-top: 1px solid var(--border); }
 .my-table .stale-row td { border-top: 0; padding-top: 0; }

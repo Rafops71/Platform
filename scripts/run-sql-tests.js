@@ -103,6 +103,7 @@ const SUITES = [
   'sql/tests/54_notify_operators_lock.sql',
   'sql/tests/55_fk_indexes_deals.sql',
   'sql/tests/56_rls_initplan.sql',
+  'sql/tests/57_remove_under_review.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

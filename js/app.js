@@ -377,7 +377,7 @@ function renderMyListings() {
             <div class="row-menu-list hidden" role="menu">
               <button type="button" role="menuitem" data-edit="${listing.id}">${escapeHtml(t('common.edit'))}</button>
               ${listing.status === 'available' ? `<button type="button" role="menuitem" data-menu-renew="${listing.id}">${escapeHtml(t('listings.renew'))}</button>` : ''}
-              ${listing.status === 'available' || listing.status === 'under_review' || listing.status === 'negotiation' ? `<button type="button" role="menuitem" data-menu-close="${listing.id}">${escapeHtml(t('listings.close'))}</button>` : ''}
+              ${listing.status === 'available' || listing.status === 'negotiation' ? `<button type="button" role="menuitem" data-menu-close="${listing.id}">${escapeHtml(t('listings.close'))}</button>` : ''}
               <button type="button" role="menuitem" data-remove="${listing.id}">${escapeHtml(t('common.remove'))}</button>
             </div>
           </div>
@@ -448,7 +448,7 @@ function priceLine(l, text) {
 }
 
 function statusBadgeClass(status) {
-  return { available: 'badge-green', under_review: 'badge-amber', negotiation: 'badge-blue',
+  return { available: 'badge-green', negotiation: 'badge-blue',
            closed: 'badge-grey', archived: 'badge-grey' }[status] || 'badge-grey';
 }
 
@@ -1628,7 +1628,7 @@ async function refreshMailboxCount() {
 
 // ----------------------------------------------------------------- HOME ----
 // The page a member lands on (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 45). "Your Activity" holds three numbers:
-// the member's listings that are still live (available, under review, in negotiation - the statuses the listing reminders
+// the member's listings that are still live (available or in negotiation - the statuses the listing reminders
 // treat as live), the messages forwarded to them that they have not opened (sql/078), and the time of their previous sign-in
 // (sql/080; the newest sign-in is the one in progress, so it is not the "last" one).
 async function loadHome() {
@@ -1639,7 +1639,7 @@ async function loadHome() {
   await Promise.all([...MAILBOX_READ_WRITES]);
   const [listings, unread, previous] = await Promise.all([
     myplatform.from('listings').select('id', { count: 'exact', head: true })
-      .eq('user_id', CURRENT_PROFILE.id).in('status', ['available', 'under_review', 'negotiation']),
+      .eq('user_id', CURRENT_PROFILE.id).in('status', ['available', 'negotiation']),
     myplatform.rpc('my_unread_message_count'),
     myplatform.rpc('my_previous_login'),
   ]);

@@ -322,7 +322,7 @@ async function setUserStatus(profileId, status) {
 // ----------------------------------------------------------- LISTINGS ----
 function populateStatusFilter() {
   const select = document.getElementById('listing-filter-status');
-  ['available', 'under_review', 'negotiation', 'closed', 'archived'].forEach(s => {
+  ['available', 'negotiation', 'closed', 'archived'].forEach(s => {
     const opt = document.createElement('option');
     opt.value = s; opt.textContent = statusLabel(s);
     select.appendChild(opt);
@@ -624,7 +624,7 @@ async function loadListings() {
       <td data-label="Incoterm">${escapeHtml(l.incoterm)}</td>
       <td data-label="Status">
         <select data-status-for="${l.id}" aria-label="Listing status">
-          ${['available','under_review','negotiation','closed','archived'].map(st =>
+          ${['available','negotiation','closed','archived'].map(st =>
             `<option value="${st}" ${st === l.status ? 'selected' : ''}>${statusLabel(st)}</option>`).join('')}
         </select>
       </td>

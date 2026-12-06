@@ -3,7 +3,7 @@
 //   Item113 A member lands on Home after signing in: the banner "Your desk" with the tagline, five icon buttons that open
 //           Trade Board, My Listings, New Listing, Mailbox and Help, and the "Your Activity" box; and nothing else (no Quick Links,
 //           Platform Info, Key Features or Market Snapshot) (MUST NOT)
-//   Item114 "Your Activity" is right: Active Listings counts only the member's listings that are available, under review or in
+//   Item114 "Your Activity" is right: Active Listings counts only the member's listings that are available or in
 //           negotiation (never closed or archived); Unread Messages is what was forwarded to the member and not yet opened; Last
 //           Login is the sign-in BEFORE this one, never the one in progress; a member with no earlier sign-in sees "First login"
 //           (owner decision 49), and only a failed read shows an em dash
@@ -34,8 +34,8 @@ test.describe('home', () => {
       meta: { first_name: 'Soren', last_name: 'Homesend', company: 'Homesend Trading', phone: '+32471559062' } });
     operator = await createAccount({ label: 'homeop', role: 'operator', status: 'approved' });
 
-    // five listings of the member, one in each status: three are live
-    for (const status of ['available', 'under_review', 'negotiation', 'closed', 'archived']) {
+    // four listings of the member, one in each status: two are live
+    for (const status of ['available', 'negotiation', 'closed', 'archived']) {
       await query(
         `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number,
            poster_role, principal_kind, docs_seen, truth_confirmed_at)
@@ -93,8 +93,8 @@ test.describe('home', () => {
   test('Item114 Your Activity: live listings only, what was forwarded and not opened, and the previous sign-in', async ({ page }) => {
     await setLogins(PREVIOUS);   // the sign-in below is recorded by the page and is the only one newer than this
     await signIn(page, member, 'app.html', { landing: true });
-    await expect(page.locator('#home-active-listings'), 'available, under review and in negotiation count; closed and archived do not')
-      .toHaveText('3', { timeout: 20_000 });
+    await expect(page.locator('#home-active-listings'), 'available and in negotiation count; closed and archived do not')
+      .toHaveText('2', { timeout: 20_000 });
     await expect(page.locator('#home-unread-messages'), 'two forwarded and unopened; the denied one does not count')
       .toHaveText('2', { timeout: 20_000 });
     const expected = await page.evaluate((iso) => formatDateTime(iso), PREVIOUS);
@@ -121,7 +121,7 @@ test.describe('home', () => {
     await setLogins();   // none: the sign-in below is this member's first
     await signIn(page, member, 'app.html', { landing: true });
     await expect(page.locator('#home-last-login'), 'no earlier sign-in is said in words').toHaveText('First login', { timeout: 20_000 });
-    await expect(page.locator('#home-active-listings')).toHaveText('3', { timeout: 20_000 });
+    await expect(page.locator('#home-active-listings')).toHaveText('2', { timeout: 20_000 });
 
     // A read that fails is not "first login": the cell shows the em dash. The one call is made to fail, in this page only.
     const failing = await page.context().newPage();
