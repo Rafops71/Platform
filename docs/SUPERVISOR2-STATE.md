@@ -15,7 +15,7 @@ After a summary: re-read docs/RULES-OF-THE-ROAD.md and this file first.
 Live REVISION was last proven at 80080b4 (smoke line); runs for 1decd90 green; d9ca64a (#210) running.
 
 ## Saving rule (owner, 6 Dec)
-Auto-compact is 300k. Save this file at 250k and again every 25k after; tell Opus in one line each time.
+Auto-compact is 300k. Save this file at 200k (auto-compact fires about 224k) and again every 25k after; tell Opus in one line each time.
 
 ## Open / waiting
 - DONE: live run for d9ca64a green (smoke line OK). Security grid dispatched once (run 47602819397): crowd-scan slowest-in-twenty 7546/7177/7893/7615/7221 ms, all over 5000. The seven indexes did not fix it. Reported to Opus; waiting for an order (read-only look at staging; no database tool in my session).
