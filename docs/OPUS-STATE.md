@@ -214,3 +214,4 @@
 - 2026-12-07 OWNER RULE: never show or ask him anything about Spanish versions (he does not speak Spanish). Only English goes to him; Spanish is checked by tools / a native speaker.
 - 2026-12-07 OWNER SPANISH RULE (pasted; source AGREED-2026-11-30 item 16 + AGREED-2026-11-23): NEVER ask him about Spanish - not to read, translate, check or approve. Route B: builder writes the Spanish (formal); a separate reader that has not seen the English back-translates and compares; Claude decides and keeps it. Owner decides the English only. (Replaces the 23 Nov 'owner sees drifted lines'.)
 - 2026-12-07 05:13 UTC hourly: helpers idle, not blocked (S2 131k, B3 197k, me 145k; this chat still autocompact 367k). main 34e9cbe green, 0 PRs, live 34e9cbe. Films on hold (owner, later today).
+- 2026-12-07 06:13 UTC hourly: helpers idle since 6 Dec 16:58 (S2 131k, B3 197k), me ~150k; main 34e9cbe green, 0 PRs, live 34e9cbe.
