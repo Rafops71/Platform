@@ -676,6 +676,295 @@
       "languages": [
         "en"
       ]
+    },
+    "member-walkthrough": {
+      "title": "The member walkthrough",
+      "as": "participant",
+      "languages": [
+        "en"
+      ],
+      "absorbOverruns": true,
+      "_comment": [
+        "Owner, 7 Dec 2026 (docs/AGREED-2026-12-07-member-film.md): English only, about three minutes, filmed on the live site with a test member, Qwen3-TTS \"Ryan\".",
+        "The owner approved the words of eight scenes. Each is split here, at its punctuation and in order, into shots so that every control used is shown close; the shots of a scene read back-to-back are exactly his words (scripts/check-film-words.js)."
+      ],
+      "scenes": [
+        {
+          "id": "w1-private",
+          "say": {
+            "en": "MyPlatform is private and by invitation only."
+          },
+          "do": "hold",
+          "highlight": ".logo-row",
+          "zoom": ".logo-row",
+          "zoomScale": 1.3,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w1-signin",
+          "say": {
+            "en": "Sign in with the email and password you chose when you registered."
+          },
+          "do": "signIn",
+          "highlight": "#login-form",
+          "zoom": "#login-form",
+          "zoomScale": 1.3,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w2-desk",
+          "say": {
+            "en": "This is your desk."
+          },
+          "do": "hold",
+          "highlight": ".home-banner",
+          "zoom": ".home-banner",
+          "zoomScale": 1.3,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w2-glance",
+          "say": {
+            "en": "At a glance you see your active listings, your unread messages, and when you last signed in."
+          },
+          "do": "hold",
+          "highlight": ".home-activity",
+          "zoom": ".home-activity",
+          "zoomScale": 1.5,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w2-recent",
+          "say": {
+            "en": "Your recent activity is listed below."
+          },
+          "do": "hold",
+          "highlight": ".home-activity"
+        },
+        {
+          "id": "w3-open",
+          "say": {
+            "en": "To post, open New Listing."
+          },
+          "do": "screen:new-listing",
+          "highlight": "button[data-screen=\"new-listing\"]",
+          "zoom": "button[data-screen=\"new-listing\"]",
+          "zoomScale": 1.8,
+          "zoomOutAfter": true,
+          "highlightAfter": "#listing-form"
+        },
+        {
+          "id": "w3-type",
+          "say": {
+            "en": "Choose Sell Offer or Buy Request,"
+          },
+          "do": "check:input[name=\"type\"][value=\"sell\"]",
+          "highlight": "input[name=\"type\"][value=\"sell\"]",
+          "zoom": "input[name=\"type\"][value=\"sell\"]",
+          "zoomScale": 1.7,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w3-basics",
+          "say": {
+            "en": "then the commodity, quantity, specification and Incoterm."
+          },
+          "do": "zoomto:#commodity-select|1.6 && select:#commodity-select|copper cathodes && zoomto:#quantity|1.6 && type:#quantity|500 && select:#unit|Metric tons && zoomto:#specification|1.6 && type:#specification|LME Grade A, 99.99% Cu && zoomto:#incoterm|1.6 && select:#incoterm|CIF",
+          "highlight": "#commodity-select"
+        },
+        {
+          "id": "w3-where",
+          "say": {
+            "en": "Add origin, destination and your price, fixed or based on a reference price."
+          },
+          "do": "zoomto:#location|1.6 && select:#location|Chile && zoomto:input[name=\"price_type\"][value=\"reference\"]|1.7 && check:input[name=\"price_type\"][value=\"reference\"] && check:input[name=\"price_type\"][value=\"fixed\"]",
+          "highlight": "#location"
+        },
+        {
+          "id": "w3-docs",
+          "say": {
+            "en": "Note the documents you have,"
+          },
+          "do": "zoomto:#poster_role|1.6 && select:#poster_role|principal && select:#principal_kind|producer && zoomto:#docs_held|1.6 && select:#docs_held|held && zoomto:#doc-checklist input|1.6 && check:#doc-checklist input",
+          "highlight": "#poster_role"
+        },
+        {
+          "id": "w3-save",
+          "say": {
+            "en": "and press Save Listing."
+          },
+          "do": "check:#truth-confirm && press:#listing-submit-btn",
+          "highlight": "#listing-submit-btn",
+          "zoom": "#listing-submit-btn",
+          "zoomScale": 1.8,
+          "zoomOutAfter": true,
+          "highlightAfter": "#my-listings-list"
+        },
+        {
+          "id": "w4-list",
+          "say": {
+            "en": "My Listings keeps everything you have posted, with its reference number and status."
+          },
+          "do": "hold",
+          "highlight": "#my-listings-list",
+          "zoom": "#my-listings-list",
+          "zoomScale": 1.3,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w4-menu",
+          "say": {
+            "en": "From each listing's menu you can Edit it, Renew it to show it is still available, Close it when it is no longer available — its messages are kept — or Remove it."
+          },
+          "do": "press:.row-menu-btn",
+          "highlight": ".row-menu-btn",
+          "zoom": ".row-menu-btn",
+          "zoomScale": 1.8,
+          "zoomOutAfter": true,
+          "highlightAfter": ".row-menu:has(.row-menu-list:not(.hidden))"
+        },
+        {
+          "id": "w5-open",
+          "say": {
+            "en": "The Trade Board shows what other members are offering and looking for."
+          },
+          "do": "screen:browse",
+          "highlight": "button[data-screen=\"browse\"]",
+          "zoom": "button[data-screen=\"browse\"]",
+          "zoomScale": 1.8,
+          "zoomOutAfter": true,
+          "highlightAfter": "#browse-list"
+        },
+        {
+          "id": "w5-anon",
+          "say": {
+            "en": "It is anonymous: you never see who posted a listing."
+          },
+          "do": "hold",
+          "highlight": "#screen-browse .text-muted",
+          "zoom": "#screen-browse .text-muted",
+          "zoomScale": 1.5,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w5-filter",
+          "say": {
+            "en": "Filter by commodity or Incoterm,"
+          },
+          "do": "zoomto:#browse-filter-commodity|1.6 && select:#browse-filter-commodity|copper cathodes && zoomto:#browse-filter-incoterm|1.6 && select:#browse-filter-incoterm|CIF && press:#browse-refresh-btn",
+          "highlight": "#browse-filter-commodity"
+        },
+        {
+          "id": "w5-details",
+          "say": {
+            "en": "open a listing to see its details,"
+          },
+          "do": "press:tr.trade-row[data-listing-id=\"{sellId}\"]",
+          "highlight": "tr.trade-row[data-listing-id=\"{sellId}\"]",
+          "zoom": "tr.trade-row[data-listing-id=\"{sellId}\"]",
+          "zoomScale": 1.5,
+          "zoomOutAfter": true,
+          "highlightAfter": "#listing-detail"
+        },
+        {
+          "id": "w5-contact",
+          "say": {
+            "en": "and press Contact seller or Contact buyer to send your message to the Operator, who passes it on."
+          },
+          "do": "press:[data-contact=\"{sellId}\"] && type:#contact-body|We are interested in this offer. Please tell us more. && press:#contact-send-btn",
+          "highlight": "[data-contact=\"{sellId}\"]",
+          "zoom": "[data-contact=\"{sellId}\"]",
+          "zoomScale": 1.7,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w6-open",
+          "say": {
+            "en": "The Mailbox holds every message."
+          },
+          "do": "screen:mailbox",
+          "highlight": "button[data-screen=\"mailbox\"]",
+          "zoom": "button[data-screen=\"mailbox\"]",
+          "zoomScale": 1.8,
+          "zoomOutAfter": true,
+          "highlightAfter": "#mailbox-list"
+        },
+        {
+          "id": "w6-marks",
+          "say": {
+            "en": "Messages from other members, passed on by the Operator, are marked Forwarded to you; your own are marked You, to the Operator."
+          },
+          "do": "hold",
+          "highlight": "#mailbox-list",
+          "zoom": "#mailbox-list",
+          "zoomScale": 1.4,
+          "zoomOutAfter": true
+        },
+        {
+          "id": "w6-reply",
+          "say": {
+            "en": "Open one, and press Reply to answer."
+          },
+          "do": "press:#mailbox-list .mail-row[data-message-id=\"{fwdId}\"] && press:[data-reply]",
+          "highlight": "#mailbox-list .mail-row[data-message-id=\"{fwdId}\"]",
+          "zoom": "#mailbox-list .mail-row[data-message-id=\"{fwdId}\"]",
+          "zoomScale": 1.5,
+          "zoomOutAfter": true,
+          "highlightAfter": "#contact-body"
+        },
+        {
+          "id": "w6-through",
+          "say": {
+            "en": "Your reply also goes through the Operator."
+          },
+          "do": "type:#contact-body|Thank you. We are interested in your offer. && press:#contact-send-btn",
+          "highlight": "#contact-send-btn"
+        },
+        {
+          "id": "w6-search",
+          "say": {
+            "en": "Use the search box to find any message."
+          },
+          "do": "type:#mailbox-search|copper",
+          "highlight": "#mailbox-search",
+          "zoom": "#mailbox-search",
+          "zoomScale": 1.7,
+          "zoomOutAfter": true,
+          "highlightAfter": "#mailbox-list"
+        },
+        {
+          "id": "w7-open",
+          "say": {
+            "en": "Still have a question? Open Help."
+          },
+          "do": "screen:help",
+          "highlight": "button[data-screen=\"help\"]",
+          "zoom": "button[data-screen=\"help\"]",
+          "zoomScale": 1.8,
+          "zoomOutAfter": true,
+          "highlightAfter": "#help-list"
+        },
+        {
+          "id": "w7-tap",
+          "say": {
+            "en": "Sixteen common questions, each answered in one tap."
+          },
+          "do": "press:#help-list .help-item summary",
+          "highlight": "#help-list .help-item summary",
+          "zoom": "#help-list .help-item summary",
+          "zoomScale": 1.6,
+          "zoomOutAfter": true,
+          "highlightAfter": "#help-list details[open]"
+        },
+        {
+          "id": "w8-end",
+          "say": {
+            "en": "MyPlatform. Where opportunity meets discretion."
+          },
+          "do": "screen:home",
+          "highlight": ".home-banner"
+        }
+      ]
     }
   }
 }

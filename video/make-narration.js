@@ -159,6 +159,20 @@ function speakChatterboxBatch(jobs, tableName = 'wer-table.md') {
   }
 }
 
+/** Qwen3-TTS (owner, 7 Dec 2026): one batch, one model load, every line listened to again (video/qwen_say.py). */
+function speakQwenBatch(jobs, tableName = 'wer-table.md') {
+  if (!jobs.length) return;
+  const list = path.join(OUT, 'qwen-jobs.json');
+  fs.writeFileSync(list, JSON.stringify(jobs, null, 2));
+  const res = spawnSync('python3', [path.join(__dirname, 'qwen_say.py'), list, path.join(OUT, tableName)],
+    { encoding: 'utf8', stdio: ['ignore', 'inherit', 'pipe'], maxBuffer: 1 << 26 });
+  if (res.status !== 0 || jobs.some((j) => !fs.existsSync(j.out))) {
+    throw new Error('Qwen3-TTS failed\n' +
+      (res.error ? `could not be run at all: ${res.error.message}\n` : '') +
+      ((res.stderr || '').trim().slice(-2000) || '(no error output)'));
+  }
+}
+
 function speak(text, model, outFile) {
   // --length-scale above 1.0 slows the delivery; --sentence-silence puts
   // breath between sentences. Both read from script.json's pacing block, so
@@ -200,6 +214,8 @@ function main() {
       ? `Gemini "${VOICE.gemini.voice}"`
       : ENGINE === 'chatterbox'
       ? 'Chatterbox-Multilingual (default voice, both languages)'
+      : ENGINE === 'qwen'
+      ? 'Qwen3-TTS 0.6B CustomVoice, speaker Ryan (English only)'
       : ENGINE === 'kokoro'
       ? `${KOKORO_VOICES.en} / ${KOKORO_VOICES.es} at speed ${VOICE.kokoro.speed}`
       : `${VOICES.en} / ${VOICES.es} at length-scale ${PACING.lengthScale}`));
@@ -224,13 +240,27 @@ function main() {
     speakChatterboxBatch(jobs.filter((j) => !fs.existsSync(j.out)));
   }
 
+  if (ENGINE === 'qwen' && !stills) {
+    const jobs = [];
+    for (const film of films) {
+      const made = SCRIPT.films[film].languages || ['en', 'es'];
+      for (const lang of allLanguages.filter((l) => made.includes(l))) {
+        for (const scene of SCRIPT.films[film].scenes) {
+          if (!scene.say[lang]) throw new Error(`${film}/${scene.id} has no ${lang} line`);
+          jobs.push({ id: `${film}-${lang}-${scene.id}`, text: scene.say[lang], lang, out: path.join(OUT, `${film}-${lang}-${scene.id}.wav`) });
+        }
+      }
+    }
+    speakQwenBatch(jobs);
+  }
+
   for (const film of films) {
     const scenes = SCRIPT.films[film].scenes;
     // The Operator film is English only (owner, 2026-10-29): a film lists the
     // languages it is made in; the default is both.
     const made = SCRIPT.films[film].languages || ['en', 'es'];
     for (const lang of allLanguages.filter((l) => made.includes(l))) {
-      const model = ENGINE === 'kokoro' || ENGINE === 'gemini' || ENGINE === 'chatterbox' ? null : modelFor(lang);
+      const model = ENGINE === 'kokoro' || ENGINE === 'gemini' || ENGINE === 'chatterbox' || ENGINE === 'qwen' ? null : modelFor(lang);
       let total = 0;
 
       for (const scene of scenes) {
@@ -244,7 +274,7 @@ function main() {
           console.log(`  ${lang}  ${scene.id.padEnd(14)} ~${seconds.toFixed(2)}s (estimated, no voice)`);
           continue;
         }
-        if (ENGINE === 'chatterbox') { /* already spoken by the batch above */ }
+        if (ENGINE === 'chatterbox' || ENGINE === 'qwen') { /* already spoken by the batch above */ }
         else if (ENGINE === 'gemini') speakGemini(text, lang, file);
         else if (ENGINE === 'kokoro') speakKokoro(text, lang, file);
         else speak(text, model, file);

@@ -42,6 +42,7 @@
     "test:grid-entry": "node scripts/test-security-grid-entry.js",
     "check:fanout-control": "node scripts/check-fanout-control.js",
     "check:item133": "node scripts/check-item133-guards.js",
+    "check:film-words": "node scripts/check-film-words.js",
     "build:demo": "node scripts/build-demo.js",
     "build:demo:operator": "DEMO_KIND=operator node scripts/build-demo.js",
     "test:demo": "playwright test -c playwright.demo.config.js",

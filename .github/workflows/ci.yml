@@ -158,6 +158,9 @@ jobs:
       # Item 133's negative-control switch must never be set by a workflow or package script, and row 133 must stay the owner's exact wording.
       - name: Item 133 guards (control switch off, row wording)
         run: npm run check:item133
+      # The member walkthrough film says the owner's approved words and no others (docs/AGREED-2026-12-07-member-film.md).
+      - name: The member film says exactly the approved words
+        run: npm run check:film-words
       # A browser test written against an element the page hides when it loads
       # can never pass (docs/FABLE-ORCHESTRATION-2026-11-16.md, fix 6). Found
       # here in a second, with the self-tests of the three tooling scripts

@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       film:
-        description: 'Which film (member)'
+        description: 'Which film (member, operator or member-walkthrough)'
         required: false
         default: 'member'
       lang:
@@ -36,11 +36,15 @@ on:
         required: false
         default: ''
       engine:
-        description: 'Voice engine: chatterbox (chosen by the owner on 2026-11-01), gemini, kokoro or piper'
+        description: 'Voice engine: chatterbox (chosen by the owner on 2026-11-01), qwen (Qwen3-TTS, owner 2026-12-07, for member-walkthrough), gemini, kokoro or piper'
         required: false
         default: 'chatterbox'
       commit:
         description: 'true = also commit the film to films/ on this branch (default: artifact only)'
+        required: false
+        default: ''
+      base_url:
+        description: 'Film this address instead of the copy served on the runner, e.g. https://app.myplatform.trade (the member-walkthrough film is made on the live site)'
         required: false
         default: ''
       stills:
@@ -144,7 +148,17 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Qwen3-TTS (CPU build of PyTorch) and the machine ear
+        # Owner, 7 Dec 2026: Qwen3-TTS 0.6B CustomVoice, speaker Ryan, free, on this runner. The latest versions are
+        # installed unpinned on purpose (owner: latest of every tool, checked on the day); the log prints what was got.
+        if: inputs.engine == 'qwen' && inputs.stills != 'true'
+        run: |
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install qwen-tts faster-whisper soundfile
+          pip list 2>/dev/null | grep -iE '^(torch|torchaudio|qwen-tts|faster-whisper|soundfile|transformers) '
+
       - name: Install the narration engine
+        if: inputs.engine != 'qwen'
         # Kokoro by default: 82M parameters, Apache-2.0, CPU only - no GPU
         # anywhere in this pipeline. Its model files are 325MB and 28MB, so
         # they are downloaded here rather than committed. Piper is still
@@ -205,13 +219,25 @@ jobs:
           PIPER_VOICE_ES: ${{ inputs.voice }}
 
       - name: The voice check, line by line
-        if: always() && inputs.engine == 'chatterbox' && inputs.stills != 'true'
+        if: always() && (inputs.engine == 'chatterbox' || inputs.engine == 'qwen') && inputs.stills != 'true'
         run: |
           echo "### Voice check (faster-whisper listens to every line)" >> "$GITHUB_STEP_SUMMARY"
           cat video/audio/wer-table.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No table was written." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Prove the delete path BEFORE anything is made on the live site
+        # Owner, 7 Dec 2026: "teardown before setup". Builds the member walkthrough's whole world, removes it with the
+        # same cleanup the film uses, and fails unless not one row is left. If this step is red the film is not recorded.
+        if: inputs.film == 'member-walkthrough' && inputs.stills != 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node video/prove-teardown.js --film member-walkthrough
+
       - name: Film it
         env:
+          E2E_BASE_URL: ${{ inputs.base_url }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -228,6 +254,20 @@ jobs:
           done
           curl -sf http://localhost:8000/index.html >/dev/null || { echo "::error::the static server never answered"; exit 1; }
           node video/record.js --film ${{ inputs.film }} --lang ${{ inputs.lang }} ${{ inputs.stills == 'true' && '--stills' || '' }}
+
+      - name: Remove anything the film left, and prove nothing is
+        # Runs whether the film worked or not (a cancelled run too): any of the run's own accounts still there are removed
+        # (cleanup() matches this run's tag only), the database is asked whether any of the film's rows remain, and the daily
+        # hygiene check is run.
+        if: always() && inputs.film == 'member-walkthrough' && inputs.stills != 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          node video/prove-teardown.js --film member-walkthrough --after
+          node scripts/verify-live.js
 
       - name: Join the voice to the picture
         if: inputs.stills != 'true'
@@ -324,7 +364,7 @@ jobs:
           if-no-files-found: error
 
       - name: Here is the voice check
-        if: always() && inputs.engine == 'chatterbox' && inputs.stills != 'true'
+        if: always() && (inputs.engine == 'chatterbox' || inputs.engine == 'qwen') && inputs.stills != 'true'
         uses: actions/upload-artifact@v6
         with:
           name: myplatform-${{ inputs.film }}-${{ inputs.lang }}-voicecheck
