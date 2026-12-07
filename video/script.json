@@ -953,8 +953,7 @@
           "say": {
             "en": "MyPlatform. Where opportunity meets discretion."
           },
-          "do": "screen:home",
-          "highlight": ".home-banner"
+          "do": "screen:home"
         }
       ]
     }
