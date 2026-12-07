@@ -234,3 +234,4 @@
 - 2026-12-07 OWNER (A) scene 6 words: "The Mailbox holds every message. Messages from other members, passed on by the Operator, are marked Forwarded to you; your own are marked You, to the Operator. Open one, and press Reply to answer. Your reply also goes through the Operator. Use the search box to find any message."
 - 2026-12-07 OWNER (A) scene 7 words: "Still have a question? Open Help. Sixteen common questions, each answered in one tap." (code: HELP_QUESTIONS = 16)
 - 2026-12-07 OWNER (A) scene 8 words: "MyPlatform. Where opportunity meets discretion." STORYBOARD WORDS COMPLETE (8 scenes).
+- 2026-12-07 BATCH GO (owner) member film: full brief sent to Builder 3 (branch builder3-member-film-2026-12-07, AGREED-2026-12-07-member-film.md, delete path first, Qwen Ryan, GitHub Actions render). Overseer watches hourly.
