@@ -223,3 +223,4 @@
 - 2026-12-07 OWNER: member walkthrough filmed on the LIVE site with a test member account (B).
 - 2026-12-07 OWNER (A): only our own made-up test listings appear; screens with real members' data covered or cropped; test listings deleted after filming (prove the delete path first).
 - 2026-12-07 OWNER: English voice = Qwen3 speaker Ryan (A), heard samples.
+- 2026-12-07 OWNER (A): member film scene order: 1 Sign in, 2 Home, 3 New Listing, 4 My Listings, 5 Trade Board, 6 Mailbox, 7 Help, 8 End (~3 min).
