@@ -19,6 +19,22 @@
 const { cleanup, assertConfigured, RUN_PREFIX } = require('../tests/e2e/helpers/fixtures');
 const { query } = require('../scripts/db');
 const { buildWorld } = require('./record');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+// Activity lines about something that is gone, counted exactly as scripts/verify-live.js counts them. The live project already
+// holds a few of these from before the film (found 7 Dec 2026: 3 rows, all dated 6 Dec), and nothing here may delete them ("delete
+// nothing on live"). So the proof does not ask for zero: it takes the count BEFORE anything is made and asks that the film add none.
+const BASELINE_FILE = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'film-activity-baseline.json');
+async function orphanActivity() {
+  const { rows } = await query(`
+    select count(*)::int n from public.activity_log a
+     where a.user_id is null
+       and ((jsonb_exists(a.details, 'profile_id') and not exists (select 1 from public.profiles p where p.id = (a.details->>'profile_id')::uuid))
+         or (jsonb_exists(a.details, 'listing_id') and not exists (select 1 from public.listings l where l.id = (a.details->>'listing_id')::uuid)))`);
+  return rows[0].n;
+}
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -61,12 +77,18 @@ async function main() {
   const after = process.argv.includes('--after');
 
   let ids = null;
+  let baseline = 0;
   if (after) {
+    if (fs.existsSync(BASELINE_FILE)) baseline = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8')).orphanActivity;
+    else console.log('No baseline was taken before the film; comparing against 0.');
     const { rows } = await query('select count(*)::int n from public.profiles where email like $1', [`${RUN_PREFIX}%`]);
     if (rows[0].n) console.log(`${rows[0].n} account(s) of this run were still there (the film did not finish its own teardown); removing them now.`);
     await cleanup();
   } else {
-    // Start from a clean slate, so a leftover can only be this run's.
+    // Start from a clean slate, so a leftover can only be this run's. The count of old orphan activity lines is taken first.
+    baseline = await orphanActivity();
+    fs.writeFileSync(BASELINE_FILE, JSON.stringify({ orphanActivity: baseline }));
+    console.log(`Activity lines about something gone, before anything is made: ${baseline} (left alone).`);
     await cleanup();
     const world = await buildWorld(film);
     ids = world.track;
@@ -99,6 +121,9 @@ async function main() {
   const left = await residue(ids);
   console.log('After teardown:', JSON.stringify(left));
   const bad = Object.entries(left).filter(([, n]) => n !== 0);
+  const orphans = await orphanActivity();
+  console.log(`Activity lines about something gone: ${orphans} (before the film: ${baseline}).`);
+  if (orphans > baseline) bad.push(['activity lines about something gone, added by the film', orphans - baseline]);
   if (bad.length) {
     console.error(`\nTEARDOWN NOT PROVEN. Left behind: ${bad.map(([name, n]) => `${name} (${n})`).join(', ')}.\nNothing will be filmed.`);
     process.exit(1);

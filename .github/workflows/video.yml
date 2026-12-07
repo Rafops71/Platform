@@ -258,7 +258,7 @@ jobs:
       - name: Remove anything the film left, and prove nothing is
         # Runs whether the film worked or not, stills included (a cancelled run too): any of the run's own accounts still there are removed
         # (cleanup() matches this run's tag only), the database is asked whether any of the film's rows remain, and the daily
-        # hygiene check is run.
+        # hygiene check is not run here: it asks for zero old orphan activity lines, and the 3 from 6 Dec are not ours to delete; the proof compares with the count taken before the film. The daily hygiene check still runs.
         if: always() && inputs.film == 'member-walkthrough'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -267,7 +267,6 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           node video/prove-teardown.js --film member-walkthrough --after
-          node scripts/verify-live.js
 
       - name: Join the voice to the picture
         if: inputs.stills != 'true'
@@ -373,7 +372,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Here are the stills
-        if: inputs.stills == 'true'
+        if: always() && inputs.stills == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: myplatform-${{ inputs.film }}-${{ inputs.lang }}-stills
