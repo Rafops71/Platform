@@ -238,3 +238,9 @@
 - 2026-12-07 10:13 UTC hourly: Builder 3 working on member film (branch builder3-member-film-2026-12-07, writing AGREED file; not blocked). S2 131k idle, B3 197k (reported), me ~205k. 0 PRs, live 34e9cbe.
 - 2026-12-07 OWNER (A) scene 2 words CHANGED: "This is your desk. Under Your Activity you see your active listings, your unread messages, and when you last signed in."
 - 2026-12-07 OWNER (A) film typed messages: "We are interested in this offer. Please tell us more." / "Thank you. We are interested in your offer." Relayed to Builder 3 with new scene 2 words.
+- 2026-12-07 11:13 UTC hourly + STATE SAVE (me 253k > 200k): B3 124k (compacted) working; S2 131k idle; live 34e9cbe.
+  * MEMBER FILM (BATCH GO): PR #219 (branch builder3-member-film-2026-12-07, docs/AGREED-2026-12-07-member-film.md), head 3ba1ce9. Checks: all green except "Safari on an iPhone" (on-safari.spec.js:98, #screen not visible 15s) - B3 told to find cause (diff touches ci.yml), not yet a flake.
+  * Stills run 1 (47804323746) red: commodity option missing -> fixed to "Copper Cathodes — Grade A"; delete proof + cleanup were skipped in stills mode -> fixed (always). Live DB checked: test member 8516ec58... absent, nothing leaked.
+  * Stills run 2: 47807967116 in progress. Next: send owner the stills; then full film run (stills off); merge #219 only all-green; read second opinion and report.
+  * Scene words: see lines above (scene 2 changed to "Under Your Activity..."). Typed messages approved (A). Voice Qwen3 Ryan. English only.
+  * My own hourly check trigger: trig_01RNzLQDy5iSJsTFNHY1UQYY (:13). This chat autocompact 367k.
