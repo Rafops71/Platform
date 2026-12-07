@@ -1105,7 +1105,7 @@ function openListingDetail(l, returnFocusTo) {
         ${listingShowsNoClaimLine(l) ? `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · ` : ''}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
       </div>
       <div class="row" style="margin-top:4px;justify-content:space-between;">
-        <button class="btn btn-primary btn-small" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t(l.type === 'sell' ? 'browse.contactSeller' : 'browse.contactBuyer'))}</button>
+        <button class="btn btn-primary btn-small hidden" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t(l.type === 'sell' ? 'browse.contactSeller' : 'browse.contactBuyer'))}</button>
       </div>
     </div>`;
   card.dataset.listingId = l.id;
@@ -1118,7 +1118,23 @@ function openListingDetail(l, returnFocusTo) {
   card.querySelector('[data-close-listing]').addEventListener('click', closeListingDetail);
   modal.classList.remove('hidden');
   modal._returnFocusTo = returnFocusTo || null;
-  card.querySelector('[data-contact]').focus();
+  card.querySelector('[data-close-listing]').focus();
+  // Item 135: the Contact button is for someone else's listing. It starts hidden and is shown once the member's own rows have been
+  // asked; if that question cannot be answered the button is shown, as it always was.
+  isOwnListing(l.id).then((own) => {
+    if (own || card.dataset.listingId !== l.id || modal.classList.contains('hidden')) return;
+    const contact = card.querySelector('[data-contact]');
+    contact.classList.remove('hidden');
+    contact.focus();
+  });
+}
+
+/** Item 135. True when the signed-in member posted this listing. Row-level security lets a member read only their own rows of
+ *  `listings`, and the filter on user_id says the same thing a second time. A failed read answers false. */
+async function isOwnListing(listingId) {
+  const { data, error } = await myplatform
+    .from('listings').select('id').eq('id', listingId).eq('user_id', CURRENT_PROFILE.id).limit(1);
+  return !error && Array.isArray(data) && data.length > 0;
 }
 
 function closeListingDetail() {
