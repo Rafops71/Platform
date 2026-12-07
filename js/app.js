@@ -1581,16 +1581,41 @@ async function loadNotifications() {
       <div class="list-row-meta">${formatDateTime(n.created_at)}</div>
     `;
     container.appendChild(row);
-    if (!n.is_read) {
-      row.addEventListener('click', async () => {
-        await myplatform.from('notifications').update({ is_read: true }).eq('id', n.id);
-        loadNotifications();
-        refreshNotificationDot();
-      });
+    const target = notificationHasListing(n);
+    if (!n.is_read || target) {
+      if (target) { row.tabIndex = 0; row.setAttribute('role', 'button'); }
+      const tap = async () => {
+        // Item 134: a tap marks an unread notice read (as before) and, when the notice is about a listing that can still be
+        // seen, opens that listing. A notice with no listing, or one whose listing is closed or gone, only gets the read mark:
+        // no error, no change of page.
+        if (!n.is_read) {
+          await myplatform.from('notifications').update({ is_read: true }).eq('id', n.id);
+          await loadNotifications();
+          refreshNotificationDot();
+        }
+        if (target) await openNotificationListing(n);
+      };
+      row.addEventListener('click', tap);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
     }
   });
 
   refreshNotificationDot();
+}
+
+/** Item 134. The three kinds of notice that are about one listing carry its id in related_id (sql/002, 079, 081, 085). The
+ *  fourth, an approved registration, carries the member's own profile id, which is not a listing. */
+const NOTIFICATION_LISTING_TYPES = ['saved_search_match', 'listing_reminder', 'listing_status_changed'];
+function notificationHasListing(n) { return !!n.related_id && NOTIFICATION_LISTING_TYPES.includes(n.type); }
+
+/** Opens the listing a notice is about, in the same window the Trade Board uses. Does nothing, and says nothing, when the listing
+ *  cannot be found, was closed or archived, or the lookup fails: the member keeps the page they are on. */
+async function openNotificationListing(n) {
+  const { data, error } = await myplatform.rpc('get_public_listings');
+  if (error) return;
+  const l = (data || []).find(x => x.id === n.related_id);
+  if (!l || l.status === 'closed' || l.status === 'archived') return;
+  openListingDetail(l, null);
 }
 
 /** "{ref} · {commodity} · {quantity} {unit} · {incoterm}": the second line of a saved-search match notice. A part the listing

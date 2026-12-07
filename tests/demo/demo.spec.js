@@ -657,3 +657,36 @@ test('a listing saved with the truth tick carries the stamp, and Trade Board sho
   await page.locator('#browse-list .trade-row', { hasText: ref }).click();
   await expect(page.locator('#listing-detail')).toContainText('Stated by the listing member on', { timeout: 10_000 });
 });
+
+test('a tap on a notice opens the listing it is about; a closed listing or a notice with no listing is only marked read (demo twin of checklist Item 134)', async ({ page }) => {
+  await enter(page);
+  await page.click('#bell');
+  const rows = page.locator('#notifications-list .list-row');
+  await expect(rows).toHaveCount(4);
+  const modal = page.locator('#listing-modal');
+  // The saved-search match is unread and about an open listing: the listing opens, the notice is read, the bell drops.
+  await expect(page.locator('#notif-count')).toHaveText('2');
+  await rows.filter({ hasText: 'Diesel' }).click();
+  await expect(modal).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#listing-detail')).toContainText('SELL-26-004');
+  await expect(page.locator('#notif-count')).toHaveText('1');
+  await page.click('[data-close-listing]');
+  await expect(modal).toBeHidden();
+  // The same notice, now read, still opens it.
+  await rows.filter({ hasText: 'Diesel' }).click();
+  await expect(modal).toBeVisible({ timeout: 10_000 });
+  await page.click('[data-close-listing]');
+  // A closed listing and the registration notice: nothing opens, same page, no error.
+  for (const text of ['SELL-26-006', 'registration has been approved']) {
+    await rows.filter({ hasText: text }).click();
+    await page.waitForTimeout(800);
+    await expect(modal, text).toBeHidden();
+    await expect(page.locator('#screen-notifications'), text).toBeVisible();
+    await expect(page.locator('.toast-error'), text).toHaveCount(0);
+  }
+  // The unread reminder (open listing SELL-26-001) opens its listing and is marked read.
+  await rows.filter({ hasText: 'SELL-26-001' }).click();
+  await expect(modal).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#listing-detail')).toContainText('SELL-26-001');
+  await expect(page.locator('#notif-count')).toBeHidden();
+});

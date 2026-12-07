@@ -44,3 +44,7 @@ Owner's decisions, recorded word for word as relayed by the Overseer (owner's BA
 ## Sync (owner, 7 Dec 2026, on the Gemini run: "the voice doesn't match the animation, be more precise")
 - Each line starts when its scene's ring is proved on its target. The next scene starts only when that scene's action and its line have both finished (silence pads; nothing is shortened, the voice never runs ahead).
 - The recorder writes the start second of every line (`video/out/<film>-<lang>.marks.json`); `video/assemble.js` places the voice there; `video/check-sync.js` listens to the finished film and writes a table (line, ring-on-target time, voice start, offset) into the run summary. It fails above 0.4 s, or if a ring was not proved on its target. Film flag `syncVoice` in `video/script.json`.
+
+## Music (owner's choice, 7 Dec 2026)
+
+Nastelbom "Corporate advertising" (Pixabay; the file is NOT in the repository), played twice with a 3 s crossfade, volume 0.07, fade in 1.5 s, fade out 2.5 s. Mixed locally by the Overseer, not by the film job.
