@@ -16,7 +16,7 @@ const { query } = require('../../scripts/db');
 
 let poster, member;
 const COMMODITY = `Tapmetal ${RUN_TAG}`;
-let open, closed;
+let open, closed, archived;
 
 test.describe('notification opens its listing', () => {
   test.describe.configure({ mode: 'serial' });
@@ -36,11 +36,16 @@ test.describe('notification opens its listing', () => {
        returning id, reference_number`, [poster.profileId, COMMODITY, status])).rows[0];
     open = await insert('available');
     closed = await insert('closed');
+    archived = await insert('archived');
     const notice = (type, message, relatedId) => query(
       `insert into public.notifications (user_id, type, message, related_id, is_read) values ($1, $2, $3, $4, false)`,
       [member.profileId, type, message, relatedId]);
     await notice('listing_status_changed', `Status of ${open.reference_number} changed to available.`, open.id);
     await notice('listing_status_changed', `Status of ${closed.reference_number} changed to closed.`, closed.id);
+    await notice('listing_status_changed', `Status of ${archived.reference_number} changed to archived.`, archived.id);
+    // A listing that is gone altogether. Its notice points at nothing, which is exactly what another worker's teardown sweeps
+    // (fixtures.js cleanup(), the orphan-notification net), so it is checked on the page at the moment of the tap, never in the
+    // database afterwards (CI run 47861453347 lost this row to that sweep between the tap and the query).
     await notice('listing_status_changed', 'Status of a listing that no longer exists changed to closed.', '00000000-0000-4000-8000-0000000000aa');
   });
 
@@ -51,7 +56,7 @@ test.describe('notification opens its listing', () => {
       `select is_read from public.notifications where user_id = $1 and message like $2`, [member.profileId, `%${text}%`])).rows[0].is_read;
     await signIn(page, member, 'app.html', { landing: true });
     await page.click('#bell');
-    await expect(page.locator('#notifications-list .list-row')).toHaveCount(4, { timeout: 20_000 });   // three above + registration_approved
+    await expect(page.locator('#notifications-list .list-row')).toHaveCount(5, { timeout: 20_000 });   // four above + registration_approved
     const row = (text) => page.locator('#notifications-list .list-row', { hasText: text });
     const modal = page.locator('#listing-modal');
 
@@ -70,14 +75,15 @@ test.describe('notification opens its listing', () => {
     await page.click('[data-close-listing]');
 
     // 3. A closed listing, a listing that is gone, and the registration notice: marked read, nothing opens, no error, same page.
-    for (const text of [closed.reference_number, 'no longer exists', 'Your registration has been approved']) {
+    for (const text of [closed.reference_number, archived.reference_number, 'no longer exists', 'Your registration has been approved']) {
       await row(text).click();
       await page.waitForTimeout(1500);
+      await expect(row(text), `"${text}": the tap marked it read on the page`).not.toContainText('●');
       await expect(modal, `"${text}": no listing window`).toBeHidden();
       await expect(page.locator('#screen-notifications'), `"${text}": still on Notifications`).toBeVisible();
       await expect(page.locator('.toast-error'), `"${text}": no error shown`).toHaveCount(0);
     }
     expect(await isRead(closed.reference_number)).toBe(true);
-    expect(await isRead('no longer exists')).toBe(true);
+    expect(await isRead(archived.reference_number)).toBe(true);
   });
 });
