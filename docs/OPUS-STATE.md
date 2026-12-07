@@ -227,3 +227,4 @@
 - 2026-12-07 OWNER (A) member film scene 1 words: "MyPlatform is private and by invitation only. Sign in with the email and password you chose when you registered."
 - 2026-12-07 OWNER (A) scene 2 words: "This is your desk. At a glance you see your active listings, your unread messages, and when you last signed in. Your recent activity is listed below."
 - 2026-12-07 OWNER RULE (videos): outsource as much video work as possible (GitHub runners, free tools), minimum Claude token use; always use the latest version of every tool and skill (check on the day).
+- 2026-12-07 OWNER RULE (videos): only FREE tools, skills and services (no Higgsfield/credits). When a button is pressed or a field used, highlight it and zoom in.
