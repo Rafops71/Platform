@@ -132,6 +132,33 @@ async function openScreen(page, name) {
  *    language              switch to the other language
  *    signIn                fill the sign-in form and wait for the app
  */
+/** Wait until the screen being shown has finished loading: no visible "Loading…" line. A frame of "Loading…" is not a
+ *  picture of the feature (stills of 7 Dec 2026 had four). Fails loudly after 25s rather than filming it. */
+async function waitLoaded(page, where) {
+  try {
+    await page.waitForFunction(() => {
+      const lines = [...document.querySelectorAll('.screen.active p, .screen.active .empty-state, #modal-root p, dialog[open] p')];
+      return !lines.some((e) => e.offsetParent !== null && /^(Loading…|Cargando…)$/.test(e.textContent.trim()));
+    }, null, { timeout: 25000 });
+  } catch (e) {
+    throw new Error(`${where}: the screen still says "Loading…" after 25s, so there is nothing to film yet`);
+  }
+  await page.waitForTimeout(250);   // one more beat for the rows to paint
+}
+
+/** THE RING CHECK. Fails the run if the ring is not on its target (see ringCheck in video/overlay.js).
+ *  `mayBeGone`: after an action the target may legitimately have gone (a window closed); the ring is then hidden too. */
+async function checkRing(page, sceneId, when, mayBeGone) {
+  const sel = await page.evaluate(() => window.__myplatform.ringSelector()).catch(() => null);
+  if (!sel) return;
+  const res = await page.evaluate((s) => window.__myplatform.ringCheck(s), sel);
+  if (res.ok) return;
+  if (mayBeGone && res.why === 'the target is not on the page') return;
+  if (mayBeGone && res.why === 'no ring is drawn') return;
+  throw new Error(`RING NOT ON ITS TARGET in scene ${sceneId}, ${when}: ${res.why}. selector ${sel}; ` +
+    `ring ${JSON.stringify(res.ring)}, target ${JSON.stringify(res.target)}`);
+}
+
 async function perform(page, action, world) {
   if (!action || action === 'hold') return;
   // Two things on one screen at once (a role AND the producer/trader answer
@@ -208,6 +235,8 @@ async function perform(page, action, world) {
       await page.locator(target).first().scrollIntoViewIfNeeded().catch(() => {});
       await page.evaluate(([sel, scale]) => window.__myplatform.zoomTo(sel, scale),
         [target, value ? Number(value) : null]).catch(() => {});
+      // The ring goes where the zoom goes; it follows the field from then on.
+      await page.evaluate((sel) => window.__myplatform.ringAround(sel), target).catch(() => {});
       await wait(ZOOM_SETTLE);
       return;
   }
@@ -607,6 +636,7 @@ async function main() {
     const began = Date.now();
 
     await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
+    if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, before the action`);
 
     // ZOOM IN, if this scene has a subject. The viewer gets to see which
     // control is about to be pressed before anything happens to it.
@@ -628,12 +658,15 @@ async function main() {
     }
 
     if (scene.highlight) {
-      await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlight)).catch(() => {});
+      const drawn = await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlight)).catch(() => false);
+      if (!drawn && world.coverIds) throw new Error(`scene ${scene.id}: the ring's target ${fill(scene.highlight)} is not on the page`);
+      if (world.coverIds) await checkRing(page, scene.id, 'before the action', false);
     } else {
       await page.evaluate(() => window.__myplatform.ringAround(null)).catch(() => {});
     }
 
     await perform(page, fill(scene.do), world);
+    if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, after the action`);
 
     // --stills: a scene that zooms is TWO pictures - the close one, as the
     // viewer sees it while the control is acted on, and (below) the wide one
@@ -653,7 +686,10 @@ async function main() {
       if (scene.highlightAfter) {
         await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlightAfter)).catch(() => {});
       }
+      if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, after the zoom out`);
     }
+    // The ring as the viewer sees it at the end of the scene must sit on its target (the wide shot, with the zoom out).
+    if (world.coverIds) await checkRing(page, scene.id, 'at the end of the scene', true);
 
     // HOLD for whatever is LEFT of the line, not for the whole line.
     //

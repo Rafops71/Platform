@@ -71,7 +71,6 @@ function overlayScript() {
       position: fixed; z-index: 2147483646; pointer-events: none;
       border: 3px solid #27618f; border-radius: 10px;
       box-shadow: 0 0 0 4px rgba(39,97,143,.18);
-      transition: all .4s cubic-bezier(.22,.61,.36,1);
     }
     #myplatform-caption {
       position: fixed; z-index: 2147483647; left: 0; right: 0; bottom: 0;
@@ -94,7 +93,37 @@ function overlayScript() {
     caption.id = 'myplatform-caption';
     document.documentElement.appendChild(caption);
 
-    parts = { pointer, caption, ring: null };
+    parts = { pointer, caption, ring: null, ringSel: null, pointerSel: null, pointerFree: false };
+
+    // THE RING AND THE POINTER FOLLOW THEIR TARGET, EVERY FRAME. The first version measured the target once, at the moment the
+    // ring was asked for - which was often during a zoom, a scroll or a layout change - and so drew the ring where the
+    // element WAS: on empty space beside a button, across the wrong half of a card (stills of 7 Dec 2026). Measuring in
+    // every frame means the ring is on the element whenever a frame is taken, whatever moved it, and it needs no timing.
+    const follow = () => {
+      if (parts.ring && parts.ringSel) {
+        const el = document.querySelector(parts.ringSel);
+        const r = el && el.getBoundingClientRect();
+        if (!r || (r.width === 0 && r.height === 0)) {
+          parts.ring.style.display = 'none';
+        } else {
+          // 6px of air, so the ring frames the control rather than strangling it.
+          parts.ring.style.display = '';
+          parts.ring.style.left = `${r.left - 6}px`;
+          parts.ring.style.top = `${r.top - 6}px`;
+          parts.ring.style.width = `${r.width + 12}px`;
+          parts.ring.style.height = `${r.height + 12}px`;
+        }
+      }
+      if (parts.pointerSel && parts.pointerFree) {
+        const el = document.querySelector(parts.pointerSel);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          parts.pointer.style.transform = `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
+        }
+      }
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
     return parts;
   }
 
@@ -106,8 +135,14 @@ function overlayScript() {
       const el = document.querySelector(selector);
       if (!el) return false;
       const r = el.getBoundingClientRect();
+      // Glide to the control (the CSS transition), then follow it frame by frame with the transition off.
+      p.pointerFree = false;
+      p.pointer.style.transition = '';
       p.pointer.style.transform =
         `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
+      p.pointerSel = selector;
+      clearTimeout(p.pointerTimer);
+      p.pointerTimer = setTimeout(() => { p.pointer.style.transition = 'none'; p.pointerFree = true; }, 600);
       return true;
     },
 
@@ -120,28 +155,68 @@ function overlayScript() {
       return true;
     },
 
-    /** Draw the ring around an element, or clear it with null. */
+    /** Draw the ring around an element, or clear it with null. The ring then follows that element (see build()). */
     ringAround(selector) {
       const p = build();
       if (!p) return false;
       if (!selector) {
         if (p.ring) { p.ring.remove(); p.ring = null; }
+        p.ringSel = null;
         return true;
       }
       const el = document.querySelector(selector);
       if (!el) return false;
-      const r = el.getBoundingClientRect();
       if (!p.ring) {
         p.ring = document.createElement('div');
         p.ring.className = 'myplatform-ring';
         document.documentElement.appendChild(p.ring);
       }
-      // 6px of air, so the ring frames the control rather than strangling it.
+      p.ringSel = selector;
+      const r = el.getBoundingClientRect();
+      p.ring.style.display = '';
       p.ring.style.left = `${r.left - 6}px`;
       p.ring.style.top = `${r.top - 6}px`;
       p.ring.style.width = `${r.width + 12}px`;
       p.ring.style.height = `${r.height + 12}px`;
       return true;
+    },
+
+    ringSelector() { return parts ? parts.ringSel : null; },
+
+    /** THE CHECK: is the ring on its target? Waits two frames (so the ring has followed), then compares the boxes.
+     *  Returns { ok, why, ring, target }. It fails when: there is no ring, the target is gone or has no size, less than
+     *  half of the target is on the screen, the ring does not enclose the visible part of the target, or something else
+     *  is on top of the target's middle (a window, a cover) so the viewer could not see the thing the ring names. */
+    async ringCheck(selector) {
+      const p = build();
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const el = selector && document.querySelector(selector);
+      if (!p || !p.ring || p.ring.style.display === 'none') return { ok: false, why: 'no ring is drawn' };
+      if (!el) return { ok: false, why: 'the target is not on the page' };
+      const t = el.getBoundingClientRect();
+      const g = p.ring.getBoundingClientRect();
+      const box = (r) => ({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
+      const info = { ring: box(g), target: box(t) };
+      if (t.width < 2 || t.height < 2) return { ok: false, why: 'the target has no size', ...info };
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const vis = {
+        l: Math.max(t.left, 0), t: Math.max(t.top, 0), r: Math.min(t.right, vw), b: Math.min(t.bottom, vh),
+      };
+      const visArea = Math.max(0, vis.r - vis.l) * Math.max(0, vis.b - vis.t);
+      // A subject taller than the screen (a long form) can only be partly shown: it passes when what is shown fills the screen.
+      const tallEnough = (vis.b - vis.t) >= 0.4 * vh && (vis.r - vis.l) >= 0.4 * vw;
+      if (visArea < 0.5 * t.width * t.height && !tallEnough) return { ok: false, why: 'less than half of the target is on the screen', ...info };
+      const tol = 3;
+      if (g.left > vis.l + tol || g.top > vis.t + tol || g.right < vis.r - tol || g.bottom < vis.b - tol) {
+        return { ok: false, why: 'the ring does not enclose the target', ...info };
+      }
+      const cx = Math.min(Math.max((vis.l + vis.r) / 2, 0), vw - 1);
+      const cy = Math.min(Math.max((vis.t + vis.b) / 2, 0), vh - 1);
+      const top = document.elementFromPoint(cx, cy);
+      if (top && !(el === top || el.contains(top) || top.contains(el))) {
+        return { ok: false, why: 'something else covers the middle of the target', ...info };
+      }
+      return { ok: true, ...info };
     },
 
     /** Zoom the page in on one element, centring it.
@@ -157,7 +232,7 @@ function overlayScript() {
       if (!p || !document.body) return false;
       const el = document.querySelector(selector);
       if (!el) return false;
-      const s = Number(scale) || 1.9;
+      const want = Number(scale) || 1.9;
 
       const body = document.body;
       body.style.transition = 'none';
@@ -166,6 +241,10 @@ function overlayScript() {
       void body.offsetWidth;                 // force the reflow before measuring
 
       const r = el.getBoundingClientRect();
+      // A subject wider or taller than the screen would be cut off by the zoom (a ring cannot enclose what is not shown).
+      // The zoom is therefore limited so the whole subject fits, with room for the caption below; never below 1.
+      const fit = Math.min((window.innerWidth * 0.94) / Math.max(r.width, 1), (window.innerHeight * 0.74) / Math.max(r.height, 1));
+      const s = Math.max(1, Math.min(want, fit));
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       const tx = window.innerWidth / 2 - s * cx;
