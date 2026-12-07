@@ -376,7 +376,9 @@ test.describe('demo build', () => {
       await rows.nth(i).click();
       const win = page.locator('#listing-detail');
       await expect(win).toBeVisible();
-      texts.push(await win.innerText());
+      // The Contact button is hidden on the member's own listings and shown a moment after the window opens on the others (Item 135),
+      // so what it SAYS is read from the button itself, not from what is visible at this instant.
+      texts.push((await win.innerText()) + '\n' + (await win.locator('[data-contact]').textContent()));
       await page.click('#listing-detail [data-close-listing]');
       await expect(page.locator('#listing-modal')).toBeHidden();
     }
@@ -689,4 +691,31 @@ test('a tap on a notice opens the listing it is about; a closed listing or a not
   await expect(modal).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('#listing-detail')).toContainText('SELL-26-001');
   await expect(page.locator('#notif-count')).toBeHidden();
+});
+
+test('Contact is hidden on the member\'s own listings (Trade Board window and the window a notice opens) and shown on the others (demo twin of checklist Item 135)', async ({ page }) => {
+  await enter(page);
+  const win = page.locator('#listing-detail');
+  const contact = win.locator('[data-contact]');
+  // Own listing SELL-26-001 (the member\'s reminder): through the Trade Board.
+  await clickNav(page, 'Trade Board');
+  await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
+  await page.locator('#browse-list .trade-row', { hasText: 'SELL-26-001' }).click();
+  await expect(win).toContainText('SELL-26-001');
+  await page.waitForTimeout(1500);
+  await expect(contact, 'no Contact button on the member\'s own listing').toBeHidden();
+  await page.click('#listing-detail [data-close-listing]');
+  // Someone else\'s listing, SELL-26-004 (the Diesel match): Contact appears.
+  await page.locator('#browse-list .trade-row', { hasText: 'SELL-26-004' }).click();
+  await expect(contact, 'Contact on another member\'s listing').toBeVisible({ timeout: 10_000 });
+  await page.click('#listing-detail [data-close-listing]');
+  // Through a notice: the reminder is about the member\'s own listing, the match is about someone else\'s.
+  await page.click('#bell');
+  await page.locator('#notifications-list .list-row', { hasText: 'SELL-26-001' }).click();
+  await expect(win).toContainText('SELL-26-001');
+  await page.waitForTimeout(1500);
+  await expect(contact, 'a notice about the member\'s own listing opens it without Contact').toBeHidden();
+  await page.click('#listing-detail [data-close-listing]');
+  await page.locator('#notifications-list .list-row', { hasText: 'Diesel' }).click();
+  await expect(contact, 'a notice about another member\'s listing opens it with Contact').toBeVisible({ timeout: 10_000 });
 });
