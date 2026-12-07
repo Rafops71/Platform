@@ -684,6 +684,7 @@
         "en"
       ],
       "absorbOverruns": true,
+      "syncVoice": true,
       "_comment": [
         "Owner, 7 Dec 2026 (docs/AGREED-2026-12-07-member-film.md): English only, about three minutes, filmed on the live site with a test member, Qwen3-TTS \"Ryan\".",
         "The owner approved the words of eight scenes. Each is split here, at its punctuation and in order, into shots so that every control used is shown close; the shots of a scene read back-to-back are exactly his words (scripts/check-film-words.js)."

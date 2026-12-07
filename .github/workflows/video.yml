@@ -289,6 +289,12 @@ jobs:
           ffmpeg -version | head -1 || true
           node video/assemble.js --film ${{ inputs.film }} --lang ${{ inputs.lang }}
 
+      - name: Sync check - does each line begin when its ring is on its target
+        # Owner, 7 Dec 2026: "the voice doesn't match the animation". Listens to the finished film and compares where
+        # each line's voice begins with the second the recorder proved its ring was on its target. Fails above 0.4 s.
+        if: inputs.stills != 'true' && inputs.film == 'member-walkthrough'
+        run: node video/check-sync.js --film ${{ inputs.film }} --lang ${{ inputs.lang }}
+
       - name: Prove the film is actually a film
         if: inputs.stills != 'true'
         # video/check-film.js asks three questions: is there a picture, is

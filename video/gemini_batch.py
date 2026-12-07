@@ -122,9 +122,12 @@ def main():
     # Cut at the middle of the silence between neighbouring lines, so no word is clipped.
     rows = []
     for i, j in enumerate(jobs):
-        a, b = int(cuts[i] * sr), int(cuts[i + 1] * sr)
+        # At most a quarter second of lead-in before the first word and 0.4 s after the last, so the file starts when
+        # the voice does (the film places each file at the moment its ring is on its target).
+        a = int(max(cuts[i], starts[i] - 0.25) * sr)
+        b = int(min(cuts[i + 1], ends[i] + 0.4) * sr)
         sf.write(j['out'], audio[a:b], sr, subtype='PCM_16')
-        rows.append((j['id'], cuts[i + 1] - cuts[i], len(words(j['text']))))
+        rows.append((j['id'], (b - a) / sr, len(words(j['text']))))
     for f in ('gemini-raw.wav', 'gemini-slow.wav'):
         p = os.path.join(out_dir, f)
         if os.path.exists(p):

@@ -80,7 +80,13 @@ function main() {
     if (!seconds) throw new Error(`no measured narration for ${film}-${lang}-${scene.id}`);
     return total + seconds;
   }, 0);
-  const expected = spoken + scenes.length * SCRIPT.pacing.pauseSeconds;
+  // A film recorded with syncVoice (video/record.js) has its own schedule: the recorder wrote where every line starts and
+  // where the film ends, so that is the length to expect (video/check-sync.js checks the lines themselves).
+  const marksFile = path.join(path.dirname(file), `${film}-${lang}.marks.json`);
+  const synced = fs.existsSync(marksFile);
+  const expected = synced
+    ? JSON.parse(fs.readFileSync(marksFile, 'utf8')).endSeconds
+    : spoken + scenes.length * SCRIPT.pacing.pauseSeconds;
   const actual = mp4Seconds(buf);
   const drift = actual - expected;
 
@@ -89,7 +95,7 @@ function main() {
   console.log(`  picture   ${hasPicture ? 'H.264' : 'MISSING'}`);
   console.log(`  sound     ${hasSound ? 'AAC' : 'MISSING'}`);
   console.log(`  spoken    ${spoken.toFixed(1)}s over ${scenes.length} lines`);
-  console.log(`  expected  ${expected.toFixed(1)}s  (spoken + ${scenes.length} x ${SCRIPT.pacing.pauseSeconds}s pause)`);
+  console.log(`  expected  ${expected.toFixed(1)}s  ${synced ? '(the end of the recorder\'s own schedule, marks.json)' : `(spoken + ${scenes.length} x ${SCRIPT.pacing.pauseSeconds}s pause)`}`);
   console.log(`  actual    ${actual.toFixed(1)}s  (${drift >= 0 ? '+' : ''}${drift.toFixed(1)}s)`);
 
   const problems = [];

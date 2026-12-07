@@ -591,6 +591,10 @@ async function main() {
   // again after every navigation - addInitScript does both.
   await context.addInitScript(overlayScript);
   const page = await context.newPage();
+  // The picture's clock: Playwright's video starts when the page is made, so seconds since this moment are seconds into
+  // the film (to within a frame or two). Every mark below (when a line starts) is in these seconds.
+  const t0 = Date.now();
+  const marks = [];
 
   // Prove the overlay is actually there before filming fourteen scenes that
   // depend on it. The first run failed on scene one with "Cannot read
@@ -615,6 +619,11 @@ async function main() {
   // taken back from the next scene that has time to spare, so the picture comes back into step with the voice instead
   // of staying late. Only the deficit left at the end counts against the film.
   const absorb = Boolean(SCRIPT.films[film].absorbOverruns);
+  // syncVoice (owner, 7 Dec 2026: "the voice doesn't match the animation"): each line is spoken exactly when its ring is
+  // on its target, and the next scene does not begin until this scene's action AND its line are both finished. The
+  // recorder writes when each line starts (video/out/<film>-<lang>.marks.json); video/assemble.js puts the voice there
+  // and video/check-sync.js measures the finished film against those marks.
+  const sync = Boolean(SCRIPT.films[film].syncVoice) && !STILLS;
   const filmStart = Date.now();
   let planned = 0;
   let deficit = 0;
@@ -635,7 +644,7 @@ async function main() {
     const budget = Math.round(seconds * 1000) + PAUSE;
     const began = Date.now();
 
-    await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
+    if (!sync) await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
     if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, before the action`);
 
     // ZOOM IN, if this scene has a subject. The viewer gets to see which
@@ -660,9 +669,15 @@ async function main() {
     if (scene.highlight) {
       const drawn = await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlight)).catch(() => false);
       if (!drawn && world.coverIds) throw new Error(`scene ${scene.id}: the ring's target ${fill(scene.highlight)} is not on the page`);
-      if (world.coverIds) await checkRing(page, scene.id, 'before the action', false);
+      if (world.coverIds || sync) await checkRing(page, scene.id, 'before the action', false);
     } else {
       await page.evaluate(() => window.__myplatform.ringAround(null)).catch(() => {});
+    }
+    // THE LINE STARTS HERE: the zoom has settled and the ring is on its target (just proved by the check above).
+    let lineOn = null;
+    if (sync) {
+      await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
+      lineOn = (Date.now() - t0) / 1000;
     }
 
     await perform(page, fill(scene.do), world);
@@ -689,7 +704,8 @@ async function main() {
       if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, after the zoom out`);
     }
     // The ring as the viewer sees it at the end of the scene must sit on its target (the wide shot, with the zoom out).
-    if (world.coverIds) await checkRing(page, scene.id, 'at the end of the scene', true);
+    if (world.coverIds || sync) await checkRing(page, scene.id, 'at the end of the scene', true);
+    const actionEnd = (Date.now() - t0) / 1000;
 
     // HOLD for whatever is LEFT of the line, not for the whole line.
     //
@@ -703,8 +719,15 @@ async function main() {
     // match what was being said.
     const used = Date.now() - began;
     planned += budget;
-    const hold = absorb ? planned - (Date.now() - filmStart) : budget - used;
-    if (absorb && !STILLS) {
+    // In sync mode the scene lasts until BOTH the action and the line are finished (the later one), then the pause.
+    // Nothing is shortened and the voice is never allowed to run on into the next scene's picture.
+    const syncHold = sync ? Math.max(0, Math.round((lineOn + seconds + 0.25 - (Date.now() - t0) / 1000) * 1000)) : 0;
+    const hold = sync ? syncHold + PAUSE : absorb ? planned - (Date.now() - filmStart) : budget - used;
+    if (sync) {
+      console.log(`  ${scene.id.padEnd(16)} line starts ${lineOn.toFixed(2)}s, action done ${actionEnd.toFixed(2)}s, ` +
+        `line ${seconds.toFixed(1)}s: ${actionEnd > lineOn + seconds ? `action outlasts the line by ${(actionEnd - lineOn - seconds).toFixed(1)}s (picture continues in silence)` : `holding ${(syncHold / 1000).toFixed(1)}s for the voice`}`);
+      marks.push({ id: scene.id, lineOn, seconds, actionEnd, ring: Boolean(scene.highlight), ringChecked: Boolean(scene.highlight), ringSelector: scene.highlight ? fill(scene.highlight) : null });
+    } else if (absorb && !STILLS) {
       deficit = Math.max(0, -hold) / 1000;
       console.log(`  ${scene.id.padEnd(16)} ${(used / 1000).toFixed(1)}s acting, ` +
         (hold < 0 ? `${(-hold / 1000).toFixed(1)}s BEHIND the voice` : `${(hold / 1000).toFixed(1)}s holding`));
@@ -727,6 +750,12 @@ async function main() {
     }
     if (world.coverIds) await assertOnlyOurs(page, world.coverIds);
     await wait(Math.max(hold, 0));
+    if (sync) marks[marks.length - 1].sceneEnd = (Date.now() - t0) / 1000;
+  }
+  if (sync) {
+    fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(path.join(OUT, `${film}-${lang}.marks.json`),
+      JSON.stringify({ film, lang, endSeconds: (Date.now() - t0) / 1000 + 0.6, marks }, null, 2));
   }
   if (absorb && deficit > 3) {
     throw new Error(`the picture ended ${deficit.toFixed(1)}s behind the voice. Lengthen the lines named BEHIND above in ` +
