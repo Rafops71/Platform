@@ -51,9 +51,10 @@ function run(label, cmd, args, opts = {}) {
 }
 
 // ---- 2. offline checks ----------------------------------------------------
-for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double', 'errors', 'filters', 'language', 'terms', 'deploy', 'front-page', 'item133']) {
+for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double', 'errors', 'filters', 'language', 'terms', 'deploy', 'front-page', 'item133', 'film-words']) {
   run(`npm run check:${name}`, 'npm', ['run', '-s', `check:${name}`]);
 }
+run('film words: self-test', 'node', ['scripts/check-film-words.js', '--self-test']);
 run('Item 133 guards: self-test', 'node', ['scripts/check-item133-guards.js', '--self-test']);
 run('migration numbers: self-test', 'node', ['scripts/check-migration-lists.js', '--self-test']);
 run('new migrations carry an applied-probe', 'node', ['scripts/check-applied-live.js', '--lint'], { env: { ...process.env, BASE_REF: BASE } });

@@ -76,6 +76,38 @@ async function typeSlowly(page, selector, text) {
   await page.type(selector, text, { delay: 55 });
 }
 
+/** True when the page is the one a sign-in lands on. The live site serves app.html as /app (the host drops the
+ *  .html), the local server as /app.html: both are the same page. */
+function landedOn(landing) {
+  const want = '/' + landing.replace(/\.html$/, '');
+  return (url) => url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') === want;
+}
+
+/** Hide every Trade Board row that is not one of this film's own listings, and keep hiding as the list is redrawn.
+ *  The live board holds real members' listings; none may appear (owner, 7 Dec 2026). A mutation observer runs before the
+ *  browser paints, so a hidden row is never on a frame. */
+async function installCover(page, ownIds) {
+  await page.evaluate((ids) => {
+    const own = new Set(ids);
+    const list = document.getElementById('browse-list');
+    const cover = () => list.querySelectorAll('tr.trade-row').forEach((tr) => {
+      if (!own.has(tr.dataset.listingId)) tr.style.display = 'none';
+    });
+    new MutationObserver(cover).observe(list, { childList: true, subtree: true });
+    cover();
+  }, ownIds);
+}
+
+/** After a scene: nothing visible on the Trade Board may be anybody's but the film's. */
+async function assertOnlyOurs(page, ownIds) {
+  const strangers = await page.evaluate((ids) => {
+    const own = new Set(ids);
+    return [...document.querySelectorAll('#browse-list tr.trade-row')]
+      .filter((tr) => tr.style.display !== 'none' && !own.has(tr.dataset.listingId)).length;
+  }, ownIds);
+  if (strangers) throw new Error(`${strangers} Trade Board row(s) that are not the film's own were visible - the film is discarded`);
+}
+
 async function openScreen(page, name) {
   await pressWithPointer(page, `button[data-screen="${name}"]`);
   await page.waitForSelector(`#screen-${name}`, { state: 'visible', timeout: 15000 });
@@ -100,6 +132,33 @@ async function openScreen(page, name) {
  *    language              switch to the other language
  *    signIn                fill the sign-in form and wait for the app
  */
+/** Wait until the screen being shown has finished loading: no visible "Loading…" line. A frame of "Loading…" is not a
+ *  picture of the feature (stills of 7 Dec 2026 had four). Fails loudly after 25s rather than filming it. */
+async function waitLoaded(page, where) {
+  try {
+    await page.waitForFunction(() => {
+      const lines = [...document.querySelectorAll('.screen.active p, .screen.active .empty-state, #modal-root p, dialog[open] p')];
+      return !lines.some((e) => e.offsetParent !== null && /^(Loading…|Cargando…)$/.test(e.textContent.trim()));
+    }, null, { timeout: 25000 });
+  } catch (e) {
+    throw new Error(`${where}: the screen still says "Loading…" after 25s, so there is nothing to film yet`);
+  }
+  await page.waitForTimeout(250);   // one more beat for the rows to paint
+}
+
+/** THE RING CHECK. Fails the run if the ring is not on its target (see ringCheck in video/overlay.js).
+ *  `mayBeGone`: after an action the target may legitimately have gone (a window closed); the ring is then hidden too. */
+async function checkRing(page, sceneId, when, mayBeGone) {
+  const sel = await page.evaluate(() => window.__myplatform.ringSelector()).catch(() => null);
+  if (!sel) return;
+  const res = await page.evaluate((s) => window.__myplatform.ringCheck(s), sel);
+  if (res.ok) return;
+  if (mayBeGone && res.why === 'the target is not on the page') return;
+  if (mayBeGone && res.why === 'no ring is drawn') return;
+  throw new Error(`RING NOT ON ITS TARGET in scene ${sceneId}, ${when}: ${res.why}. selector ${sel}; ` +
+    `ring ${JSON.stringify(res.ring)}, target ${JSON.stringify(res.target)}`);
+}
+
 async function perform(page, action, world) {
   if (!action || action === 'hold') return;
   // Two things on one screen at once (a role AND the producer/trader answer
@@ -139,7 +198,7 @@ async function perform(page, action, world) {
     case 'check':
       await page.evaluate(sel => window.__myplatform.moveTo(sel), target);
       await wait(400);
-      await page.locator(target).check();
+      await page.locator(target).first().check();   // .first(): a checklist of many boxes ticks the first
       await page.evaluate(() => window.__myplatform.press());
       return;
 
@@ -160,13 +219,25 @@ async function perform(page, action, world) {
       await typeSlowly(page, '#email', who.email);
       await typeSlowly(page, '#password', who.password);
       await pressWithPointer(page, '#login-btn');
-      await page.waitForURL(`**/${who.landing}`, { timeout: 30000 });
+      await page.waitForURL(landedOn(who.landing), { timeout: 30000 });
       await page.waitForSelector('#user-name', { timeout: 20000 });
+      if (world.coverIds) await installCover(page, world.coverIds);
       return;
     }
 
     case 'wait':
       await page.waitForSelector(target, { state: 'visible', timeout: 20000 });
+      return;
+
+    case 'zoomto':
+      // A scene that works through several fields moves the zoom from one to the next (zoomto:<selector>|<scale>).
+      // Brought into view first, as the scene-level zoom does; a control already on screen is not moved.
+      await page.locator(target).first().scrollIntoViewIfNeeded().catch(() => {});
+      await page.evaluate(([sel, scale]) => window.__myplatform.zoomTo(sel, scale),
+        [target, value ? Number(value) : null]).catch(() => {});
+      // The ring goes where the zoom goes; it follows the field from then on.
+      await page.evaluate((sel) => window.__myplatform.ringAround(sel), target).catch(() => {});
+      await wait(ZOOM_SETTLE);
       return;
   }
 
@@ -180,8 +251,9 @@ async function perform(page, action, world) {
       await typeSlowly(page, '#email', world.signInAs.email);
       await typeSlowly(page, '#password', world.signInAs.password);
       await pressWithPointer(page, '#login-btn');
-      await page.waitForURL(`**/${world.landing}`, { timeout: 30000 });
+      await page.waitForURL(landedOn(world.landing), { timeout: 30000 });
       await page.waitForSelector('#user-name', { timeout: 20000 });
+      if (world.coverIds) await installCover(page, world.coverIds);
       return;
 
     case 'language':
@@ -225,7 +297,7 @@ async function buildWorld(film) {
       `insert into public.listings
          (user_id, type, commodity, quantity, unit, incoterm, destination,
           specification, status, reference_number)
-       values ($1, 'buy', 'copper cathodes', 600, 'Metric tons', 'CIF', 'Netherlands',
+       values ($1, 'buy', 'Copper Cathodes — Grade A', 600, 'Metric tons', 'CIF', 'Netherlands',
                'LME Grade A or equivalent, Rotterdam', 'available', $2)
        returning id`,
       [other.profileId, `BUY-FILM-${Date.now().toString().slice(-6)}`]
@@ -233,6 +305,65 @@ async function buildWorld(film) {
     world.demandId = demand.rows[0].id;
     if (!world.demandId) throw new Error('the buyer\'s demand was not created, so the film has nothing to answer');
     console.log(`The buyer's demand: ${world.demandId}`);
+    return world;
+  }
+
+  if (film === 'member-walkthrough') {
+    // THE MEMBER WALKTHROUGH (owner, 7 Dec 2026; docs/AGREED-2026-12-07-member-film.md). Filmed on the LIVE site, so every
+    // row here is made up and created through the same fixtures the browser suites use, and every id is written down in
+    // world.track so video/prove-teardown.js can prove that none of it is left afterwards.
+    const track = { profiles: [], listings: [], messages: [] };
+    world.track = track;
+
+    const member = await createAccount({
+      label: 'walk', role: 'participant', status: 'approved',
+      meta: { first_name: 'Ingrid', last_name: 'Solberg', company: 'Solberg Metals' },
+    });
+    const other = await createAccount({
+      label: 'walk-other', role: 'participant', status: 'approved',
+      meta: { first_name: 'Marco', last_name: 'Ferrari', company: 'Ferrari Commodities' },
+    });
+    const operator = await createAccount({
+      label: 'walk-op', role: 'operator', status: 'approved',
+      meta: { first_name: 'Operator', last_name: 'Desk', company: 'MyPlatform' },
+    });
+    track.profiles.push(member.profileId, other.profileId, operator.profileId);
+    world.signInAs = member;
+    world.landing = 'app.html';
+
+    const tag = Date.now().toString().slice(-6);
+    const add = async (owner, type, region, ref, spec) => {
+      const column = type === 'sell' ? 'origin' : 'destination';
+      const r = await query(
+        `insert into public.listings
+           (user_id, type, commodity, quantity, unit, incoterm, ${column}, specification, status, reference_number)
+         values ($1, $2, 'Copper Cathodes — Grade A', $3, 'Metric tons', 'CIF', $4, $5, 'available', $6)
+         returning id`,
+        [owner, type, type === 'sell' ? 500 : 600, region, spec, ref]);
+      track.listings.push(r.rows[0].id);
+      return r.rows[0].id;
+    };
+    // The member's own listing, so Home has an active listing to count and My Listings has a row besides the one the
+    // film posts. Another member's sell offer and buy request, which the Trade Board shows and the film answers.
+    const own = await add(member.profileId, 'sell', 'Peru', `SELL-FILM-${tag}1`, 'LME Grade A, 99.99% Cu');
+    const sell = await add(other.profileId, 'sell', 'Chile', `SELL-FILM-${tag}2`, 'LME Grade A, 99.99% Cu');
+    const buy = await add(other.profileId, 'buy', 'Netherlands', `BUY-FILM-${tag}3`, 'LME Grade A or equivalent, Rotterdam');
+
+    // A message another member sent, passed on by the Operator: the Mailbox row marked "Forwarded to you".
+    const fwd = await query(
+      `insert into public.messages (sender_id, listing_id, subject, body, status)
+       values ($1, $2, $3, $4, 'forwarded') returning id`,
+      [other.profileId, own, 'Enquiry about copper cathodes',
+       'We are interested in your copper cathodes. Is the parcel still available?']);
+    track.messages.push(fwd.rows[0].id);
+    await query(
+      `insert into public.message_forward_log (message_id, operator_id, to_user_id) values ($1, $2, $3)`,
+      [fwd.rows[0].id, operator.profileId, member.profileId]);
+
+    world.vars = { sellId: sell, buyId: buy, ownId: own, fwdId: fwd.rows[0].id };
+    // Every Trade Board row that may be on screen. Anything else is hidden, and the film is discarded if one shows.
+    world.coverIds = [own, sell, buy];
+    console.log(`Walkthrough world: member ${member.profileId}, ${track.listings.length} listings, 1 forwarded message`);
     return world;
   }
 
@@ -266,7 +397,7 @@ async function buildWorld(film) {
       `insert into public.listings
          (user_id, type, commodity, quantity, unit, incoterm, origin,
           specification, status, reference_number)
-       values ($1, 'sell', 'copper cathodes', 500, 'Metric tons', 'CIF', 'Chile',
+       values ($1, 'sell', 'Copper Cathodes — Grade A', 500, 'Metric tons', 'CIF', 'Chile',
                'LME Grade A, 99.99% Cu', 'available', $2)
        returning id`,
       [seller.profileId, `SELL-FILM-${Date.now().toString().slice(-6)}`]
@@ -293,7 +424,7 @@ async function buildWorld(film) {
       `insert into public.listings
          (user_id, type, commodity, quantity, unit, incoterm, destination,
           specification, status, reference_number)
-       values ($1, 'buy', 'copper cathodes', 600, 'Metric tons', 'CIF', 'Netherlands',
+       values ($1, 'buy', 'Copper Cathodes — Grade A', 600, 'Metric tons', 'CIF', 'Netherlands',
                'LME Grade A or equivalent, Rotterdam', 'available', $2)`,
       [buyer.profileId, `BUY-FILM-${Date.now().toString().slice(-6)}`]
     );
@@ -357,7 +488,7 @@ async function main() {
   // run. Read off perform() itself, so adding a verb there and forgetting it
   // here fails loudly rather than silently.
   const KNOWN_VERBS = ['hold', 'screen', 'press', 'type', 'select', 'check',
-                       'wait', 'goto', 'signInAs', 'signIn', 'language'];
+                       'wait', 'goto', 'signInAs', 'signIn', 'language', 'zoomto'];
   const unknown = scenes
     .flatMap(scene => (scene.do || 'hold').split(' && ').map(one => one.split(':')[0]))
     .filter(verb => !KNOWN_VERBS.includes(verb));
@@ -460,6 +591,10 @@ async function main() {
   // again after every navigation - addInitScript does both.
   await context.addInitScript(overlayScript);
   const page = await context.newPage();
+  // The picture's clock: Playwright's video starts when the page is made, so seconds since this moment are seconds into
+  // the film (to within a frame or two). Every mark below (when a line starts) is in these seconds.
+  const t0 = Date.now();
+  const marks = [];
 
   // Prove the overlay is actually there before filming fourteen scenes that
   // depend on it. The first run failed on scene one with "Cannot read
@@ -480,12 +615,27 @@ async function main() {
   // Scenes that overran their line, collected rather than thrown one at a
   // time: one run should name every line that needs lengthening.
   const overruns = [];
+  // A film may ask (absorbOverruns) for the schedule to be kept as a whole: time a scene's actions run over its line is
+  // taken back from the next scene that has time to spare, so the picture comes back into step with the voice instead
+  // of staying late. Only the deficit left at the end counts against the film.
+  const absorb = Boolean(SCRIPT.films[film].absorbOverruns);
+  // syncVoice (owner, 7 Dec 2026: "the voice doesn't match the animation"): each line is spoken exactly when its ring is
+  // on its target, and the next scene does not begin until this scene's action AND its line are both finished. The
+  // recorder writes when each line starts (video/out/<film>-<lang>.marks.json); video/assemble.js puts the voice there
+  // and video/check-sync.js measures the finished film against those marks.
+  const sync = Boolean(SCRIPT.films[film].syncVoice) && !STILLS;
+  const filmStart = Date.now();
+  let planned = 0;
+  let deficit = 0;
 
   // {demandId} in a selector becomes the buyer's listing id, which only
   // exists once the fixture has been created. Without this the script would
   // have to address that row by position, and position is not stable.
   const fill = (value) =>
-    typeof value === 'string' ? value.replace(/\{demandId\}/g, world.demandId) : value;
+    typeof value === 'string'
+      ? value.replace(/\{demandId\}/g, world.demandId)
+             .replace(/\{(\w+)\}/g, (all, key) => (world.vars && world.vars[key] ? world.vars[key] : all))
+      : value;
 
   for (const scene of scenes) {
     const seconds = timings[`${film}-${lang}-${scene.id}`];
@@ -494,7 +644,8 @@ async function main() {
     const budget = Math.round(seconds * 1000) + PAUSE;
     const began = Date.now();
 
-    await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
+    if (!sync) await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
+    if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, before the action`);
 
     // ZOOM IN, if this scene has a subject. The viewer gets to see which
     // control is about to be pressed before anything happens to it.
@@ -516,12 +667,21 @@ async function main() {
     }
 
     if (scene.highlight) {
-      await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlight)).catch(() => {});
+      const drawn = await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlight)).catch(() => false);
+      if (!drawn && world.coverIds) throw new Error(`scene ${scene.id}: the ring's target ${fill(scene.highlight)} is not on the page`);
+      if (world.coverIds || sync) await checkRing(page, scene.id, 'before the action', false);
     } else {
       await page.evaluate(() => window.__myplatform.ringAround(null)).catch(() => {});
     }
+    // THE LINE STARTS HERE: the zoom has settled and the ring is on its target (just proved by the check above).
+    let lineOn = null;
+    if (sync) {
+      await page.evaluate(t => window.__myplatform.caption(t), scene.say[lang]);
+      lineOn = (Date.now() - t0) / 1000;
+    }
 
     await perform(page, fill(scene.do), world);
+    if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, after the action`);
 
     // --stills: a scene that zooms is TWO pictures - the close one, as the
     // viewer sees it while the control is acted on, and (below) the wide one
@@ -541,7 +701,11 @@ async function main() {
       if (scene.highlightAfter) {
         await page.evaluate(s => window.__myplatform.ringAround(s), fill(scene.highlightAfter)).catch(() => {});
       }
+      if (world.coverIds) await waitLoaded(page, `scene ${scene.id}, after the zoom out`);
     }
+    // The ring as the viewer sees it at the end of the scene must sit on its target (the wide shot, with the zoom out).
+    if (world.coverIds || sync) await checkRing(page, scene.id, 'at the end of the scene', true);
+    const actionEnd = (Date.now() - t0) / 1000;
 
     // HOLD for whatever is LEFT of the line, not for the whole line.
     //
@@ -554,8 +718,20 @@ async function main() {
     // total length. It is the likeliest reason the first film did not seem to
     // match what was being said.
     const used = Date.now() - began;
-    const hold = budget - used;
-    if (hold < 0 && !STILLS) {
+    planned += budget;
+    // In sync mode the scene lasts until BOTH the action and the line are finished (the later one), then the pause.
+    // Nothing is shortened and the voice is never allowed to run on into the next scene's picture.
+    const syncHold = sync ? Math.max(0, Math.round((lineOn + seconds + 0.25 - (Date.now() - t0) / 1000) * 1000)) : 0;
+    const hold = sync ? syncHold + PAUSE : absorb ? planned - (Date.now() - filmStart) : budget - used;
+    if (sync) {
+      console.log(`  ${scene.id.padEnd(16)} line starts ${lineOn.toFixed(2)}s, action done ${actionEnd.toFixed(2)}s, ` +
+        `line ${seconds.toFixed(1)}s: ${actionEnd > lineOn + seconds ? `action outlasts the line by ${(actionEnd - lineOn - seconds).toFixed(1)}s (picture continues in silence)` : `holding ${(syncHold / 1000).toFixed(1)}s for the voice`}`);
+      marks.push({ id: scene.id, lineOn, seconds, actionEnd, ring: Boolean(scene.highlight), ringChecked: Boolean(scene.highlight), ringSelector: scene.highlight ? fill(scene.highlight) : null });
+    } else if (absorb && !STILLS) {
+      deficit = Math.max(0, -hold) / 1000;
+      console.log(`  ${scene.id.padEnd(16)} ${(used / 1000).toFixed(1)}s acting, ` +
+        (hold < 0 ? `${(-hold / 1000).toFixed(1)}s BEHIND the voice` : `${(hold / 1000).toFixed(1)}s holding`));
+    } else if (hold < 0 && !STILLS) {
       overruns.push({ id: scene.id, seconds, over: (-hold / 1000) });
       console.log(`  ${scene.id.padEnd(16)} OVERRAN by ${(-hold / 1000).toFixed(1)}s ` +
                   `(line ${seconds.toFixed(1)}s, actions took ${(used / 1000).toFixed(1)}s)`);
@@ -572,7 +748,18 @@ async function main() {
       console.log(`  ${scene.id.padEnd(16)} still taken`);
       continue;
     }
+    if (world.coverIds) await assertOnlyOurs(page, world.coverIds);
     await wait(Math.max(hold, 0));
+    if (sync) marks[marks.length - 1].sceneEnd = (Date.now() - t0) / 1000;
+  }
+  if (sync) {
+    fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(path.join(OUT, `${film}-${lang}.marks.json`),
+      JSON.stringify({ film, lang, endSeconds: (Date.now() - t0) / 1000 + 0.6, marks }, null, 2));
+  }
+  if (absorb && deficit > 3) {
+    throw new Error(`the picture ended ${deficit.toFixed(1)}s behind the voice. Lengthen the lines named BEHIND above in ` +
+      `video/script.json - do not shorten the actions, which are what the film is of.`);
   }
 
   await page.evaluate(() => window.__myplatform.caption(''));
@@ -607,8 +794,12 @@ async function main() {
   }
 }
 
-main().catch(async (err) => {
-  console.error('\nThe recording failed:', err.message);
-  try { await cleanup(); } catch { /* teardown is best effort on a failure */ }
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(async (err) => {
+    console.error('\nThe recording failed:', err.message);
+    try { await cleanup(); } catch { /* teardown is best effort on a failure */ }
+    process.exit(1);
+  });
+}
+
+module.exports = { buildWorld };

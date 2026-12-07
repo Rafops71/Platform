@@ -65,6 +65,43 @@ function main() {
   run('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono',
                  '-t', String(PAUSE_SECONDS), silence]);
 
+  // syncVoice films: the recorder wrote the second each line must start (its ring is on its target at that moment) and
+  // where the film ends. The track is then built to that schedule: silence of exactly the gap between lines.
+  const marksFile = path.join(OUT, `${film}-${lang}.marks.json`);
+  const track = path.join(OUT, `${film}-${lang}.wav`);
+  const listFile = path.join(OUT, `${film}-${lang}.txt`);
+  if (fs.existsSync(marksFile)) {
+    const sched = JSON.parse(fs.readFileSync(marksFile, 'utf8'));
+    const probe = (f, what) => run('ffprobe', ['-v', 'error', '-show_entries', what, '-of', 'default=nw=1:nk=1', f]).trim();
+    const first = path.join(AUDIO, `${film}-${lang}-${scenes[0].id}.wav`);
+    const rate = probe(first, 'stream=sample_rate');
+    const lines = [];
+    let cursor = 0;
+    sched.marks.forEach((m, i) => {
+      const line = path.join(AUDIO, `${film}-${lang}-${m.id}.wav`);
+      if (!fs.existsSync(line)) throw new Error(`missing narration for ${m.id} - run video/make-narration.js`);
+      if (probe(line, 'stream=sample_rate') !== rate) throw new Error(`${m.id}: the line is not at ${rate} Hz like the others`);
+      const gap = m.lineOn - cursor;
+      if (gap < -0.02) throw new Error(`${m.id}: the line is due at ${m.lineOn.toFixed(2)}s but the previous line runs until ${cursor.toFixed(2)}s - the recorder must hold the scene until its line ends`);
+      if (gap > 0.001) {
+        const sil = path.join(OUT, `gap-${i}.wav`);
+        run('ffmpeg', ['-y', '-f', 'lavfi', '-i', `anullsrc=r=${rate}:cl=mono`, '-t', gap.toFixed(3), '-c:a', 'pcm_s16le', sil]);
+        lines.push(`file '${sil}'`);
+      }
+      lines.push(`file '${line}'`);
+      cursor = Math.max(cursor, m.lineOn) + Number(probe(line, 'format=duration'));
+    });
+    const tail = sched.endSeconds - cursor;
+    if (tail > 0.001) {
+      const sil = path.join(OUT, 'gap-end.wav');
+      run('ffmpeg', ['-y', '-f', 'lavfi', '-i', `anullsrc=r=${rate}:cl=mono`, '-t', tail.toFixed(3), '-c:a', 'pcm_s16le', sil]);
+      lines.push(`file '${sil}'`);
+    }
+    fs.writeFileSync(listFile, lines.join('\n') + '\n');
+    run('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', listFile, '-c', 'copy', track]);
+    return finish(film, lang, picture, track);
+  }
+
   const list = scenes.flatMap(scene => {
     const line = path.join(AUDIO, `${film}-${lang}-${scene.id}.wav`);
     if (!fs.existsSync(line)) {
@@ -73,12 +110,12 @@ function main() {
     return [`file '${line}'`, `file '${silence}'`];
   }).join('\n');
 
-  const listFile = path.join(OUT, `${film}-${lang}.txt`);
   fs.writeFileSync(listFile, list + '\n');
-
-  const track = path.join(OUT, `${film}-${lang}.wav`);
   run('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', listFile, '-c', 'copy', track]);
+  finish(film, lang, picture, track);
+}
 
+function finish(film, lang, picture, track) {
   // -shortest: the picture ends when the last line does. Without it a
   // recording that ran a second long leaves a frozen frame at the end, which
   // reads as the film having crashed.
