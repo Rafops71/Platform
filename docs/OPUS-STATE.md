@@ -250,3 +250,9 @@
 - 2026-12-07 ~13:40 UTC: owner A on final member film (Gemini Algieba, synced 3:14, music Nastelbom looped x2 with 3s crossfade at volume 0.07, fades 1.5/2.5 s; mixed locally, track NOT in repo). #219 MERGED 28f3341 (all green on 52e0d06). Second opinion: 3 of 9 parts answered (Groq 429 daily limit); points checked: check:film-words exists (claim 5 wrong), cleanup is always() (claim 2 wrong); others minor, none acted.
 - 2026-12-07 OWNER: no Operator film/trailer needed (dropped).
 - 2026-12-07 OWNER: (A) registration film -> PR #220 (films/member-en.mp4, BATCH GO); (C) demo test drive, owner chose A: Builder 3 checks every member-demo function first, report list, no fixes yet.
+- 2026-12-07 ~14:00 UTC STATE SAVE before auto-squeeze (me 355k of 367k):
+  * DONE today: member walkthrough film final (#219 merged 28f3341; Gemini Algieba; synced; owner's music at 0.07 mixed locally, track NOT in repo; final file only in this chat's scratchpad: member-walkthrough-en-music-soft.mp4, web copy member-en-web.mp4).
+  * OPEN: PR #220 (branch claude/register-member-film-2026-12-07, films/member-en.mp4 = registration page film), prepush 48/0; a background wait merges it only if ALL green on exact head; then read its second opinion and tell owner.
+  * OPEN: Builder 3 doing read-only member-demo function check (owner A), reports one line per function; then take list to owner one question at a time.
+  * Owner rules today: no Spanish shown to him; free tools only; highlight+zoom on buttons; save notes at 200k; push own log lines freely; everything else BATCH GO; no Operator film; sign-in page has an older film (owner not yet asked whether to replace).
+  * Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY (:13).
