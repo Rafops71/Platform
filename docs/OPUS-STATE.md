@@ -225,3 +225,4 @@
 - 2026-12-07 OWNER: English voice = Qwen3 speaker Ryan (A), heard samples.
 - 2026-12-07 OWNER (A): member film scene order: 1 Sign in, 2 Home, 3 New Listing, 4 My Listings, 5 Trade Board, 6 Mailbox, 7 Help, 8 End (~3 min).
 - 2026-12-07 OWNER (A) member film scene 1 words: "MyPlatform is private and by invitation only. Sign in with the email and password you chose when you registered."
+- 2026-12-07 OWNER (A) scene 2 words: "This is your desk. At a glance you see your active listings, your unread messages, and when you last signed in. Your recent activity is listed below."
