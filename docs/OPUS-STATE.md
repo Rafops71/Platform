@@ -202,3 +202,10 @@
 - 2026-12-07 01:14 UTC hourly: helpers idle (S2 131k, B3 197k, me 116k), main 34e9cbe green, no open PRs, live REVISION 34e9cbe. Owner asked for free voice/video tool research; reported (Chatterbox retired Aug 2026; Qwen3-TTS + HyperFrames top picks, not yet test-run).
 - 2026-12-07 02:14 UTC hourly: unchanged. Helpers idle (S2 131k, B3 197k), main 34e9cbe, 0 PRs, live 34e9cbe. Owner offered A/B/C on new video/voice skills (awaiting).
 - 2026-12-07 ~03:55 Brussels: OWNER DECISIONS (voices): new voice Qwen3-TTS (0.6B CustomVoice, Apache, tested CPU ok ~20s/sentence) for EN+ES; Spanish speaker = aiden. HyperFrames install (npx) blocked by auto-mode guard, not yet raised.
+- 2026-12-07 ~04:55 Brussels HANDOVER FOR A NEW CHAT (owner moving to a fresh session because this one keeps showing "Message blocked"):
+  * Plan order (owner): 1) videos now, 2) people test the demo, 3) back-end jobs last (ruleset 4 names, backup drill) - parked.
+  * Videos: start from zero, one by one, storyboard first. Member films EN+ES; Operator film EN only; always "the Operator".
+  * Voice chosen: Qwen3-TTS (Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice, Apache-2.0, pip qwen-tts; CPU works ~20 s/sentence; needs CPU torch+torchaudio 2.11 from download.pytorch.org/whl/cpu). Speaker "aiden" for Spanish; English speaker to confirm (aiden or ryan).
+  * Chatterbox is retired (Aug 2026) - do not use. Kokoro = fallback.
+  * Video tool candidate: HyperFrames (heygen-com/hyperframes, Apache-2.0) - install via npx was blocked by the auto-mode guard; ask owner before retrying.
+  * Owner asked: do not mention a certain code-protection topic again. Do not raise it.
