@@ -41,6 +41,16 @@ def wer(ref, hyp):
     return d[len(h)] / max(1, len(r))
 
 
+def onset_start(mono, sr, lo, hi):
+    """The sample where this line's voice really begins, less 0.04 s. The heard word's start time from the listening
+    step can be 0.2 to 0.3 s before any sound (7 Dec run: four lines began 0.41 to 0.58 s late), so the file is cut
+    at the first sound above -40 dB (the same level video/check-sync.js listens for) after the cut point."""
+    a, b = int(lo * sr), int(hi * sr)
+    loud = np.nonzero(np.abs(mono[a:b]) > 0.01)[0]
+    first = a + (int(loud[0]) if len(loud) else 0)
+    return max(a, first - int(0.04 * sr))
+
+
 def paragraph_key(job):
     m = re.search(r'-(w\d+)-', job['id'])
     return m.group(1) if m else job['id']
@@ -111,6 +121,7 @@ def main():
         sys.exit(1)
 
     total = len(audio) / sr
+    mono = audio.mean(axis=1) if audio.ndim > 1 else audio   # of the BEST try, not the last one
     starts, ends = [], []
     for i in range(len(jobs)):
         starts.append(heard_words[first[i]][1])
@@ -124,7 +135,7 @@ def main():
     for i, j in enumerate(jobs):
         # At most a quarter second of lead-in before the first word and 0.4 s after the last, so the file starts when
         # the voice does (the film places each file at the moment its ring is on its target).
-        a = int(max(cuts[i], starts[i] - 0.25) * sr)
+        a = onset_start(mono, sr, cuts[i], min(cuts[i + 1], ends[i] + 0.4))
         b = int(min(cuts[i + 1], ends[i] + 0.4) * sr)
         sf.write(j['out'], audio[a:b], sr, subtype='PCM_16')
         rows.append((j['id'], (b - a) / sr, len(words(j['text']))))
