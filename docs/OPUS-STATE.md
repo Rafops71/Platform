@@ -256,3 +256,4 @@
   * OPEN: Builder 3 doing read-only member-demo function check (owner A), reports one line per function; then take list to owner one question at a time.
   * Owner rules today: no Spanish shown to him; free tools only; highlight+zoom on buttons; save notes at 200k; push own log lines freely; everything else BATCH GO; no Operator film; sign-in page has an older film (owner not yet asked whether to replace).
   * Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY (:13).
+- 2026-12-07 #220 MERGED ab90913 (all green): registration page film = final member walkthrough.
