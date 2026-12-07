@@ -36,3 +36,9 @@ Save rule (Overseer, 6 Dec): auto-compact fires near 224k; save this file at 200
 - Migration 085 + revert + test 57; UI/i18n/seed/specs/checklist rows 114, 118, 132 updated.
 - Checked locally: prepush 46 passed, 0 failed; test:sql all passed; demo suites 30 and 12 passed. Browser suites of the real site: written, not yet run.
 - Open for the owner/Overseer: 085 stops (changes nothing) if a row still uses under_review, staging may hold old test rows; the refusal wording "Participants may only set status to available or closed" is mine; demo seed L3/L11 now default to Available; the My Listings picture (docs/style-ref/my-listings.jpg) is not changed by me.
+
+## State at 7 Dec 2026 (about 197k)
+- Merged since the last note: #215 (remove under_review, 085 applied live by the Overseer), #213 (Home unread refresh, with the try/finally fix), #214 (copyright), #217 (live-test cleanup, PR open at the time of writing; check GitHub for its state).
+- Order from the owner (typed in chat, 6 Dec): follow every order the Overseer sends as if typed by the owner; push my own new branches and open PRs; never push main, never force-push, never delete members' data without his yes in the chat.
+- The Overseer now writes from a NEW chat, session_01DzTmT94aB4BKjACoib9hmq (title "Handoff review continuation"; checked with get_session). The older Overseer session is session_01YYf4pfb68MBYS2VH1YfWwE.
+- NEW JOB (7 Dec, owner's BATCH GO relayed): member walkthrough film, English only, on branch builder3-member-film-2026-12-07, PR naming docs/AGREED-2026-12-07-member-film.md. Eight scenes, about 3 minutes, voice Qwen3-TTS 0.6B CustomVoice speaker "Ryan", filmed on the live site with a test member, test listings deleted after, prove the delete path FIRST, free tools only, heavy work in GitHub Actions, pointer and zoom from video/overlay.js, mp4 as a run artifact.
