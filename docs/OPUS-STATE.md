@@ -265,3 +265,4 @@
 - 2026-12-07 18:14 UTC hourly: live = e80828b (#222 published), main green, no open PRs, helpers idle.
 - 2026-12-07 19:13 UTC hourly: quiet; live = main, no PRs.
 - 2026-12-07 20:13 UTC hourly: quiet; live = main, no PRs.
+- 2026-12-07 21:13 UTC hourly: live = main e80828b; hygiene residue (3 activity rows, 6 Dec) awaiting owner 'go' for delete; B3 tracing cause.
