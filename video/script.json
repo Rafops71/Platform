@@ -761,7 +761,7 @@
           "say": {
             "en": "then the commodity, quantity, specification and Incoterm."
           },
-          "do": "zoomto:#commodity-select|1.6 && select:#commodity-select|copper cathodes && zoomto:#quantity|1.6 && type:#quantity|500 && select:#unit|Metric tons && zoomto:#specification|1.6 && type:#specification|LME Grade A, 99.99% Cu && zoomto:#incoterm|1.6 && select:#incoterm|CIF",
+          "do": "zoomto:#commodity-select|1.6 && select:#commodity-select|Copper Cathodes — Grade A && zoomto:#quantity|1.6 && type:#quantity|500 && select:#unit|Metric tons && zoomto:#specification|1.6 && type:#specification|LME Grade A, 99.99% Cu && zoomto:#incoterm|1.6 && select:#incoterm|CIF",
           "highlight": "#commodity-select"
         },
         {
@@ -843,7 +843,7 @@
           "say": {
             "en": "Filter by commodity or Incoterm,"
           },
-          "do": "zoomto:#browse-filter-commodity|1.6 && select:#browse-filter-commodity|copper cathodes && zoomto:#browse-filter-incoterm|1.6 && select:#browse-filter-incoterm|CIF && press:#browse-refresh-btn",
+          "do": "zoomto:#browse-filter-commodity|1.6 && select:#browse-filter-commodity|Copper Cathodes — Grade A && zoomto:#browse-filter-incoterm|1.6 && select:#browse-filter-incoterm|CIF && press:#browse-refresh-btn",
           "highlight": "#browse-filter-commodity"
         },
         {

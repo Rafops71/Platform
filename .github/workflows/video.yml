@@ -227,7 +227,7 @@ jobs:
       - name: Prove the delete path BEFORE anything is made on the live site
         # Owner, 7 Dec 2026: "teardown before setup". Builds the member walkthrough's whole world, removes it with the
         # same cleanup the film uses, and fails unless not one row is left. If this step is red the film is not recorded.
-        if: inputs.film == 'member-walkthrough' && inputs.stills != 'true'
+        if: inputs.film == 'member-walkthrough'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -256,10 +256,10 @@ jobs:
           node video/record.js --film ${{ inputs.film }} --lang ${{ inputs.lang }} ${{ inputs.stills == 'true' && '--stills' || '' }}
 
       - name: Remove anything the film left, and prove nothing is
-        # Runs whether the film worked or not (a cancelled run too): any of the run's own accounts still there are removed
+        # Runs whether the film worked or not, stills included (a cancelled run too): any of the run's own accounts still there are removed
         # (cleanup() matches this run's tag only), the database is asked whether any of the film's rows remain, and the daily
         # hygiene check is run.
-        if: always() && inputs.film == 'member-walkthrough' && inputs.stills != 'true'
+        if: always() && inputs.film == 'member-walkthrough'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}

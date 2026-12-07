@@ -268,7 +268,7 @@ async function buildWorld(film) {
       `insert into public.listings
          (user_id, type, commodity, quantity, unit, incoterm, destination,
           specification, status, reference_number)
-       values ($1, 'buy', 'copper cathodes', 600, 'Metric tons', 'CIF', 'Netherlands',
+       values ($1, 'buy', 'Copper Cathodes — Grade A', 600, 'Metric tons', 'CIF', 'Netherlands',
                'LME Grade A or equivalent, Rotterdam', 'available', $2)
        returning id`,
       [other.profileId, `BUY-FILM-${Date.now().toString().slice(-6)}`]
@@ -308,7 +308,7 @@ async function buildWorld(film) {
       const r = await query(
         `insert into public.listings
            (user_id, type, commodity, quantity, unit, incoterm, ${column}, specification, status, reference_number)
-         values ($1, $2, 'copper cathodes', $3, 'Metric tons', 'CIF', $4, $5, 'available', $6)
+         values ($1, $2, 'Copper Cathodes — Grade A', $3, 'Metric tons', 'CIF', $4, $5, 'available', $6)
          returning id`,
         [owner, type, type === 'sell' ? 500 : 600, region, spec, ref]);
       track.listings.push(r.rows[0].id);
@@ -368,7 +368,7 @@ async function buildWorld(film) {
       `insert into public.listings
          (user_id, type, commodity, quantity, unit, incoterm, origin,
           specification, status, reference_number)
-       values ($1, 'sell', 'copper cathodes', 500, 'Metric tons', 'CIF', 'Chile',
+       values ($1, 'sell', 'Copper Cathodes — Grade A', 500, 'Metric tons', 'CIF', 'Chile',
                'LME Grade A, 99.99% Cu', 'available', $2)
        returning id`,
       [seller.profileId, `SELL-FILM-${Date.now().toString().slice(-6)}`]
@@ -395,7 +395,7 @@ async function buildWorld(film) {
       `insert into public.listings
          (user_id, type, commodity, quantity, unit, incoterm, destination,
           specification, status, reference_number)
-       values ($1, 'buy', 'copper cathodes', 600, 'Metric tons', 'CIF', 'Netherlands',
+       values ($1, 'buy', 'Copper Cathodes — Grade A', 600, 'Metric tons', 'CIF', 'Netherlands',
                'LME Grade A or equivalent, Rotterdam', 'available', $2)`,
       [buyer.profileId, `BUY-FILM-${Date.now().toString().slice(-6)}`]
     );
