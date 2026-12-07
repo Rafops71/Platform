@@ -244,3 +244,4 @@
   * Stills run 2: 47807967116 in progress. Next: send owner the stills; then full film run (stills off); merge #219 only all-green; read second opinion and report.
   * Scene words: see lines above (scene 2 changed to "Under Your Activity..."). Typed messages approved (A). Voice Qwen3 Ryan. English only.
   * My own hourly check trigger: trig_01RNzLQDy5iSJsTFNHY1UQYY (:13). This chat autocompact 367k.
+- 2026-12-07 12:13 UTC hourly: full member film run going (stills approved by owner, A); #219 head 226e718; B3 working, S2 idle; me ~285k (state saved 11:13); live 34e9cbe.
