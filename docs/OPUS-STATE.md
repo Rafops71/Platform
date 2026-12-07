@@ -258,3 +258,4 @@
   * Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY (:13).
 - 2026-12-07 #220 MERGED ab90913 (all green): registration page film = final member walkthrough.
 - 2026-12-07 14:13 UTC hourly: live 28f3341 (#219); main CI on ab90913 (#220) running, publish after; 0 PRs; B3 168k doing demo check; S2 idle; me ~360k (state saved 14:00).
+- 2026-12-07 14:14 UTC B3 member-demo check (main 28f3341 = demo ab90913 code): demo suite 30/0; exploratory walk all functions WORK, 0 broken, 0 console errors. NOT tested: Safari/Firefox/real phone, Profile email/password forms, notification click, saved-search Open/Remove, deployed URL in a browser, all role branches. Taken to owner.
