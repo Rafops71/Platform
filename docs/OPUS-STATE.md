@@ -245,3 +245,4 @@
   * Scene words: see lines above (scene 2 changed to "Under Your Activity..."). Typed messages approved (A). Voice Qwen3 Ryan. English only.
   * My own hourly check trigger: trig_01RNzLQDy5iSJsTFNHY1UQYY (:13). This chat autocompact 367k.
 - 2026-12-07 12:13 UTC hourly: full member film run going (stills approved by owner, A); #219 head 226e718; B3 working, S2 idle; me ~285k (state saved 11:13); live 34e9cbe.
+- 2026-12-07 OWNER: Qwen Ryan voice 'horrific' in the finished film (run 47815030790, 2:46). New voice (A): Gemini 'Algieba' like the English trailer (video/trailer2/voice.py: few requests, atempo 0.93, faster-whisper check). Sent to Builder 3.
