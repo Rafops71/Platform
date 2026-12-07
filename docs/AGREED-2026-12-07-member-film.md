@@ -17,7 +17,7 @@ Owner's decisions, recorded word for word as relayed by the Overseer (owner's BA
 ## Scenes and words (exact, owner-approved)
 
 1. **Sign in (10s):** "MyPlatform is private and by invitation only. Sign in with the email and password you chose when you registered."
-2. **Home (20s):** "This is your desk. At a glance you see your active listings, your unread messages, and when you last signed in. Your recent activity is listed below."
+2. **Home (20s):** "This is your desk. Under Your Activity you see your active listings, your unread messages, and when you last signed in."
 3. **New Listing (40s):** "To post, open New Listing. Choose Sell Offer or Buy Request, then the commodity, quantity, specification and Incoterm. Add origin, destination and your price, fixed or based on a reference price. Note the documents you have, and press Save Listing."
 4. **My Listings (25s):** "My Listings keeps everything you have posted, with its reference number and status. From each listing's menu you can Edit it, Renew it to show it is still available, Close it when it is no longer available — its messages are kept — or Remove it."
 5. **Trade Board (35s):** "The Trade Board shows what other members are offering and looking for. It is anonymous: you never see who posted a listing. Filter by commodity or Incoterm, open a listing to see its details, and press Contact seller or Contact buyer to send your message to the Operator, who passes it on."
@@ -39,4 +39,4 @@ Owner's decisions, recorded word for word as relayed by the Overseer (owner's BA
 
 ## Next batch
 
-(none yet)
+- **Owner, 7 Dec 2026 (via the Overseer):** scene 2 words changed to the text above (the earlier text said "recent activity is listed below", but Home has no such list). The two typed on-screen messages stay as drafted by the builder, both approved: "We are interested in this offer. Please tell us more." and "Thank you. We are interested in your offer."

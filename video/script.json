@@ -725,21 +725,13 @@
         {
           "id": "w2-glance",
           "say": {
-            "en": "At a glance you see your active listings, your unread messages, and when you last signed in."
+            "en": "Under Your Activity you see your active listings, your unread messages, and when you last signed in."
           },
           "do": "hold",
           "highlight": ".home-activity",
           "zoom": ".home-activity",
           "zoomScale": 1.5,
           "zoomOutAfter": true
-        },
-        {
-          "id": "w2-recent",
-          "say": {
-            "en": "Your recent activity is listed below."
-          },
-          "do": "hold",
-          "highlight": ".home-activity"
         },
         {
           "id": "w3-open",
