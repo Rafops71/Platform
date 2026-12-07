@@ -261,3 +261,4 @@
 - 2026-12-07 14:14 UTC B3 member-demo check (main 28f3341 = demo ab90913 code): demo suite 30/0; exploratory walk all functions WORK, 0 broken, 0 console errors. NOT tested: Safari/Firefox/real phone, Profile email/password forms, notification click, saved-search Open/Remove, deployed URL in a browser, all role branches. Taken to owner.
 - 2026-12-07 15:15 UTC hourly: merged #221 (32978c3, Item 134 proven, 134/134). Live still ab90913 (publish pending). Sizes S2 131k, B3 174k, me 104k. Next: B3 Contact-hide job (awaits BATCH GO).
 - 2026-12-07 16:14 UTC hourly: live = 32978c3 (#221 published). #222 head b357d02 running (Item134 test race fixed, checked: not weakened). B3 119k, me ~115k.
+- 2026-12-07 17:14 UTC hourly: #222 merged e80828b; main CI Safari still running (started 17:12), live still 32978c3 until publish. No open PRs. B3 148k, me ~125k.
