@@ -229,3 +229,4 @@
 - 2026-12-07 OWNER RULE (videos): outsource as much video work as possible (GitHub runners, free tools), minimum Claude token use; always use the latest version of every tool and skill (check on the day).
 - 2026-12-07 OWNER RULE (videos): only FREE tools, skills and services (no Higgsfield/credits). When a button is pressed or a field used, highlight it and zoom in.
 - 2026-12-07 OWNER (A) scene 3 words: "To post, open New Listing. Choose Sell Offer or Buy Request, then the commodity, quantity, specification and Incoterm. Add origin, destination and your price, fixed or based on a reference price. Note the documents you have, and press Save Listing."
+- 2026-12-07 OWNER (A) scene 4 words: "My Listings keeps everything you have posted, with its reference number and status. From each listing's menu you can Edit it, Renew it to show it is still available, Close it when it is no longer available — its messages are kept — or Remove it."
