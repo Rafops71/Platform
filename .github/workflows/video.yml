@@ -36,7 +36,7 @@ on:
         required: false
         default: ''
       engine:
-        description: 'Voice engine: chatterbox (chosen by the owner on 2026-11-01), qwen (Qwen3-TTS, owner 2026-12-07, for member-walkthrough), gemini, kokoro or piper'
+        description: 'Voice engine: chatterbox (chosen by the owner on 2026-11-01), geminibatch (Gemini Algieba, the whole film in one request, owner 2026-12-07, for member-walkthrough; the owner rejected the Qwen3-TTS voice), qwen (Qwen3-TTS, rejected 2026-12-07), gemini, kokoro or piper'
         required: false
         default: 'chatterbox'
       commit:
@@ -157,8 +157,15 @@ jobs:
           pip install qwen-tts faster-whisper soundfile
           pip list 2>/dev/null | grep -iE '^(torch|torchaudio|qwen-tts|faster-whisper|soundfile|transformers) '
 
+      - name: Install the machine ear for the one-request Gemini voice
+        # Owner, 7 Dec 2026: Gemini Algieba. faster-whisper listens to the recording; ffmpeg (on the runner) slows it.
+        if: inputs.engine == 'geminibatch' && inputs.stills != 'true'
+        run: |
+          pip install faster-whisper soundfile numpy
+          pip list 2>/dev/null | grep -iE '^(faster-whisper|soundfile|numpy) '
+
       - name: Install the narration engine
-        if: inputs.engine != 'qwen'
+        if: inputs.engine != 'qwen' && inputs.engine != 'geminibatch'
         # Kokoro by default: 82M parameters, Apache-2.0, CPU only - no GPU
         # anywhere in this pipeline. Its model files are 325MB and 28MB, so
         # they are downloaded here rather than committed. Piper is still
@@ -219,7 +226,7 @@ jobs:
           PIPER_VOICE_ES: ${{ inputs.voice }}
 
       - name: The voice check, line by line
-        if: always() && (inputs.engine == 'chatterbox' || inputs.engine == 'qwen') && inputs.stills != 'true'
+        if: always() && (inputs.engine == 'chatterbox' || inputs.engine == 'qwen' || inputs.engine == 'geminibatch') && inputs.stills != 'true'
         run: |
           echo "### Voice check (faster-whisper listens to every line)" >> "$GITHUB_STEP_SUMMARY"
           cat video/audio/wer-table.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No table was written." >> "$GITHUB_STEP_SUMMARY"
@@ -363,7 +370,7 @@ jobs:
           if-no-files-found: error
 
       - name: Here is the voice check
-        if: always() && (inputs.engine == 'chatterbox' || inputs.engine == 'qwen') && inputs.stills != 'true'
+        if: always() && (inputs.engine == 'chatterbox' || inputs.engine == 'qwen' || inputs.engine == 'geminibatch') && inputs.stills != 'true'
         uses: actions/upload-artifact@v6
         with:
           name: myplatform-${{ inputs.film }}-${{ inputs.lang }}-voicecheck

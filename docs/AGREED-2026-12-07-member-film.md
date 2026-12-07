@@ -9,7 +9,7 @@ Owner's decisions, recorded word for word as relayed by the Overseer (owner's BA
 - Filmed on the **live site** app.myplatform.trade with a test member.
 - Only our own made-up test listings may appear. Any screen showing real members' data is covered or cropped. Test listings are deleted after filming.
 - **Prove the delete path first** (teardown before setup).
-- Voice: **Qwen3-TTS 0.6B CustomVoice** (pip `qwen-tts`), speaker "Ryan", CPU float32, as in `video/voice-test/qwen_clips.py`.
+- Voice: **Gemini "Algieba"**, the same voice as the English trailer (owner, 7 Dec 2026, option A). He called the first choice, Qwen3-TTS "Ryan", "horrific" and it is dropped. All lines go in one Gemini request (free tier), slowed with atempo 0.93, listened to by faster-whisper (WER limit 0.15, at most 3 tries), then cut into one file per line. Secret `GEMINI_API_KEY`.
 - **Free tools only.** All heavy work outsourced to GitHub Actions. Latest versions of every tool, checked on the day.
 - Every button press and field used: drawn pointer + ring + zoom (reuse `video/overlay.js`).
 - Output: an mp4 artifact on the run. The owner watches it.
@@ -32,7 +32,7 @@ Owner's decisions, recorded word for word as relayed by the Overseer (owner's BA
 ## How it is carried out (builder's plan, not the owner's wording)
 
 - Film key `member-walkthrough` in `video/script.json`, English only (`languages: ["en"]`), scenes as above.
-- Voice engine `qwen` (`video/qwen_say.py`, a branch in `video/make-narration.js`, an option in `.github/workflows/video.yml`).
+- Voice engine `geminibatch` (`video/gemini_batch.py`, a branch in `video/make-narration.js`, an option in `.github/workflows/video.yml`). The earlier `qwen` engine stays in the code but is not used.
 - Fixtures: a test member, one other test member's listing and a forwarded message for the Mailbox, all created through `createAccount` and removed by `cleanup()`.
 - **Delete path proven first:** `video/prove-teardown.js` creates the same fixtures, runs the teardown, and fails unless zero rows with the run tag remain (accounts, listings, messages, forward log, activity, notifications). The film job runs it before recording, and recording starts only if it passed.
 - Nothing from real members is shown: the film signs in as the test member, and the Trade Board is filtered so only the test listings appear (see the script's scenes).
