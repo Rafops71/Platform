@@ -219,3 +219,4 @@
 - 2026-12-07 07:13 UTC hourly: helpers idle, unchanged since 6 Dec (S2 131k, B3 197k), me ~155k; main 34e9cbe, 0 PRs, live 34e9cbe.
 - 2026-12-07 08:13 UTC hourly: no change; helpers idle (S2 131k, B3 197k), me ~160k; 0 PRs, live 34e9cbe.
 - 2026-12-07 09:13 UTC hourly: no change; helpers idle (S2 131k, B3 197k), me ~165k; 0 PRs, live 34e9cbe.
+- 2026-12-07 OWNER DECISIONS member walkthrough: video with voice (A), English, about 3 minutes (A), following the member menu Home / Trade Board / My Listings / New Listing / Mailbox / Help.
