@@ -199,3 +199,4 @@
 - 22:40 UTC: PR #218 (My Listings picture) merged 34e9cbe; all checks green after one re-run (5 staging page-load timeouts, not this diff; commented on PR). Second opinion: nothing to flag. Lock (Q2) + backup extras (Q5) wait for owner on laptop.
 - 23:14 UTC hourly: S2 131k, B3 197k idle; main CI on 34e9cbe running (publish after); no open PRs; live still ebfba57.
 - 00:14 UTC 7 Dec hourly: S2 131k, B3 197k idle; main CI green on 34e9cbe; live = 34e9cbe; no open PRs.
+- 2026-12-07 01:14 UTC hourly: helpers idle (S2 131k, B3 197k, me 116k), main 34e9cbe green, no open PRs, live REVISION 34e9cbe. Owner asked for free voice/video tool research; reported (Chatterbox retired Aug 2026; Qwen3-TTS + HyperFrames top picks, not yet test-run).
