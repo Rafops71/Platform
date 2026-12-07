@@ -257,3 +257,4 @@
   * Owner rules today: no Spanish shown to him; free tools only; highlight+zoom on buttons; save notes at 200k; push own log lines freely; everything else BATCH GO; no Operator film; sign-in page has an older film (owner not yet asked whether to replace).
   * Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY (:13).
 - 2026-12-07 #220 MERGED ab90913 (all green): registration page film = final member walkthrough.
+- 2026-12-07 14:13 UTC hourly: live 28f3341 (#219); main CI on ab90913 (#220) running, publish after; 0 PRs; B3 168k doing demo check; S2 idle; me ~360k (state saved 14:00).
