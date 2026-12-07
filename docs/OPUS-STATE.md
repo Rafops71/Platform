@@ -246,3 +246,4 @@
   * My own hourly check trigger: trig_01RNzLQDy5iSJsTFNHY1UQYY (:13). This chat autocompact 367k.
 - 2026-12-07 12:13 UTC hourly: full member film run going (stills approved by owner, A); #219 head 226e718; B3 working, S2 idle; me ~285k (state saved 11:13); live 34e9cbe.
 - 2026-12-07 OWNER: Qwen Ryan voice 'horrific' in the finished film (run 47815030790, 2:46). New voice (A): Gemini 'Algieba' like the English trailer (video/trailer2/voice.py: few requests, atempo 0.93, faster-whisper check). Sent to Builder 3.
+- 2026-12-07 13:13 UTC hourly + state: member film synced run 47825311604 GREEN (52e0d06; 3:14; all 25 lines offset <=0.04s; Gemini Algieba). Sent to owner. Owner asked for trailer music: "Corporate advertising" by Nastelbom (Pixabay), NOT in repo (licence); asked owner to upload mp3 (A) to mix here, not committed. #219 head 52e0d06; live 34e9cbe; S2 idle.
