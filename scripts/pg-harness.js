@@ -121,6 +121,7 @@ const SETUP = [
   'sql/086_listing_contact_details_check.sql',
   'sql/087_my_enquiries.sql',
   'sql/088_member_mailbox_neutral.sql',
+  'sql/089_phone_pattern_skips_dates.sql',
   'sql/seed_commodities.sql',
 ];
 
