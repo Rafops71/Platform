@@ -123,6 +123,7 @@ const SETUP = [
   'sql/088_member_mailbox_neutral.sql',
   'sql/089_phone_pattern_skips_dates.sql',
   'sql/090_ai_listing_check.sql',
+  'sql/091_member_mail_on_operator_message.sql',
   'sql/seed_commodities.sql',
 ];
 

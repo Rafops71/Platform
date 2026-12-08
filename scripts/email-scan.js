@@ -27,7 +27,7 @@ const ENGLISH_ONLY_KEYS = ['operator_new_message'];
 // Operator invites from a member's recommendation (sql/054), which needs a real
 // candidate address. Their wording is still scanned: both languages present,
 // same slots, nothing empty, links only to the platform.
-const TEMPLATE_ONLY_KEYS = ['terms_changed', 'invitation_recommended'];
+const TEMPLATE_ONLY_KEYS = ['terms_changed', 'invitation_recommended', 'member_new_message'];
 // The address the invitation link points at: the platform's own (2026-10-29).
 const SITE = 'https://app.myplatform.trade/';
 const ALLOWED_URL = /^https:\/\/(rafops71\.github\.io\/Platform\/|([a-z0-9-]+\.)*myplatform\.trade(\/|$))/;

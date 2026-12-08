@@ -1,6 +1,6 @@
 -- 62_ai_listing_check.sql
 --
--- Proves sql/089 and its revert (owner, 8 Dec 2026, docs/AGREED-2026-12-08-ai-listing-check.md): a member's new listing is held until the check clears it.
+-- Proves sql/090 and its revert (owner, 8 Dec 2026, docs/AGREED-2026-12-08-ai-listing-check.md): a member's new listing is held until the check clears it.
 --   * T1  a member's new listing is held, shown to nobody else, and sets off no Operator notice and no e-mail to other members;
 --   * T2  the owner still reads their own held listing; get_listing_texts() gives it to the owner and to nobody else;
 --   * T3  "clear" publishes it: visible to others, and the notice and e-mail now fire exactly once;
@@ -11,7 +11,7 @@
 --   * T8  the Operator queue and decision are Operator-only; Approve publishes, Refuse keeps it held and refused;
 --   * T9  the release and record functions cannot be called by a member or a visitor;
 --   * T10 an Operator's own listing is not held;
---   * T11 the revert publishes everything as before; applying 089 again holds again.
+--   * T11 the revert publishes everything as before; applying 090 again holds again.
 
 \set QUIET on
 \pset pager off
@@ -223,4 +223,4 @@ insert into public.listings (user_id, type, commodity, quantity, unit, incoterm,
 select id, 'sell', 'Copper', 5, 'Metric tons', 'FOB', 'Chile', 'SELL-AI-AGAIN', 'principal', 'producer', 'held', 'on_request', true from public.profiles where email = 'ai-poster@example.invalid';
 reset role; reset test.uid;
 select case when (select held from public.listings where reference_number = 'SELL-AI-AGAIN') then 'PASS' else 'FAIL' end
-  as "T11b applying 089 again holds a member's new listing again";
+  as "T11b applying 090 again holds a member's new listing again";
