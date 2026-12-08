@@ -287,3 +287,15 @@
 - 2026-12-08 owner: Block1 upgrade = AI (Cloudflare Workers AI proposed) reads listings; doubtful -> Operator queue. Q1 Mailbox labels = A (two neutral states, close leak, amend Item 78).
 - 2026-12-08 13:13 UTC hourly: live quiet; B3 has Blocks 1,2note,3,Q1 local; awaiting owner AI-check Q1.
 - 2026-12-08 owner AI-check answers: held msg 'Your listing is being checked and will appear shortly.'; edits keep old version visible until pass; Operator refusal = same red line, no reason.
+
+## STATE SAVE 2026-12-08 13:25 UTC (this chat at 349k)
+- Live: main e80828b (#221 notif opens listing, #222 hide Contact own). Hygiene residue deleted, check green.
+- Council (claude-council, 4 Opus agents, quick mode) on member page -> owner agreed 4 blocks.
+- Block1 contact-details block in listing text (086, Item136) + AI layer (Cloudflare Workers AI; clear/contact/doubtful->Operator queue; held msg "Your listing is being checked and will appear shortly."; edits keep old version visible; refusal = red line "Contact details are not allowed. The Operator connects you."; fail closed).
+- Block2: keep exact origin country (docs PR).
+- Block3: My enquiries (087, Item137, button in Mailbox) + Mailbox neutral labels "Sent to the Operator"/"The Operator replied" + close status leak (088, Item138, Item78 test amended).
+- Block4: email member only on Operator reply/forward: "You have a new message on MyPlatform. Sign in to read it."
+- Spanish route-B checked OK for all labels so far.
+- BATCH GO given 13:2x for Block1, Block2 note, Block3+088 PRs (in series). AI check + Block4 still local, need new BATCH GO.
+- After each merge: apply migration live (adds; 088 tightens member read of own message status - B3 says no lost function), tell owner, read Second opinion.
+- Helpers: S2 idle 131k; B3 185k.
