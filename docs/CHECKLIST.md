@@ -163,6 +163,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 133 | A member's message is never lost because an Operator account is removed at the same moment. | MUST NOT |
 | 134 | A member who taps a notice on the bell's Notifications page that is about a listing opens that listing, and an unread notice is marked read by the same tap; a notice with no listing, or whose listing is closed or removed, is only marked read: the page does not change and no error is shown | MUST NOT |
 | 135 | A member never sees the Contact button on a listing they posted themselves, in the Trade Board window or in the window a notice opens, while another member opening the same listing does | MUST NOT |
+| 136 | A listing's specification, price conditions and notes never carry an email address, a web address or a phone number: the form shows "Contact details are not allowed. The Operator connects you.", nothing is saved, and the other members are sent no email carrying the text | MUST NOT |
 
 ## Open questions on this list
 

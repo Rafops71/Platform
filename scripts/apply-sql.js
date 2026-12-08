@@ -115,6 +115,7 @@ const DEFAULT_ORDER = [
   '083_fk_indexes_deals.sql',
   '084_rls_initplan.sql',
   '085_remove_under_review.sql',
+  '086_listing_contact_details_check.sql',
   'seed_commodities.sql',
 ];
 
