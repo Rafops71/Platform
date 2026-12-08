@@ -10,6 +10,8 @@ const { signIn, openScreen } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 const STATUSES = ['pending_review', 'forwarded', 'ignored', 'on_hold', 'denied', 'replied'];
+// The message text names no status word (a letter per status), so the assertions below can search the page for those words strictly.
+const LABEL = Object.fromEntries(STATUSES.map((s, i) => [s, 'abcdef'[i]]));
 let member;
 
 test.describe('mailbox shows only neutral states for sent messages', () => {
@@ -21,7 +23,7 @@ test.describe('mailbox shows only neutral states for sent messages', () => {
     await cleanup();
     member = await createAccount({ label: 'mbneutral', role: 'participant', status: 'approved' });
     for (const status of STATUSES) {
-      await query(`insert into public.messages (sender_id, body, status) values ($1, $2, $3)`, [member.profileId, `Neutral ${RUN_TAG} ${status}`, status]);
+      await query(`insert into public.messages (sender_id, body, status) values ($1, $2, $3)`, [member.profileId, `Neutral ${RUN_TAG} ${LABEL[status]}`, status]);
     }
   });
 
@@ -33,7 +35,7 @@ test.describe('mailbox shows only neutral states for sent messages', () => {
     const rows = page.locator('#mailbox-list .list-row');
     await expect(rows).toHaveCount(STATUSES.length - 1, { timeout: 15_000 });   // the denied one is not listed, as before
     for (const status of STATUSES.filter(s => s !== 'denied')) {
-      const row = rows.filter({ hasText: `Neutral ${RUN_TAG} ${status}` });
+      const row = rows.filter({ hasText: `Neutral ${RUN_TAG} ${LABEL[status]}` });
       await expect(row).toHaveCount(1);
       await expect(row.locator('.badge')).toHaveText(status === 'replied' ? /^The Operator replied$/i : /^Sent to the Operator$/i);
     }
