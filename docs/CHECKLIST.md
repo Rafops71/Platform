@@ -174,10 +174,13 @@ returned unchanged — the column is merely aliased to `region`. Checked against
 live data: a listing with origin `belgium` is shown as region `belgium`.
 
 So Browse withholds exactly one thing: the poster's identity. Item 20 is
-written to that, because a test must assert what the code does. Whether this is
-the intended disclosure is a product decision, open as item 2 in `HANDOFF.md`.
-If origin should really be coarsened, that is new work and a new item — not a
-test to be written as though it already passed.
+written to that, because a test must assert what the code does. This is the
+intended disclosure: the owner decided it on 19 Oct 2026 and confirmed it on
+8 Dec 2026, choosing to keep the exact origin/destination country with no
+coarsening (`docs/AGREED-2026-12-08-browse-origin-country.md`; item 2 in
+`HANDOFF.md` is closed). Item 20 therefore needs no change. Should the owner
+ever want origin coarsened, that is new work and a new item — not a test to be
+written as though it already passed.
 
 **Item 46 — also proven under concurrency.** The database and browser suites
 each use a single connection, and this prohibition cannot fail on one

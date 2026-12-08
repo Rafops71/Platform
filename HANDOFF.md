@@ -1194,7 +1194,7 @@ proof, in the same workflow run, and it creates nothing before the proof.
    only go to your own address. The pipeline is correct; this is an account
    configuration step.
 
-2. **Decide how much Browse should disclose.** This entry used to say Browse
+2. ~~**Decide how much Browse should disclose.**~~ DONE (owner, 19 Oct and again 8 Dec 2026: exact origin/destination country stays; docs/AGREED-2026-12-08-browse-origin-country.md). This entry used to say Browse
    withholds `specification`, `price_conditions` and `notes` and generalises
    origin to a region. **It does neither.** `get_public_listings()` returns all
    three fields verbatim and returns the origin unchanged — the column is only
@@ -1213,6 +1213,8 @@ proof, in the same workflow run, and it creates nothing before the proof.
    assistant with no sight of his deal flow, which is exactly the kind of
    confident sentence this project's rules exist to stop. The detail is what
    makes a listing worth reading, so it stays.
+
+   **Owner, 8 Dec 2026 (option A, asked again with the choice of coarsening the country): keep the exact origin/destination country, no coarsening.**
 
    This item is CLOSED. Do not reopen it on a hunch about market size; reopen
    it only if the owner says the membership has changed shape, or with real
