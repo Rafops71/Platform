@@ -92,9 +92,9 @@ const myplatform = (function () {
       }
       case 'document_requests': return rows.filter((r) => r.participant_id === p.id);
       case 'messages': {
-        // Mirrors messages_select: own sent messages, plus messages forwarded to you.
+        // Mirrors messages_select (sql/088): only messages forwarded to you. Your own sent ones come through my_sent_messages().
         const forwarded = new Set(db.message_forward_log.filter((f) => f.to_user_id === p.id).map((f) => f.message_id));
-        return rows.filter((r) => r.sender_id === p.id || forwarded.has(r.id));
+        return rows.filter((r) => forwarded.has(r.id));
       }
       case 'message_forward_log': return rows.filter((r) => r.to_user_id === p.id);
       case 'notifications':
@@ -646,6 +646,14 @@ const myplatform = (function () {
         const l = db.listings.find((x) => x.id === id);
         return l && { listing_id: id, reference_number: l.reference_number, commodity: l.commodity, last_at: v.last_at, state: v.replied ? 'replied' : 'sent' };
       }).filter(Boolean).sort((a, b) => (a.last_at < b.last_at ? 1 : -1));
+    },
+    // Mirrors sql/088: the caller's own sent messages, denied ones left out, with only 'sent' or 'replied'.
+    my_sent_messages() {
+      const p = me();
+      if (!p) return [];
+      return db.messages.filter((m) => m.sender_id === p.id && m.status !== 'denied')
+        .map((m) => ({ id: m.id, listing_id: m.listing_id, subject: m.subject, body: m.body, created_at: m.created_at, state: m.status === 'replied' ? 'replied' : 'sent' }))
+        .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     },
     // Mirrors sql/078: messages forwarded to the caller (denied ones left out) that have no read row.
     my_unread_message_count() {

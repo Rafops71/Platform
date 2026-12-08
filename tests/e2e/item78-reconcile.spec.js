@@ -10,7 +10,7 @@
 //   * the message is put ON HOLD, is NOT forwarded to anyone, and the member's account is untouched (nothing is
 //     judged, nothing is flagged, no account is closed);
 //   * the Operator can still forward the message by hand afterwards; nothing is automatic;
-//   * the member sees the reply and their own message marked "On hold".
+//   * the member sees the reply, and their own message shows only "Sent to the Operator" (owner, 8 Dec 2026, Q1 = A: never "On hold"; Item 138).
 // It was written in the same change as the feature and has NOT been run before CI: the browser suite needs a real
 // project. Until it passes, nothing here is proven.
 
@@ -208,14 +208,14 @@ test('Item78 reconcile: a Spanish-speaking member gets the Spanish text, and the
   }, { timeout: 20_000 }).toBe(1);
 });
 
-test('Item78 reconcile: the member sees the Operator\'s reply and their own message marked On hold', async ({ page }) => {
+test('Item78 reconcile: the member sees the Operator\'s reply, and their own message shows only Sent to the Operator, never On hold', async ({ page }) => {
   // The Spanish-speaking sender's message is still on hold (the earlier test forwarded the other one by hand).
   await signIn(page, senderEs, 'app.html');
   await openScreen(page, 'mailbox');
   await expect(page.locator('#mailbox-list')).toContainText(EXPECT_ES, { timeout: 15_000 });
   const mine = page.locator('#mailbox-list .list-row', { hasText: MESSAGE_ES }).filter({ hasNot: page.locator('text=Indique al Operador') });
-  // "On hold" in English, "En espera" in Spanish: the page shows the member's own language.
-  await expect(mine.first().locator('.badge')).toHaveText(/^(On hold|En espera)$/);
+  // Never "On hold" / "En espera": the member's own message shows the neutral state, in the member's own language (Item 138).
+  await expect(mine.first().locator('.badge')).toHaveText(/^(Sent to the Operator|Enviado al Operador)$/);
   // Decision 7: nothing a member can load carries the Operator box for the sender's name.
   for (const f of ['app.html', 'js/app.js']) {
     expect(fs.readFileSync(path.join(ROOT, f), 'utf8'), f).not.toContain('reconcile-sender');

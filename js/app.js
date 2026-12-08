@@ -1370,9 +1370,19 @@ async function loadMailbox({ keep = false } = {}) {
   container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
   if (!keepId) document.getElementById('screen-mailbox').classList.remove('reading');
 
-  const { data: messages, error } = await myplatform
-    .from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false });
+  // Messages sent TO the member come from the table. Their own sent messages come only through my_sent_messages(), which
+  // carries the neutral state "sent" or "replied" and never the Operator's own status (sql/088; owner, 8 Dec 2026).
+  const [received, sent] = await Promise.all([
+    myplatform.from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false }),
+    myplatform.rpc('my_sent_messages'),
+  ]);
   if (!fresh()) return;
+  const error = received.error || sent.error;
+  const sentIds = new Set((sent.data || []).map(m => m.id));
+  const messages = error ? [] : [
+    ...(received.data || []).filter(m => !sentIds.has(m.id) && m.sender_id !== CURRENT_PROFILE.id),
+    ...(sent.data || []).map(m => ({ ...m, sender_id: CURRENT_PROFILE.id })),
+  ].sort((x, y) => (x.created_at < y.created_at ? 1 : -1));
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
   if (!messages.length) {
@@ -1426,6 +1436,13 @@ function renderMailboxCount() {
   setCountBadge('mailbox-unread', MAILBOX.messages.filter(isUnreadMessage).length);
 }
 
+/** The badge on a message. A message the member SENT shows only "Sent to the Operator" or "The Operator replied" (sql/088); a
+ *  message sent to them keeps its own label. */
+function mailboxBadge(m) {
+  if (m.sender_id === CURRENT_PROFILE.id) return t(m.state === 'replied' ? 'enquiries.replied' : 'enquiries.sent');
+  return statusLabel(m.status);
+}
+
 function mailboxRefLabel(m) { return MAILBOX.refByListing.get(m.listing_id) || ''; }
 
 function mailboxSearchText(m) {
@@ -1457,7 +1474,7 @@ function renderMailboxList() {
       <div class="mail-main">
         <div class="list-row-top">
           <span class="list-row-title mail-subject">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
-          <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
+          <span class="badge badge-grey">${escapeHtml(mailboxBadge(m))}</span>
         </div>
         ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
         <div class="mail-preview">${escapeHtml(m.body)}</div>
@@ -1484,7 +1501,7 @@ function openMailboxMessage(id, { moveFocus = true } = {}) {
     <button type="button" class="btn btn-secondary btn-small mailbox-back" data-mailbox-back>${escapeHtml(t('mailbox.back'))}</button>
     <div class="list-row-top">
       <span class="list-row-title">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
-      <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
+      <span class="badge badge-grey">${escapeHtml(mailboxBadge(m))}</span>
     </div>
     ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
     <div class="mailbox-body">${escapeHtml(m.body)}</div>

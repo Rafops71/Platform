@@ -153,7 +153,7 @@ insert into public.messages (sender_id, listing_id, body)
  from public.profiles p, public.get_public_listings() g
  where p.user_id='33333333-3333-3333-3333-333333333333' and g.reference_number='SELL-26-001';
 \set QUIET off
-select case when count(*)=1 then 'PASS' else 'FAIL' end as "T24b Bob's message was created" from public.messages;
+select case when count(*)=1 then 'PASS' else 'FAIL' end as "T24b Bob's message was created" from public.my_sent_messages();  -- Bob reads his own message through the neutral function (sql/088); the table no longer shows a sender their own rows
 reset role; reset test.uid;
 
 set role authenticated; set test.uid='22222222-2222-2222-2222-222222222222';

@@ -120,6 +120,7 @@ const SETUP = [
   'sql/085_remove_under_review.sql',
   'sql/086_listing_contact_details_check.sql',
   'sql/087_my_enquiries.sql',
+  'sql/088_member_mailbox_neutral.sql',
   'sql/seed_commodities.sql',
 ];
 

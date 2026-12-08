@@ -165,6 +165,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 135 | A member never sees the Contact button on a listing they posted themselves, in the Trade Board window or in the window a notice opens, while another member opening the same listing does | MUST NOT |
 | 136 | A listing's specification, price conditions and notes never carry an email address, a web address or a phone number: the form shows "Contact details are not allowed. The Operator connects you.", nothing is saved, and the other members are sent no email carrying the text | MUST NOT |
 | 137 | My enquiries lists every listing the member pressed Contact on, with its reference number and commodity, and exactly one of two states: "Sent to the Operator" or "The Operator replied"; it shows no counterparty, no refusal and no other Operator decision, and a member sees only their own | MUST NOT |
+| 138 | A member never learns the Operator's handling of a message they sent: in the Mailbox, and through the database interface, a sent message shows only "Sent to the Operator" or "The Operator replied", never Ignored, On hold, Denied or Pending Review | MUST NOT |
 
 ## Open questions on this list
 

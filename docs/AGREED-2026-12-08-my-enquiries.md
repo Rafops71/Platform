@@ -1,6 +1,6 @@
 # Agreed 8 Dec 2026: "My enquiries" (Block 3, list part)
 
-Owner's decision as relayed by the Overseer, 8 Dec 2026. Serves checklist Item 137. The leak part (hiding Ignored / On hold / denied from the member's own Mailbox and messages_select, and Item 78) is NOT in this file: it waits for the owner's answer on the Mailbox badges.
+Owner's decision as relayed by the Overseer, 8 Dec 2026. Serves checklist Item 137. The leak part is in docs/AGREED-2026-12-08-mailbox-neutral.md.
 
 1. **The list.** Every listing the member pressed Contact on: reference number and commodity, with exactly two states in English: "Sent to the Operator" and "The Operator replied". Spanish (formal) is by route B and not shown to the owner.
 2. **Mapping.** `replied` -> "The Operator replied". Every other status (pending_review, forwarded, ignored, denied, on_hold) -> "Sent to the Operator". A listing with several messages is one row; it shows "The Operator replied" if any of them was replied to.
