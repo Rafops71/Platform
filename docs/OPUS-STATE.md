@@ -284,3 +284,4 @@
 - 2026-12-08 owner decisions: Block1 A (block contact details in listing text; B3 building). Block2 A (keep exact origin country).
 - 2026-12-08 owner decisions: Block3 A (My enquiries, 2 states; close denied-status leak). Block4 A (email member only on Operator reply/forward, text 'You have a new message on MyPlatform. Sign in to read it.'). B3 builds 1->2->3->4, one PR each, BATCH GO before push.
 - 2026-12-08 12:13 UTC hourly: quiet live; B3 215k building Block 1, told to save state.
+- 2026-12-08 owner: Block1 upgrade = AI (Cloudflare Workers AI proposed) reads listings; doubtful -> Operator queue. Q1 Mailbox labels = A (two neutral states, close leak, amend Item 78).
