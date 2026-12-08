@@ -1,5 +1,5 @@
 -- 089: a date written next to a number is no longer read as a phone number (owner, 8 Dec 2026, option A, after the second-opinion review of PR 224).
--- applied-probe: select pg_get_functiondef('public.text_has_contact_details(text)'::regprocedure) like '%\d{4}-\d{2}-\d{2}%'
+-- applied-probe: select position('\d{4}-\d{2}-\d{2}' in pg_get_functiondef('public.text_has_contact_details(text)'::regprocedure)) > 0
 --
 -- Before: "2026-11-04 1 000 000" joined into one run of 15 digits and was refused. Now ISO dates (YYYY-MM-DD) are blanked out before the phone scan.
 -- Nothing else changes: "+32 475 123 456" and "+32 470 12 34 56" are still refused, and so are email and web addresses.
