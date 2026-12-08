@@ -79,3 +79,18 @@ begin
    where public.terms_acceptances.signed_name is null;
 end;
 $$;
+
+-- Release every listing the AI check (sql/089) is holding. A fixture, like test_invite(): a suite that posts as a member and then
+-- tests what OTHER members see calls this first, because a new member listing is held until the check clears it. The check itself is
+-- proven by sql/tests/61. A no-op where the held column does not exist (before 089, or after its revert).
+create or replace function public.test_release_listings()
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'listings' and column_name = 'held') then
+    execute 'update public.listings set held = false, held_since = null where held';
+  end if;
+end;
+$$;

@@ -36,6 +36,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireAnalytics();
   wireActivityLog();
   wireInvitations();
+  document.getElementById('listing-checks-body').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-check-decide]');
+    if (b) decideListingCheck(b.dataset.checkId, b.dataset.checkDecide === 'approve');
+  });
   wireCommodities();
   wireForwardModal();
   wireReplyModal();
@@ -60,7 +64,7 @@ function showScreen(name) {
 
   if (name === 'overview') loadOverview();
   if (name === 'approvals') loadApprovals();
-  if (name === 'listings') { populateCommodityFilter(); loadListings(); }
+  if (name === 'listings') { populateCommodityFilter(); loadListings(); loadListingChecks(); }
   if (name === 'invitations') { hideInviteFromRecommendation(); loadRecommendations(); loadInvitations(); }
   if (name === 'users') loadUsers();
   if (name === 'commodities') loadCommodities();
@@ -667,6 +671,39 @@ async function loadListings() {
       showSuccess('Listing removed.');
       loadListings();
     }));
+}
+
+// ------------------------------------------------ LISTINGS TO CHECK ----
+// sql/089: a listing's text waits here when the AI was in doubt or gave no answer for five minutes. Approve publishes it
+// (or the edit); Refuse keeps it held, and the member sees the contact-details line, with no reason.
+async function loadListingChecks() {
+  const fresh = renderToken('op:loadListingChecks');
+  const body = document.getElementById('listing-checks-body');
+  body.innerHTML = '<tr><td colspan="7">Loading…</td></tr>';
+  const { data, error } = await myplatform.rpc('operator_listings_to_check');
+  if (!fresh()) return;
+  if (error) { body.innerHTML = `<tr><td colspan="7">${escapeHtml(errorMessage(error))}</td></tr>`; return; }
+  if (!data.length) { body.innerHTML = '<tr><td colspan="7" class="empty-state">Nothing to check.</td></tr>'; return; }
+  body.innerHTML = data.map(c => `
+    <tr data-check-ref="${escapeHtml(c.reference_number)}">
+      <td data-label="Reference">${escapeHtml(c.reference_number)}</td>
+      <td data-label="Commodity">${escapeHtml(c.commodity)}</td>
+      <td data-label="Kind">${escapeHtml(c.kind === 'edit' ? 'Edit' : 'New')}</td>
+      <td data-label="Specification">${escapeHtml(c.specification || '')}</td>
+      <td data-label="Price and conditions">${escapeHtml(c.price_conditions || '')}</td>
+      <td data-label="Notes">${escapeHtml(c.notes || '')}</td>
+      <td><div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-small" data-check-decide="approve" data-check-id="${escapeHtml(c.listing_id)}">Approve</button>
+        <button class="btn btn-secondary btn-small" data-check-decide="refuse" data-check-id="${escapeHtml(c.listing_id)}">Refuse</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function decideListingCheck(listingId, approve) {
+  const { error } = await myplatform.rpc('operator_decide_listing_check', { p_listing_id: listingId, p_approve: approve });
+  if (error) { showError(errorMessage(error)); return; }
+  showSuccess(approve ? 'Listing approved.' : 'Listing refused.');
+  loadListingChecks();
 }
 
 // --------------------------------------------------------- INVITATIONS ----

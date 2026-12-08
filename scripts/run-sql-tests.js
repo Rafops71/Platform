@@ -108,6 +108,7 @@ const SUITES = [
   'sql/tests/59_my_enquiries.sql',
   'sql/tests/60_member_mailbox_neutral.sql',
   'sql/tests/61_phone_pattern_skips_dates.sql',
+  'sql/tests/62_ai_listing_check.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

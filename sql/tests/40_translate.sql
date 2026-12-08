@@ -220,12 +220,15 @@ select case when exists (select 1 from public.listings where reference_number = 
   as "T21 the revert touches no listing and no member";
 
 \i sql/069_translate.sql
+-- 089 re-defines get_listing_texts(); applied in order, as in production
+\i sql/090_ai_listing_check.sql
 select case when pg_get_functiondef('public.get_listing_texts(uuid)'::regprocedure) = (select g from t40_before)
              and pg_get_functiondef('public.translate_take_member_slot(uuid,integer)'::regprocedure) = (select t from t40_before)
              and pg_get_functiondef('public.translate_reserve_budget(text,numeric,numeric)'::regprocedure) = (select r from t40_before)
             then 'PASS' else 'FAIL' end
   as "T22 after revert and re-apply the functions are exactly what 069 first produced";
 \i sql/069_translate.sql
+\i sql/090_ai_listing_check.sql
 select case when to_regclass('public.listing_translations') is not null
              and pg_get_functiondef('public.get_listing_texts(uuid)'::regprocedure) = (select g from t40_before)
             then 'PASS' else 'FAIL' end

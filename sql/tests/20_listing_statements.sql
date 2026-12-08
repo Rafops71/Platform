@@ -88,6 +88,7 @@ select id, 'sell', 'Stmt Cobalt', 'FOB', 'Chile', 'SELL-STMT-MAND', 'mandated', 
        'yes', 'on_request', true
   from public.profiles where email = 'stmt-member@example.invalid';
 reset role; reset test.uid;
+select public.test_release_listings();   -- sql/089: a member's new listing is held until the check clears it
 
 select case when count(*) = 6 and bool_and(msg <> 'ACCEPTED') then 'PASS'
             else 'FAIL ' || string_agg(label || ': ' || msg, '; ') end
@@ -142,6 +143,8 @@ set role authenticated; set test.uid='c2c2c2c2-0001-0001-0001-000000000001';
 update public.listings set notes = 'changed and ticked', truth_confirmed = true
  where reference_number = 'SELL-STMT-OK';
 reset role; reset test.uid;
+-- sql/089: the edit of the text waits for the AI check; this is the check clearing it (the assertion below is unchanged).
+select public.listing_check_record(id, 'clear') from public.listings where reference_number = 'SELL-STMT-OK';
 
 select case when notes = 'changed and ticked' and truth_confirmed_at > (select at from t20_time)
             then 'PASS' else 'FAIL' end
@@ -227,6 +230,7 @@ begin
   exception when others then insert into t20k values ('sell trader', sqlerrm); end;
 end $$;
 reset role; reset test.uid;
+select public.test_release_listings();   -- sql/089: a member's new listing is held until the check clears it
 
 select case when msg = 'Please say whether you are a producer or a trader.' then 'PASS' else 'FAIL got ' || msg end
   as "T12 a principal's Sell offer without Producer or Trader is refused"

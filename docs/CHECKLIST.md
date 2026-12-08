@@ -166,6 +166,10 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 136 | A listing's specification, price conditions and notes never carry an email address, a web address or a phone number: the form shows "Contact details are not allowed. The Operator connects you.", nothing is saved, and the other members are sent no email carrying the text | MUST NOT |
 | 137 | My enquiries lists every listing the member pressed Contact on, with its reference number and commodity, and exactly one of two states: "Sent to the Operator" or "The Operator replied"; it shows no counterparty, no refusal and no other Operator decision, and a member sees only their own | MUST NOT |
 | 138 | A member never learns the Operator's handling of a message they sent: in the Mailbox, and through the database interface, a sent message shows only "Sent to the Operator" or "The Operator replied", never Ignored, On hold, Denied or Pending Review | MUST NOT |
+| 139 | A listing, or the new text of an edit, is never shown to another member before the AI check has passed it: not in the Trade Board, not through the database interface; the poster sees "Your listing is being checked and will appear shortly." while it waits, and after an edit the old approved text stays the one others see | MUST NOT |
+| 140 | When the AI check gives no answer (the AI is down or answers badly), the listing stays held and is never published | MUST NOT |
+| 141 | A listing the check refuses is never shown to other members, and its poster sees only "Contact details are not allowed. The Operator connects you." with no reason | MUST NOT |
+| 142 | A listing the AI is unsure about, or has not answered for five minutes, waits in the Operator's "Listings to check"; Approve publishes it, Refuse keeps it held with the same red line to its poster | MUST |
 
 ## Open questions on this list
 

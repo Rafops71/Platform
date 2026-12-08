@@ -1,0 +1,108 @@
+// Items 139-142: the AI listing check (owner, 8 Dec 2026; docs/AGREED-2026-12-08-ai-listing-check.md).
+// The database half is sql/tests/61. This is the half a member and the Operator meet. The model itself is never called here:
+// the check-listing function is stubbed (503 = "no answer"), and the verdicts are recorded straight in the database.
+// Written, not yet run: needs CI.
+
+'use strict';
+
+const { test, expect } = require('@playwright/test');
+const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
+const { signIn, openScreen, pickCommodity } = require('./helpers/session');
+const { query } = require('../../scripts/db');
+
+const WAIT_LINE = 'Your listing is being checked and will appear shortly.';
+const RED_LINE = 'Contact details are not allowed. The Operator connects you.';
+const OFFER = { commodity: 'Iron Ore', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
+let poster, reader, operator;
+
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  assertConfigured();
+  await cleanup();
+  poster = await createAccount({ label: 'aichk', role: 'participant', status: 'approved' });
+  reader = await createAccount({ label: 'aircd', role: 'participant', status: 'approved' });
+  operator = await createAccount({ label: 'aiop', role: 'operator', status: 'approved' });
+});
+test.afterAll(async () => { await cleanup(); });
+
+async function post(page, spec) {
+  await openScreen(page, 'new-listing');
+  await page.check('input[name="type"][value="sell"]');
+  await pickCommodity(page, OFFER.commodity);
+  await page.fill('#quantity', OFFER.quantity);
+  await page.selectOption('#unit', OFFER.unit);
+  await page.selectOption('#incoterm', OFFER.incoterm);
+  await page.selectOption('#location', OFFER.origin);
+  await page.selectOption('#poster_role', 'principal');
+  await page.selectOption('#principal_kind', 'producer');
+  await page.selectOption('#docs_held', 'held');
+  await page.fill('#specification', spec);
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible();
+}
+const noAnswer = (page) => page.route('**/functions/v1/check-listing', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"unavailable"}' }));
+const readerSees = async (text) => (await query(`select count(*)::int n from public.get_public_listings() where specification = $1`, [text])).rows[0].n;
+const heldRow = async (text) => (await query(`select id, held from public.listings where specification = $1`, [text])).rows[0];
+
+test.describe.serial('the AI listing check', () => {
+  const SPEC1 = 'AI check grade 62 lot one';
+  const SPEC2 = 'AI check grade 62 lot two';
+
+  test('Item139 a new listing waits: the poster is told, and no other member can read it', async ({ page }) => {
+    await signIn(page, poster, 'app.html');
+    await noAnswer(page);
+    await post(page, SPEC1);
+    await expect(page.locator('#my-listings-list [data-check-state="checking"]')).toHaveText(WAIT_LINE, { timeout: 15_000 });
+    expect((await heldRow(SPEC1)).held).toBe(true);
+    expect(await readerSees(SPEC1)).toBe(0);
+  });
+
+  test('Item140 with no answer from the AI the listing stays held, however often the page asks', async ({ page }) => {
+    await signIn(page, poster, 'app.html');
+    await noAnswer(page);
+    await openScreen(page, 'my-listings');
+    await expect(page.locator('[data-check-state="checking"]')).toBeVisible();
+    expect((await heldRow(SPEC1)).held).toBe(true);
+    expect(await readerSees(SPEC1)).toBe(0);
+  });
+
+  test('Item142 a doubtful listing reaches the Operator; Approve publishes it', async ({ page }) => {
+    const row = await heldRow(SPEC1);
+    await query(`select public.listing_check_record($1::uuid, 'doubtful')`, [row.id]);
+    await signIn(page, operator, 'operator.html');
+    await page.click('nav.tabs button[data-screen="listings"]');
+    const queued = page.locator('#listing-checks-body tr', { hasText: SPEC1 });
+    await expect(queued).toHaveCount(1, { timeout: 15_000 });
+    await queued.locator('[data-check-decide="approve"]').click();
+    await expect(queued).toHaveCount(0, { timeout: 15_000 });
+    expect((await heldRow(SPEC1)).held).toBe(false);
+    expect(await readerSees(SPEC1)).toBe(1);
+  });
+
+  test('Item139 an edit waits too: others keep seeing the old approved text', async ({ page }) => {
+    await signIn(page, poster, 'app.html');
+    await noAnswer(page);
+    await openScreen(page, 'my-listings');
+    await page.locator('.my-row', { hasText: 'Iron Ore' }).first().locator('.row-menu-btn').click();
+    await page.locator('[data-edit]').first().click();
+    await page.fill('#specification', SPEC2);
+    await page.check('#truth-confirm');
+    await page.click('#listing-submit-btn');
+    await expect(page.locator('#my-listings-list [data-check-state="checking"]')).toHaveText(WAIT_LINE, { timeout: 15_000 });
+    expect(await readerSees(SPEC2)).toBe(0);
+    expect(await readerSees(SPEC1)).toBe(1);
+  });
+
+  test('Item141 a refused edit is never shown to others, and its poster sees the red line without a reason', async ({ page }) => {
+    const row = await heldRow(SPEC1);
+    await query(`select public.listing_check_record($1::uuid, 'contact')`, [row.id]);
+    await signIn(page, poster, 'app.html');
+    await noAnswer(page);
+    await openScreen(page, 'my-listings');
+    const note = page.locator('#my-listings-list [data-check-state="refused"]');
+    await expect(note).toHaveText(RED_LINE, { timeout: 15_000 });
+    expect(await readerSees(SPEC2)).toBe(0);
+    expect(await page.locator('#my-listings-list').innerText()).not.toMatch(/contact detail.*(email|phone|web)|because/i);
+  });
+});
