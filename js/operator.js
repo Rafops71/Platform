@@ -674,7 +674,7 @@ async function loadListings() {
 }
 
 // ------------------------------------------------ LISTINGS TO CHECK ----
-// sql/089: a listing's text waits here when the AI was in doubt or gave no answer for five minutes. Approve publishes it
+// sql/090: a listing's text waits here when the AI was in doubt or gave no answer for five minutes. Approve publishes it
 // (or the edit); Refuse keeps it held, and the member sees the contact-details line, with no reason.
 async function loadListingChecks() {
   const fresh = renderToken('op:loadListingChecks');

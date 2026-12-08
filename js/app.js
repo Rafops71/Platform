@@ -332,7 +332,7 @@ async function loadMyListings() {
     (ticked || []).forEach(d => docCounts.set(d.listing_id, (docCounts.get(d.listing_id) || 0) + 1));
   }
   MY_LISTINGS_ERROR = '';
-  // Which of the member's listings are under the AI check or refused (sql/089). The state only, never a reason. A failed read
+  // Which of the member's listings are under the AI check or refused (sql/090). The state only, never a reason. A failed read
   // shows nothing extra: the listing's own state is still read from the database by every other member's gate.
   const checkState = new Map();
   try {
