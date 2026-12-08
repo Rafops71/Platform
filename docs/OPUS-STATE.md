@@ -282,3 +282,4 @@
 - 2026-12-08 10:13 UTC hourly: quiet; awaiting owner Block 1.
 - 2026-12-08 11:13 UTC hourly: quiet; awaiting owner Block 1.
 - 2026-12-08 owner decisions: Block1 A (block contact details in listing text; B3 building). Block2 A (keep exact origin country).
+- 2026-12-08 owner decisions: Block3 A (My enquiries, 2 states; close denied-status leak). Block4 A (email member only on Operator reply/forward, text 'You have a new message on MyPlatform. Sign in to read it.'). B3 builds 1->2->3->4, one PR each, BATCH GO before push.
