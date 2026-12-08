@@ -300,3 +300,4 @@
 - After each merge: apply migration live (adds; 088 tightens member read of own message status - B3 says no lost function), tell owner, read Second opinion.
 - Helpers: S2 idle 131k; B3 185k.
 - 2026-12-08 OWNER RULE: this chat's limit is 300,000. At 300k: save OPUS-STATE in full. (The automatic squeeze is set by the system at 367k; I cannot change it or trigger it myself.)
+- 14:13 UTC hourly: #225 merged (5b31581); 086 applied live (probe true); #224 checks re-running. Sizes: Opus 112k, Builder 3 195k, Supervisor 2 131k. Nobody blocked.
