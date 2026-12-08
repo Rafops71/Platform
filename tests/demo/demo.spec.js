@@ -646,6 +646,23 @@ test('the listing form refuses an offer more than two steps from the principal, 
   await expect(page.locator('#screen-new-listing')).toBeVisible();
 });
 
+test('the listing form refuses a contact detail in the specification, price conditions or notes and says why; ordinary text saves (demo twin of checklist Item 136)', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'principal');
+  await page.check('#truth-confirm');
+  for (const [field, text] of [['specification', 'mail me at buyer@example.com'], ['price_conditions', 'see www.example.com/offer'], ['notes', 'call +32 475 12 34 56']]) {
+    await page.fill('#' + field, text);
+    await page.click('#listing-submit-btn');
+    await expect(page.locator('.toast-error').last()).toContainText('Contact details are not allowed. The Operator connects you.', { timeout: 10_000 });
+    await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
+    await page.fill('#' + field, '');
+  }
+  await page.fill('#notes', 'Shipment 2026-11-04, 1 000 000 kg in all');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+});
+
 test('a listing saved with the truth tick carries the stamp, and Trade Board shows "Stated by the listing member on" for it', async ({ page }) => {
   await enter(page);
   await fillBuyRequest(page);

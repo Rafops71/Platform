@@ -36,6 +36,20 @@ const myplatform = (function () {
   const nowIso = () => new Date().toISOString();
   const err = (message, code) => ({ message, code: code || null, details: null, hint: null });
 
+  // sql/086: a listing's free text may not hold a contact detail. The same three patterns as the database (and js/operator.js findContacts);
+  // a phone number counts from 10 digits. On an update only a field that changed is looked at.
+  const CONTACT_FIELDS = ['specification', 'price_conditions', 'notes'];
+  function hasContactDetails(text) {
+    if (!text) return false;
+    if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(text)) return true;
+    if (/(?:https?:\/\/|www\.)\S+/i.test(text)) return true;
+    return (text.match(/(?:\+|\b00)?\d[\d\s().-]{6,}\d/g) || []).some((m) => m.replace(/\D/g, '').length >= 10);
+  }
+  function contactRefusal(newRow, oldRow) {
+    const bad = CONTACT_FIELDS.some((f) => (!oldRow || newRow[f] !== oldRow[f]) && hasContactDetails(newRow[f]));
+    return bad ? err('Contact details are not allowed. The Operator connects you.', 'CD001') : null;
+  }
+
   // --------------------------------------------------------- the session ----
   let memorySession = null;
   function readSession() {
@@ -323,6 +337,8 @@ const myplatform = (function () {
         const row = this._withDefaults(raw);
         const clash = this._clash(row, null);
         if (clash) return { data: null, error: clash };
+        const refused = this._table === 'listings' ? contactRefusal(row, null) : null;
+        if (refused) return { data: null, error: refused };
         db[this._table].push(row);
         inserted.push(row);
         if (this._table === 'message_forward_log') openDealOnForward(row);
@@ -348,6 +364,12 @@ const myplatform = (function () {
 
     _update() {
       const rows = this._matching(visibleRows(this._table));
+      if (this._table === 'listings') {
+        for (const r of rows) {
+          const refused = contactRefusal({ ...r, ...this._payload }, r);
+          if (refused) return { data: null, error: refused };
+        }
+      }
       rows.forEach((r) => {
         const before = this._table === 'deals' ? { ...r } : null;
         Object.assign(r, this._payload);

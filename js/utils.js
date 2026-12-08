@@ -113,6 +113,7 @@ function errorMessage(err) {
     '23503': 'err.gone',            // foreign key: the other row is not there
     '23502': 'err.missingField',    // not null
     '23514': 'err.notAllowedValue', // check constraint
+    'CD001': 'err.contactDetails',  // sql/086: contact details in a listing's free text
     'PGRST301': 'err.sessionEnded', // JWT no longer valid
   };
 
