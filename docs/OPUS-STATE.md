@@ -281,3 +281,4 @@
 - 2026-12-08 09:13 UTC hourly: quiet; awaiting owner Block 1.
 - 2026-12-08 10:13 UTC hourly: quiet; awaiting owner Block 1.
 - 2026-12-08 11:13 UTC hourly: quiet; awaiting owner Block 1.
+- 2026-12-08 owner decisions: Block1 A (block contact details in listing text; B3 building). Block2 A (keep exact origin country).
