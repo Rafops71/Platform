@@ -274,3 +274,4 @@
 - 2026-12-08 03:13 UTC hourly: quiet.
 - 2026-12-08 04:13 UTC hourly: quiet.
 - 2026-12-08 hygiene: owner 'go'; deleted 3 residue activity rows (SELL-26-13765/13846/13996, pre-#217). Hygiene re-run dispatched.
+- 2026-12-08 05:13 UTC hourly: quiet. Awaiting owner: which council.
