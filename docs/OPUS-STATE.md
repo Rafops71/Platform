@@ -275,3 +275,4 @@
 - 2026-12-08 04:13 UTC hourly: quiet.
 - 2026-12-08 hygiene: owner 'go'; deleted 3 residue activity rows (SELL-26-13765/13846/13996, pre-#217). Hygiene re-run dispatched.
 - 2026-12-08 05:13 UTC hourly: quiet. Awaiting owner: which council.
+- 2026-12-08 06:13 UTC hourly: quiet. Council done; 4 member improvements agreed; awaiting owner Block 1 (contact details in listings: A/B/C). B3 found new-listing email sends notes to all members; denied messages readable by sender via API.
