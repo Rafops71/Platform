@@ -631,6 +631,22 @@ const myplatform = (function () {
           };
         });
     },
+    // Mirrors sql/087: one row per listing the caller wrote about, with only 'replied' or 'sent'.
+    my_enquiries() {
+      const p = me();
+      if (!p) return [];
+      const byListing = new Map();
+      db.messages.filter((m) => m.sender_id === p.id && m.listing_id).forEach((m) => {
+        const cur = byListing.get(m.listing_id) || { last_at: m.created_at, replied: false };
+        if (m.created_at > cur.last_at) cur.last_at = m.created_at;
+        if (m.status === 'replied') cur.replied = true;
+        byListing.set(m.listing_id, cur);
+      });
+      return [...byListing.entries()].map(([id, v]) => {
+        const l = db.listings.find((x) => x.id === id);
+        return l && { listing_id: id, reference_number: l.reference_number, commodity: l.commodity, last_at: v.last_at, state: v.replied ? 'replied' : 'sent' };
+      }).filter(Boolean).sort((a, b) => (a.last_at < b.last_at ? 1 : -1));
+    },
     // Mirrors sql/078: messages forwarded to the caller (denied ones left out) that have no read row.
     my_unread_message_count() {
       const p = me();

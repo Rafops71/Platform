@@ -199,6 +199,7 @@ window.onLanguageChange = function (lang) {
   if (screen === 'home') loadHome();
   if (screen === 'my-listings') { loadMyListings(); if (MY_TAB === 'saved') loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
+  if (screen === 'enquiries') loadEnquiries();
   if (screen === 'mailbox') loadMailbox({ keep: true });   // a language change redraws; it must not close the message being read
   if (screen === 'notifications') loadNotifications();
   if (screen === 'profile') loadMyActivity();
@@ -225,13 +226,14 @@ function showScreen(name) {
   document.getElementById(`screen-${name}`).classList.add('active');
   // Profile, Notifications and the Recommend a candidate page have no button in the bar: the member's name opens the Profile, the
   // bell opens Notifications, and Recommend belongs to Profile. Only a page that has a button in the bar lights one.
-  const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name}"]`);
+  const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name === 'enquiries' ? 'mailbox' : name}"]`);
   if (tabBtn) tabBtn.classList.add('active');
 
   if (name === 'home') loadHome();
   if (name === 'my-listings') { MY_TAB = 'all'; renderMyListings(); loadMyListings(); }
   if (name === 'browse') loadBrowseListings();
   if (name === 'mailbox') loadMailbox();
+  if (name === 'enquiries') loadEnquiries();
   if (name === 'notifications') loadNotifications();
   if (name === 'profile') loadMyActivity();
   if (name === 'new-listing' && !EDITING_LISTING_ID) resetListingForm();
@@ -1332,6 +1334,26 @@ async function removeSavedSearch(id) {
 // The list is on the left and the opened message on the right (docs/AGREED-2026-11-30-listing-documents-lines.md items 30, 31).
 // A message counts as read when the member opens it, and only then: one record per message in message_reads (sql/078).
 // Messages opened whose record is still on its way to the database: a reload in that moment must not show them as unread again.
+// ---------------------------------------------------------- MY ENQUIRIES ----
+// The listings this member pressed Contact on, from my_enquiries() (sql/087), which returns only reference, commodity and ONE of two states.
+// Never the counterparty, a refusal or any Operator decision.
+async function loadEnquiries() {
+  const fresh = renderToken('app:loadEnquiries');
+  const container = document.getElementById('enquiries-list');
+  container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
+  const { data, error } = await myplatform.rpc('my_enquiries');
+  if (!fresh()) return;
+  if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
+  if (!data || !data.length) { container.innerHTML = `<p class="empty-state">${t('enquiries.none')}</p>`; return; }
+  container.innerHTML = data.map(e => `
+    <div class="list-row enquiry-row" data-listing-id="${escapeHtml(e.listing_id)}">
+      <div class="list-row-top">
+        <span class="list-row-title">${escapeHtml(e.reference_number)} · ${escapeHtml(commodityLabel(e.commodity || ''))}</span>
+        <span class="badge badge-grey">${escapeHtml(t(e.state === 'replied' ? 'enquiries.replied' : 'enquiries.sent'))}</span>
+      </div>
+    </div>`).join('');
+}
+
 const MAILBOX_PENDING_READS = new Set();
 const MAILBOX_READ_WRITES = new Set();   // writes of "read" records still in flight; Home waits for them before it counts
 let MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: false };
