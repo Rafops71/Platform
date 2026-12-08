@@ -118,6 +118,7 @@ const DEFAULT_ORDER = [
   '086_listing_contact_details_check.sql',
   '087_my_enquiries.sql',
   '088_member_mailbox_neutral.sql',
+  '089_phone_pattern_skips_dates.sql',
   'seed_commodities.sql',
 ];
 
