@@ -286,3 +286,4 @@
 - 2026-12-08 12:13 UTC hourly: quiet live; B3 215k building Block 1, told to save state.
 - 2026-12-08 owner: Block1 upgrade = AI (Cloudflare Workers AI proposed) reads listings; doubtful -> Operator queue. Q1 Mailbox labels = A (two neutral states, close leak, amend Item 78).
 - 2026-12-08 13:13 UTC hourly: live quiet; B3 has Blocks 1,2note,3,Q1 local; awaiting owner AI-check Q1.
+- 2026-12-08 owner AI-check answers: held msg 'Your listing is being checked and will appear shortly.'; edits keep old version visible until pass; Operator refusal = same red line, no reason.
