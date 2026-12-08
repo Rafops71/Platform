@@ -663,6 +663,31 @@ test('the listing form refuses a contact detail in the specification, price cond
   await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
 });
 
+test('My enquiries lists each listing the member contacted with one of two states, and no Operator decision (demo twin of checklist Item 137)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  await page.click('#screen-mailbox [data-goto="enquiries"]');
+  const rows = page.locator('#enquiries-list .enquiry-row');
+  await expect(rows).toHaveCount(2, { timeout: 10_000 });
+  for (const text of await rows.allInnerTexts()) {
+    expect(text.toLowerCase()).toContain('sent to the operator');
+    expect(text).not.toMatch(/Ignored|On hold|Denied|Pending Review|Forwarded/i);
+  }
+});
+
+test('a member\'s own sent messages in the Mailbox show only a neutral state (demo twin of checklist Item 138)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  const rows = page.locator('#mailbox-list .mail-row');
+  await expect(rows.first()).toBeVisible({ timeout: 10_000 });
+  const own = rows.filter({ hasText: /You → the Operator/ });
+  await expect(own).not.toHaveCount(0);
+  for (const text of await own.allInnerTexts()) {
+    expect(text).toMatch(/sent to the operator|the operator replied/i);
+    expect(text).not.toMatch(/Ignored|On hold|Denied|Pending Review|Forwarded/i);
+  }
+});
+
 test('a listing saved with the truth tick carries the stamp, and Trade Board shows "Stated by the listing member on" for it', async ({ page }) => {
   await enter(page);
   await fillBuyRequest(page);

@@ -416,6 +416,10 @@ const STRINGS = {
 
     // ---- Mailbox --------------------------------------------------------
     'mailbox.title': 'Mailbox',
+    'enquiries.title': 'My enquiries',
+    'enquiries.none': 'You have not contacted anyone yet.',
+    'enquiries.sent': 'Sent to the Operator',
+    'enquiries.replied': 'The Operator replied',
     'mailbox.none': 'No messages yet.',
     'mailbox.search': 'Search messages',
     'mailbox.back': '← Back',
@@ -1011,6 +1015,10 @@ const STRINGS = {
 
     // ---- Mailbox --------------------------------------------------------
     'mailbox.title': 'Buzón',
+    'enquiries.title': 'Mis consultas',
+    'enquiries.none': 'Todavía no ha contactado a nadie.',
+    'enquiries.sent': 'Enviado al Operador',
+    'enquiries.replied': 'El Operador ha respondido',
     'mailbox.none': 'Todavía no hay mensajes.',
     'mailbox.search': 'Buscar mensajes',
     'mailbox.back': '← Volver',

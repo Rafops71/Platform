@@ -199,6 +199,7 @@ window.onLanguageChange = function (lang) {
   if (screen === 'home') loadHome();
   if (screen === 'my-listings') { loadMyListings(); if (MY_TAB === 'saved') loadSavedSearches(); }
   if (screen === 'browse') loadBrowseListings();
+  if (screen === 'enquiries') loadEnquiries();
   if (screen === 'mailbox') loadMailbox({ keep: true });   // a language change redraws; it must not close the message being read
   if (screen === 'notifications') loadNotifications();
   if (screen === 'profile') loadMyActivity();
@@ -225,13 +226,14 @@ function showScreen(name) {
   document.getElementById(`screen-${name}`).classList.add('active');
   // Profile, Notifications and the Recommend a candidate page have no button in the bar: the member's name opens the Profile, the
   // bell opens Notifications, and Recommend belongs to Profile. Only a page that has a button in the bar lights one.
-  const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name}"]`);
+  const tabBtn = document.querySelector(`nav.tabs button[data-screen="${name === 'recommend' ? 'profile' : name === 'enquiries' ? 'mailbox' : name}"]`);
   if (tabBtn) tabBtn.classList.add('active');
 
   if (name === 'home') loadHome();
   if (name === 'my-listings') { MY_TAB = 'all'; renderMyListings(); loadMyListings(); }
   if (name === 'browse') loadBrowseListings();
   if (name === 'mailbox') loadMailbox();
+  if (name === 'enquiries') loadEnquiries();
   if (name === 'notifications') loadNotifications();
   if (name === 'profile') loadMyActivity();
   if (name === 'new-listing' && !EDITING_LISTING_ID) resetListingForm();
@@ -1332,6 +1334,26 @@ async function removeSavedSearch(id) {
 // The list is on the left and the opened message on the right (docs/AGREED-2026-11-30-listing-documents-lines.md items 30, 31).
 // A message counts as read when the member opens it, and only then: one record per message in message_reads (sql/078).
 // Messages opened whose record is still on its way to the database: a reload in that moment must not show them as unread again.
+// ---------------------------------------------------------- MY ENQUIRIES ----
+// The listings this member pressed Contact on, from my_enquiries() (sql/087), which returns only reference, commodity and ONE of two states.
+// Never the counterparty, a refusal or any Operator decision.
+async function loadEnquiries() {
+  const fresh = renderToken('app:loadEnquiries');
+  const container = document.getElementById('enquiries-list');
+  container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
+  const { data, error } = await myplatform.rpc('my_enquiries');
+  if (!fresh()) return;
+  if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
+  if (!data || !data.length) { container.innerHTML = `<p class="empty-state">${t('enquiries.none')}</p>`; return; }
+  container.innerHTML = data.map(e => `
+    <div class="list-row enquiry-row" data-listing-id="${escapeHtml(e.listing_id)}">
+      <div class="list-row-top">
+        <span class="list-row-title">${escapeHtml(e.reference_number)} · ${escapeHtml(commodityLabel(e.commodity || ''))}</span>
+        <span class="badge badge-grey">${escapeHtml(t(e.state === 'replied' ? 'enquiries.replied' : 'enquiries.sent'))}</span>
+      </div>
+    </div>`).join('');
+}
+
 const MAILBOX_PENDING_READS = new Set();
 const MAILBOX_READ_WRITES = new Set();   // writes of "read" records still in flight; Home waits for them before it counts
 let MAILBOX = { messages: [], refByListing: new Map(), translationByMessage: new Map(), read: new Set(), selectedId: null, loaded: false };
@@ -1348,9 +1370,19 @@ async function loadMailbox({ keep = false } = {}) {
   container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
   if (!keepId) document.getElementById('screen-mailbox').classList.remove('reading');
 
-  const { data: messages, error } = await myplatform
-    .from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false });
+  // Messages sent TO the member come from the table. Their own sent messages come only through my_sent_messages(), which
+  // carries the neutral state "sent" or "replied" and never the Operator's own status (sql/088; owner, 8 Dec 2026).
+  const [received, sent] = await Promise.all([
+    myplatform.from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false }),
+    myplatform.rpc('my_sent_messages'),
+  ]);
   if (!fresh()) return;
+  const error = received.error || sent.error;
+  const sentIds = new Set((sent.data || []).map(m => m.id));
+  const messages = error ? [] : [
+    ...(received.data || []).filter(m => !sentIds.has(m.id) && m.sender_id !== CURRENT_PROFILE.id),
+    ...(sent.data || []).map(m => ({ ...m, sender_id: CURRENT_PROFILE.id })),
+  ].sort((x, y) => (x.created_at < y.created_at ? 1 : -1));
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
   if (!messages.length) {
@@ -1404,6 +1436,13 @@ function renderMailboxCount() {
   setCountBadge('mailbox-unread', MAILBOX.messages.filter(isUnreadMessage).length);
 }
 
+/** The badge on a message. A message the member SENT shows only "Sent to the Operator" or "The Operator replied" (sql/088); a
+ *  message sent to them keeps its own label. */
+function mailboxBadge(m) {
+  if (m.sender_id === CURRENT_PROFILE.id) return t(m.state === 'replied' ? 'enquiries.replied' : 'enquiries.sent');
+  return statusLabel(m.status);
+}
+
 function mailboxRefLabel(m) { return MAILBOX.refByListing.get(m.listing_id) || ''; }
 
 function mailboxSearchText(m) {
@@ -1435,7 +1474,7 @@ function renderMailboxList() {
       <div class="mail-main">
         <div class="list-row-top">
           <span class="list-row-title mail-subject">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
-          <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
+          <span class="badge badge-grey">${escapeHtml(mailboxBadge(m))}</span>
         </div>
         ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
         <div class="mail-preview">${escapeHtml(m.body)}</div>
@@ -1462,7 +1501,7 @@ function openMailboxMessage(id, { moveFocus = true } = {}) {
     <button type="button" class="btn btn-secondary btn-small mailbox-back" data-mailbox-back>${escapeHtml(t('mailbox.back'))}</button>
     <div class="list-row-top">
       <span class="list-row-title">${escapeHtml(mine ? t('mailbox.fromYou') : t('mailbox.toYou'))} ${refLabel ? '· ' + escapeHtml(refLabel) : ''}</span>
-      <span class="badge badge-grey">${escapeHtml(statusLabel(m.status))}</span>
+      <span class="badge badge-grey">${escapeHtml(mailboxBadge(m))}</span>
     </div>
     ${m.subject ? `<div class="list-row-meta"><em>${escapeHtml(m.subject)}</em></div>` : ''}
     <div class="mailbox-body">${escapeHtml(m.body)}</div>

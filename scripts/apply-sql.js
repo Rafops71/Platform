@@ -116,6 +116,8 @@ const DEFAULT_ORDER = [
   '084_rls_initplan.sql',
   '085_remove_under_review.sql',
   '086_listing_contact_details_check.sql',
+  '087_my_enquiries.sql',
+  '088_member_mailbox_neutral.sql',
   'seed_commodities.sql',
 ];
 

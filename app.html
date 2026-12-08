@@ -345,6 +345,17 @@
 
 
   <!-- MAILBOX -->
+  <!-- MY ENQUIRIES (docs/AGREED-2026-12-08-my-enquiries.md): the listings the member pressed Contact on, with two states only. -->
+  <section id="screen-enquiries" class="screen">
+    <div class="card">
+      <div class="flex-between">
+        <h2 class="mt-0" data-i18n="enquiries.title">My enquiries</h2>
+        <button class="btn btn-secondary btn-small" data-goto="mailbox" data-i18n="nav.mailbox">Mailbox</button>
+      </div>
+      <div id="enquiries-list" class="stack"><p class="empty-state">Loading…</p></div>
+    </div>
+  </section>
+
   <section id="screen-mailbox" class="screen">
     <div class="card mailbox-card">
       <!-- docs/AGREED-2026-11-30-listing-documents-lines.md items 30, 31, 38: the list on the left, the opened message on the
@@ -353,6 +364,7 @@
         <svg class="mailbox-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
         <h2 class="mt-0" data-i18n="mailbox.title">Mailbox</h2>
         <span id="mailbox-unread" class="count-badge hidden"></span>
+        <button class="btn btn-secondary btn-small" data-goto="enquiries" data-i18n="enquiries.title">My enquiries</button>
       </div>
       <div class="mailbox-split">
         <div class="mailbox-left">
