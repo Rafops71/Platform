@@ -303,3 +303,4 @@
 - 14:13 UTC hourly: #225 merged (5b31581); 086 applied live (probe true); #224 checks re-running. Sizes: Opus 112k, Builder 3 195k, Supervisor 2 131k. Nobody blocked.
 - 15:13 UTC hourly: #224 merged (7e106ee), 086/087/088 live; #226 red (test subjects contain status words) -> Builder 3 fixing. Sizes: Opus 137k, Builder 3 211k (told to save), Supervisor 2 131k.
 - 16:13 UTC hourly: #226 merged (540263c); 089 date fix applied live (probe: date false, phones true); #227 re-running. Builder 3 idle, local AI check (090) + Block 4 (091) await owner BATCH GO.
+- 17:13 UTC hourly: #227 probe fixed (head f1351fc), checks running; 089 live. Sizes: Opus 177k, Builder 3 114k, Supervisor 2 131k (idle).
