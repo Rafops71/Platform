@@ -162,6 +162,23 @@ async function asUser(who, path, opts) {
   return http(path, { ...opts, key: ANON, token: who.token });
 }
 
+/** Send a message as a member and give back its id. Since sql/088 a member cannot read the rows they SENT, so asking the insert to
+ *  return the row (Prefer: return=representation) is refused by the read policy ("new row violates row-level security policy").
+ *  Insert quietly, then find the row with the service key. */
+async function sendMessage(who, fields) {
+  await must('message', asUser(who, '/rest/v1/messages', { method: 'POST', prefer: 'return=minimal', body: { sender_id: who.profileId, ...fields } }));
+  const q = `/rest/v1/messages?select=id&sender_id=eq.${who.profileId}&body=eq.${encodeURIComponent(fields.body)}&order=created_at.desc&limit=1`;
+  const [row] = await must('message id', http(q));
+  if (!row) throw new Error(`message "${fields.body}": inserted but not found`);
+  return row;
+}
+
+/** Since sql/090 a member's new listing is held until the AI check clears it (the check function is not deployed on staging). A scan
+ *  that needs the listing published stands in for that verdict through the same function the real verdict uses (service key). */
+async function releaseListing(listingId) {
+  await must('release listing', http('/rest/v1/rpc/listing_check_record', { method: 'POST', body: { p_listing_id: listingId, p_verdict: 'clear' } }));
+}
+
 async function buildWorld() {
   // An empty project lets its first account in without an invitation
   // (handle_new_user, sql/024); after that someone must invite. If staging is
@@ -196,10 +213,8 @@ async function buildWorld() {
   await must('saved search', asUser(B, '/rest/v1/saved_searches', {
     method: 'POST', prefer: 'return=minimal', body: { user_id: B.profileId, commodity },
   }));
-  const [message] = await must('enquiry', asUser(A, '/rest/v1/messages', {
-    method: 'POST', prefer: 'return=representation',
-    body: { sender_id: A.profileId, listing_id: listing.id, subject: 'Grid', body: 'Grid enquiry' },
-  }));
+  await releaseListing(listing.id);
+  const message = await sendMessage(A, { listing_id: listing.id, subject: 'Grid', body: 'Grid enquiry' });
   // The Operator forwards it: that opens a deal file (sql/035) and a forward
   // log row, so both tables hold something to protect.
   await must('forward', asUser(operator, '/rest/v1/message_forward_log', {
@@ -212,10 +227,7 @@ async function buildWorld() {
   }));
   // B answers the forwarded enquiry, and the Operator forwards the answer to
   // A: the full round trip, so the identity scan sees what A is really sent.
-  const [reply] = await must('reply', asUser(B, '/rest/v1/messages', {
-    method: 'POST', prefer: 'return=representation',
-    body: { sender_id: B.profileId, listing_id: listing.id, in_reply_to: message.id, body: 'Grid reply' },
-  }));
+  const reply = await sendMessage(B, { listing_id: listing.id, in_reply_to: message.id, body: 'Grid reply' });
   await must('forward reply', asUser(operator, '/rest/v1/message_forward_log', {
     method: 'POST', prefer: 'return=minimal',
     body: { message_id: reply.id, operator_id: operator.profileId, to_user_id: A.profileId },
@@ -366,7 +378,7 @@ async function main() {
   console.log('PASS - every door that should be shut, is.');
 }
 
-module.exports = { TAG, buildWorld, account, cleanup, http, asUser, must, probe, EXPECTED, ROLES, guardNotLive: () => {
+module.exports = { TAG, buildWorld, account, cleanup, http, asUser, must, probe, sendMessage, releaseListing, EXPECTED, ROLES, guardNotLive: () => {
   if (!URL_ || !ANON || !SERVICE) throw new Error('SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are required');
   if (URL_.includes(LIVE_REF)) throw new Error('Refusing to run against the live project.');
   const keyRef = JSON.parse(Buffer.from(SERVICE.split('.')[1] || '', 'base64url').toString() || '{}').ref;
