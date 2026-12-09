@@ -259,6 +259,10 @@ async function submitListing(page, selector = '#listing-submit-btn') {
   const before = await toasts.count();
 
   if (selector === '#listing-submit-btn') await answerListingStatements(page);
+  // The held listing is released in the background, WHILE this helper waits, never after it: the save's success toast lives
+  // about four seconds, and a spec asserts it as soon as this helper returns. Releasing afterwards (two or more fresh database
+  // connections) used up that time and Item 125 went red on main on 9 Dec 2026 ('.toast-success' never visible).
+  const release = startReleasingHeldListings(page);
   await page.click(selector);
 
   const refused = await page
@@ -267,6 +271,7 @@ async function submitListing(page, selector = '#listing-submit-btn') {
     .catch(() => false);
 
   if (refused) {
+    release.stop();
     const said = (await toasts.last().textContent().catch(() => null)) || '(the toast vanished before it could be read)';
     throw new Error(`The listing form refused the submit: "${said.trim()}"`);
   }
@@ -280,6 +285,7 @@ async function submitListing(page, selector = '#listing-submit-btn') {
     await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
   } catch (error) {
     // A refusal that came after the 2.5 s look above is named, not left as a bare timeout.
+    release.stop();
     if ((await toasts.count()) > before) {
       const said = (await toasts.last().textContent().catch(() => null)) || '(the toast vanished before it could be read)';
       throw new Error(`The listing form refused the submit: "${said.trim()}"`);
@@ -287,7 +293,7 @@ async function submitListing(page, selector = '#listing-submit-btn') {
     throw error;
   }
 
-  await releaseHeldListings(page);
+  await release.finish();
 }
 
 /** Since the AI listing check (sql/090) a member's new listing is held until the check clears it, and the check function is not
@@ -295,24 +301,62 @@ async function submitListing(page, selector = '#listing-submit-btn') {
  *  AI's "clear" verdict, through the same function the real verdict goes through (listing_check_record, service role) - the hold
  *  itself is never bypassed in the app, and the specs that test the hold (ai-listing-check.spec.js) do not use submitListing.
  *  Only the signed-in member's own open checks (new listings and edits) are cleared. */
-async function releaseHeldListings(page) {
-  const userId = await page.evaluate(() => {
+async function authUserId(page) {
+  return page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
       if (!/^sb-.*-auth-token$/.test(key)) continue;
       try { return JSON.parse(localStorage.getItem(key)).user.id; } catch { /* not a session */ }
     }
     return null;
   });
-  if (!userId) throw new Error('releaseHeldListings: no signed-in member in this page');
-  // listings.user_id is the PROFILE id; the session carries the auth user id, which is profiles.user_id.
-  // A new listing is held (listings.held); an edit of a published one waits in an open listing_checks row (kind 'edit').
-  // Either is an open check, so the open checks of the member's own listings are what is cleared.
+}
+
+/** One pass, one connection: clear the member's open checks. listings.user_id is the PROFILE id; the session carries the auth user
+ *  id, which is profiles.user_id. A new listing is held (listings.held); an edit of a published one waits in an open listing_checks
+ *  row (kind 'edit'). Either is an open check, so the open checks of the member's own listings are what is cleared. */
+async function releaseOnce(userId) {
   const { rows } = await query(
-    `select c.listing_id as id from public.listing_checks c join public.listings l on l.id = c.listing_id
-      where c.decided_at is null and l.user_id = (select id from public.profiles where user_id = $1)`, [userId]);
-  for (const r of rows) await query(`select public.listing_check_record($1::uuid, 'clear')`, [r.id]);
-  console.log(`releaseHeldListings: ${rows.length} open check(s) cleared for ${userId}`);
-  return rows.length;
+    `select count(*)::int as n from (
+       select public.listing_check_record(c.listing_id, 'clear')
+         from public.listing_checks c join public.listings l on l.id = c.listing_id
+        where c.decided_at is null and l.user_id = (select id from public.profiles where user_id = $1)) x`, [userId]);
+  return rows[0].n;
+}
+
+async function releaseHeldListings(page) {
+  const userId = await authUserId(page);
+  if (!userId) throw new Error('releaseHeldListings: no signed-in member in this page');
+  const n = await releaseOnce(userId);
+  console.log(`releaseHeldListings: ${n} open check(s) cleared for ${userId}`);
+  return n;
+}
+
+/** Starts polling for the member's open checks right away and clears them as they appear, without touching the page after the
+ *  first read. finish() stops the polling and makes one last pass, so a check that appeared after the last poll is cleared before
+ *  the caller goes on. */
+function startReleasingHeldListings(page) {
+  let stopped = false;
+  let cleared = 0;
+  const loop = (async () => {
+    const userId = await authUserId(page);
+    if (!userId) return null;
+    while (!stopped) {
+      cleared += await releaseOnce(userId).catch(() => 0);
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    return userId;
+  })().catch(() => null);
+  return {
+    stop() { stopped = true; },
+    async finish() {
+      stopped = true;
+      const userId = await loop;
+      if (!userId) throw new Error('releaseHeldListings: no signed-in member in this page');
+      cleared += await releaseOnce(userId);
+      console.log(`releaseHeldListings: ${cleared} open check(s) cleared for ${userId}`);
+      return cleared;
+    },
+  };
 }
 
 
