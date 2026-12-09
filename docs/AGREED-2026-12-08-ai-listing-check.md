@@ -4,7 +4,7 @@ Serves checklist Items 139, 140, 141 and 142 (`docs/CHECKLIST.md`). Local commit
 
 ## What the owner decided
 - Build it as designed, with Cloudflare Workers AI; confirm the model on Cloudflare's model page first and name it here.
-- **While a listing is held** the member sees exactly: "Your listing is being checked and will appear shortly."
+- **While a listing is held** the member sees exactly: "Your listing is pending approval." (Changed by the owner, 9 Dec 2026, from "Your listing is being checked and will appear shortly."; the Spanish is a draft until read back.)
 - **Edits:** the OLD approved version stays visible to others until the new text passes. The pending text is stored apart and is never shown before it passes.
 - **Operator refusal** (and an AI "contact" verdict): the member sees the same red line, "Contact details are not allowed. The Operator connects you." No reason is given.
 - **Fail closed:** if the AI is down, the listing stays held.

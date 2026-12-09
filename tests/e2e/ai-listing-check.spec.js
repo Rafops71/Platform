@@ -10,7 +10,7 @@ const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures
 const { signIn, openScreen, pickCommodity } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
-const WAIT_LINE = 'Your listing is being checked and will appear shortly.';
+const WAIT_LINE = 'Your listing is pending approval.';
 const RED_LINE = 'Contact details are not allowed. The Operator connects you.';
 const OFFER = { commodity: 'Iron Ore', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
 let poster, reader, operator;
