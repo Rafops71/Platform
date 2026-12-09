@@ -304,8 +304,11 @@ async function releaseHeldListings(page) {
     return null;
   });
   if (!userId) throw new Error('releaseHeldListings: no signed-in member in this page');
-  const { rows } = await query('select id from public.listings where held and user_id = $1', [userId]);
+  // listings.user_id is the PROFILE id; the session carries the auth user id, which is profiles.user_id.
+  const { rows } = await query(
+    'select id from public.listings where held and user_id = (select id from public.profiles where user_id = $1)', [userId]);
   for (const r of rows) await query(`select public.listing_check_record($1::uuid, 'clear')`, [r.id]);
+  console.log(`releaseHeldListings: ${rows.length} held listing(s) released for ${userId}`);
   return rows.length;
 }
 
