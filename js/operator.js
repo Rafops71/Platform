@@ -38,7 +38,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireInvitations();
   document.getElementById('listing-checks-body').addEventListener('click', (e) => {
     const b = e.target.closest('[data-check-decide]');
-    if (b) decideListingCheck(b.dataset.checkId, b.dataset.checkDecide === 'approve');
+    if (!b) return;
+    const approve = b.dataset.checkDecide === 'approve';
+    // Refuse asks first (owner, 9 Dec 2026, option B); Approve stays one tap. Answering No changes nothing.
+    if (!approve && !confirm('Refuse this listing?')) return;
+    decideListingCheck(b.dataset.checkId, approve);
   });
   wireCommodities();
   wireForwardModal();
