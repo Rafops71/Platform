@@ -333,3 +333,4 @@
 - 10:13 UTC: #231 waits only on 091 live (apply needs owner tap; 2 tries unanswered). Builder 3 113k, Supervisor 2 131k, me 97k.
 - 11:09 UTC: 091 applied live (owner tapped Allow), #231 MERGED (5d436e8) all green. Second opinion: no action needed.
 - 11:13 UTC: no open PRs; main CI running on 5d436e8. Builder 3 126k, Supervisor 2 131k, me ~110k. Waiting on owner's A/B/C (Are you sure?).
+- 11:49 UTC: owner chose B: confirm box on Refuse only. Builder 3 told to prepare it; no push before BATCH GO.
