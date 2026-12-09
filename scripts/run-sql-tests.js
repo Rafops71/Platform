@@ -109,6 +109,7 @@ const SUITES = [
   'sql/tests/60_member_mailbox_neutral.sql',
   'sql/tests/61_phone_pattern_skips_dates.sql',
   'sql/tests/62_ai_listing_check.sql',
+  'sql/tests/63_member_mail_on_operator_message.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
@@ -119,7 +120,7 @@ const CONCURRENCY_SUITES = [
 ];
 
 /** An assertion is any single-row result whose first column is named "Tn …"
- *  and whose value starts PASS or FAIL. Everything else is a side effect. */
+ *  (or En …, Mn …: the label is not checked here) and whose value starts PASS or FAIL. Everything else is a side effect. */
 function readAssertion(res) {
   if (!res || !res.fields || !res.rows || res.rows.length === 0) return null;
   const name = res.fields[0].name;

@@ -120,6 +120,7 @@ const DEFAULT_ORDER = [
   '088_member_mailbox_neutral.sql',
   '089_phone_pattern_skips_dates.sql',
   '090_ai_listing_check.sql',
+  '091_member_mail_on_operator_message.sql',
   'seed_commodities.sql',
 ];
 

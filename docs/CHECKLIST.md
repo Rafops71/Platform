@@ -170,6 +170,8 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 140 | When the AI check gives no answer (the AI is down or answers badly), the listing stays held and is never published | MUST NOT |
 | 141 | A listing the check refuses is never shown to other members, and its poster sees only "Contact details are not allowed. The Operator connects you." with no reason | MUST NOT |
 | 142 | A listing the AI is unsure about, or has not answered for five minutes, waits in the Operator's "Listings to check"; Approve publishes it, Refuse keeps it held with the same red line to its poster | does |
+| 143 | A member is never emailed about a message except when the Operator replies to them or forwards a message to them, and that email never carries a listing, a counterparty, a reference number or any message text; and the platform never emails a test account | MUST NOT |
+| 144 | When the Operator replies to a member or forwards a message to them, the member gets one email, in their own language, saying only "You have a new message on MyPlatform. Sign in to read it." | does |
 
 ## Open questions on this list
 
