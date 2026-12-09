@@ -330,3 +330,4 @@
 - 07:10 UTC: #229 MERGED (7e468f3) after 5 runs + 1 flaky re-run. Hold + Operator 'Listings to check' now live. Next: guard PR (Item 48), then Block 4 (091).
 - 07:13 UTC hourly: #230 (guard) checks running, merge ~07:33. Block 4 next. Owner Q open: confirm box on Operator Approve/Refuse (A/B/C).
 - 07:35 UTC: #230 guard MERGED (1e138a2). Block 4 (091) next.
+- 10:13 UTC: #231 waits only on 091 live (apply needs owner tap; 2 tries unanswered). Builder 3 113k, Supervisor 2 131k, me 97k.
