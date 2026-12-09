@@ -129,7 +129,8 @@ function readAssertion(res) {
   return { name, value, passed: value.startsWith('PASS') };
 }
 
-/** Every assertion a suite file declares, by its `as "T…"` label.
+/** Every assertion a suite file declares, by its `as "T…"` label (or E…, M…: any capital letters then digits - 02 and others use
+ *  those, and the T-only pattern let E17-E24 vanish unseen on 9 Dec 2026, when a listing email stopped being sent and the selects found no row).
  *
  *  WHY THIS EXISTS. An assertion that raises an error produces no row, and
  *  the loop below skips errors on purpose - most of them are the expected
@@ -147,7 +148,7 @@ function readAssertion(res) {
 function declaredAssertions(sqlText) {
   const code = sqlText.replace(/--[^\n]*/g, '');
   const out = [];
-  for (const m of code.matchAll(/\bas\s+"(T\d+[a-z]?\b[^"]*)"/g)) out.push(truncateIdent(m[1]));
+  for (const m of code.matchAll(/\bas\s+"([A-Z]+\d+[a-z]?\b[^"]*)"/g)) out.push(truncateIdent(m[1]));
   return out;
 }
 
