@@ -337,3 +337,4 @@
 - 12:13 UTC: #232 (refuse confirm) all green, held for owner's A/B (OK/Cancel vs Yes/No box). Helpers idle, sizes fine.
 - 12:58 UTC: owner chose A (browser box). #232 MERGED, all green, second opinion: nothing to flag.
 - 13:13 UTC: no open PRs; main CI on ae6a77e still running (browser suite); demos live. Helpers idle.
+- 14:13 UTC: main CI RED on ae6a77e: Item 125 (translate on save) toast not shown. Green on the PR. Builder 3 told to diagnose (flaky or real).
