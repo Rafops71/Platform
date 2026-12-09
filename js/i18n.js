@@ -219,6 +219,7 @@ const STRINGS = {
     'listings.confirmRemove': 'Remove this listing? This cannot be undone.',
     'listings.removed': 'Listing removed.',
     'listings.saved': 'Listing saved.',
+    'listings.checking': 'Your listing is pending approval.',
     'listings.loadFailed': 'Could not load listing.',
 
     // ---- Listing form --------------------------------------------------
@@ -818,6 +819,7 @@ const STRINGS = {
     'listings.confirmRemove': '¿Eliminar esta publicación? Esta acción no se puede deshacer.',
     'listings.removed': 'Publicación eliminada.',
     'listings.saved': 'Publicación guardada.',
+    'listings.checking': 'Su publicación está pendiente de aprobación.',
     'listings.loadFailed': 'No se ha podido cargar la publicación.',
 
     // ---- Listing form --------------------------------------------------

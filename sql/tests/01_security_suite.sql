@@ -62,6 +62,7 @@ insert into public.listings (user_id, type, commodity, quantity, unit, incoterm,
  select id,'buy','Copper Cathodes — Grade A',600,'MT','FOB','Zambia','available', public.next_reference('buy'), 'principal','yes','on_request',true
  from public.profiles where user_id='33333333-3333-3333-3333-333333333333';
 reset role; reset test.uid;
+select public.test_release_listings();   -- sql/089: a member's new listing is held until the check clears it
 \set QUIET off
 
 select case when count(*)=2 then 'PASS' else 'FAIL' end as "T7 Item14 participants can create listings" from public.listings;

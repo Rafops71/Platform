@@ -332,11 +332,28 @@ async function loadMyListings() {
     (ticked || []).forEach(d => docCounts.set(d.listing_id, (docCounts.get(d.listing_id) || 0) + 1));
   }
   MY_LISTINGS_ERROR = '';
-  MY_LISTINGS = data.map(l => ({ ...l, _docCount: docCounts.get(l.id) || 0 }));
+  // Which of the member's listings are under the AI check or refused (sql/090). The state only, never a reason. A failed read
+  // shows nothing extra: the listing's own state is still read from the database by every other member's gate.
+  const checkState = new Map();
+  try {
+    const { data: checks } = await myplatform.rpc('my_listing_checks');
+    (checks || []).forEach(c => checkState.set(c.listing_id, c.state));
+  } catch (e) { /* nothing */ }
+  if (!fresh()) return;
+  MY_LISTINGS = data.map(l => ({ ...l, _docCount: docCounts.get(l.id) || 0, _check: checkState.get(l.id) || null }));
+  // A check that never got its answer (the page was closed, the AI was down) is asked for again, once per load.
+  for (const l of MY_LISTINGS) if (l._check === 'checking') requestCheckOnSave(l.id, { reload: true });
   renderMyListings();
 }
 
 /** Draw the tabs (with their counts) and, under them, either the table of the tab chosen or the saved searches. */
+/** The line under a listing's status while the AI check holds it, or after a refusal (owner, 8 Dec 2026). A refusal gives no reason. */
+function checkNote(listing) {
+  if (listing._check === 'checking') return `<div class="list-row-meta" data-check-state="checking">${escapeHtml(t('listings.checking'))}</div>`;
+  if (listing._check === 'refused') return `<div class="list-row-meta error" data-check-state="refused">${escapeHtml(t('err.contactDetails'))}</div>`;
+  return '';
+}
+
 function renderMyListings() {
   const container = document.getElementById('my-listings-list');
   const savedPanel = document.getElementById('my-saved-panel');
@@ -371,7 +388,7 @@ function renderMyListings() {
         ${cell('listings.col.qty', listing.quantity ? escapeHtml(formatNumber(listing.quantity)) + ' ' + escapeHtml(unitLabel(listing.unit || '')) : escapeHtml(t('listings.qtyNa')))}
         ${cell('listings.col.incoterm', escapeHtml(listing.incoterm || ''))}
         ${cell('listings.col.price', hasPriceToShow(listing) ? escapeHtml(priceLine(listing)) : '\u2014')}
-        ${cell('listings.col.status', `<span class="status-dot status-dot-${escapeHtml(listing.status)}"></span>${escapeHtml(statusLabel(listing.status))}`)}
+        ${cell('listings.col.status', `<span class="status-dot status-dot-${escapeHtml(listing.status)}"></span>${escapeHtml(statusLabel(listing.status))}${checkNote(listing)}`)}
         ${cell('listings.col.updated', escapeHtml(formatDate(listing.updated_at)))}
         <td class="row-menu-cell">
           <div class="row-menu">
@@ -875,6 +892,8 @@ async function submitListingForm(e) {
 
   // The listing is saved. Its text is translated and stored in the background: not awaited, not shown, and never able to fail the save.
   if (hasTranslatableText(payload)) requestTranslationOnSave(listingId);
+  // The AI check runs in the background too: the listing is saved and held (or its edit is waiting) until it answers.
+  requestCheckOnSave(listingId);
 
   showSuccess(t('listings.saved'));
   resetListingForm();
@@ -979,6 +998,28 @@ async function requestStoredTranslation(listingId) {
   const translations = body && body.translations && Object.keys(body.translations).length ? body.translations : null;
   if (body) STORED_TRANSLATIONS.set(key, { at: Date.now(), translations });   // a failed call is not remembered
   return translations;
+}
+
+/** Ask the AI check to read the poster's own new text. Never awaited by the save, never throws. */
+async function requestCheckOnSave(listingId, { reload = false } = {}) {
+  try {
+    const { data: { session } } = await myplatform.auth.getSession();
+    if (!session) return;
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/check-listing`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ listing_id: listingId }),
+      keepalive: true,
+    });
+    // An answer changes what the member sees (live, refused): show it. Nothing else is done with the body.
+    if (res.ok && reload && document.getElementById('my-listings-list')) {
+      const body = await res.json();
+      if (body && body.state && body.state !== 'held') {
+        const row = MY_LISTINGS.find(l => l.id === listingId);
+        if (row) { row._check = body.state === 'refused' ? 'refused' : null; renderMyListings(); }
+      }
+    }
+  } catch (e) { /* nothing: the listing stays held, and the member sees that */ }
 }
 
 /** Ask for the poster's own listing to be translated and stored. Never awaited by the save, never shown, never throws: whatever

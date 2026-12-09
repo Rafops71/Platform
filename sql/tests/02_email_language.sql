@@ -184,6 +184,7 @@ insert into public.listings (user_id, type, commodity, quantity, unit, incoterm,
  select id,'sell','Antimony',1200,'Metric tons','FOB','Bolivia','Sb 99.65%','Sin observaciones',14000,'USD','available', public.next_reference('sell'), 'principal','producer','held','on_request',true
  from public.profiles where user_id='aaaaaaaa-0000-0000-0000-000000000001';
 reset role; reset test.uid;
+select public.test_release_listings();   -- sql/090: a member's new listing is held until the check clears it; the email goes out on release
 \set QUIET off
 
 select case when count(*)=0 then 'PASS' else 'FAIL (poster got '||count(*)||')' end
@@ -217,6 +218,7 @@ insert into public.listings (user_id, type, commodity, quantity, unit, incoterm,
  select id,'buy','Cobalt',75,'Dry Metric Ton Units (DMTU)','CIF','Spain','Co 20% min','available', public.next_reference('buy'), 'principal','yes','on_request',true
  from public.profiles where user_id='aaaaaaaa-0000-0000-0000-000000000001';
 reset role; reset test.uid;
+select public.test_release_listings();   -- sql/090: a member's new listing is held until the check clears it; the email goes out on release
 \set QUIET off
 
 select case when subject like 'Nueva Solicitud de compra — Cobalt (%'

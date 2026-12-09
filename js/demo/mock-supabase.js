@@ -647,6 +647,9 @@ const myplatform = (function () {
         return l && { listing_id: id, reference_number: l.reference_number, commodity: l.commodity, last_at: v.last_at, state: v.replied ? 'replied' : 'sent' };
       }).filter(Boolean).sort((a, b) => (a.last_at < b.last_at ? 1 : -1));
     },
+    // Mirrors sql/090: nothing in the demo is held, so no listing is under check or refused; the Operator's queue is empty.
+    my_listing_checks() { return []; },
+    operator_listings_to_check() { return []; },
     // Mirrors sql/088: the caller's own sent messages, denied ones left out, with only 'sent' or 'replied'.
     my_sent_messages() {
       const p = me();
@@ -823,6 +826,10 @@ const SUPABASE_PUBLISHABLE_KEY = 'demo';
       const asked = myplatform.operatorRecoveryFor(String(body.email || ''));
       return Promise.resolve(new Response(JSON.stringify(asked ? { link: asked } : { error: 'No member has that address.' }),
         { status: asked ? 200 : 404, headers: { 'Content-Type': 'application/json' } }));
+    }
+    // sql/090's check: the demo never holds a listing, so there is never anything to check.
+    if (url.split('?')[0] === `${SUPABASE_URL}/functions/v1/check-listing`) {
+      return Promise.resolve(new Response(JSON.stringify({ error: 'Nothing to check.' }), { status: 404, headers: { 'Content-Type': 'application/json' } }));
     }
     if (url.startsWith('demo://')) return Promise.reject(new TypeError('Failed to fetch'));
     return realFetch ? realFetch(input, init) : Promise.reject(new TypeError('Failed to fetch'));

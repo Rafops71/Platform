@@ -142,6 +142,8 @@ select case when pg_temp.notices_for('SELL-SM-5', 'sm-other@example.invalid') = 
   as "T9 Item115 a listing is told only to the members whose search it matches";
 
 -- ---- the revert ----
+-- 089 sits on top of 079's trigger function; reverted in reverse order
+\i sql/revert/090_ai_listing_check_revert.sql
 \i sql/revert/079_saved_search_match_notification_revert.sql
 select pg_temp.new_listing('SELL-SM-6', 'available');
 select case when not exists (select 1 from pg_trigger where tgname = 'trg_notify_saved_search_matches')
@@ -152,6 +154,7 @@ select case when not exists (select 1 from pg_trigger where tgname = 'trg_notify
             then 'PASS' else 'FAIL' end
   as "T10 AFTER THE REVERT the trigger and function are gone, a new listing notifies nobody, and the column, index and notices are kept";
 \i sql/079_saved_search_match_notification.sql
+\i sql/090_ai_listing_check.sql
 select pg_temp.new_listing('SELL-SM-7', 'available');
 select case when pg_temp.notices_for('SELL-SM-7', 'sm-match@example.invalid') = 1 and (select count(*) from t52_n) = 6
             then 'PASS' else 'FAIL' end
