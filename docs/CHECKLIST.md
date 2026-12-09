@@ -169,7 +169,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 139 | A listing, or the new text of an edit, is never shown to another member before the AI check has passed it: not in the Trade Board, not through the database interface; the poster sees "Your listing is pending approval." while it waits, and after an edit the old approved text stays the one others see | MUST NOT |
 | 140 | When the AI check gives no answer (the AI is down or answers badly), the listing stays held and is never published | MUST NOT |
 | 141 | A listing the check refuses is never shown to other members, and its poster sees only "Contact details are not allowed. The Operator connects you." with no reason | MUST NOT |
-| 142 | A listing the AI is unsure about, or has not answered for five minutes, waits in the Operator's "Listings to check"; Approve publishes it, Refuse keeps it held with the same red line to its poster | MUST |
+| 142 | A listing the AI is unsure about, or has not answered for five minutes, waits in the Operator's "Listings to check"; Approve publishes it, Refuse keeps it held with the same red line to its poster | does |
 
 ## Open questions on this list
 

@@ -286,6 +286,27 @@ async function submitListing(page, selector = '#listing-submit-btn') {
     }
     throw error;
   }
+
+  await releaseHeldListings(page);
+}
+
+/** Since the AI listing check (sql/090) a member's new listing is held until the check clears it, and the check function is not
+ *  deployed in the test project. A spec that posts a listing in order to look at it as another member therefore stands in for the
+ *  AI's "clear" verdict, through the same function the real verdict goes through (listing_check_record, service role) - the hold
+ *  itself is never bypassed in the app, and the specs that test the hold (ai-listing-check.spec.js) do not use submitListing.
+ *  Only the signed-in member's own held listings are released. */
+async function releaseHeldListings(page) {
+  const userId = await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (!/^sb-.*-auth-token$/.test(key)) continue;
+      try { return JSON.parse(localStorage.getItem(key)).user.id; } catch { /* not a session */ }
+    }
+    return null;
+  });
+  if (!userId) throw new Error('releaseHeldListings: no signed-in member in this page');
+  const { rows } = await query('select id from public.listings where held and user_id = $1', [userId]);
+  for (const r of rows) await query(`select public.listing_check_record($1::uuid, 'clear')`, [r.id]);
+  return rows.length;
 }
 
 
@@ -435,7 +456,7 @@ async function closeTradeDetail(page) {
 }
 
 module.exports = {
-  signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, pickCommodity, pagePattern,
+  signIn, signOut, openScreen, restoreEnglish, waitForListSettled, clickUntilPanel, submitListing, releaseHeldListings, pickCommodity, pagePattern,
   myRow, showMyTab, pressRowAction,
   tradeRows, tradeRow, showTradeSide, tradeCounts, openTradeRow, closeTradeDetail, openMailboxMessage,
   NAV_TIMEOUT, SCREEN_TIMEOUT,
