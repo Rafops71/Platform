@@ -339,3 +339,4 @@
 - 13:13 UTC: no open PRs; main CI on ae6a77e still running (browser suite); demos live. Helpers idle.
 - 14:13 UTC: main CI RED on ae6a77e: Item 125 (translate on save) toast not shown. Green on the PR. Builder 3 told to diagnose (flaky or real).
 - 14:30 UTC: #233 (Item 125 helper fix) MERGED e5cd5c8, all green. Second opinion: 5 test-helper points, none acted on.
+- 15:13 UTC: main STILL RED on e5cd5c8: Item 125 toast again, Item 128 skipped, security grid 2 failed. Builder 3 ordered to diagnose all three.
