@@ -85,6 +85,14 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => { await cleanup(); });
 
+// Saves the open listing form and checks the success toast. The toast lives about four seconds, so it is looked for the moment My Listings
+// shows; the helper's release of the held listing (sql/090) is awaited only afterwards. The assertion itself is unchanged.
+async function saveAndSeeToast(page) {
+  const release = await submitListing(page, undefined, { toastFirst: true });
+  await expect(page.locator('.toast-success').last()).toBeVisible({ timeout: 20_000 });
+  await release.finish();
+}
+
 test.describe('the page asks once per save, and the save never depends on it', () => {
 
   test('Item125 a new listing and an edit each send ONE request naming only the listing and the mode, and the listing is saved either way', async ({ page }) => {
@@ -106,8 +114,7 @@ test.describe('the page asks once per save, and the save never depends on it', (
     await page.selectOption('#location', 'Chile');
     await page.fill('#specification', SPEC);
     await page.fill('#notes', NOTES);
-    await submitListing(page);
-    await expect(page.locator('.toast-success').last()).toBeVisible({ timeout: 20_000 });
+    await saveAndSeeToast(page);
     const { rows } = await query(`select id, reference_number from public.listings where user_id = $1 and quantity = 77`, [poster.profileId]);
     expect(rows.length, 'the listing was saved').toBe(1);
     await expect.poll(() => asked.length, { timeout: 15_000 }).toBe(1);
@@ -117,8 +124,7 @@ test.describe('the page asks once per save, and the save never depends on it', (
     await openScreen(page, 'my-listings');
     await pressRowAction(myRow(page, rows[0].reference_number), 'edit');
     await page.fill('#notes', NOTES + ' - edited');
-    await submitListing(page);
-    await expect(page.locator('.toast-success').last()).toBeVisible({ timeout: 20_000 });
+    await saveAndSeeToast(page);
     await expect.poll(() => asked.length, { timeout: 15_000 }).toBe(2);
     expect(asked[1]).toEqual({ listing_id: rows[0].id, mode: 'save' });
     expect((await query('select notes from public.listings where id = $1', [rows[0].id])).rows[0].notes).toBe(NOTES + ' - edited');
@@ -130,8 +136,7 @@ test.describe('the page asks once per save, and the save never depends on it', (
       await pressRowAction(myRow(page, rows[0].reference_number), 'edit');
       await page.fill('#notes', `${NOTES} - ${typeof failing === 'string' ? failing : failing.status}`);
       const errorsBefore = await page.locator('.toast-error').count();
-      await submitListing(page);
-      await expect(page.locator('.toast-success').last()).toBeVisible({ timeout: 20_000 });
+      await saveAndSeeToast(page);
       expect((await query('select notes from public.listings where id = $1', [rows[0].id])).rows[0].notes).toContain(typeof failing === 'string' ? failing : String(failing.status));
       expect(await page.locator('.toast-error').count(), 'a failed translation is never shown to the poster').toBe(errorsBefore);
     }
@@ -148,8 +153,7 @@ test.describe('the page asks once per save, and the save never depends on it', (
     await page.selectOption('#unit', 'Metric tons');
     await page.selectOption('#incoterm', 'FOB');
     await page.selectOption('#location', 'Chile');
-    await submitListing(page);
-    await expect(page.locator('.toast-success').last()).toBeVisible({ timeout: 20_000 });
+    await saveAndSeeToast(page);
     await page.waitForLoadState('networkidle');
     expect(asked, 'nothing to translate, so nothing is asked').toEqual([]);
   });

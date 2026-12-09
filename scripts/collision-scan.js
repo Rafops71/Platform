@@ -16,7 +16,7 @@
 // Refuses the live project.
 
 const crypto = require('crypto');
-const { buildWorld, account, cleanup, http, asUser, must, guardNotLive } = require('./security-grid');
+const { buildWorld, account, cleanup, http, asUser, must, sendMessage, guardNotLive } = require('./security-grid');
 
 const together = (n, fn) => Promise.all(Array.from({ length: n }, (_, i) => fn(i)));
 
@@ -42,10 +42,7 @@ async function main() {
 
     // 2. The same enquiry is forwarded twice at once.
     const [listing] = (await http(`/rest/v1/listings?select=id&id=eq.${w.listingId}`)).json;
-    const [enq] = await must('enquiry', asUser(w.A, '/rest/v1/messages', {
-      method: 'POST', prefer: 'return=representation',
-      body: { sender_id: w.A.profileId, listing_id: listing.id, body: 'race enquiry' },
-    }));
+    const enq = await sendMessage(w.A, { listing_id: listing.id, body: 'race enquiry' });
     const dealsBefore = (await http(`/rest/v1/deals?select=id&listing_id=eq.${listing.id}`)).json.length;
     await Promise.all([w.operator, opB].map((op) =>
       asUser(op, '/rest/v1/message_forward_log', {
@@ -95,9 +92,9 @@ async function main() {
 
     // 6. Two members write in the same thread at once: both are kept.
     const [m1, m2] = await Promise.all([
-      asUser(w.A, '/rest/v1/messages', { method: 'POST', prefer: 'return=representation',
+      asUser(w.A, '/rest/v1/messages', { method: 'POST', prefer: 'return=minimal',
         body: { sender_id: w.A.profileId, listing_id: listing.id, in_reply_to: enq.id, body: 'race A' } }),
-      asUser(w.B, '/rest/v1/messages', { method: 'POST', prefer: 'return=representation',
+      asUser(w.B, '/rest/v1/messages', { method: 'POST', prefer: 'return=minimal',
         body: { sender_id: w.B.profileId, listing_id: listing.id, in_reply_to: enq.id, body: 'race B' } }),
     ]);
     const kept = (await http(`/rest/v1/messages?select=body&in_reply_to=eq.${enq.id}`)).json.map((m) => m.body);

@@ -16,7 +16,7 @@
 // Nothing is sent: the outbox rows are read and then deleted with the test
 // accounts. Refuses the live project.
 
-const { TAG, buildWorld, account, cleanup, http, asUser, must, guardNotLive } = require('./security-grid');
+const { TAG, buildWorld, account, cleanup, http, asUser, must, releaseListing, guardNotLive } = require('./security-grid');
 
 const KEYS = ['invitation', 'registration_submitted', 'registration_approved', 'registration_rejected', 'new_listing', 'terms_receipt'];
 // English only: the Operator side is English only (owner's rule).
@@ -106,13 +106,14 @@ async function main() {
     const [commodity] = (await http('/rest/v1/commodities?select=name&limit=1')).json;
     for (const type of ['sell', 'buy']) {
       const ref = await must('reference', asUser(poster, '/rest/v1/rpc/next_reference', { method: 'POST', body: { p_type: type } }));
-      await must(`${type} listing`, asUser(poster, '/rest/v1/listings', {
-        method: 'POST', prefer: 'return=minimal',
+      const [posted] = await must(`${type} listing`, asUser(poster, '/rest/v1/listings', {
+        method: 'POST', prefer: 'return=representation',
         body: { user_id: poster.profileId, reference_number: ref, type, commodity: commodity.name, incoterm: 'CIF',
                 ...(type === 'sell' ? { origin: 'Mailport' } : { destination: 'Mailport' }),
                 quantity: 250, unit: 'Metric tons', price_conditions: '13850', currency: 'USD',
                 poster_role: 'principal', ...(type === 'sell' ? { principal_kind: 'producer', docs_seen: 'not_held' } : {}), truth_confirmed: true },   // sql/075: a principal's Sell offer answers held / not_held; a Buy request none
       }));
+      await releaseListing(posted.id);   // sql/090 holds a member's new listing; members are mailed when it is released
     }
 
     // 3. Read every email written to this run's addresses.

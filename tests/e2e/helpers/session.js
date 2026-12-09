@@ -250,7 +250,7 @@ async function answerListingStatements(page) {
   await page.check('#truth-confirm');
 }
 
-async function submitListing(page, selector = '#listing-submit-btn') {
+async function submitListing(page, selector = '#listing-submit-btn', { toastFirst = false } = {}) {
   // Counted before and after, not merely looked for. An error toast lives about
   // four seconds, so a leftover one from an earlier step was enough to make
   // this report a refusal that never happened - a flake introduced by the very
@@ -259,40 +259,33 @@ async function submitListing(page, selector = '#listing-submit-btn') {
   const before = await toasts.count();
 
   if (selector === '#listing-submit-btn') await answerListingStatements(page);
-  // The held listing is released in the background, WHILE this helper waits, never after it: the save's success toast lives
-  // about four seconds, and a spec asserts it as soon as this helper returns. Releasing afterwards (two or more fresh database
-  // connections) used up that time and Item 125 went red on main on 9 Dec 2026 ('.toast-success' never visible).
+  // The held listing is released in the background, WHILE this helper waits (sql/090).
   const release = startReleasingHeldListings(page);
   await page.click(selector);
 
-  const refused = await page
-    .waitForFunction((n) => document.querySelectorAll('.toast-error').length > n, before, { timeout: 2500 })
-    .then(() => true)
-    .catch(() => false);
+  // Whichever comes first: a NEW error toast (the form refused) or My Listings showing (js/app.js submitListingForm shows the success
+  // toast and My Listings together, after the document checklist, and keeps the button on "Saving..." until then). The save's success
+  // toast lives only about four seconds (js/utils.js showToast) and a spec asserts it the moment this helper returns, so nothing here
+  // may wait AFTER My Listings shows: not a fixed look for a refusal (it used to wait 2.5 s), and not the release, which is why
+  // callers that assert the toast pass toastFirst and call release.finish() themselves, once they have seen it. Main went red on
+  // 9 Dec 2026 (Item 125, then Item 128 skipped behind it) when the release was added after the toast.
+  const refusedP = page
+    .waitForFunction((n) => document.querySelectorAll('.toast-error').length > n, before, { timeout: 20_000 })
+    .then(() => 'refused', () => 'none');
+  const savedP = page.locator('#screen-my-listings').waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => 'saved', () => 'none');
+  const first = await Promise.race([refusedP, savedP]);
 
-  if (refused) {
+  if (first !== 'saved') {
     release.stop();
-    const said = (await toasts.last().textContent().catch(() => null)) || '(the toast vanished before it could be read)';
-    throw new Error(`The listing form refused the submit: "${said.trim()}"`);
-  }
-
-  // Not refused. The save is still not finished when its row exists: js/app.js submitListingForm goes on to the document checklist,
-  // then resets the form and calls showScreen('my-listings'), keeping the button on "Saving..." until then. A caller that went on at
-  // once could press a disabled button, or have a form it was filling wiped by the late reset (the flake family of CI runs on #197
-  // and #200). Every caller of this helper expects a saved listing (a refusal is thrown above), so the app's own end-of-save signal,
-  // My Listings showing, is waited for here, once, for all of them. A caller that expects a refusal does not use this helper.
-  try {
-    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
-  } catch (error) {
-    // A refusal that came after the 2.5 s look above is named, not left as a bare timeout.
-    release.stop();
-    if ((await toasts.count()) > before) {
+    if (first === 'refused' || (await toasts.count()) > before) {
       const said = (await toasts.last().textContent().catch(() => null)) || '(the toast vanished before it could be read)';
       throw new Error(`The listing form refused the submit: "${said.trim()}"`);
     }
-    throw error;
+    throw new Error('The listing was neither refused nor saved within 20 s (My Listings never showed).');
   }
 
+  if (toastFirst) return release;   // the caller asserts the toast, then awaits release.finish()
   await release.finish();
 }
 
