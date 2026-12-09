@@ -326,3 +326,4 @@
 - Sizes 04:13: Opus 298k, Builder 3 ~120k, Supervisor 2 131k (idle).
 - 04:33 UTC: #229 red (e2e specs expect listings visible at once; Item142 also fails). Builder 3 ordered to add Operator-release helper. 090 live: real member listings now wait for Operator Approve; Operator screen not deployed until 229 merges.
 - 05:13 UTC hourly: #229 run 3 (head 8e9dd24, helper profile-id fix) running; check 05:32. Hold live; owner's A/B on keeping it during fix unanswered (default: kept, it was his A).
+- 06:13 UTC hourly: #229 head f40785b (run 5) running; run 4 had all browser shards green, only Item48 unproven (02 test listings held -> E17-E24 silent). Guard hole found: run-sql-tests.js only checked T-labels (E/M never checked). Guard-fix PR (names Item 48) queued after 229, before Block 4. Opus over 300k: state already saved 04:15.
