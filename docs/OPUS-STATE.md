@@ -313,3 +313,4 @@
 - 00:13 UTC 9 Dec hourly: quiet. No open PRs, main green. Waiting on owner BATCH GO.
 - 01:13 UTC hourly: quiet. No open PRs, main green. Waiting on owner BATCH GO.
 - 02:13 UTC hourly: owner BATCH GO for AI check + Block 4 (01:2x). Builder 3 (118k) splitting into 2 PRs. Main green.
+- 03:13 UTC hourly: #229 (AI check) open, staging red only because 090 not live. 090 NOT applied: it holds every new member listing; AI not deployed -> Operator must approve each. Asked owner A/B/C (rec B). Main green.
