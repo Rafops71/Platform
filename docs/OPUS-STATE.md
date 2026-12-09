@@ -315,3 +315,12 @@
 - 02:13 UTC hourly: owner BATCH GO for AI check + Block 4 (01:2x). Builder 3 (118k) splitting into 2 PRs. Main green.
 - 03:13 UTC hourly: #229 (AI check) open, staging red only because 090 not live. 090 NOT applied: it holds every new member listing; AI not deployed -> Operator must approve each. Asked owner A/B/C (rec B). Main green.
 - 04:13 UTC hourly: owner A -> 090 applied live 04:0x (0 held, 1 open visible). Owner wording 'Your listing is pending approval.' ES route-B OK. #229 head 42e43af running.
+
+## FULL STATE SAVE - 04:15 UTC 9 Dec 2026 (300k rule)
+- Merged 8-9 Dec: #224 (086 contact block), #225 (Block 2 note), #226 (087 my_enquiries, 088 mailbox neutral), #227 (089 date fix). All live.
+- 090 (AI listing check / hold) APPLIED LIVE 04:0x 9 Dec on owner's A after council (Architect/Pragmatist/Researcher A, Skeptic A-with-conditions). Probe true; 0 held, 1 open listing visible.
+- OPEN: PR #229 (AI check, Items 139-142) head 42e43af, checks running. Owner wording: EN "Your listing is pending approval." / ES "Su publicación está pendiente de aprobación." (route B OK). Merge trigger set ~04:32 UTC.
+- NEXT: after 229 merges, Builder 3 opens Block 4 (sql/091, Items 143-144): member email "New message on MyPlatform" / "You have a new message on MyPlatform. Sign in to read it."; ES "Mensaje nuevo en MyPlatform" / "Tiene un mensaje nuevo en MyPlatform. Inicie sesión para leerlo." (route B OK). Apply 091 live before CI re-run.
+- AI (Cloudflare Workers AI, model @cf/google/gemma-4-26b-a4b-it) NOT deployed, no secrets; free-plan inclusion unverified. Until then the Operator approves every new listing via "Listings to check". Council: when AI arrives, run in shadow mode first. Ask owner before any Cloudflare setup.
+- Lessons: applied-probes must not use LIKE with backslashes; test data must not contain asserted words.
+- Sizes 04:13: Opus 298k, Builder 3 ~120k, Supervisor 2 131k (idle).
