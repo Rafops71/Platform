@@ -120,7 +120,7 @@ const CONCURRENCY_SUITES = [
 ];
 
 /** An assertion is any single-row result whose first column is named "Tn …"
- *  and whose value starts PASS or FAIL. Everything else is a side effect. */
+ *  (or En …, Mn …: the label is not checked here) and whose value starts PASS or FAIL. Everything else is a side effect. */
 function readAssertion(res) {
   if (!res || !res.fields || !res.rows || res.rows.length === 0) return null;
   const name = res.fields[0].name;
