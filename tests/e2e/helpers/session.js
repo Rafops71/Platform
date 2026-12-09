@@ -294,7 +294,7 @@ async function submitListing(page, selector = '#listing-submit-btn') {
  *  deployed in the test project. A spec that posts a listing in order to look at it as another member therefore stands in for the
  *  AI's "clear" verdict, through the same function the real verdict goes through (listing_check_record, service role) - the hold
  *  itself is never bypassed in the app, and the specs that test the hold (ai-listing-check.spec.js) do not use submitListing.
- *  Only the signed-in member's own held listings are released. */
+ *  Only the signed-in member's own open checks (new listings and edits) are cleared. */
 async function releaseHeldListings(page) {
   const userId = await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
@@ -305,10 +305,13 @@ async function releaseHeldListings(page) {
   });
   if (!userId) throw new Error('releaseHeldListings: no signed-in member in this page');
   // listings.user_id is the PROFILE id; the session carries the auth user id, which is profiles.user_id.
+  // A new listing is held (listings.held); an edit of a published one waits in an open listing_checks row (kind 'edit').
+  // Either is an open check, so the open checks of the member's own listings are what is cleared.
   const { rows } = await query(
-    'select id from public.listings where held and user_id = (select id from public.profiles where user_id = $1)', [userId]);
+    `select c.listing_id as id from public.listing_checks c join public.listings l on l.id = c.listing_id
+      where c.decided_at is null and l.user_id = (select id from public.profiles where user_id = $1)`, [userId]);
   for (const r of rows) await query(`select public.listing_check_record($1::uuid, 'clear')`, [r.id]);
-  console.log(`releaseHeldListings: ${rows.length} held listing(s) released for ${userId}`);
+  console.log(`releaseHeldListings: ${rows.length} open check(s) cleared for ${userId}`);
   return rows.length;
 }
 
