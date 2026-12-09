@@ -324,3 +324,4 @@
 - AI (Cloudflare Workers AI, model @cf/google/gemma-4-26b-a4b-it) NOT deployed, no secrets; free-plan inclusion unverified. Until then the Operator approves every new listing via "Listings to check". Council: when AI arrives, run in shadow mode first. Ask owner before any Cloudflare setup.
 - Lessons: applied-probes must not use LIKE with backslashes; test data must not contain asserted words.
 - Sizes 04:13: Opus 298k, Builder 3 ~120k, Supervisor 2 131k (idle).
+- 04:33 UTC: #229 red (e2e specs expect listings visible at once; Item142 also fails). Builder 3 ordered to add Operator-release helper. 090 live: real member listings now wait for Operator Approve; Operator screen not deployed until 229 merges.
