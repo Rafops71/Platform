@@ -372,3 +372,4 @@
 - 17:52 UTC: #236 (listing_checks in grid) MERGED 26784098, green after 1 rerun (Item 12 nav timeout, unrelated). Second opinion wrong ({} = nothing allowed, line 89). Pictures await owner A/B.
 - 18:13 UTC: main CI on 2678409 checked; no open PRs; pictures await owner.
 - 19:13 UTC: main GREEN on 2678409, backup ok. Pictures await owner.
+- 20:13 UTC: all calm. Pictures await owner.
