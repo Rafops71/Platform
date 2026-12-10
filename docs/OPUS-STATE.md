@@ -370,3 +370,4 @@
 - 17:13 UTC: all calm, no open PRs.
 - 17:19 UTC: GitHub 503 outage ~17:13-18:xx, log pushed after. Scheduled security grid RED on 58c23b6: listing_checks not in grid (live check: RLS on, 0 policies, no grants = shut) + 4 dashboard screenshot diffs. Builder 3 ordered to fix.
 - 17:52 UTC: #236 (listing_checks in grid) MERGED 26784098, green after 1 rerun (Item 12 nav timeout, unrelated). Second opinion wrong ({} = nothing allowed, line 89). Pictures await owner A/B.
+- 18:13 UTC: main CI on 2678409 checked; no open PRs; pictures await owner.
