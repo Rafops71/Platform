@@ -55,6 +55,10 @@ const EXPECTED = {
   email_phrases:       {},
   email_templates:     {},
   invitations:         { operator: ['read', 'write'] },
+  // The AI listing check's queue (sql/090, docs/AGREED-2026-12-08-ai-listing-check.md, Items 139-142). RLS on, no policy, all
+  // privileges revoked from public, anon and authenticated: only the definer functions (listing_check_record, my_listing_checks and
+  // the Operator's decision) touch it. Nobody may touch it directly, an Operator included.
+  listing_checks:      {},
   // Translate (sql/069): the cache, the hourly counts and the daily units. RLS on, no policy, no grant to anon or
   // authenticated: only the Edge Functions (service role) touch them. Nobody else may.
   listing_translations:   {},
