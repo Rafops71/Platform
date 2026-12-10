@@ -368,3 +368,4 @@
 - 15:13 UTC: all calm, no open PRs.
 - 16:13 UTC: all calm, no open PRs.
 - 17:13 UTC: all calm, no open PRs.
+- 17:19 UTC: GitHub 503 outage ~17:13-18:xx, log pushed after. Scheduled security grid RED on 58c23b6: listing_checks not in grid (live check: RLS on, 0 policies, no grants = shut) + 4 dashboard screenshot diffs. Builder 3 ordered to fix.
