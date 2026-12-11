@@ -387,3 +387,10 @@
 - 05:13 UTC: all calm.
 - 06:13 UTC: all calm.
 - 07:13 UTC: all calm.
+- 08:13 UTC 11 Dec: all calm. Main green (CI 25fa66f), 0 open PRs. Sizes: Builder 3 129k, Supervisor 2 131k, Opus 363k (over 300k: state saved below).
+
+## Full state, 11 Dec 08:13 UTC
+- Merged 9-10 Dec: #231 (091 live), #232, #233, #234, #236, #238. All green.
+- Live: 091 applied (member mail on Operator message). listing_checks: RLS on, no grants.
+- Next: check the scheduled Security grid (staging) run ~16:55 UTC 11 Dec (first run with #236 + #238). If red: diagnose, order Builder 3.
+- Later: Cloudflare AI only after asking the owner, shadow mode first.
