@@ -431,6 +431,38 @@ test.describe('demo build', () => {
     await expect(page.locator('#doc-checklist input[type="checkbox"]')).toHaveCount(14);
   });
 
+  test('a Sell offer\'s window names the documents the seller ticked, in one line; a Buy request has no such line (demo twin of checklist Items 146 and 147)', async ({ page }) => {
+    // docs/AGREED-2026-12-11-documents-in-window.md. The existing yes/no statement line stays (the test above reads it).
+    await enter(page);
+    await clickNav(page, 'Trade Board');
+    await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
+    const lines = async () => {
+      const rows = page.locator('#browse-list .trade-row');
+      const n = await rows.count();
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        await rows.nth(i).click();
+        const win = page.locator('#listing-detail');
+        await expect(win).toBeVisible();
+        out.push({ line: await win.locator('[data-documents-line]').allInnerTexts(), statement: await win.locator('[data-statements]').count() });
+        await page.click('#listing-detail [data-close-listing]');
+        await expect(page.locator('#listing-modal')).toBeHidden();
+      }
+      return out;
+    };
+    await page.selectOption('#browse-filter-side', 'sell');
+    const sell = await lines();
+    const named = sell.filter((x) => x.line.length > 0);
+    expect(named.length, 'at least one demo offer has ticked documents').toBeGreaterThan(0);
+    for (const x of sell) {
+      expect(x.line.length, 'one line at most').toBeLessThanOrEqual(1);
+      expect(x.statement, 'the yes/no statement line stays').toBe(1);
+    }
+    for (const x of named) expect(x.line[0]).toMatch(/^Documents: [A-Z].*/);
+    await page.selectOption('#browse-filter-side', 'buy');
+    for (const x of await lines()) expect(x.line, 'a Buy request has no documents line').toHaveLength(0);
+  });
+
   test('the demo prices, commodities and units follow the real site: reference prices worded as fixed, four metals added, no food, no Bushels', async ({ page }) => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 9 to 13.
     await enter(page);

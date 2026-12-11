@@ -173,6 +173,8 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 143 | A member is never emailed about a message except when the Operator replies to them or forwards a message to them, and that email never carries a listing, a counterparty, a reference number or any message text; and the platform never emails a test account | MUST NOT |
 | 144 | When the Operator replies to a member or forwards a message to them, the member gets one email, in their own language, saying only "You have a new message on MyPlatform. Sign in to read it." | does |
 | 145 | In the Operator's "Listings to check", Refuse does nothing until the Operator answers Yes to "Refuse this listing?"; answering No leaves the listing waiting, and Approve needs no question | MUST NOT |
+| 146 | The Trade Board window never names a document the seller did not tick, and a Buy request never shows a documents line; a member still cannot read another member's document list directly | MUST NOT |
+| 147 | A Sell offer's Trade Board window shows the names of the documents the seller ticked as one line, in the reader's language, beside the existing yes/no statement line | does |
 
 ## Open questions on this list
 
