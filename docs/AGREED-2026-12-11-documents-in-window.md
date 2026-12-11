@@ -8,7 +8,7 @@ Serves checklist Items 146 and 147 (`docs/CHECKLIST.md`), and carries out item 3
 - The existing yes/no statement line stays.
 - A Buy request shows no documents line. A Sell offer with nothing ticked shows no line.
 - The new-listing email stays exactly as it is (the owner cancelled the trim on 11 Dec).
-- Label wording: the owner's choice (draft: "Documents: {names}"; recorded here once he picks). Spanish by route B.
+- Label (owner picked A, 11 Dec 2026): "Documents: {names}", for example "Documents: Certificate of Origin, Photographs". He accepts that members see the document-type NAMES on Sell offers only. Spanish by route B (the Spanish line in `js/i18n.js` is a draft until the read-back comes back).
 
 ## How
 - A member cannot read another member's checklist rows (`document_checklist_select`: the owner or an Operator), and that does not change.
