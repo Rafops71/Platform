@@ -395,3 +395,4 @@
 - Next: check the scheduled Security grid (staging) run ~16:55 UTC 11 Dec (first run with #236 + #238). If red: diagnose, order Builder 3.
 - Later: Cloudflare AI only after asking the owner, shadow mode first.
 - 09:13 UTC: all calm, no open PRs. Council on pitch + 3 film ideas (all dropped by owner). Awaiting owner A/B/C on email-vs-screen leak.
+- 10:13 UTC: PR #239 (documents in window, Items 146/147) re-running on c7f4e48 after the stale-artifact CI fix; 092 applied live via apply-sql. Item 75 deadlock logged.
