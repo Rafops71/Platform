@@ -396,3 +396,4 @@
 - Later: Cloudflare AI only after asking the owner, shadow mode first.
 - 09:13 UTC: all calm, no open PRs. Council on pitch + 3 film ideas (all dropped by owner). Awaiting owner A/B/C on email-vs-screen leak.
 - 10:13 UTC: PR #239 (documents in window, Items 146/147) re-running on c7f4e48 after the stale-artifact CI fix; 092 applied live via apply-sql. Item 75 deadlock logged.
+- 11:13 UTC: #239 merged (a1e39b6); main CI + both demos green after merge. No open PRs.
