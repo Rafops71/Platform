@@ -580,6 +580,10 @@ const myplatform = (function () {
         truth_confirmed_at: l.truth_confirmed_at ?? null,
         price_type: l.price_type ?? 'fixed', price_reference: l.price_reference ?? null, price_direction: l.price_direction ?? null,
         price_adjust_kind: l.price_adjust_kind ?? null, price_adjust: l.price_adjust ?? null,
+        // sql/092: the names the seller ticked, Sell offers only, sorted like the database does
+        documents: l.type === 'sell'
+          ? (db.document_checklist.filter((d) => d.listing_id === l.id && d.indicated).map((d) => d.doc_type).sort())
+          : null,
       }));
     },
     deal_analytics(a) {

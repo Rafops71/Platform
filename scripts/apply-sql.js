@@ -121,6 +121,7 @@ const DEFAULT_ORDER = [
   '089_phone_pattern_skips_dates.sql',
   '090_ai_listing_check.sql',
   '091_member_mail_on_operator_message.sql',
+  '092_documents_in_window.sql',
   'seed_commodities.sql',
 ];
 

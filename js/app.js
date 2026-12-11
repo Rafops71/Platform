@@ -1116,6 +1116,13 @@ async function loadBrowseListings() {
   });
 }
 
+/** The names of the documents the seller ticked, as one line in the reader's language (item 39, docs/AGREED-2026-12-11-documents-in-window.md).
+ *  A Buy request never has one, and nothing ticked shows no line. The names come from the Browse feed (sql/092), the same list the new-listing e-mail names. */
+function documentsLine(l) {
+  if (l.type !== 'sell' || !Array.isArray(l.documents) || l.documents.length === 0) return '';
+  return t('browse.documents', { value: l.documents.map(docTypeLabel).join(', ') });
+}
+
 /** The window a row opens (item 39): everything the listing says - origin or destination, quantity, incoterm, price,
  *  specification, notes, the listing member's role, the documentation line, status, posted - and the one button that
  *  contacts the other side. */
@@ -1143,6 +1150,7 @@ function openListingDetail(l, returnFocusTo) {
       ${l.notes ? `<div class="list-row-meta" data-text-field="notes">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
       <div class="row" style="margin-top:2px;" aria-live="polite"><button type="button" class="btn-link" data-original-toggle hidden></button></div>
       <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
+      ${documentsLine(l) ? `<div class="list-row-meta" data-documents-line>${escapeHtml(documentsLine(l))}</div>` : ''}
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}
       <div class="list-row-meta">
         ${listingShowsNoClaimLine(l) ? `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · ` : ''}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}

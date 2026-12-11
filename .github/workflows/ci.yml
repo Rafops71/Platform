@@ -436,6 +436,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: shard-report-${{ matrix.shard }}
+          # A re-run of failed jobs uploads the same name again. Without this the run keeps BOTH reports and the table job reads
+          # the stale one (PR 239, run 48754169926: attempt 2's failures were printed after attempt 3 had passed).
+          overwrite: true
           path: checklist-results.json
           retention-days: 5
           if-no-files-found: error
@@ -566,6 +569,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: shard-report-exclusive
+          # A re-run of failed jobs uploads the same name again. Without this the run keeps BOTH reports and the table job reads
+          # the stale one (PR 239, run 48754169926: attempt 2's failures were printed after attempt 3 had passed).
+          overwrite: true
           path: checklist-results.json
           retention-days: 5
           if-no-files-found: error

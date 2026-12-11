@@ -872,6 +872,8 @@ Decisions behind each are in `docs/AGREED-2026-10-25.md`.
 
 ## Still open
 
+-10. **Item 75 deadlock on staging, unproven (11 Dec 2026, PR #239 run 48754169926).** One run of `deal-files.spec.js:85` (Item 75) failed with "deadlock detected" while creating test users; staging's Postgres log shows "process 615679 detected deadlock while waiting for ShareLock on transaction 480477" at 09:55:38Z. It passed in the earlier and later runs and has nothing to do with the documents feed. Whether it is the fan-out lock (sql/082) against concurrent signups is a guess, not shown. Needs a later look.
+
 -9. **Restore drill, two owner settings not made (3 Dec 2026, "not now")**: a read-only token for the private backup repository, and a GitHub Environment limited to `main` holding the passphrase and token. Detail: `docs/AGREED-2026-11-22-backup.md`, "Open owner items for the restore drill". The drill has not yet had its first real run (by hand, from main, after this merges).
 
 -8. **Films, report of 1 Nov 2026 (owner's work order: only what was already approved).**
