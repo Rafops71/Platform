@@ -90,6 +90,8 @@ test.describe('documents on the Trade Board', () => {
     expect(all.sort()).toEqual(Object.values(ref).sort());
     const allOrder = await mineInOrder(page);
     await page.selectOption('#browse-filter-documents', 'with');
+    // The change blanks the list to "Loading..." before it draws again: wait for the drawn table (an offer with documents is in it) before reading it.
+    await expect(rowOf(page, ref.sellDocs)).toHaveCount(1);
     await expect(rowOf(page, ref.sellNone)).toHaveCount(0);
     const narrowed = await mineInOrder(page);
     expect(new Set(narrowed)).toEqual(new Set([ref.sellDocs, ref.sellOne]));
