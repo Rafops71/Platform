@@ -402,3 +402,4 @@
 - 12 Dec 07:13 — main CI c48d72b success, demos success, live app has #241; Security grid running; B3 222k (told save at 06:13); 0 PRs.
 - 12 Dec 08:0x — #242 (wrong pictures) + #243 (correct, owner-approved, sha-checked) merged; Security grid 48948970092 on bb59598 success.
 - 12 Dec 08:13 — all green on bb59598 (grid, demos; main CI running); 0 PRs; B3 133k idle, S2 131k idle, Opus ~125k.
+- 12 Dec 12:13 — live+demo REVISION bb59598 verified, all green, 0 PRs; Haiku-subagent + S2-review rule given to both helpers.
