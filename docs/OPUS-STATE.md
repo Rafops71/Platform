@@ -398,3 +398,4 @@
 - 10:13 UTC: PR #239 (documents in window, Items 146/147) re-running on c7f4e48 after the stale-artifact CI fix; 092 applied live via apply-sql. Item 75 deadlock logged.
 - 11:13 UTC: #239 merged (a1e39b6); main CI + both demos green after merge. No open PRs.
 - 18:5x UTC: Security grid (staging) dispatched by hand (cron 02:17 runs late): run 48844985578 SUCCESS, all 4 jobs (layout, grid, volume, pictures). #236/#238 confirmed.
+- 12 Dec 06:13 — #241 merged (c48d72b, all green); main CI running; B3 208k told to save; S2 idle 131k; Opus 97k.
