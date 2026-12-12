@@ -17,6 +17,9 @@ Live REVISION was last proven at 80080b4 (smoke line); runs for 1decd90 green; d
 ## Saving rule (owner, 6 Dec)
 Auto-compact is 300k. Save this file at 200k (auto-compact fires about 224k) and again every 25k after; tell Opus in one line each time.
 
+## Overseer rule, 12 Dec (owner's standing order, relayed by session_01DzTmT94aB4BKjACoib9hmq "Handoff review continuation")
+Builder 3 now works mostly through Haiku subagents and reviews their results. After each piece of work Builder 3 sends me a summary. I check it against the code, the CI runs and the owner's rules, then report to the overseer in one short message: OK, or the problems with evidence. I do not push, merge or change anything for it myself.
+
 ## Open / waiting
 - DONE: live run for d9ca64a green (smoke line OK). Security grid dispatched once (run 47602819397): crowd-scan slowest-in-twenty 7546/7177/7893/7615/7221 ms, all over 5000. The seven indexes did not fix it. Reported to Opus; waiting for an order (read-only look at staging; no database tool in my session).
 - Live CI run 47599939424 on d9ca64a. When it ends: dispatch `security-grid.yml` ONCE from main (`gh api -X POST repos/rafops71/platform/actions/workflows/security-grid.yml/dispatches -f ref=main`) and report the five slowest-in-twenty crowd-scan times against the 5000 ms limit. Earlier: 5 Dec run 6983/5794/7013/7342/6971 ms (all over); 4 Dec 6182/-/5961/6409/6224; last green about 4000.
