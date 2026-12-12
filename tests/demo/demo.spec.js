@@ -463,6 +463,41 @@ test.describe('demo build', () => {
     for (const x of await lines()) expect(x.line, 'a Buy request has no documents line').toHaveLength(0);
   });
 
+  test('the Trade Board marks Sell offers with stated documents under the commodity, never a Buy request, and the filter only narrows (demo twin of checklist Items 148 to 151)', async ({ page }) => {
+    // docs/AGREED-2026-12-12-documents-on-board.md
+    await enter(page);
+    await clickNav(page, 'Trade Board');
+    await expect(page.locator('#browse-list .trade-row').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#browse-filter-documents')).toHaveValue('all');
+    const rows = page.locator('#browse-list .trade-row');
+    const BANNED = /verif|check|trust|comprob|confia|fiabl/i;
+    const read = async () => rows.evaluateAll((trs) => trs.map((tr) => ({
+      ref: tr.dataset.ref,
+      side: tr.querySelector('.trade-tag-sell') ? 'sell' : 'buy',
+      mark: Array.from(tr.querySelectorAll('[data-board-documents]')).map((m) => m.textContent.trim()),
+    })));
+    const all = await read();
+    const marked = all.filter((r) => r.mark.length);
+    expect(marked.length, 'at least one demo offer shows the mark').toBeGreaterThan(0);
+    expect(all.some((r) => r.side === 'sell' && !r.mark.length), 'a Sell offer with nothing ticked has none').toBe(true);
+    for (const r of all.filter((x) => x.side === 'buy')) expect(r.mark, `Buy request ${r.ref} has no mark`).toHaveLength(0);
+    for (const r of marked) {
+      expect(r.side).toBe('sell');
+      expect(r.mark).toHaveLength(1);
+      expect(r.mark[0]).toMatch(/^\u{1F4C4} Documents stated by seller · \d{1,2} [A-Z][a-z]{2,4}$/u);
+      expect(r.mark[0]).not.toMatch(BANNED);
+    }
+    const options = await page.locator('#browse-filter-documents option').allInnerTexts();
+    expect(options).toEqual(['All offers', 'Only offers with documents stated']);
+    await page.selectOption('#browse-filter-documents', 'with');
+    await expect(async () => {
+      const narrowed = await read();
+      expect(narrowed.map((r) => r.ref)).toEqual(marked.map((r) => r.ref));
+    }).toPass({ timeout: 10_000 });
+    await page.selectOption('#browse-filter-documents', 'all');
+    await expect(async () => { expect((await read()).map((r) => r.ref)).toEqual(all.map((r) => r.ref)); }).toPass({ timeout: 10_000 });
+  });
+
   test('the demo prices, commodities and units follow the real site: reference prices worded as fixed, four metals added, no food, no Bushels', async ({ page }) => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 9 to 13.
     await enter(page);

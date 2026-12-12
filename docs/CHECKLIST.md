@@ -175,6 +175,10 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 145 | In the Operator's "Listings to check", Refuse does nothing until the Operator answers Yes to "Refuse this listing?"; answering No leaves the listing waiting, and Approve needs no question | MUST NOT |
 | 146 | The Trade Board window never names a document the seller did not tick, and a Buy request never shows a documents line; a member still cannot read another member's document list directly | MUST NOT |
 | 147 | A Sell offer's Trade Board window shows the names of the documents the seller ticked as one line, in the reader's language, beside the existing yes/no statement line | does |
+| 148 | A Sell offer whose seller ticked at least one document shows one small grey line under the commodity name on the Trade Board row: "Documents stated by seller", a dot and the statement date as a short day and month | does |
+| 149 | The Trade Board never puts the documents line on a Buy request, never on a Sell offer with no document ticked, and never shows a count of documents | MUST NOT |
+| 150 | The words verified, checked and trusted (and their Spanish forms) never appear on the Trade Board's documents line or its filter | MUST NOT |
+| 151 | The Trade Board's documents filter starts on "All offers", and "Only offers with documents stated" only narrows the list: it never changes the order and never ranks by documents | does |
 
 ## Open questions on this list
 

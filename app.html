@@ -321,6 +321,11 @@
           <option value="available" data-i18n="status.available">Available</option>
           <option value="negotiation" data-i18n="status.negotiation">Negotiation</option>
         </select>
+        <!-- Documents (owner, 12 Dec 2026, option B: docs/AGREED-2026-12-12-documents-on-board.md): only NARROWS the list, never sorts or ranks. -->
+        <select id="browse-filter-documents" aria-label="Filter by documents" data-i18n-aria-label="a11y.filterDocuments" style="max-width:260px;">
+          <option value="all" data-i18n="browse.docsFilter.all">All offers</option>
+          <option value="with" data-i18n="browse.docsFilter.with">Only offers with documents stated</option>
+        </select>
         <!-- Sort by (owner, 18 Nov 2026): changes the ORDER only, never which listings are shown or counted. -->
         <!-- label and drop-down are ONE flex item, so a wrapping row can never separate them -->
         <span class="sort-control">

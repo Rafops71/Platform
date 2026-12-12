@@ -918,6 +918,7 @@ function wireBrowse() {
   fillBrowseIncotermFilter();
   document.getElementById('browse-refresh-btn').addEventListener('click', loadBrowseListings);
   document.getElementById('browse-sort').addEventListener('change', loadBrowseListings);
+  document.getElementById('browse-filter-documents').addEventListener('change', loadBrowseListings);
   document.getElementById('browse-save-search-btn').addEventListener('click', saveCurrentSearch);
   document.getElementById('browse-filter-side').addEventListener('change', (e) => {
     TRADE_SIDE = e.target.value;
@@ -1081,7 +1082,9 @@ async function loadBrowseListings() {
   const criteria = browseFilterCriteria();
   const filtered = (data || []).filter(l => listingMatches(l, criteria));
   document.getElementById('browse-filter-side').value = TRADE_SIDE;
-  const listings = TRADE_SIDE === 'all' ? filtered : filtered.filter(l => l.type === TRADE_SIDE);
+  let listings = TRADE_SIDE === 'all' ? filtered : filtered.filter(l => l.type === TRADE_SIDE);
+  // Documents filter (owner, 12 Dec 2026): it only NARROWS. The sort below still decides the order, and nothing is ranked by documents.
+  if (document.getElementById('browse-filter-documents').value === 'with') listings = listings.filter(boardDocumentsStated);
   listings.sort(browseSortComparator(document.getElementById('browse-sort').value));
 
   if (!listings.length) { container.innerHTML = `<p class="empty-state">${t('browse.noMatch')}</p>`; return; }
@@ -1104,7 +1107,7 @@ async function loadBrowseListings() {
     tr.innerHTML =
       cell('trade.col.ref', escapeHtml(l.reference_number)) +
       cell('trade.col.type', `<span class="trade-tag trade-tag-${l.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(l.type === 'sell' ? 'trade.tag.sell' : 'trade.tag.buy'))}</span>`) +
-      cell('trade.col.commodity', escapeHtml(commodityLabel(l.commodity))) +
+      cell('trade.col.commodity', escapeHtml(commodityLabel(l.commodity)) + boardDocumentsMark(l)) +
       cell('trade.col.qty', l.quantity ? escapeHtml(formatNumber(l.quantity)) + ' ' + escapeHtml(unitLabel(l.unit || '')) : escapeHtml(t('listings.qtyNa'))) +
       cell('trade.col.incoterm', escapeHtml(l.incoterm || '')) +
       cell('trade.col.price', hasPriceToShow(l) ? escapeHtml(priceLine(l)) : '\u2014') +
@@ -1114,6 +1117,24 @@ async function loadBrowseListings() {
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     body.appendChild(tr);
   });
+}
+
+/** The Trade Board mark (owner, 12 Dec 2026, option B: docs/AGREED-2026-12-12-documents-on-board.md): true for a Sell offer whose seller ticked
+ *  at least one document AND has a statement date. A Buy request never, nothing ticked never. The same test decides the mark and the filter. */
+function boardDocumentsStated(l) {
+  return l.type === 'sell' && Array.isArray(l.documents) && l.documents.length > 0 && !!l.truth_confirmed_at;
+}
+
+/** The statement date as a short day and month, in the reader's language: "10 Dec". */
+function shortDay(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(i18nLocale(), { day: 'numeric', month: 'short' });
+}
+
+/** One small grey line under the commodity name. No count, no ranking, and never a word that says anyone checked it. */
+function boardDocumentsMark(l) {
+  if (!boardDocumentsStated(l)) return '';
+  return `<span class="trade-docs" data-board-documents>${escapeHtml(t('board.documentsStated', { date: shortDay(l.truth_confirmed_at) }))}</span>`;
 }
 
 /** The names of the documents the seller ticked, as one line in the reader's language (item 39, docs/AGREED-2026-12-11-documents-in-window.md).
