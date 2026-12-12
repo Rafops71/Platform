@@ -1,6 +1,6 @@
 # Supervisor 2 state (Sonnet), updated 2026-12-06 03:45 UTC
 
-Role: supervise Builder 3 (session_01DzTmTDNn9jiMo1pJqbe5VV), report to Opus (session_01YYf4pfb68MBYS2VH1YfWwE).
+Role: supervise Builder 3 (session_01DzTmTDNn9jiMo1pJqbe5VV), report to the overseer session_01DzTmT94aB4BKjACoib9hmq (old overseer session_01YYf4pfb68MBYS2VH1YfWwE retired 12 Dec).
 After a summary: re-read docs/RULES-OF-THE-ROAD.md and this file first.
 
 ## Standing rules
