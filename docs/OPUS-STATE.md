@@ -399,3 +399,4 @@
 - 11:13 UTC: #239 merged (a1e39b6); main CI + both demos green after merge. No open PRs.
 - 18:5x UTC: Security grid (staging) dispatched by hand (cron 02:17 runs late): run 48844985578 SUCCESS, all 4 jobs (layout, grid, volume, pictures). #236/#238 confirmed.
 - 12 Dec 06:13 — #241 merged (c48d72b, all green); main CI running; B3 208k told to save; S2 idle 131k; Opus 97k.
+- 12 Dec 07:13 — main CI c48d72b success, demos success, live app has #241; Security grid running; B3 222k (told save at 06:13); 0 PRs.
