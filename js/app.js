@@ -1107,7 +1107,7 @@ async function loadBrowseListings() {
     tr.innerHTML =
       cell('trade.col.ref', escapeHtml(l.reference_number)) +
       cell('trade.col.type', `<span class="trade-tag trade-tag-${l.type === 'sell' ? 'sell' : 'buy'}">${escapeHtml(t(l.type === 'sell' ? 'trade.tag.sell' : 'trade.tag.buy'))}</span>`) +
-      cell('trade.col.commodity', escapeHtml(commodityLabel(l.commodity)) + boardDocumentsMark(l)) +
+      cell('trade.col.commodity', `<span data-commodity-name>${escapeHtml(commodityLabel(l.commodity))}</span>` + boardDocumentsMark(l)) +
       cell('trade.col.qty', l.quantity ? escapeHtml(formatNumber(l.quantity)) + ' ' + escapeHtml(unitLabel(l.unit || '')) : escapeHtml(t('listings.qtyNa'))) +
       cell('trade.col.incoterm', escapeHtml(l.incoterm || '')) +
       cell('trade.col.price', hasPriceToShow(l) ? escapeHtml(priceLine(l)) : '\u2014') +

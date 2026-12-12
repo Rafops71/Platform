@@ -144,7 +144,8 @@ test.describe.serial('the walkthrough batch', () => {
     await expect.poll(mine, { timeout: 15_000 }).toEqual(['Antimony', 'Iron Ore', 'Zinc Ingots']);
     // The whole side shown is alphabetical by commodity, not only this test's rows (item 17's order).
     await expect.poll(async () => {
-      const names = await page.locator('#browse-list .trade-row td[data-label="Commodity"]').allTextContents();
+      // The commodity NAME only: the cell may also hold the documents line (docs/AGREED-2026-12-12-documents-on-board.md), which is not part of the order.
+      const names = await page.locator('#browse-list .trade-row td[data-label="Commodity"] [data-commodity-name]').allTextContents();
       const sorted = [...names].sort((a, b) => {
         const ao = a.toLowerCase() === 'other', bo = b.toLowerCase() === 'other';
         if (ao !== bo) return ao ? 1 : -1;
