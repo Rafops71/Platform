@@ -403,3 +403,11 @@
 - 12 Dec 08:0x — #242 (wrong pictures) + #243 (correct, owner-approved, sha-checked) merged; Security grid 48948970092 on bb59598 success.
 - 12 Dec 08:13 — all green on bb59598 (grid, demos; main CI running); 0 PRs; B3 133k idle, S2 131k idle, Opus ~125k.
 - 12 Dec 12:13 — live+demo REVISION bb59598 verified, all green, 0 PRs; Haiku-subagent + S2-review rule given to both helpers.
+
+## Save before compact — 13 Dec 2026
+- All work done and live: #241 (documents on Trade Board, Items 148-151) merged c48d72b; #242 wrong pictures, #243 correct owner-approved pictures (sha-checked) merged bb59598. Live + demo REVISION = bb59598; Security grid 48948970092 success.
+- 0 open PRs. Builder 3 idle 143k, Supervisor 2 idle 154k.
+- New owner rule (12 Dec): Builder 3 uses Haiku subagents as much as possible and reviews their output; after each job it sends Supervisor 2 a summary; Supervisor 2 verifies and reports to the overseer (this session). Old overseer session_01YYf4pfb68MBYS2VH1YfWwE retired.
+- Known weak spot: tests/commodity-names.spec.js:47-48 exact-text read of the Commodity cell breaks if a row ever has documents.
+- Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY with quiet rule still on.
+- Tabled: pitch + intro film, company setup, .com address, member-check sheet, backup person, Cloudflare AI listing check, restore drill settings, films (on hold).
