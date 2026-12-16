@@ -411,3 +411,4 @@
 - Known weak spot: tests/commodity-names.spec.js:47-48 exact-text read of the Commodity cell breaks if a row ever has documents.
 - Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY with quiet rule still on.
 - Tabled: pitch + intro film, company setup, .com address, member-check sheet, backup person, Cloudflare AI listing check, restore drill settings, films (on hold).
+- 2026-12-16 OWNER RULE: whether a lawyer reviews the Terms is his decision. Do not mention lawyer review again. Hourly check paused 13 Dec (owner: no checks while idle); resume when helpers have work. JLINK parked.
