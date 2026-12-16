@@ -412,3 +412,4 @@
 - Hourly check trig_01RNzLQDy5iSJsTFNHY1UQYY with quiet rule still on.
 - Tabled: pitch + intro film, company setup, .com address, member-check sheet, backup person, Cloudflare AI listing check, restore drill settings, films (on hold).
 - 2026-12-16 OWNER RULE: whether a lawyer reviews the Terms is his decision. Do not mention lawyer review again. Hourly check paused 13 Dec (owner: no checks while idle); resume when helpers have work. JLINK parked.
+- 2026-12-16 10:13 UTC hourly: #249 (commodity-names test, Item 127) merged 25e9ff6; main CI running, live still ec57274 until publish; demo 25e9ff6; 0 PRs; S2 ~166k, B3 177k, me 221k. Second-opinion follow-up (row-wide span, line 51) waits owner A/B.
