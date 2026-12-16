@@ -44,12 +44,12 @@ test.describe('commodity names', () => {
     await openScreen(page, 'browse');
     await expect(tradeRow(page, ref.known)).toBeVisible({ timeout: 20_000 });
     await waitForListSettled(page, '#browse-list');
-    await expect(tradeRow(page, ref.known).locator('td[data-label="Commodity"]')).toHaveText('Antimony');
-    await expect(tradeRow(page, ref.other).locator('td[data-label="Commodity"]')).toHaveText(OTHER);
+    await expect(tradeRow(page, ref.known).locator('td[data-label="Commodity"] [data-commodity-name]')).toHaveText('Antimony');
+    await expect(tradeRow(page, ref.other).locator('td[data-label="Commodity"] [data-commodity-name]')).toHaveText(OTHER);
 
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await expect(tradeRow(page, ref.known).locator('td')).toContainText(['Antimonio'], { timeout: 15_000 });
-    await expect(tradeRow(page, ref.other).locator('td[data-label]').nth(2), 'a typed commodity is shown as typed').toHaveText(OTHER);
+    await expect(tradeRow(page, ref.other).locator('td[data-label]').nth(2).locator('[data-commodity-name]'), 'a typed commodity is shown as typed').toHaveText(OTHER);
     const win = await openTradeRow(page, ref.known);
     await expect(win.locator('h2')).toContainText('Antimonio');
     await expect(win.locator('h2')).not.toContainText('Antimony');
