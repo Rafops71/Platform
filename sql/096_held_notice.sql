@@ -19,7 +19,7 @@ returns text
 language sql
 immutable
 as $$
-  select 'rafael@myplatform.trade'::text;
+  select 'operator@myplatform.trade'::text;
 $$;
 revoke execute on function public.held_notice_reply_to() from public, anon;
 

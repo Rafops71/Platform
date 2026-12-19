@@ -50,6 +50,7 @@ const OPERATOR_ONLY = {
   demote_stand_in: (w) => ({ p_profile: w.B.profileId }),
   soft_remove_member: (w) => ({ p_profile: w.B.profileId, p_reason: 'privilege scan' }),
   restore_member: (w) => ({ p_profile: w.B.profileId }),
+  queue_admin_delete_notice: (w) => ({ p_profile: w.B.profileId, p_reason: 'privilege scan' }),
   authorize_member_delete: (w) => ({ p_profile: w.B.profileId }),
   authorize_recovery_link: { p_email: 'probe@example.invalid' },
 };

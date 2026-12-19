@@ -128,9 +128,9 @@ select case when (select v from snap69 where k = 't3_hold_r') = 'ok'
              and (select v from snap69 where k = 't3_status') = 'removed'
              and (select v from snap69 where k = 't3_reason') = 'Spam <b>offer</b> first_name'
              and (select v from snap69 where k = 't3_notice_count') = '1'
-             and (select v from snap69 where k = 't3_notice_reply') = 'rafael@myplatform.trade'
+             and (select v from snap69 where k = 't3_notice_reply') = 'operator@myplatform.trade'
             then 'PASS' else 'FAIL' end
-  as "T3 Item168 with reason 'Spam <b>offer</b> {{first_name}}' the member goes on hold, the cleaned reason is kept (braces removed), and exactly one notice is queued with Reply-To rafael@myplatform.trade (prohibition)";
+  as "T3 Item168 with reason 'Spam <b>offer</b> {{first_name}}' the member goes on hold, the cleaned reason is kept (braces removed), and exactly one notice is queued with Reply-To operator@myplatform.trade (prohibition)";
 
 select case when (select v from snap69 where k = 't3_notice_body') = 'Your MyPlatform account is under review because: Spam <b>offer</b> first_name. If you wish to contest this, reply to this email within 30 days.'
              and (select v from snap69 where k = 't3_notice_subject') = 'MyPlatform account notice'

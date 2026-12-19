@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
   try {
     const sent = (await req.json()) ?? {};
     profileId = String(sent.profile_id ?? '').trim();
-    reason = String(sent.reason ?? '');   // a senior's delete needs one; the database checks it (sql/096)
+    reason = String(sent.reason ?? '');   // every delete needs one, the admin's too; the database checks it (sql/096, sql/097)
   } catch { /* handled below */ }
   if (!profileId) return reply(400, { error: 'Which member? No profile_id was sent.' });
 
@@ -65,7 +65,11 @@ Deno.serve(async (req: Request) => {
   if (!userId) return reply(404, { error: 'No such member.' });
 
   if (ruling.hard) {
-    // THE ADMIN'S DELETE: final at once. Logged first: the profile row goes with the account.
+    // THE ADMIN'S DELETE: final at once. It needs a reason too (owner, 19 Dec 2026). The one e-mail to the member is queued FIRST,
+    // while the address is still known (sql/097; the row has no link to the profile, so it survives the delete). Reply-To is the owner's address.
+    const { data: noticeId, error: noticeError } = await asCaller.rpc('queue_admin_delete_notice', { p_profile: profileId, p_reason: reason });
+    if (noticeError) return reply(noticeError.code === '42501' ? 403 : noticeError.code === '22023' ? 400 : 502, { error: noticeError.message });
+    // Logged first: the profile row goes with the account.
     const { data: actor } = await admin.from('profiles').select('id').eq('user_id', caller.user.id).maybeSingle();
     await admin.rpc('log_activity', {
       p_user_id: actor?.id ?? null,
@@ -73,7 +77,11 @@ Deno.serve(async (req: Request) => {
       p_details: { profile: profileId },
     });
     const { error: delError } = await admin.auth.admin.deleteUser(userId);
-    if (delError) return reply(502, { error: `Supabase would not delete the account: ${delError.message}` });
+    if (delError) {
+      // The member is still here, so the notice must not go out: take it back if the sender has not sent it yet.
+      if (noticeId) await admin.from('email_outbox').delete().eq('id', noticeId).is('sent_at', null);
+      return reply(502, { error: `Supabase would not delete the account: ${delError.message}` });
+    }
   } else {
     // A SENIOR'S DELETE: the member is hidden and locked out at once (the database rule), the login is blocked,
     // and nothing is removed for 30 days (purge_removed_members, daily). The answer below is the SAME as the admin's.

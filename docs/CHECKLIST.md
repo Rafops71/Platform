@@ -195,7 +195,9 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 165 | A senior stand-in can demote, suspend, delete or make a recovery link for only the junior they appointed themselves; any other senior, or any senior once the appointing senior is gone, cannot; the admin always can | MUST NOT |
 | 166 | A member on hold leaves no trace for any stand-in: not in the scorecard, the listing checks, the candidate recommendations, the invitations, the messages; and no email and no notification is ever stored for them, the admin's included | MUST NOT |
 | 167 | While a member is on hold, no other member can read their messages: a member who was forwarded one sees only "Messages from this member are unavailable while their account is under review."; only the admin can read them, and they are shown again when the admin restores the member | MUST NOT |
-| 168 | A senior stand-in cannot delete a member without typing a reason; the reason is kept with the hold and the admin can read it; the held member gets exactly one email giving that reason, from the platform with Reply-To the owner's platform address, and every other email to a held member is still blocked | MUST NOT |
+| 168 | A senior stand-in cannot delete a member without typing a reason; the reason is kept with the hold and the admin can read it; the held member gets exactly one email giving that reason, from the platform with Reply-To the owner's platform address (operator@myplatform.trade), and every other email to a held member is still blocked | MUST NOT |
+| 169 | When the admin restores a member, exactly one email goes to them ("your access is restored", Reply-To the owner's platform address), and the old "registration approved" email and notice are not sent again | MUST NOT |
+| 170 | The admin cannot delete a member without typing a reason; one email giving that reason goes to the member before the account is removed, so the address is still known, with no reply invitation and Reply-To the owner's platform address | MUST NOT |
 
 ## Open questions on this list
 

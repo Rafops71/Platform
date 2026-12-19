@@ -116,6 +116,7 @@ const SUITES = [
   'sql/tests/67_hold_traces.sql',
   'sql/tests/68_held_message_stubs.sql',
   'sql/tests/69_held_notice.sql',
+  'sql/tests/70_member_notices.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
