@@ -112,6 +112,7 @@ const SUITES = [
   'sql/tests/63_member_mail_on_operator_message.sql',
   'sql/tests/64_documents_in_window.sql',
   'sql/tests/65_stand_in_operators.sql',
+  'sql/tests/66_stand_in_seniors_and_hold.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

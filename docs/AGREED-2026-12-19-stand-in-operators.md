@@ -34,3 +34,16 @@ recommendation will be offered when the screens are built).
     admin may make one for the senior. A junior may make one for members only.
 12. **Commissions.** Deals access covers commissions. If a separate commission table is found,
     it is reported.
+
+## The owner's further decisions (19 Dec 2026, relayed by the Overseer) - these replace items 1, 3 and 6 where they differ
+
+13. **Seniors.** Anyone the admin appoints is a senior stand-in; up to 2 seniors. The admin does not appoint juniors directly.
+14. **Junior.** Anyone a senior appoints is the junior. A senior can never create a senior or an admin.
+15. **Cap.** Still 3 Operators in all, the admin included: admin + 2 seniors, or admin + 1 senior + 1 junior.
+16. **Seniors and each other.** Seniors cannot demote, suspend or delete each other. Only the admin can act on a senior.
+17. **A senior's delete of a member** looks instant and final to the senior, with the same screen and result as the admin's. Behind the
+    scenes the member is kept for 30 days and only the admin can restore them. Built as: status 'removed' (profile hidden from everybody
+    but the admin, so nothing a senior or junior can see changes), the login blocked, a daily job (`purge_removed_members`) that makes it
+    final after 30 days, and a restore function for the admin. The admin's own deletes stay instant. Nothing in a senior's view reveals
+    the hold; a restore is written to the log in a way only the admin can read.
+18. **Wording.** The Privacy Notice wording about the 30-day hold is the owner's choice later. No member-facing text is written here.

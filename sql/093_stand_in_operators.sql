@@ -12,6 +12,10 @@
 --     purge_orphaned_activity() no longer deletes log rows (owner, 19 Dec 2026); it still clears orphaned notifications and unsent test mail;
 --   * the admin's profile cannot be deleted.
 -- An Operator with no seat (operator_tier null: the test accounts and any older Operator) is treated as the lowest rank, never higher.
+-- Owner, 19 Dec 2026 (second round): the admin appoints up to 2 seniors; a senior appoints the junior; seniors cannot act on each other;
+--   a SENIOR's member delete looks instant and final but keeps the member restorable by the admin only for 30 days (status 'removed',
+--   hidden from everybody but the admin, login blocked by the edge function); purge_removed_members() makes it final after 30 days.
+--   The admin's own deletes stay instant and final. Nothing in a senior's view shows the hold.
 -- Revert: sql/revert/093_stand_in_operators_revert.sql.
 begin;
 
@@ -20,9 +24,47 @@ alter table public.profiles add column if not exists operator_tier text;
 alter table public.profiles drop constraint if exists profiles_operator_tier_check;
 alter table public.profiles add constraint profiles_operator_tier_check
   check (operator_tier is null or (role = 'operator' and operator_tier in ('admin', 'senior', 'junior')));
+alter table public.profiles add column if not exists removed_at timestamptz;
+alter table public.profiles add column if not exists removed_by uuid;
+alter table public.profiles add column if not exists removed_prev_status text;
+alter table public.profiles drop constraint if exists profiles_status_check;
+alter table public.profiles add constraint profiles_status_check
+  check (status in ('pending','approved','rejected','suspended','removed'));
 create unique index if not exists profiles_one_admin  on public.profiles ((true)) where operator_tier = 'admin';
-create unique index if not exists profiles_one_senior on public.profiles ((true)) where operator_tier = 'senior';
+drop index if exists public.profiles_one_senior;   -- two seniors are allowed now (owner, 19 Dec 2026): admin + 2 seniors, or admin + 1 senior + 1 junior
 create unique index if not exists profiles_one_junior on public.profiles ((true)) where operator_tier = 'junior';
+
+-- (Named trg_seats_cap so it fires AFTER trg_protect_profile_columns: a refused seat change says 42501 first.)
+-- The cap, for every write path (the functions below, a direct UPDATE, the SQL editor): 3 seats in all, at most 2 seniors.
+-- An advisory lock makes two simultaneous appointments queue instead of both passing the count.
+create or replace function public.trg_operator_seats()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.operator_tier is null then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and old.operator_tier is not distinct from new.operator_tier then
+    return new;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('myplatform.operator_seats'));
+  if (select count(*) from public.profiles where operator_tier is not null and id <> new.id) >= 3 then
+    raise exception 'There are already 3 Operators' using errcode = '23505';
+  end if;
+  if new.operator_tier = 'senior'
+     and (select count(*) from public.profiles where operator_tier = 'senior' and id <> new.id) >= 2 then
+    raise exception 'There are already 2 senior stand-ins' using errcode = '23505';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists trg_seats_cap on public.profiles;
+create trigger trg_seats_cap
+  before insert or update of operator_tier on public.profiles
+  for each row execute function public.trg_operator_seats();
 
 -- The earliest approved Operator becomes the admin, once. CHECK THE LIVE ROW IS THE OWNER'S BEFORE APPLYING (read-only query in the PR).
 update public.profiles p set operator_tier = 'admin'
@@ -67,6 +109,15 @@ begin
   end if;
 
   v_actor := public.caller_operator_rank();
+
+  -- 'removed' is entered and left only through soft_remove_member() / restore_member(), by nobody's direct UPDATE.
+  if (new.status = 'removed') is distinct from (old.status = 'removed') then
+    if v_actor = 0 then
+      new.status := old.status;
+    else
+      raise exception 'A member is removed or restored only through the delete and restore functions' using errcode = '42501';
+    end if;
+  end if;
 
   if v_actor = 0 then
     new.role := old.role;
@@ -119,8 +170,9 @@ begin
   if p_tier = 'senior' and v_actor < 3 then
     raise exception 'Only the admin appoints the senior stand-in' using errcode = '42501';
   end if;
-  if p_tier = 'junior' and v_actor < 2 then
-    raise exception 'Only the admin or the senior stand-in appoints the junior stand-in' using errcode = '42501';
+  -- Owner, 19 Dec 2026: the admin appoints seniors only; a senior appoints the junior; a senior can never make a senior or an admin.
+  if p_tier = 'junior' and v_actor <> 2 then
+    raise exception 'Only a senior stand-in appoints the junior stand-in' using errcode = '42501';
   end if;
 
   select * into v_t from public.profiles where id = p_profile for update;
@@ -130,11 +182,15 @@ begin
   if v_t.id = v_me or v_t.role <> 'participant' or v_t.status <> 'approved' then
     raise exception 'Only an approved member who is not already an Operator can be appointed' using errcode = '22023';
   end if;
-  if exists (select 1 from public.profiles where operator_tier = p_tier) then
-    raise exception 'The % stand-in seat is taken', p_tier using errcode = '23505';
-  end if;
+  perform pg_advisory_xact_lock(hashtext('myplatform.operator_seats'));
   if (select count(*) from public.profiles where operator_tier is not null) >= 3 then
     raise exception 'There are already 3 Operators' using errcode = '23505';
+  end if;
+  if p_tier = 'senior' and (select count(*) from public.profiles where operator_tier = 'senior') >= 2 then
+    raise exception 'There are already 2 senior stand-ins' using errcode = '23505';
+  end if;
+  if p_tier = 'junior' and exists (select 1 from public.profiles where operator_tier = 'junior') then
+    raise exception 'The junior stand-in seat is taken' using errcode = '23505';
   end if;
 
   perform set_config('myplatform.stand_in_change', 'on', true);
@@ -183,7 +239,7 @@ $$;
 -- ------------------------- the rule for the two jobs the edge functions do --
 -- Called by the edge function with the CALLER's own session, before it uses the service key. Returns what the function needs; raises when refused.
 create or replace function public.authorize_member_delete(p_profile uuid)
-returns uuid
+returns jsonb
 language plpgsql
 stable security definer
 set search_path = public
@@ -193,10 +249,11 @@ declare
   v_t     public.profiles%rowtype;
 begin
   if v_actor < 2 then
-    raise exception 'Only the admin or the senior stand-in can delete a member' using errcode = '42501';
+    raise exception 'Only the admin or a senior stand-in can delete a member' using errcode = '42501';
   end if;
   select * into v_t from public.profiles where id = p_profile;
-  if not found then
+  -- A member already removed by a senior does not exist as far as a senior can tell.
+  if not found or (v_t.status = 'removed' and v_actor < 3) then
     raise exception 'No such member' using errcode = '22023';
   end if;
   if v_t.user_id = auth.uid()
@@ -204,7 +261,91 @@ begin
      or (v_t.role = 'operator' and (case v_t.operator_tier when 'senior' then 2 else 1 end) >= v_actor) then
     raise exception 'That account cannot be deleted by you' using errcode = '42501';
   end if;
+  -- hard = the admin's delete: final at once. Otherwise the edge function calls soft_remove_member().
+  return jsonb_build_object('user_id', v_t.user_id, 'hard', v_actor = 3);
+end;
+$$;
+
+-- A senior's delete: the member vanishes at once (status 'removed', hidden from everybody but the admin) and can be restored for 30 days.
+create or replace function public.soft_remove_member(p_profile uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_me uuid := public.current_profile_id();
+  v_t  public.profiles%rowtype;
+  v_auth jsonb;
+begin
+  v_auth := public.authorize_member_delete(p_profile);   -- the same rule, in the same session
+  if (v_auth->>'hard')::boolean then
+    raise exception 'The admin deletes for good, not by hold' using errcode = '42501';
+  end if;
+  select * into v_t from public.profiles where id = p_profile for update;
+  perform set_config('myplatform.stand_in_change', 'on', true);
+  update public.profiles
+     set removed_prev_status = status, status = 'removed', removed_at = now(), removed_by = v_me
+   where id = p_profile;
+  perform set_config('myplatform.stand_in_change', 'off', true);
+  -- The same words as the admin's delete, so the log looks the same to a senior.
+  insert into public.activity_log (user_id, action, details)
+    values (v_me, 'member_deleted', jsonb_build_object('profile', p_profile));
+end;
+$$;
+
+-- Admin only, within 30 days.
+create or replace function public.restore_member(p_profile uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_me uuid := public.current_profile_id();
+  v_t  public.profiles%rowtype;
+begin
+  if public.caller_operator_rank() < 3 then
+    raise exception 'Only the admin can restore a member' using errcode = '42501';
+  end if;
+  select * into v_t from public.profiles where id = p_profile for update;
+  if not found or v_t.status <> 'removed' then
+    raise exception 'That member is not on hold' using errcode = '22023';
+  end if;
+  if v_t.removed_at <= now() - interval '30 days' then
+    raise exception 'The 30 days are over' using errcode = '22023';
+  end if;
+  perform set_config('myplatform.stand_in_change', 'on', true);
+  update public.profiles
+     set status = coalesce(removed_prev_status, 'suspended'), removed_prev_status = null, removed_at = null, removed_by = null
+   where id = p_profile;
+  perform set_config('myplatform.stand_in_change', 'off', true);
+  insert into public.activity_log (user_id, action, details)
+    values (v_me, 'member_restored', jsonb_build_object('profile', p_profile));
   return v_t.user_id;
+end;
+$$;
+
+-- After 30 days the hold becomes a real delete: the login goes, and the profile with it (the same foreign keys as any account delete).
+-- Run daily by pg_cron where the server has it; callable by service_role only.
+create or replace function public.purge_removed_members()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_n integer;
+begin
+  delete from auth.users u
+   using public.profiles p
+   where p.user_id = u.id and p.status = 'removed' and p.removed_at <= now() - interval '30 days';
+  get diagnostics v_n = row_count;
+  if v_n > 0 then
+    insert into public.activity_log (user_id, action, details)
+      values (null, 'removed_members_purged', jsonb_build_object('members', v_n));
+  end if;
+  return v_n;
 end;
 $$;
 
@@ -325,7 +466,23 @@ begin
 end;
 $$;
 
+-- ------------------------------------------------- who can see a removed member --
+-- Only the admin. A member on hold is not in a senior's or junior's list, and cannot be updated by them.
+alter policy profiles_select on public.profiles
+  using ((user_id = (select auth.uid())) or ((select public.is_operator()) and (status <> 'removed' or (select public.caller_operator_rank()) = 3)));
+alter policy profiles_update on public.profiles
+  using ((user_id = (select auth.uid())) or ((select public.is_operator()) and (status <> 'removed' or (select public.caller_operator_rank()) = 3)));
+-- The restore entry in the log is the admin's to see: a senior's view must not show that a hold exists.
+alter policy activity_log_select on public.activity_log
+  using ((select public.is_operator()) and (action <> 'member_restored' or (select public.caller_operator_rank()) = 3));
+
 -- ------------------------------------------------------------------ doors --
+revoke execute on function public.soft_remove_member(uuid)             from public, anon;
+revoke execute on function public.restore_member(uuid)                 from public, anon;
+revoke execute on function public.purge_removed_members()              from public, anon, authenticated;
+grant  execute on function public.soft_remove_member(uuid)             to authenticated, service_role;
+grant  execute on function public.restore_member(uuid)                 to authenticated, service_role;
+grant  execute on function public.purge_removed_members()              to service_role;
 revoke execute on function public.caller_operator_rank()               from public, anon;
 revoke execute on function public.appoint_stand_in(uuid, text)         from public, anon;
 revoke execute on function public.demote_stand_in(uuid)                from public, anon;
@@ -336,5 +493,18 @@ grant  execute on function public.appoint_stand_in(uuid, text)         to authen
 grant  execute on function public.demote_stand_in(uuid)                to authenticated, service_role;
 grant  execute on function public.authorize_member_delete(uuid)        to authenticated, service_role;
 grant  execute on function public.authorize_recovery_link(text)        to authenticated, service_role;
+
+-- Daily at 03:37 UTC, only where pg_cron's functions exist (the same guard as sql/061); never fails where it is absent.
+do $schedule$
+begin
+  if to_regprocedure('cron.schedule(text,text,text)') is not null
+     and to_regprocedure('cron.unschedule(text)') is not null then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'purge-removed-members';
+    perform cron.schedule('purge-removed-members', '37 3 * * *', 'select public.purge_removed_members();');
+  else
+    raise notice 'pg_cron is not available here: purge_removed_members() is NOT scheduled';
+  end if;
+end
+$schedule$;
 
 commit;

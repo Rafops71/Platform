@@ -7,6 +7,9 @@
 // its auth.users row is deleted, and that needs the service role key, which
 // can never be in a browser (same reason as operator-recovery-link).
 //
+// TWO WAYS TO END (owner, 19 Dec 2026): the admin's delete is instant and final. A senior stand-in's delete looks the same to the
+// senior, but the member is kept for 30 days and only the admin can restore them (restore-member). Nothing in the answer says so.
+//
 // WHO MAY CALL IT: the rule lives in the database, in authorize_member_delete()
 // (sql/093). It is asked with the CALLER'S OWN token, so auth.uid() inside it is
 // the caller. Only the admin and the senior stand-in pass; never the admin's
@@ -50,25 +53,32 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
-  const { data: userId, error: ruleError } = await asCaller.rpc('authorize_member_delete', { p_profile: profileId });
+  const { data: ruling, error: ruleError } = await asCaller.rpc('authorize_member_delete', { p_profile: profileId });
   if (ruleError) {
     const status = ruleError.code === '42501' ? 403 : ruleError.code === '22023' ? 404 : 502;
     return reply(status, { error: ruleError.message });
   }
+  const userId = ruling?.user_id as string | undefined;
   if (!userId) return reply(404, { error: 'No such member.' });
 
-  // The acting profile, for the log. Looked up with the service key by user id.
-  const { data: actor } = await admin.from('profiles').select('id').eq('user_id', caller.user.id).maybeSingle();
-
-  // Log first: the profile row (and with it the link to the log) goes with the account.
-  await admin.rpc('log_activity', {
-    p_user_id: actor?.id ?? null,
-    p_action: 'member_deleted',
-    p_details: { profile: profileId },
-  });
-
-  const { error: delError } = await admin.auth.admin.deleteUser(userId as string);
-  if (delError) return reply(502, { error: `Supabase would not delete the account: ${delError.message}` });
+  if (ruling.hard) {
+    // THE ADMIN'S DELETE: final at once. Logged first: the profile row goes with the account.
+    const { data: actor } = await admin.from('profiles').select('id').eq('user_id', caller.user.id).maybeSingle();
+    await admin.rpc('log_activity', {
+      p_user_id: actor?.id ?? null,
+      p_action: 'member_deleted',
+      p_details: { profile: profileId },
+    });
+    const { error: delError } = await admin.auth.admin.deleteUser(userId);
+    if (delError) return reply(502, { error: `Supabase would not delete the account: ${delError.message}` });
+  } else {
+    // A SENIOR'S DELETE: the member is hidden and locked out at once (the database rule), the login is blocked,
+    // and nothing is removed for 30 days (purge_removed_members, daily). The answer below is the SAME as the admin's.
+    const { error: holdError } = await asCaller.rpc('soft_remove_member', { p_profile: profileId });
+    if (holdError) return reply(holdError.code === '42501' ? 403 : 502, { error: holdError.message });
+    const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
+    if (banError) return reply(502, { error: `Supabase would not delete the account: ${banError.message}` });
+  }
 
   return reply(200, { deleted: true });
 });

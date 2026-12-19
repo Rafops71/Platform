@@ -3,6 +3,31 @@
 -- Applied twice it changes nothing more.
 begin;
 
+-- A member on hold is put back as SUSPENDED (locked out, not deleted) before the 'removed' status goes away. The login ban, if any, must be lifted by hand.
+do $unschedule$
+begin
+  if to_regprocedure('cron.unschedule(bigint)') is not null then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'purge-removed-members';
+  end if;
+end
+$unschedule$;
+alter table public.profiles disable trigger trg_protect_profile_columns;
+update public.profiles set status = 'suspended' where status = 'removed';
+alter table public.profiles enable trigger trg_protect_profile_columns;
+alter policy profiles_select on public.profiles using (((user_id = (select auth.uid())) OR (select public.is_operator())));
+alter policy profiles_update on public.profiles using (((user_id = (select auth.uid())) OR (select public.is_operator())));
+alter policy activity_log_select on public.activity_log using ((select public.is_operator()));
+drop trigger if exists trg_seats_cap on public.profiles;
+drop function if exists public.trg_operator_seats();
+drop function if exists public.soft_remove_member(uuid);
+drop function if exists public.restore_member(uuid);
+drop function if exists public.purge_removed_members();
+alter table public.profiles drop constraint if exists profiles_status_check;
+alter table public.profiles add constraint profiles_status_check check (status in ('pending','approved','rejected','suspended'));
+alter table public.profiles drop column if exists removed_at;
+alter table public.profiles drop column if exists removed_by;
+alter table public.profiles drop column if exists removed_prev_status;
+
 drop trigger if exists trg_activity_log_immutable on public.activity_log;
 drop trigger if exists trg_protect_admin_profile on public.profiles;
 

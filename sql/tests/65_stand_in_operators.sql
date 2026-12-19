@@ -56,7 +56,7 @@ end $$;
 \i sql/revert/093_stand_in_operators_revert.sql
 
 select case when not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'operator_tier')
-             and not exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname in ('appoint_stand_in','demote_stand_in','authorize_member_delete','authorize_recovery_link','caller_operator_rank'))
+             and not exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname in ('appoint_stand_in','demote_stand_in','authorize_member_delete','authorize_recovery_link','caller_operator_rank','soft_remove_member','restore_member','purge_removed_members','trg_operator_seats'))
              and not exists (select 1 from pg_trigger where tgname in ('trg_activity_log_immutable','trg_protect_admin_profile'))
             then 'PASS' else 'FAIL' end
   as "T1 the revert takes the seats, the functions and the two triggers away";
@@ -69,11 +69,11 @@ select case when pg_get_functiondef('public.purge_orphaned_activity()'::regproce
 \i sql/093_stand_in_operators.sql
 
 select case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'operator_tier')
-             and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('appoint_stand_in','demote_stand_in','authorize_member_delete','authorize_recovery_link','caller_operator_rank')) = 5
+             and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('appoint_stand_in','demote_stand_in','authorize_member_delete','authorize_recovery_link','caller_operator_rank','soft_remove_member','restore_member','purge_removed_members','trg_operator_seats')) = 9
              and (select count(*) from pg_trigger where tgname in ('trg_activity_log_immutable','trg_protect_admin_profile')) = 2
-             and (select count(*) from pg_indexes where indexname in ('profiles_one_admin','profiles_one_senior','profiles_one_junior')) = 3
+             and (select count(*) from pg_indexes where indexname in ('profiles_one_admin','profiles_one_senior','profiles_one_junior')) = 2
             then 'PASS' else 'FAIL' end
-  as "T3 the migration, applied twice, leaves the seats, five functions, two triggers and three indexes";
+  as "T3 the migration, applied twice, leaves the seats, nine functions, two triggers and the admin and junior indexes (no senior index: two seniors are allowed)";
 
 select case when pg_get_functiondef('public.purge_orphaned_activity()'::regprocedure) !~* 'delete from public\.activity_log'
             then 'PASS' else 'FAIL' end
@@ -146,7 +146,7 @@ select case when pg_temp.as65('junior', format('select public.appoint_stand_in(%
              and pg_temp.as65('junior', format('select public.appoint_stand_in(%L, ''senior'')', pg_temp.p65('m2'))) = '42501'
             then 'PASS' else 'FAIL' end
   as "T14 Item152 a junior cannot appoint anybody (prohibition)";
-select case when pg_temp.as65('admin', format('select public.appoint_stand_in(%L, ''junior'')', pg_temp.p65('m2'))) = '23505'
+select case when pg_temp.as65('admin', format('select public.appoint_stand_in(%L, ''junior'')', pg_temp.p65('m2'))) = '42501'
              and pg_temp.as65('admin', format('select public.appoint_stand_in(%L, ''senior'')', pg_temp.p65('m2'))) = '23505'
              and pg_temp.as65('senior', format('select public.appoint_stand_in(%L, ''junior'')', pg_temp.p65('m2'))) = '23505'
              and (select count(*) from public.profiles where operator_tier is not null) = 3
@@ -221,8 +221,8 @@ select case when pg_temp.q65('junior', format('public.authorize_member_delete(%L
              and pg_temp.q65('m1', format('public.authorize_member_delete(%L)', pg_temp.p65('m2'))) = 'ERR 42501'
             then 'PASS' else 'FAIL' end
   as "T26 Item156 a junior stand-in and a member cannot delete a member (prohibition)";
-select case when pg_temp.q65('senior', format('public.authorize_member_delete(%L)', pg_temp.p65('m2'))) = (select uid::text from t65 where k = 'm2')
-             and pg_temp.q65('admin', format('public.authorize_member_delete(%L)', pg_temp.p65('m2'))) = (select uid::text from t65 where k = 'm2')
+select case when pg_temp.q65('senior', format('(public.authorize_member_delete(%L))->>''user_id''', pg_temp.p65('m2'))) = (select uid::text from t65 where k = 'm2')
+             and pg_temp.q65('admin', format('(public.authorize_member_delete(%L))->>''user_id''', pg_temp.p65('m2'))) = (select uid::text from t65 where k = 'm2')
             then 'PASS' else 'FAIL' end
   as "T27 Item156 the senior and the admin may delete a member (the answer is the login to remove)";
 select case when pg_temp.q65('senior', format('public.authorize_member_delete(%L)', pg_temp.p65('admin'))) = 'ERR 42501'
@@ -230,8 +230,8 @@ select case when pg_temp.q65('senior', format('public.authorize_member_delete(%L
              and pg_temp.q65('senior', format('public.authorize_member_delete(%L)', pg_temp.p65('senior'))) = 'ERR 42501'
             then 'PASS' else 'FAIL' end
   as "T28 Item156 nobody may delete the admin's account, and nobody their own (prohibition)";
-select case when pg_temp.q65('admin', format('public.authorize_member_delete(%L)', pg_temp.p65('senior'))) = (select uid::text from t65 where k = 'senior')
-             and pg_temp.q65('senior', format('public.authorize_member_delete(%L)', pg_temp.p65('junior'))) = (select uid::text from t65 where k = 'junior')
+select case when pg_temp.q65('admin', format('(public.authorize_member_delete(%L))->>''user_id''', pg_temp.p65('senior'))) = (select uid::text from t65 where k = 'senior')
+             and pg_temp.q65('senior', format('(public.authorize_member_delete(%L))->>''user_id''', pg_temp.p65('junior'))) = (select uid::text from t65 where k = 'junior')
             then 'PASS' else 'FAIL' end
   as "T29 Item156 the admin may delete the senior and the senior the junior";
 select case when pg_temp.as65(null, format('delete from public.profiles where id = %L', pg_temp.p65('admin'))) = '42501'
