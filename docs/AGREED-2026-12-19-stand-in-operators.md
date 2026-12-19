@@ -22,3 +22,15 @@ applied live.
 
 Not decided here: any wording members or stand-ins will see (the owner's choice; options with a
 recommendation will be offered when the screens are built).
+
+## The owner's answers to four open points (19 Dec 2026, relayed by the Overseer)
+
+9. **Deleting a member.** Built in this job as an edge function (`delete_member`). Admin and
+   senior only. Never the admin's account. Running it on live members still needs the owner's
+   own yes, every time.
+10. **Activity Log purge.** The activity-log part is removed from `purge_orphaned_activity`; the
+    notification and mail clean-up stays. CI teardown is checked first.
+11. **Recovery links** (`operator-recovery-link`). Refused for the admin's account. Only the
+    admin may make one for the senior. A junior may make one for members only.
+12. **Commissions.** Deals access covers commissions. If a separate commission table is found,
+    it is reported.
