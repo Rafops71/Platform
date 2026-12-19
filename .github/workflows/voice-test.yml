@@ -245,7 +245,7 @@ jobs:
   trailer_capture:
     # Sharp pictures of the real app (Browse with real listings posted through the app's own form) for the new
     # English trailer. Uses the live project like the films do, so it holds the same place in the queue as CI.
-    if: ${{ inputs.only == 'trailer-capture' || inputs.only == 'intro' }}
+    if: ${{ inputs.only == 'trailer-capture' }}
     name: New English trailer pictures (the real app)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -385,8 +385,9 @@ jobs:
           retention-days: 14
 
   intro_render:
-    if: ${{ inputs.only == 'intro' }}
-    needs: [intro_voice, trailer_capture]
+    # Reuses the checked voice of run 50554381522 (Gemini free tier is 10 requests a day); pictures are from the
+    # public demo (example data), committed in video/intro/pics, so nothing touches the live database.
+    if: ${{ inputs.only == 'intro-render' }}
     name: Intro film render (${{ matrix.film }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -409,12 +410,10 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: intro-voice-${{ matrix.film }}
+          run-id: '50554381522'
+          github-token: ${{ github.token }}
           path: voice
-      - uses: actions/download-artifact@v7
-        with:
-          name: trailer-capture-en
-          path: capture
-      - run: python3 video/trailer2/build.py voice build capture
+      - run: python3 video/trailer2/build.py voice build video/intro/pics
       - name: OpenMontage
         run: |
           mkdir om && cd om && git init -q && git remote add origin https://github.com/calesthio/OpenMontage
