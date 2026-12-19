@@ -126,12 +126,12 @@ test('Item168 Item170 the Delete box refuses an empty reason', async ({ page }) 
   // Empty reason.
   await box.locator('textarea').fill('');
   await box.locator('button', { hasText: 'Delete member' }).click();
-  await expect(page.locator('.toast-error')).toContainText('A reason is required.');
+  await expect(page.locator('.toast-error').last()).toContainText('A reason is required.');
 
   // Spaces only.
   await box.locator('textarea').fill('     ');
   await box.locator('button', { hasText: 'Delete member' }).click();
-  await expect(page.locator('.toast-error')).toContainText('A reason is required.');
+  await expect(page.locator('.toast-error').last()).toContainText('A reason is required.');
 
   expect(deleteCalls).toBe(0);
 });
