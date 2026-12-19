@@ -113,7 +113,7 @@ select case when pg_temp.as66('s1', format('update public.profiles set status = 
              and pg_temp.as66('s2', format('select public.demote_stand_in(%L)', pg_temp.p66('s1'))) = '42501'
              and pg_temp.q66('s1', format('public.authorize_member_delete(%L)', pg_temp.p66('s2'))) = 'ERR 42501'
              and pg_temp.q66('s2', format('public.authorize_member_delete(%L)', pg_temp.p66('s1'))) = 'ERR 42501'
-             and pg_temp.as66('s1', format('select public.soft_remove_member(%L)', pg_temp.p66('s2'))) = '42501'
+             and pg_temp.as66('s1', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('s2'))) = '42501'
              and (select count(*) from public.profiles where operator_tier = 'senior' and status = 'approved') = 2
             then 'PASS' else 'FAIL' end
   as "T5 Item161 one senior cannot suspend, demote or delete the other (prohibition)";
@@ -135,13 +135,13 @@ select case when pg_temp.q66('s1', format('(public.authorize_member_delete(%L))-
              and pg_temp.q66('admin', format('(public.authorize_member_delete(%L))->>''hard''', pg_temp.p66('m'))) = 'true'
             then 'PASS' else 'FAIL' end
   as "T8 Item156 the admin's delete is instant and final (hard); a senior's goes through the hold";
-select case when pg_temp.as66('j', format('select public.soft_remove_member(%L)', pg_temp.p66('m'))) = '42501'
-             and pg_temp.as66('m2', format('select public.soft_remove_member(%L)', pg_temp.p66('m'))) = '42501'
-             and pg_temp.as66('admin', format('select public.soft_remove_member(%L)', pg_temp.p66('m'))) = '42501'
+select case when pg_temp.as66('j', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m'))) = '42501'
+             and pg_temp.as66('m2', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m'))) = '42501'
+             and pg_temp.as66('admin', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m'))) = '42501'
              and (select status from public.profiles where email = 'h-m@example.invalid') = 'approved'
             then 'PASS' else 'FAIL' end
   as "T9 Item156 a junior and a member cannot delete a member, and the admin does not use the hold (prohibition)";
-create temp table r10 as select pg_temp.as66('s1', format('select public.soft_remove_member(%L)', pg_temp.p66('m'))) as r;
+create temp table r10 as select pg_temp.as66('s1', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m'))) as r;
 select case when (select r from r10) = 'ok'
              and (select status from public.profiles where email = 'h-m@example.invalid') = 'removed'
              and (select removed_prev_status from public.profiles where email = 'h-m@example.invalid') = 'approved'
@@ -222,15 +222,15 @@ select case when pg_temp.q66('s1', 'select count(*) from public.activity_log whe
   as "T17 Item162 a restore leaves no trace a senior or junior can read (the log row is the admin's to see)";
 
 -- the clock: after 30 days it is final
-select pg_temp.as66('s1', format('select public.soft_remove_member(%L)', pg_temp.p66('m')));
-select pg_temp.as66('s1', format('select public.soft_remove_member(%L)', pg_temp.p66('m2')));
+select pg_temp.as66('s1', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m')));
+select pg_temp.as66('s1', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m2')));
 update public.profiles set removed_at = now() - interval '31 days' where email = 'h-m@example.invalid';
 update public.profiles set removed_at = now() - interval '29 days' where email = 'h-m2@example.invalid';
 select case when pg_temp.as66('admin', format('select public.restore_member(%L)', pg_temp.p66('m'))) = '22023'
              and pg_temp.as66('admin', format('select public.restore_member(%L)', pg_temp.p66('m2'))) = 'ok'
             then 'PASS' else 'FAIL' end
   as "T18 Item163 after 30 days the admin can no longer restore; at 29 days still can";
-select pg_temp.as66('s1', format('select public.soft_remove_member(%L)', pg_temp.p66('m2')));
+select pg_temp.as66('s1', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('m2')));
 update public.profiles set removed_at = now() - interval '29 days' where email = 'h-m2@example.invalid';
 create temp table r19 as select public.purge_removed_members() as n;
 select case when (select n from r19) = 1
@@ -265,7 +265,7 @@ select case when (select r from r27) = 'ok'
              and pg_temp.as66('s2', format('select public.demote_stand_in(%L)', pg_temp.p66('j'))) = '42501'
              and pg_temp.as66('s2', format('update public.profiles set status = ''suspended'' where id = %L', pg_temp.p66('j'))) = '42501'
              and pg_temp.q66('s2', format('public.authorize_member_delete(%L)', pg_temp.p66('j'))) = 'ERR 42501'
-             and pg_temp.as66('s2', format('select public.soft_remove_member(%L)', pg_temp.p66('j'))) = '42501'
+             and pg_temp.as66('s2', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p66('j'))) = '42501'
              and pg_temp.q66('s2', format('public.authorize_recovery_link(%L)', 'h-j@example.invalid')) = 'ERR 42501'
              and (select status from public.profiles where email = 'h-j@example.invalid') = 'approved'
             then 'PASS' else 'FAIL' end

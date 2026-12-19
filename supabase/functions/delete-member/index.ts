@@ -44,8 +44,11 @@ Deno.serve(async (req: Request) => {
   if (callerError || !caller?.user) return reply(401, { error: 'Not signed in.' });
 
   let profileId = '';
+  let reason = '';
   try {
-    profileId = String(((await req.json()) ?? {}).profile_id ?? '').trim();
+    const sent = (await req.json()) ?? {};
+    profileId = String(sent.profile_id ?? '').trim();
+    reason = String(sent.reason ?? '');   // a senior's delete needs one; the database checks it (sql/096)
   } catch { /* handled below */ }
   if (!profileId) return reply(400, { error: 'Which member? No profile_id was sent.' });
 
@@ -74,8 +77,8 @@ Deno.serve(async (req: Request) => {
   } else {
     // A SENIOR'S DELETE: the member is hidden and locked out at once (the database rule), the login is blocked,
     // and nothing is removed for 30 days (purge_removed_members, daily). The answer below is the SAME as the admin's.
-    const { error: holdError } = await asCaller.rpc('soft_remove_member', { p_profile: profileId });
-    if (holdError) return reply(holdError.code === '42501' ? 403 : 502, { error: holdError.message });
+    const { error: holdError } = await asCaller.rpc('soft_remove_member', { p_profile: profileId, p_reason: reason });
+    if (holdError) return reply(holdError.code === '42501' ? 403 : holdError.code === '22023' ? 400 : 502, { error: holdError.message });
     const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
     if (banError) return reply(502, { error: `Supabase would not delete the account: ${banError.message}` });
   }

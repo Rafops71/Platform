@@ -53,6 +53,8 @@ exception when others then
 end $$;
 
 -- ---- A. the revert, then the migration, then the migration again ----
+-- sql/096 sits on top of 093 (soft_remove_member with a reason, restore_member, protect_profile_columns): take it off first, put it back after.
+\i sql/revert/096_held_notice_revert.sql
 \i sql/revert/093_stand_in_operators_revert.sql
 
 select case when not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'operator_tier')
@@ -67,6 +69,7 @@ select case when pg_get_functiondef('public.purge_orphaned_activity()'::regproce
 
 \i sql/093_stand_in_operators.sql
 \i sql/093_stand_in_operators.sql
+\i sql/096_held_notice.sql
 
 select case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'operator_tier')
              and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('appoint_stand_in','demote_stand_in','authorize_member_delete','authorize_recovery_link','caller_operator_rank','soft_remove_member','restore_member','purge_removed_members','trg_operator_seats')) = 9

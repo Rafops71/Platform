@@ -1020,7 +1020,7 @@ async function loadUsers() {
         <span class="badge ${userStatusBadge(p.status)}">${statusLabel(p.status)}</span>
       </div>
       <div class="list-row-meta">${escapeHtml(p.email)} · ${escapeHtml(p.company || 'No company')} · ${escapeHtml(p.country)}</div>
-      ${p.status === 'removed' && isAdminCaller ? '<div class="list-row-meta">Removed by a stand-in. Kept 30 days; only you can restore.</div>' : ''}
+      ${p.status === 'removed' && isAdminCaller ? '<div class="list-row-meta">Removed by a stand-in. Kept 30 days; only you can restore.</div>' + (p.removed_reason ? `<div class="list-row-meta">Reason given: ${escapeHtml(p.removed_reason)}</div>` : '') : ''}
       ${memberFactsLine(p)}
       <div class="row" style="margin-top:4px;">
         ${p.status === 'removed' ? '' : `

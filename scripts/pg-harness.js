@@ -128,6 +128,7 @@ const SETUP = [
   'sql/093_stand_in_operators.sql',
   'sql/094_hold_traces.sql',
   'sql/095_held_message_stubs.sql',
+  'sql/096_held_notice.sql',
   'sql/seed_commodities.sql',
 ];
 

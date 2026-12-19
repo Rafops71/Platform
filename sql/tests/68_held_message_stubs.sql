@@ -108,7 +108,7 @@ insert into snap68 values ('base_s1', pg_temp.q68('s1', format('(select count(*)
 insert into snap68 values ('base_j', pg_temp.q68('j', format('(select count(*) from public.messages where subject = %L)', 'G68 probe subject')));
 
 -- ---------------------------------------------------------------- the senior puts the member on hold
-create temp table hold68 as select pg_temp.as68('s1', format('select public.soft_remove_member(%L)', pg_temp.p68('m'))) as r;
+create temp table hold68 as select pg_temp.as68('s1', format('select public.soft_remove_member(%L, ''test reason'')', pg_temp.p68('m'))) as r;
 insert into snap68 values ('hold_r', (select r from hold68));
 insert into snap68 values ('hold_status', (select status from public.profiles where email = 'g68-m@example.invalid'));
 
