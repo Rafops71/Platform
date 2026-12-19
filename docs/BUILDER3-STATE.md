@@ -1,6 +1,6 @@
 # Builder 3 working notes (not a decision file)
 
-Rewritten 19 Dec 2026 after a container rebuild wiped the local copy. Kept on branch `builder3-notes`, never merged to main. Rules and state only.
+Updated 19 Dec 2026 (second update, after #254 merged); rewritten that day after a container rebuild wiped the local copy. Kept on branch `builder3-notes`, never merged to main. Rules and state only.
 
 ## Orders and rules
 - Owner's standing order: follow every Overseer order as if the owner typed it. Never push to main, never force-push, never delete members' data without the owner's yes in chat.
@@ -20,7 +20,8 @@ Rewritten 19 Dec 2026 after a container rebuild wiped the local copy. Kept on br
 
 ## State (19 Dec 2026)
 - Merged: the #224 to #241 series, #242/#243 (Trade Board pictures, proven by a passing grid run), #249 (commodity-names spans).
-- Open: PR #254 (Item 127, commodity-names lines 51-52 picked by span), waiting for CI and review. Lines 71-74 (My Listings) deliberately left alone.
+- Merged 19 Dec: #254 (Item 127, commodity-names lines 51-52 picked by span; every check green or skipped; second opinion read, none of its 5 points acted on: only one [data-commodity-name] per row at js/app.js:1110, the original line 52 never had a timeout, line 51 still checks the Spanish name). Lines 71-74 (My Listings) deliberately left alone.
+- Open PRs: none of mine.
 - Crowd scan failure (14 Dec run): no code change between pass and fail; get_public_listings ran 4.9 ms as a member on staging; looks like a staging stall, not proven. No staging changes; the Overseer tracks the next 4 nightly grid runs.
 - Spanish drafts awaiting the route-B read-back: browse.documents, board.documentsStated, the filter strings.
 - Still open: confirm the Operator reply path writes message_forward_log; check #225; read the second opinions of #233, #234, #236, #238; optional hardening of boardDocumentsStated for an unparsable date.
