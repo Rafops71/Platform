@@ -228,22 +228,22 @@ revoke execute on function public.queue_admin_delete_notice(uuid, text) from pub
 grant  execute on function public.queue_admin_delete_notice(uuid, text) to authenticated, service_role;
 
 -- (6) templates. The subjects are placeholders until the owner chooses them.
--- TEMPORARY SUBJECT: the owner chooses
+-- subject chosen by the owner, 19 Dec 2026
 insert into public.email_templates (template_key, lang, subject, body_text) values
 ('member_restored', 'en',
- 'MyPlatform account restored',
+ 'Your MyPlatform account: access restored',
  'Good news: your MyPlatform account review is closed and your access is restored. You can log in again now.'),
--- TEMPORARY SUBJECT: the owner chooses
+-- subject chosen by the owner, 19 Dec 2026
 ('member_restored', 'es',
- 'Cuenta de MyPlatform restablecida',
+ 'Su cuenta de MyPlatform: acceso restablecido',
  'Buenas noticias: la revisión de su cuenta de MyPlatform ha concluido y su acceso ha sido restablecido. Ya puede iniciar sesión de nuevo.'),
--- TEMPORARY SUBJECT: the owner chooses
+-- subject chosen by the owner, 19 Dec 2026
 ('member_removed', 'en',
- 'MyPlatform account notice',
+ 'Your MyPlatform account: access ended',
  'Your access to MyPlatform has ended because: {{reason}}. Your account has been removed.'),
--- TEMPORARY SUBJECT: the owner chooses
+-- subject chosen by the owner, 19 Dec 2026
 ('member_removed', 'es',
- 'Aviso sobre su cuenta de MyPlatform',
+ 'Su cuenta de MyPlatform: acceso finalizado',
  'Su acceso a MyPlatform ha finalizado porque: {{reason}}. Su cuenta ha sido eliminada.')
 on conflict (template_key, lang) do update
   set subject = excluded.subject, body_text = excluded.body_text;

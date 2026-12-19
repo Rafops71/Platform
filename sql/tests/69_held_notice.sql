@@ -133,9 +133,9 @@ select case when (select v from snap69 where k = 't3_hold_r') = 'ok'
   as "T3 Item168 with reason 'Spam <b>offer</b> {{first_name}}' the member goes on hold, the cleaned reason is kept (braces removed), and exactly one notice is queued with Reply-To operator@myplatform.trade (prohibition)";
 
 select case when (select v from snap69 where k = 't3_notice_body') = 'Your MyPlatform account is under review because: Spam <b>offer</b> first_name. If you wish to contest this, reply to this email within 30 days.'
-             and (select v from snap69 where k = 't3_notice_subject') = 'MyPlatform account notice'
+             and (select v from snap69 where k = 't3_notice_subject') = 'Your MyPlatform account: review notice'
             then 'PASS' else 'FAIL' end
-  as "T3b Item168 the notice carries the English sentence with the reason, and the temporary subject (the owner chooses the subject)";
+  as "T3b Item168 the notice carries the English sentence with the reason, and the subject the owner chose";
 
 -- ---------------------------------------------------------------- T4: a Spanish-language member gets the Spanish notice
 create temp table hold69_es as select pg_temp.as69('s1', format('select public.soft_remove_member(%L, %L)', pg_temp.p69('es'), 'Spam <b>offer</b> {{first_name}}')) as r;
@@ -147,7 +147,7 @@ insert into snap69 values ('t4_notice_subject', (select subject from public.emai
 select case when (select v from snap69 where k = 't4_hold_r') = 'ok'
              and (select v from snap69 where k = 't4_notice_count') = '1'
              and (select v from snap69 where k = 't4_notice_body') = 'Su cuenta de MyPlatform está en revisión porque: Spam <b>offer</b> first_name. Si desea impugnarlo, responda a este correo en un plazo de 30 días.'
-             and (select v from snap69 where k = 't4_notice_subject') = 'Aviso sobre su cuenta de MyPlatform'
+             and (select v from snap69 where k = 't4_notice_subject') = 'Su cuenta de MyPlatform: aviso de revisión'
             then 'PASS' else 'FAIL' end
   as "T4 Item168 a member who chose Spanish (profiles.language = 'es') gets the Spanish notice with the reason, and no English one (prohibition)";
 

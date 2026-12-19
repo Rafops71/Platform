@@ -122,7 +122,7 @@ insert into snap70 values ('t1_outbox_after', (select count(*)::text from public
 insert into snap70 values ('t1_notif_after', (select count(*)::text from public.notifications where user_id = pg_temp.p70('en') and type = 'registration_approved'));
 insert into snap70 values ('t1_exact', (select count(*)::text from public.email_outbox
   where to_email = 'g70-en@example.invalid'
-    and subject = 'MyPlatform account restored'
+    and subject = 'Your MyPlatform account: access restored'
     and body_text = 'Good news: your MyPlatform account review is closed and your access is restored. You can log in again now.'
     and reply_to = 'operator@myplatform.trade'
     and allow_to_held = false));
@@ -147,7 +147,7 @@ insert into snap70 values ('t2_outbox_after', (select count(*)::text from public
 insert into snap70 values ('t2_notif_after', (select count(*)::text from public.notifications where user_id = pg_temp.p70('es') and type = 'registration_approved'));
 insert into snap70 values ('t2_exact', (select count(*)::text from public.email_outbox
   where to_email = 'g70-es@example.invalid'
-    and subject = 'Cuenta de MyPlatform restablecida'
+    and subject = 'Su cuenta de MyPlatform: acceso restablecido'
     and body_text = 'Buenas noticias: la revisión de su cuenta de MyPlatform ha concluido y su acceso ha sido restablecido. Ya puede iniciar sesión de nuevo.'
     and reply_to = 'operator@myplatform.trade'
     and allow_to_held = false));
@@ -202,7 +202,7 @@ insert into snap70 values ('t6_x_outbox_after', (select count(*)::text from publ
 insert into snap70 values ('t6_x_exact', (select count(*)::text from public.email_outbox
   where id::text = (select v from snap70 where k = 't6_x_id')
     and to_email = 'g70-x@example.invalid'
-    and subject = 'MyPlatform account notice'
+    and subject = 'Your MyPlatform account: access ended'
     and body_text = 'Your access to MyPlatform has ended because: Spam <b>x</b> a. Your account has been removed.'
     and reply_to = 'operator@myplatform.trade'
     and allow_to_held = false));
@@ -213,7 +213,7 @@ insert into snap70 values ('t6_es_outbox_after', (select count(*)::text from pub
 insert into snap70 values ('t6_es_exact', (select count(*)::text from public.email_outbox
   where id::text = (select v from snap70 where k = 't6_es_id')
     and to_email = 'g70-es@example.invalid'
-    and subject = 'Aviso sobre su cuenta de MyPlatform'
+    and subject = 'Su cuenta de MyPlatform: acceso finalizado'
     and body_text = 'Su acceso a MyPlatform ha finalizado porque: Spam <b>x</b> a. Su cuenta ha sido eliminada.'
     and reply_to = 'operator@myplatform.trade'
     and allow_to_held = false));

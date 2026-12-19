@@ -1027,7 +1027,8 @@ async function loadUsers() {
         ${p.status !== 'approved' ? `<button class="btn btn-primary btn-small" data-approve="${p.id}">Approve</button>` : ''}
         ${p.status !== 'suspended' ? `<button class="btn btn-secondary btn-small" data-suspend="${p.id}">Suspend</button>` : `<button class="btn btn-secondary btn-small" data-reinstate="${p.id}">Reinstate</button>`}
         ${p.role === 'participant' ? `<button class="btn btn-secondary btn-small" data-promote="${p.id}">Make Operator</button>` : `<button class="btn btn-secondary btn-small" data-demote="${p.id}">Make Participant</button>`}
-        <button class="btn btn-secondary btn-small" data-recovery="${p.id}">Recovery link</button>`}
+        <button class="btn btn-secondary btn-small" data-recovery="${p.id}">Recovery link</button>
+        ${callerRank >= 2 ? `<button class="btn btn-secondary btn-small" data-delete="${p.id}">Delete</button>` : ''}`}
         ${p.status === 'removed' && isAdminCaller ? `<button class="btn btn-primary btn-small" data-restore="${p.id}">Restore member</button>` : ''}
       </div>
     `;
@@ -1041,6 +1042,7 @@ async function loadUsers() {
   container.querySelectorAll('[data-demote]').forEach(b => b.addEventListener('click', () => setUserRole(b.dataset.demote, 'participant')));
   container.querySelectorAll('[data-recovery]').forEach(b => b.addEventListener('click', () => makeRecoveryLink(b, b.dataset.recovery)));
   container.querySelectorAll('[data-restore]').forEach(b => b.addEventListener('click', () => makeRestore(b, b.dataset.restore)));
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => openDeleteBox(b, b.dataset.delete)));
 }
 
 // ------------------------------------------- RECOVERY LINK FOR A MEMBER ----
@@ -1126,6 +1128,79 @@ async function makeRestore(button, profileId) {
       return;
     }
     showSuccess('Member restored.');
+    loadUsers();
+  } catch (e) {
+    showError(errorMessage(e));
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+// ------------------------------------------------- DELETE A MEMBER ----
+//
+// Every delete needs a reason, and the member gets it by e-mail. The server
+// (delete-member) and the database check who may delete; the page only asks.
+
+function openDeleteBox(button, profileId) {
+  const row = button.closest('.list-row');
+  const existing = row.querySelector('.delete-box');
+  if (existing) { existing.remove(); return; }
+
+  const box = document.createElement('div');
+  box.className = 'delete-box';
+
+  const label = document.createElement('label');
+  label.textContent = 'Reason (sent to the member)';
+
+  const textarea = document.createElement('textarea');
+  textarea.maxLength = 500;
+  textarea.rows = 3;
+  textarea.required = true;
+
+  const actions = document.createElement('div');
+  actions.className = 'row';
+
+  const deleteButton = document.createElement('button');
+  deleteButton.className = 'btn btn-primary btn-small';
+  deleteButton.textContent = 'Delete member';
+  deleteButton.addEventListener('click', () => makeDelete(deleteButton, profileId, textarea.value));
+
+  const cancelButton = document.createElement('button');
+  cancelButton.className = 'btn btn-secondary btn-small';
+  cancelButton.textContent = 'Cancel';
+  cancelButton.addEventListener('click', () => box.remove());
+
+  actions.append(deleteButton, cancelButton);
+  box.append(label, textarea, actions);
+  row.appendChild(box);
+  textarea.focus();
+}
+
+async function makeDelete(button, profileId, reason) {
+  if (!reason.trim()) { showError('A reason is required.'); return; }
+
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = 'Deleting…';
+
+  try {
+    const { data: { session } } = await myplatform.auth.getSession();
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-member`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ profile_id: profileId, reason }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!(res.ok && body.deleted)) {
+      showError(body.error || `The member could not be deleted (${res.status}).`);
+      return;
+    }
+    showSuccess('Member deleted.');
     loadUsers();
   } catch (e) {
     showError(errorMessage(e));

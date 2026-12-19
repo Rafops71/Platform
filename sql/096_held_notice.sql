@@ -216,14 +216,14 @@ end;
 $$;
 
 -- (7) the notice. The subject is a placeholder until the owner chooses it.
--- TEMPORARY SUBJECT: the owner chooses (three options are with the Overseer)
+-- subject chosen by the owner, 19 Dec 2026
 insert into public.email_templates (template_key, lang, subject, body_text) values
 ('held_notice', 'en',
- 'MyPlatform account notice',
+ 'Your MyPlatform account: review notice',
  'Your MyPlatform account is under review because: {{reason}}. If you wish to contest this, reply to this email within 30 days.'),
--- TEMPORARY SUBJECT: the owner chooses (three options are with the Overseer)
+-- subject chosen by the owner, 19 Dec 2026
 ('held_notice', 'es',
- 'Aviso sobre su cuenta de MyPlatform',
+ 'Su cuenta de MyPlatform: aviso de revisión',
  'Su cuenta de MyPlatform está en revisión porque: {{reason}}. Si desea impugnarlo, responda a este correo en un plazo de 30 días.')
 on conflict (template_key, lang) do update
   set subject = excluded.subject, body_text = excluded.body_text;
