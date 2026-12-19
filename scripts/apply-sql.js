@@ -122,6 +122,11 @@ const DEFAULT_ORDER = [
   '090_ai_listing_check.sql',
   '091_member_mail_on_operator_message.sql',
   '092_documents_in_window.sql',
+  '093_stand_in_operators.sql',
+  '094_hold_traces.sql',
+  '095_held_message_stubs.sql',
+  '096_held_notice.sql',
+  '097_member_notices.sql',
   'seed_commodities.sql',
 ];
 

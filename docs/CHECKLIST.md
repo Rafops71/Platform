@@ -179,6 +179,26 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 149 | The Trade Board never puts the documents line on a Buy request, never on a Sell offer with no document ticked, and never shows a count of documents | MUST NOT |
 | 150 | The words verified, checked and trusted (and their Spanish forms) never appear on the Trade Board's documents line or its filter | MUST NOT |
 | 151 | The Trade Board's documents filter starts on "All offers", and "Only offers with documents stated" only narrows the list: it never changes the order and never ranks by documents | does |
+| 152 | Only the admin appoints a senior stand-in, and only a senior stand-in appoints the junior stand-in (the admin does not appoint a junior); a junior stand-in and a member can appoint nobody | MUST NOT |
+| 153 | There are never more than three Operators, the admin included: the admin and two senior stand-ins, or the admin, one senior and one junior, and a fourth is refused whoever asks | MUST NOT |
+| 154 | No one can demote the admin, and the admin's profile cannot be deleted | MUST NOT |
+| 155 | A stand-in cannot change the account of anyone of the same or a higher rank (a junior not the senior or the admin, the senior not the admin), and cannot suspend themselves | MUST NOT |
+| 156 | Only the admin and a senior stand-in can delete a member; a junior stand-in cannot, and no one can delete the admin's account or their own | MUST NOT |
+| 157 | No recovery link is ever made for the admin's account; only the admin makes one for the senior stand-in; a junior stand-in makes them for members only | MUST NOT |
+| 158 | No one signed in, the admin included, can edit or delete an activity-log entry, and the orphan clean-up no longer removes any; stand-ins can read the log | MUST NOT |
+| 159 | The admin appoints up to two senior stand-ins and a senior appoints the junior; the admin turns any stand-in back into a regular member, and demoting the senior leaves the junior in place; each change is written to the activity log | does |
+| 160 | A junior stand-in still does the day-to-day Operator work on members: suspending and reinstating a member | does |
+| 161 | A senior stand-in can never create a senior or an admin, and one senior stand-in cannot demote, suspend, delete or make a recovery link for the other | MUST NOT |
+| 162 | A member a senior stand-in deleted can be restored by the admin only, and only the admin can see that member or the restore; no one can bring a member back or put one on hold by a direct write | MUST NOT |
+| 163 | A member a senior stand-in deleted is gone for good after 30 days, the login with the profile; the admin's own delete is final at once | does |
+| 164 | While a member is on hold after a senior stand-in deleted them, their listings are not shown to any other member or any Operator but the admin, and they come back by themselves if the admin restores the member | MUST NOT |
+| 165 | A senior stand-in can demote, suspend, delete or make a recovery link for only the junior they appointed themselves; any other senior, or any senior once the appointing senior is gone, cannot; the admin always can | MUST NOT |
+| 166 | A member on hold leaves no trace for any stand-in: not in the scorecard, the listing checks, the candidate recommendations, the invitations, the messages; and no email and no notification is ever stored for them, the admin's included | MUST NOT |
+| 167 | While a member is on hold, no other member can read their messages: a member who was forwarded one sees only "Messages from this member are unavailable while their account is under review."; only the admin can read them, and they are shown again when the admin restores the member | MUST NOT |
+| 168 | A senior stand-in cannot delete a member without typing a reason; the reason is kept with the hold and the admin can read it; the held member gets exactly one email giving that reason, from the platform with Reply-To the owner's platform address (operator@myplatform.trade), and every other email to a held member is still blocked | MUST NOT |
+| 169 | When the admin restores a member, exactly one email goes to them ("your access is restored", Reply-To the owner's platform address), and the old "registration approved" email and notice are not sent again | MUST NOT |
+| 170 | The admin cannot delete a member without typing a reason; one email giving that reason goes to the member before the account is removed, so the address is still known, with no reply invitation and Reply-To the owner's platform address | MUST NOT |
+| 171 | In the Operator console only the admin and the senior stand-in are offered Delete, only the admin is offered Restore member, and nobody is offered Delete for a member who is already on hold | MUST NOT |
 
 ## Open questions on this list
 

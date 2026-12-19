@@ -125,6 +125,11 @@ const SETUP = [
   'sql/090_ai_listing_check.sql',
   'sql/091_member_mail_on_operator_message.sql',
   'sql/092_documents_in_window.sql',
+  'sql/093_stand_in_operators.sql',
+  'sql/094_hold_traces.sql',
+  'sql/095_held_message_stubs.sql',
+  'sql/096_held_notice.sql',
+  'sql/097_member_notices.sql',
   'sql/seed_commodities.sql',
 ];
 

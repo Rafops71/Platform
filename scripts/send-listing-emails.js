@@ -135,6 +135,8 @@ async function sendOne(client, row) {
         to: row.to_email,
         subject: row.subject,
         text: row.body_text,
+        // Reply-To only where the row has one (resend.com/docs, Send Email: `reply_to`, a string for one address)
+        ...(row.reply_to ? { reply_to: row.reply_to } : {}),
       }),
     });
   } catch (err) {
@@ -181,9 +183,12 @@ async function main() {
     }
 
     const { rows } = await client.query(
-      `select id, to_email, subject, body_text, attempts
+      `select id, to_email, subject, body_text, reply_to, attempts
        from public.email_outbox
        where sent_at is null and failed_at is null
+         -- nothing goes to a member on hold (sql/094), even a row queued before the hold
+         -- except the one notice the stand-in's delete writes for the member (allow_to_held, sql/096)
+         and (email_outbox.allow_to_held or not exists (select 1 from public.profiles p where p.status = 'removed' and lower(p.email) = lower(email_outbox.to_email)))
        order by created_at asc`
     );
 

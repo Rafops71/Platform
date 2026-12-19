@@ -84,15 +84,24 @@ Deno.serve(async (req: Request) => {
   } catch { /* handled by the check below */ }
   if (!email) return reply(400, { error: 'Which member? No email address was sent.' });
 
-  // The member must already exist. generate_link would otherwise CREATE an
-  // account for an address nobody invited, which is exactly the hole sql/024
-  // was written to close.
-  const { data: target } = await admin
-    .from('profiles')
-    .select('id, email')
-    .eq('email', email)
-    .maybeSingle();
-  if (!target) return reply(404, { error: 'No member here has that address.' });
+  // THE RULE FOR WHO MAY TARGET WHOM lives in the database (sql/093,
+  // authorize_recovery_link), not here. It is asked with the CALLER'S OWN token,
+  // so auth.uid() inside it is the caller: the admin's account is refused for
+  // everyone, only the admin may target the senior stand-in, and a junior may
+  // target members only. It returns the target's profile id, or null when no
+  // member has that address - the member must already exist, because
+  // generateLink would otherwise CREATE an account for an address nobody
+  // invited, which is the hole sql/024 was written to close.
+  const asCaller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: targetId, error: ruleError } = await asCaller.rpc('authorize_recovery_link', { p_email: email });
+  if (ruleError) {
+    return reply(ruleError.code === '42501' ? 403 : 502, { error: ruleError.message });
+  }
+  if (!targetId) return reply(404, { error: 'No member here has that address.' });
+  const target = { id: targetId as string };
 
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({
     type: 'recovery',

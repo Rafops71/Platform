@@ -45,6 +45,14 @@ const OPERATOR_ONLY = {
     p_privacy_link: 'https://example.invalid/privacy',
   },
   purge_closed_candidate_recommendations: {},
+  // Stand-in Operators (sql/093): a member, a pending and a suspended caller are all refused. (caller_operator_rank() answers 0 and is not listed.)
+  appoint_stand_in: (w) => ({ p_profile: w.B.profileId, p_tier: 'junior' }),
+  demote_stand_in: (w) => ({ p_profile: w.B.profileId }),
+  soft_remove_member: (w) => ({ p_profile: w.B.profileId, p_reason: 'privilege scan' }),
+  restore_member: (w) => ({ p_profile: w.B.profileId }),
+  queue_admin_delete_notice: (w) => ({ p_profile: w.B.profileId, p_reason: 'privilege scan' }),
+  authorize_member_delete: (w) => ({ p_profile: w.B.profileId }),
+  authorize_recovery_link: { p_email: 'probe@example.invalid' },
 };
 
 function forge(token, claims) {

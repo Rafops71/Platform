@@ -433,6 +433,7 @@ const STRINGS = {
     'mailbox.fromYou': 'You → the Operator',
     'mailbox.toYou': 'Forwarded to you',
     'mailbox.listingFallback': '(listing)',
+    'mailbox.heldPlaceholder': 'Messages from this member are unavailable while their account is under review.',
 
     // ---- Contact modal --------------------------------------------------
     'contact.title': 'Contact {ref}',
@@ -1038,6 +1039,7 @@ const STRINGS = {
     'mailbox.fromYou': 'Usted → el Operador',
     'mailbox.toYou': 'Reenviado a usted',
     'mailbox.listingFallback': '(publicación)',
+    'mailbox.heldPlaceholder': 'Los mensajes de este miembro no están disponibles mientras su cuenta está en revisión.',
 
     // ---- Contact modal --------------------------------------------------
     'contact.title': 'Contactar con {ref}',
