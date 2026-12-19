@@ -123,6 +123,7 @@ const DEFAULT_ORDER = [
   '091_member_mail_on_operator_message.sql',
   '092_documents_in_window.sql',
   '093_stand_in_operators.sql',
+  '094_hold_traces.sql',
   'seed_commodities.sql',
 ];
 

@@ -193,6 +193,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 163 | A member a senior stand-in deleted is gone for good after 30 days, the login with the profile; the admin's own delete is final at once | does |
 | 164 | While a member is on hold after a senior stand-in deleted them, their listings are not shown to any other member or any Operator but the admin, and they come back by themselves if the admin restores the member | MUST NOT |
 | 165 | A senior stand-in can demote, suspend, delete or make a recovery link for only the junior they appointed themselves; any other senior, or any senior once the appointing senior is gone, cannot; the admin always can | MUST NOT |
+| 166 | A member on hold leaves no trace for any stand-in: not in the scorecard, the listing checks, the candidate recommendations, the invitations, the messages; and no email and no notification is ever stored for them, the admin's included | MUST NOT |
 
 ## Open questions on this list
 

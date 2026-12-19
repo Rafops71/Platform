@@ -184,6 +184,8 @@ async function main() {
       `select id, to_email, subject, body_text, attempts
        from public.email_outbox
        where sent_at is null and failed_at is null
+         -- nothing goes to a member on hold (sql/094), even a row queued before the hold
+         and not exists (select 1 from public.profiles p where p.status = 'removed' and lower(p.email) = lower(email_outbox.to_email))
        order by created_at asc`
     );
 
