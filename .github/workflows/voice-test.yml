@@ -387,7 +387,8 @@ jobs:
   intro_render:
     # Reuses the checked voice of run 50554381522 (Gemini free tier is 10 requests a day); pictures are from the
     # public demo (example data), committed in video/intro/pics, so nothing touches the live database.
-    if: ${{ inputs.only == 'intro-render' }}
+    if: ${{ always() && (inputs.only == 'intro' || inputs.only == 'intro-render') }}
+    needs: [intro_voice]
     name: Intro film render (${{ matrix.film }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -410,8 +411,6 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: intro-voice-${{ matrix.film }}
-          run-id: '50554381522'
-          github-token: ${{ github.token }}
           path: voice
       - run: python3 video/trailer2/build.py voice build video/intro/pics
       - name: OpenMontage

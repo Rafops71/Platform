@@ -32,6 +32,14 @@ def main():
     sent, heard_by = {}, {}
     for n, idxs in enumerate(spec['requests']):
         heard = json.load(open(os.path.join(voice, f'voice-{n}.words.json')))
+        # 'My platform' heard as two words: join them so it matches 'MyPlatform' in the text
+        joined = []
+        for h in heard:
+            if joined and norm(joined[-1]['word']) == 'my' and norm(h['word']) == 'platform':
+                joined[-1] = dict(word='MyPlatform', start=joined[-1]['start'], end=h['end'])
+            else:
+                joined.append(h)
+        heard = joined
         heard_by[n] = heard
         hw = [norm(h['word']) for h in heard]
         refs = [(p, s, norm(w)) for p in idxs for s, sentence in enumerate(parts[p]) for w in sentence.split() if norm(w)]
