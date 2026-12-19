@@ -662,6 +662,8 @@ const myplatform = (function () {
         .map((m) => ({ id: m.id, listing_id: m.listing_id, subject: m.subject, body: m.body, created_at: m.created_at, state: m.status === 'replied' ? 'replied' : 'sent' }))
         .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     },
+    // Mirrors sql/095: messages forwarded to the caller whose sender is on hold. Nobody is held in the demo, so none.
+    my_held_message_stubs() { return []; },
     // Mirrors sql/078: messages forwarded to the caller (denied ones left out) that have no read row.
     my_unread_message_count() {
       const p = me();
