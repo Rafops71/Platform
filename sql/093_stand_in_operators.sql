@@ -365,8 +365,8 @@ begin
     raise exception 'Operators only' using errcode = '42501';
   end if;
   select * into v_t from public.profiles where lower(email) = lower(trim(p_email));
-  if not found then
-    return null;
+  if not found or (v_t.status = 'removed' and v_actor < 3) then
+    return null;   -- a member on hold does not exist for anyone but the admin
   end if;
   v_trank := case when v_t.role <> 'operator' then 0
                   else (case v_t.operator_tier when 'admin' then 3 when 'senior' then 2 else 1 end) end;
@@ -607,6 +607,14 @@ grant  execute on function public.get_listing_texts(uuid) to authenticated;
 alter policy listings_select on public.listings
   using ((user_id = (select public.current_profile_id()))
          or ((select public.is_operator()) and (not public.profile_on_hold_op(user_id) or (select public.caller_operator_rank()) = 3)));
+
+-- 093: the same rule for changing or deleting a held member's listing by id
+alter policy listings_update on public.listings
+  using ((user_id = (select current_profile_id()))
+         or ((select is_operator()) and (not public.profile_on_hold_op(user_id) or (select caller_operator_rank()) = 3)));
+alter policy listings_delete on public.listings
+  using ((user_id = (select current_profile_id()))
+         or ((select is_operator()) and (not public.profile_on_hold_op(user_id) or (select caller_operator_rank()) = 3)));
 
 -- ------------------------------------------------------------------ doors --
 revoke execute on function public.soft_remove_member(uuid)             from public, anon;

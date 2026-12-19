@@ -162,6 +162,35 @@ select case when (select status from public.profiles where email = 'h-m@example.
 select case when pg_temp.see66('m2') = '0/0/0' and pg_temp.see66('s1') = '0/0/0' and pg_temp.see66('j') = '0/0/0' and pg_temp.see66('admin') = '1/1/1'
             then 'PASS' else 'FAIL' end
   as "T21 Item164 a member on hold: their listing is gone for other members and every Operator but the admin, in the feed, the text and the table (prohibition)";
+create function pg_temp.rows66(p_k text, p_stmt text) returns text
+language plpgsql as $$
+declare v_uid uuid; v_n bigint;
+begin
+  select uid into v_uid from t66 where k = p_k;
+  perform set_config('test.uid', v_uid::text, true);
+  set local role authenticated;
+  execute p_stmt;
+  get diagnostics v_n = row_count;
+  reset role;
+  perform set_config('test.uid', '', true);
+  return v_n::text;
+exception when others then
+  return 'ERR ' || sqlstate;
+end $$;
+select case when pg_temp.rows66('s1', format('update public.listings set commodity = commodity where id = %L', (select id from l66))) = '0'
+             and pg_temp.rows66('j', format('update public.listings set commodity = commodity where id = %L', (select id from l66))) = '0'
+             and pg_temp.rows66('m2', format('update public.listings set commodity = commodity where id = %L', (select id from l66))) = '0'
+             and pg_temp.rows66('s1', format('delete from public.listings where id = %L', (select id from l66))) = '0'
+             and pg_temp.rows66('j', format('delete from public.listings where id = %L', (select id from l66))) = '0'
+             and pg_temp.rows66('m2', format('delete from public.listings where id = %L', (select id from l66))) = '0'
+             and pg_temp.rows66('admin', format('update public.listings set commodity = commodity where id = %L', (select id from l66))) = '1'
+            then 'PASS' else 'FAIL' end
+  as "T24 Item164 a member on hold: no non-admin Operator and no other member can change or delete their listing by id; the admin can (prohibition)";
+select case when pg_temp.q66('s1', 'public.authorize_recovery_link(''h-m@example.invalid'')') = 'null'
+             and pg_temp.q66('j', 'public.authorize_recovery_link(''h-m@example.invalid'')') = 'null'
+             and pg_temp.q66('admin', 'public.authorize_recovery_link(''h-m@example.invalid'')') = pg_temp.p66('m')::text
+            then 'PASS' else 'FAIL' end
+  as "T25 Item164 a senior or junior asking for a recovery link for a member on hold learns nothing; the admin gets the member (prohibition)";
 select case when pg_temp.q66('s1', format('public.authorize_member_delete(%L)', pg_temp.p66('m'))) = 'ERR 22023'
              and pg_temp.q66('admin', format('(public.authorize_member_delete(%L))->>''hard''', pg_temp.p66('m'))) = 'true'
             then 'PASS' else 'FAIL' end

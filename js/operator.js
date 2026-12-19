@@ -1017,10 +1017,11 @@ async function loadUsers() {
       <div class="list-row-meta">${escapeHtml(p.email)} · ${escapeHtml(p.company || 'No company')} · ${escapeHtml(p.country)}</div>
       ${memberFactsLine(p)}
       <div class="row" style="margin-top:4px;">
+        ${p.status === 'removed' ? '' : `
         ${p.status !== 'approved' ? `<button class="btn btn-primary btn-small" data-approve="${p.id}">Approve</button>` : ''}
         ${p.status !== 'suspended' ? `<button class="btn btn-secondary btn-small" data-suspend="${p.id}">Suspend</button>` : `<button class="btn btn-secondary btn-small" data-reinstate="${p.id}">Reinstate</button>`}
         ${p.role === 'participant' ? `<button class="btn btn-secondary btn-small" data-promote="${p.id}">Make Operator</button>` : `<button class="btn btn-secondary btn-small" data-demote="${p.id}">Make Participant</button>`}
-        <button class="btn btn-secondary btn-small" data-recovery="${p.id}">Recovery link</button>
+        <button class="btn btn-secondary btn-small" data-recovery="${p.id}">Recovery link</button>`}
       </div>
     `;
     container.appendChild(row);

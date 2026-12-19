@@ -15,6 +15,8 @@ alter table public.profiles disable trigger trg_protect_profile_columns;
 update public.profiles set status = 'suspended' where status = 'removed';
 alter table public.profiles enable trigger trg_protect_profile_columns;
 alter policy listings_select on public.listings using (((user_id = (select public.current_profile_id())) OR (select public.is_operator())));
+alter policy listings_update on public.listings using (((user_id = (select public.current_profile_id())) OR (select public.is_operator())));
+alter policy listings_delete on public.listings using (((user_id = (select public.current_profile_id())) OR (select public.is_operator())));
 drop function if exists public.get_public_listings();
 create or replace function public.get_public_listings()
 returns table(id uuid, reference_number text, type text, commodity text,
