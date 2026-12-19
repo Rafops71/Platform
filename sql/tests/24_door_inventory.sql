@@ -91,7 +91,7 @@ with actual as (
   ('record_activity(p_action text, p_details jsonb)'), ('renew_listing(p_listing_id uuid)'),
   ('send_manual_reminder(p_listing_id uuid)'),
   ('appoint_stand_in(p_profile uuid, p_tier text)'), ('authorize_member_delete(p_profile uuid)'), ('authorize_recovery_link(p_email text)'),
-  ('caller_operator_rank()'), ('demote_stand_in(p_profile uuid)'), ('soft_remove_member(p_profile uuid)'), ('restore_member(p_profile uuid)')
+  ('caller_operator_rank()'), ('demote_stand_in(p_profile uuid)'), ('soft_remove_member(p_profile uuid)'), ('restore_member(p_profile uuid)'), ('profile_on_hold_op(p_profile uuid)')
 ), diff as (
   (select '+' || f d from actual except select '+' || f from approved)
   union all

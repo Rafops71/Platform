@@ -7,6 +7,7 @@
 --   * a senior's delete puts the member on hold (hidden from everybody but the admin, login blocked by the edge function);
 --     only the admin can restore within 30 days; after 30 days purge_removed_members() makes it final;
 --   * the admin's own delete stays instant (authorize_member_delete says hard = true).
+--   * a member on hold: their listings leave the feed, the texts and the table for everybody but the admin, and return on restore (owner, leak c).
 -- Runs after 65, which leaves 093 applied.
 
 \set QUIET on
@@ -69,6 +70,19 @@ update public.profiles set status = 'approved' where email like 'h-%@example.inv
 insert into t66 select substr(split_part(email, '@', 1), 3), user_id, id from public.profiles where email like 'h-%@example.invalid';
 grant all on t66 to authenticated;
 update public.profiles set role = 'operator', operator_tier = 'admin' where email = 'h-admin@example.invalid';
+select public.test_sign_approved();
+-- one live listing of the member who will be put on hold
+insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, specification, status, reference_number, poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
+ select id, 'sell', 'Copper Cathodes', 100, 'MT', 'FOB', 'Chile', 'Cu 99.9%', 'available', public.next_reference('sell'), 'principal', 'producer', 'held', 'on_request', true
+ from public.profiles where email = 'h-m@example.invalid';
+select public.test_release_listings();
+create temp table l66 as select id from public.listings where user_id = (select id from public.profiles where email = 'h-m@example.invalid');
+-- how many of the three doors show the listing to this person: feed, text, table
+create function pg_temp.see66(p_k text) returns text language sql as $f$
+  select pg_temp.q66(p_k, format('(select count(*) from public.get_public_listings() where id = %L)', (select id from l66)))
+      || '/' || pg_temp.q66(p_k, format('(select count(*) from public.get_listing_texts(%L))', (select id from l66)))
+      || '/' || pg_temp.q66(p_k, format('(select count(*) from public.listings where id = %L)', (select id from l66)));
+$f$;
 
 -- ---- seniors ----
 create temp table r1 as select pg_temp.as66('admin', format('select public.appoint_stand_in(%L, ''senior'')', pg_temp.p66('s1'))) as r;
@@ -145,6 +159,9 @@ select case when (select status from public.profiles where email = 'h-m@example.
              and (select status from public.profiles where email = 'h-m2@example.invalid') = 'approved'
             then 'PASS' else 'FAIL' end
   as "T12 Item162 nobody can bring a member back, or put one on hold, by a direct write (prohibition)";
+select case when pg_temp.see66('m2') = '0/0/0' and pg_temp.see66('s1') = '0/0/0' and pg_temp.see66('j') = '0/0/0' and pg_temp.see66('admin') = '1/1/1'
+            then 'PASS' else 'FAIL' end
+  as "T21 Item164 a member on hold: their listing is gone for other members and every Operator but the admin, in the feed, the text and the table (prohibition)";
 select case when pg_temp.q66('s1', format('public.authorize_member_delete(%L)', pg_temp.p66('m'))) = 'ERR 22023'
              and pg_temp.q66('admin', format('(public.authorize_member_delete(%L))->>''hard''', pg_temp.p66('m'))) = 'true'
             then 'PASS' else 'FAIL' end
@@ -165,6 +182,10 @@ select case when (select r from r16) = 'ok'
              and pg_temp.q66('s1', format('(select count(*) from public.profiles where id = %L)', pg_temp.p66('m'))) = '1'
             then 'PASS' else 'FAIL' end
   as "T16 Item162 the admin restores a member within 30 days, as they were";
+create temp table see22 as select pg_temp.see66('m2') as m2, pg_temp.see66('s1') as s1, pg_temp.see66('j') as j, pg_temp.see66('admin') as ad;
+select case when (select m2 from see22) = '1/1/0' and (select s1 from see22) = '1/1/1' and (select j from see22) = '1/1/1' and (select ad from see22) = '1/1/1'
+            then 'PASS' else 'FAIL' end
+  as "T22 Item164 after the admin restores the member, everybody sees the listing again, with no data changed";
 select case when pg_temp.q66('s1', 'select count(*) from public.activity_log where action = ''member_restored''') = '0'
              and pg_temp.q66('j', 'select count(*) from public.activity_log where action = ''member_restored''') = '0'
              and pg_temp.q66('admin', 'select count(*) from public.activity_log where action = ''member_restored''') = '1'
@@ -189,6 +210,10 @@ select case when (select n from r19) = 1
              and exists (select 1 from public.profiles where email = 'h-m2@example.invalid' and status = 'removed')
             then 'PASS' else 'FAIL' end
   as "T19 Item163 after 30 days the purge removes the member and the login for good, and leaves one still on hold";
+select case when not has_function_privilege('authenticated', 'public.profile_on_hold(uuid)', 'execute')
+             and pg_temp.q66('m2', format('public.profile_on_hold_op(%L)', pg_temp.p66('m'))) = 'false'
+            then 'PASS' else 'FAIL' end
+  as "T23 Item164 a member cannot probe whether another member is on hold";
 select case when not has_function_privilege('authenticated', 'public.purge_removed_members()', 'execute')
              and not has_function_privilege('anon', 'public.purge_removed_members()', 'execute')
              and has_function_privilege('service_role', 'public.purge_removed_members()', 'execute')

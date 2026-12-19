@@ -191,6 +191,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 161 | A senior stand-in can never create a senior or an admin, and one senior stand-in cannot demote, suspend, delete or make a recovery link for the other | MUST NOT |
 | 162 | A member a senior stand-in deleted can be restored by the admin only, and only the admin can see that member or the restore; no one can bring a member back or put one on hold by a direct write | MUST NOT |
 | 163 | A member a senior stand-in deleted is gone for good after 30 days, the login with the profile; the admin's own delete is final at once | does |
+| 164 | While a member is on hold after a senior stand-in deleted them, their listings are not shown to any other member or any Operator but the admin, and they come back by themselves if the admin restores the member | MUST NOT |
 
 ## Open questions on this list
 
