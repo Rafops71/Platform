@@ -1,15 +1,64 @@
 {
-  "note": "DRAFT for the owner to correct (19 Dec 2026). Film 2: the platform's features. Same 7-part shape as video/trailer2.",
-  "parts": [
-    ["Here is what you can do on MyPlatform."],
-    ["Post a buying or selling opportunity in minutes.", "Contact details are kept out of listings, so your identity stays private."],
-    ["Browse every open opportunity, filter by commodity, and save your searches.", "When a new listing matches, you are notified."],
-    ["Send an enquiry, and the Operator carries it to the other side.", "Your mailbox keeps every conversation in one place."],
-    ["Your listings.", "Your enquiries.", "Your messages."],
-    ["The platform works in English and Spanish, on a computer or a phone.", "Free to join, with a success fee only on a concluded deal."],
-    ["MyPlatform. Where opportunity meets discretion."]
+ "note": "DRAFT for the owner to correct (19 Dec 2026). Film 2: the platform's features. About two minutes. Same 7-part shape as video/trailer2.",
+ "parts": [
+  [
+   "Here is what you can do on MyPlatform.",
+   "Everything happens in one place, in your browser, on a computer or on a phone.",
+   "It is built to be calm, clear and quick, so you can focus on the deal."
   ],
-  "requests": [[0, 1, 2, 3, 4, 5, 6]],
-  "labels": {"b1": "Listings", "b2": "Enquiries", "b3": "Messages", "words": ["listings", "enquiries", "messages"],
-             "tag1": "Free to join.", "tag2": "Where opportunity meets discretion."}
+  [
+   "Start by posting an opportunity.",
+   "Say whether you are buying or selling, then give the commodity, the quantity, the origin, the Incoterm and your price conditions.",
+   "Contact details are kept out of listings, so your identity stays private until you choose otherwise."
+  ],
+  [
+   "Browse every open opportunity on the market.",
+   "Filter by commodity, and open any listing to read its full details.",
+   "Save a search, and when a new listing matches it, you are notified.",
+   "You never have to keep checking by hand."
+  ],
+  [
+   "Found something interesting? Send an enquiry.",
+   "The Operator carries it to the other side, without revealing who you are.",
+   "Replies arrive in your mailbox, which keeps every conversation together, in order."
+  ],
+  [
+   "Your listings.",
+   "Your enquiries.",
+   "Your messages.",
+   "Each has its own place in the app, so you always know where every opportunity stands."
+  ],
+  [
+   "The platform works in English and in Spanish.",
+   "Your account is protected, and you can reset your password safely at any time.",
+   "Joining is free, with a success fee only when a deal is concluded."
+  ],
+  [
+   "MyPlatform.",
+   "Where opportunity meets discretion."
+  ]
+ ],
+ "requests": [
+  [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ ],
+ "labels": {
+  "b1": "Listings",
+  "b2": "Enquiries",
+  "b3": "Messages",
+  "words": [
+   "listings",
+   "enquiries",
+   "messages"
+  ],
+  "tag1": "Free to join.",
+  "tag2": "Where opportunity meets discretion."
+ }
 }
