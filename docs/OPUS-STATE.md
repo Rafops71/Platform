@@ -421,3 +421,4 @@
 - JLINK parked. Tabled list unchanged (see the 12 Dec save).
 - 2026-12-19 15:13 hourly: live 2f68a76, CI green, 0 open PRs; stand-in job local-only, waiting on owner's answer on held-member traces then labels; sizes B3 119k, S2 109k, me 123k.
 - 2026-12-19 19:13 hourly: live 2f68a76, CI green, 0 PRs; stand-in job local HEAD bdce5c7, waiting owner OK on console messages then BATCH GO; sizes B3 194k (told to save), me ~180k.
+- 2026-12-19 20:13 hourly: 093-097 APPLIED LIVE (owner yes), read back OK; PR 255 head f853b63 re-running 4 failed browser tests (passed on prior head); live site 2f68a76.
