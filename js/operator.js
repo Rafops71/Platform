@@ -1005,6 +1005,11 @@ async function loadUsers() {
 
   data.forEach(p => ALL_PROFILES_BY_ID[p.id] = p);
 
+  // Only the admin (rank 3) gets the hint and the Restore button for a held member; the database refuses everybody else anyway.
+  const { data: callerRank } = await myplatform.rpc('caller_operator_rank');
+  if (!fresh()) return;
+  const isAdminCaller = callerRank === 3;
+
   container.innerHTML = '';
   data.forEach(p => {
     const row = document.createElement('div');
@@ -1015,6 +1020,7 @@ async function loadUsers() {
         <span class="badge ${userStatusBadge(p.status)}">${statusLabel(p.status)}</span>
       </div>
       <div class="list-row-meta">${escapeHtml(p.email)} · ${escapeHtml(p.company || 'No company')} · ${escapeHtml(p.country)}</div>
+      ${p.status === 'removed' && isAdminCaller ? '<div class="list-row-meta">Removed by a stand-in. Kept 30 days; only you can restore.</div>' : ''}
       ${memberFactsLine(p)}
       <div class="row" style="margin-top:4px;">
         ${p.status === 'removed' ? '' : `
@@ -1022,6 +1028,7 @@ async function loadUsers() {
         ${p.status !== 'suspended' ? `<button class="btn btn-secondary btn-small" data-suspend="${p.id}">Suspend</button>` : `<button class="btn btn-secondary btn-small" data-reinstate="${p.id}">Reinstate</button>`}
         ${p.role === 'participant' ? `<button class="btn btn-secondary btn-small" data-promote="${p.id}">Make Operator</button>` : `<button class="btn btn-secondary btn-small" data-demote="${p.id}">Make Participant</button>`}
         <button class="btn btn-secondary btn-small" data-recovery="${p.id}">Recovery link</button>`}
+        ${p.status === 'removed' && isAdminCaller ? `<button class="btn btn-primary btn-small" data-restore="${p.id}">Restore member</button>` : ''}
       </div>
     `;
     container.appendChild(row);
@@ -1033,6 +1040,7 @@ async function loadUsers() {
   container.querySelectorAll('[data-promote]').forEach(b => b.addEventListener('click', () => setUserRole(b.dataset.promote, 'operator')));
   container.querySelectorAll('[data-demote]').forEach(b => b.addEventListener('click', () => setUserRole(b.dataset.demote, 'participant')));
   container.querySelectorAll('[data-recovery]').forEach(b => b.addEventListener('click', () => makeRecoveryLink(b, b.dataset.recovery)));
+  container.querySelectorAll('[data-restore]').forEach(b => b.addEventListener('click', () => makeRestore(b, b.dataset.restore)));
 }
 
 // ------------------------------------------- RECOVERY LINK FOR A MEMBER ----
@@ -1084,6 +1092,41 @@ async function makeRecoveryLink(button, profileId) {
     // prompt box also lets them copy it on a phone, where this will be used.
     window.prompt(`Send this to ${personName(person)}. It works once and then expires.`, body.link);
     showSuccess('Link made. It is recorded in the activity log.');
+  } catch (e) {
+    showError(errorMessage(e));
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+// ------------------------------------------ RESTORE A REMOVED MEMBER ----
+//
+// Only the admin can restore. restore-member refuses everybody else; the message it sends back is shown as it is.
+
+async function makeRestore(button, profileId) {
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = 'Restoring…';
+
+  try {
+    const { data: { session } } = await myplatform.auth.getSession();
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/restore-member`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ profile_id: profileId }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.restored) {
+      showError(body.error || `The member could not be restored (${res.status}).`);
+      return;
+    }
+    showSuccess('Member restored.');
+    loadUsers();
   } catch (e) {
     showError(errorMessage(e));
   } finally {

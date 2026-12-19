@@ -124,6 +124,7 @@ const DEFAULT_ORDER = [
   '092_documents_in_window.sql',
   '093_stand_in_operators.sql',
   '094_hold_traces.sql',
+  '095_held_message_stubs.sql',
   'seed_commodities.sql',
 ];
 

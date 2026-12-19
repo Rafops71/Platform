@@ -1442,16 +1442,21 @@ async function loadMailbox({ keep = false } = {}) {
 
   // Messages sent TO the member come from the table. Their own sent messages come only through my_sent_messages(), which
   // carries the neutral state "sent" or "replied" and never the Operator's own status (sql/088; owner, 8 Dec 2026).
-  const [received, sent] = await Promise.all([
+  const [received, sent, held] = await Promise.all([
     myplatform.from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false }),
     myplatform.rpc('my_sent_messages'),
+    myplatform.rpc('my_held_message_stubs'),
   ]);
   if (!fresh()) return;
   const error = received.error || sent.error;
   const sentIds = new Set((sent.data || []).map(m => m.id));
+  if (held.error) console.error('Could not read the held messages.');
+  // Messages forwarded here whose sender is on hold: a placeholder only. If they cannot be read, the list loads without them.
+  const heldStubs = error ? [] : (held.data || []).map(s => ({ id: s.id, listing_id: s.listing_id, created_at: s.created_at, status: 'forwarded', subject: null, body: t('mailbox.heldPlaceholder'), sender_id: null, held: true }));
   const messages = error ? [] : [
     ...(received.data || []).filter(m => !sentIds.has(m.id) && m.sender_id !== CURRENT_PROFILE.id),
     ...(sent.data || []).map(m => ({ ...m, sender_id: CURRENT_PROFILE.id })),
+    ...heldStubs,
   ].sort((x, y) => (x.created_at < y.created_at ? 1 : -1));
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
 
@@ -1473,7 +1478,7 @@ async function loadMailbox({ keep = false } = {}) {
   // block under the original, with no label and no marker (owner, 19 Nov 2026), and only on messages sent TO this
   // member: the forward log rows are readable by the recipient alone. If they cannot be read, the original shows alone.
   const translationByMessage = new Map();
-  const receivedIds = messages.filter(m => m.sender_id !== CURRENT_PROFILE.id).map(m => m.id);
+  const receivedIds = messages.filter(m => !m.held && m.sender_id !== CURRENT_PROFILE.id).map(m => m.id);
   for (const part of chunked(receivedIds)) {
     const { data: forwards, error: forwardError } = await myplatform
       .from('message_forward_log').select('message_id,translation,translation_lang').in('message_id', part);
@@ -1499,7 +1504,7 @@ async function loadMailbox({ keep = false } = {}) {
   refreshMailboxCount();
 }
 
-const isUnreadMessage = (m) => m.sender_id !== CURRENT_PROFILE.id && !MAILBOX.read.has(m.id);
+const isUnreadMessage = (m) => !m.held && m.sender_id !== CURRENT_PROFILE.id && !MAILBOX.read.has(m.id);
 
 /** The red number beside the Mailbox title: what the member has not opened yet. */
 function renderMailboxCount() {
@@ -1516,6 +1521,7 @@ function mailboxBadge(m) {
 function mailboxRefLabel(m) { return MAILBOX.refByListing.get(m.listing_id) || ''; }
 
 function mailboxSearchText(m) {
+  if (m.held) return mailboxRefLabel(m).toLowerCase();   // placeholder text is not the member's: only the reference is searched
   const translation = MAILBOX.translationByMessage.get(m.id);
   return [mailboxRefLabel(m), m.subject || '', m.body, translation ? translation.translation : '']
     .join(' ').toLowerCase();
@@ -1565,7 +1571,7 @@ function openMailboxMessage(id, { moveFocus = true } = {}) {
   MAILBOX.selectedId = id;
   const mine = m.sender_id === CURRENT_PROFILE.id;
   const refLabel = mailboxRefLabel(m);
-  const translation = MAILBOX.translationByMessage.get(m.id);
+  const translation = m.held ? null : MAILBOX.translationByMessage.get(m.id);
   const reader = document.getElementById('mailbox-reader');
   reader.innerHTML = `
     <button type="button" class="btn btn-secondary btn-small mailbox-back" data-mailbox-back>${escapeHtml(t('mailbox.back'))}</button>
@@ -1577,13 +1583,13 @@ function openMailboxMessage(id, { moveFocus = true } = {}) {
     <div class="mailbox-body">${escapeHtml(m.body)}</div>
     ${translation ? `<div data-forward-translation lang="${escapeHtml(translation.translation_lang)}" style="margin-top:6px;">${escapeHtml(translation.translation)}</div>` : ''}
     <div class="list-row-meta">${formatDateTime(m.created_at)}</div>
-    ${!mine ? `<div class="row" style="margin-top:8px;"><button class="btn btn-secondary btn-small" data-reply="${m.listing_id || ''}">${escapeHtml(t('common.reply'))}</button></div>` : ''}`;
+    ${!mine && !m.held ? `<div class="row" style="margin-top:8px;"><button class="btn btn-secondary btn-small" data-reply="${m.listing_id || ''}">${escapeHtml(t('common.reply'))}</button></div>` : ''}`;
   reader.querySelector('[data-mailbox-back]').addEventListener('click', () => {
     document.getElementById('screen-mailbox').classList.remove('reading');
     const row = document.querySelector(`#mailbox-list .mail-row[data-message-id="${id}"]`);
     if (row) row.focus();   // the keyboard returns to the message it left
   });
-  if (!mine) {
+  if (!mine && !m.held) {
     // Passing the message being answered is what lets the operator route
     // the reply back to whoever wrote it. Without it the forward target
     // falls back to the listing owner, which on a reply is the sender.
@@ -1600,7 +1606,7 @@ function openMailboxMessage(id, { moveFocus = true } = {}) {
     r.classList.toggle('selected', r.dataset.messageId === id);
     if (r.dataset.messageId === id) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
   });
-  if (!mine && !MAILBOX.read.has(id)) markMessageRead(id);
+  if (!mine && !m.held && !MAILBOX.read.has(id)) markMessageRead(id);
 }
 
 /** Record one message as read (sql/078). Only the member's own row can be written, and a row already there is left as it is. */

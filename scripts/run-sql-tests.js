@@ -114,6 +114,7 @@ const SUITES = [
   'sql/tests/65_stand_in_operators.sql',
   'sql/tests/66_stand_in_seniors_and_hold.sql',
   'sql/tests/67_hold_traces.sql',
+  'sql/tests/68_held_message_stubs.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

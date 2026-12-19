@@ -2,8 +2,9 @@
 //
 // WRITTEN, NOT YET RUN. The rule is in the database (restore_member, sql/093), asked with the caller's own token:
 // anybody but the admin gets 42501. The database puts the profile back as it was; this function then lifts the
-// login block that delete-member set. The unban value 'none' is NOT verified against Supabase's documentation
-// (the ban value '876000h' is); check it before this runs for real.
+// login block that delete-member set. The unban value 'none' was read in the GoTrue source (supabase/auth, admin.go and
+// user.go: 'none' gives a zero duration, which sets banned_until to null). The Supabase documentation only shows the ban
+// value '876000h', and the hosted version was not checked.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 

@@ -620,7 +620,8 @@ const STATUS_LABELS = {
   requested: 'Requested', confirmed: 'Confirmed', unavailable: 'Unavailable',
   new: 'New', reviewed: 'Reviewed', dismissed: 'Dismissed',
   pending_review: 'Pending Review', forwarded: 'Forwarded', replied: 'Replied', ignored: 'Ignored',
-  on_hold: 'On hold'
+  on_hold: 'On hold',
+  removed: 'Held for restore'
 };
 
 /** Human label for a status. On participant pages this goes through the
