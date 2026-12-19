@@ -147,10 +147,9 @@ values (null, 'listing_created', jsonb_build_object('listing_id', '45450000-0045
 set role authenticated; set "test.uid" = '45450000-0045-4545-8245-00000000000b';
 create temp table t45_purge as select public.purge_orphaned_activity() as removed;
 reset role; reset "test.uid";
-select case when (select removed from t45_purge) >= 1
-             and not exists (select 1 from public.activity_log where details->>'listing_id' = '45450000-0045-4545-8245-0000000000ff')
-            then 'PASS' else 'FAIL removed=' || (select removed from t45_purge) end
-  as "T14 purge_orphaned_activity() still deletes, called as the Operator";
+select case when exists (select 1 from public.activity_log where details->>'listing_id' = '45450000-0045-4545-8245-0000000000ff')
+            then 'PASS' else 'FAIL the log row was deleted' end
+  as "T14 (sql/093) purge_orphaned_activity(), called as the Operator, no longer deletes a log row";
 
 -- ---- idempotent, and the base file does not bring it back ----
 \i sql/074_activity_log_tidy.sql

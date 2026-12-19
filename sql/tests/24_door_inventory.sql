@@ -89,7 +89,9 @@ with actual as (
   ('operator_list_candidate_recommendations()'), ('operator_listings_to_check()'), ('purge_orphaned_activity()'),
   ('queue_invitation_email(p_to_email text, p_link text, p_lang text)'),
   ('record_activity(p_action text, p_details jsonb)'), ('renew_listing(p_listing_id uuid)'),
-  ('send_manual_reminder(p_listing_id uuid)')
+  ('send_manual_reminder(p_listing_id uuid)'),
+  ('appoint_stand_in(p_profile uuid, p_tier text)'), ('authorize_member_delete(p_profile uuid)'), ('authorize_recovery_link(p_email text)'),
+  ('caller_operator_rank()'), ('demote_stand_in(p_profile uuid)')
 ), diff as (
   (select '+' || f d from actual except select '+' || f from approved)
   union all

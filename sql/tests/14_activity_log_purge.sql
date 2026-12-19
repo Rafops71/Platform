@@ -1,5 +1,7 @@
 -- 14_activity_log_purge.sql
 --
+-- Since sql/093 (owner, 19 Dec 2026) the purge no longer deletes activity-log rows: T3, T4, T5, T8 and T10 now prove that; the rest is unchanged.
+--
 -- Proves sql/021: purge_orphaned_activity() removes traces of things that no
 -- longer exist, and nothing else.
 --
@@ -136,16 +138,16 @@ set test.uid = 'a0a0a0a0-0000-4000-8000-00000000000a';
 -- the first call had already changed.
 create temporary table purge_result as select public.purge_orphaned_activity() as removed;
 
-select case when removed = 2 then 'PASS' else 'FAIL removed ' || removed end
-  as "T3 the purge removes exactly the two orphans" from purge_result;
+select case when removed = 0 then 'PASS' else 'FAIL removed ' || removed end
+  as "T3 (sql/093) the purge removes no activity-log row, whatever it describes" from purge_result;
 
-select case when count(*) = 0 then 'PASS' else 'FAIL got ' || count(*) end
-  as "T4 the orphan naming a deleted listing is gone"
+select case when count(*) = 1 then 'PASS' else 'FAIL got ' || count(*) end
+  as "T4 (sql/093) the orphan naming a deleted listing is still in the log"
 from public.activity_log
 where details->>'listing_id' = 'dead0000-0000-4000-8000-00000000dead';
 
-select case when count(*) = 0 then 'PASS' else 'FAIL got ' || count(*) end
-  as "T5 the orphan naming a deleted profile is gone"
+select case when count(*) = 1 then 'PASS' else 'FAIL got ' || count(*) end
+  as "T5 (sql/093) the orphan naming a deleted profile is still in the log"
 from public.activity_log
 where details->>'profile_id' = 'dead0000-0000-4000-8000-00000000beef';
 
@@ -167,10 +169,10 @@ where action = 'login'
 -- --------------------------------------------------- the purge is recorded --
 
 select case when count(*) = 1 then 'PASS' else 'FAIL got ' || count(*) end
-  as "T8 the purge records itself, with the number it removed"
+  as "T8 the purge records itself, with the number it removed (none from the log since sql/093)"
 from public.activity_log
 where action = 'activity_log_purged'
-  and (details->>'rows_removed')::int = 2
+  and (details->>'rows_removed')::int = 0
   and user_id = (select id from public.profiles where email = 'purge-operator@example.invalid');
 
 -- Its own row has an actor and names nothing vanished, so a second purge
@@ -178,10 +180,10 @@ where action = 'activity_log_purged'
 select case when public.purge_orphaned_activity() = 0 then 'PASS' else 'FAIL' end
   as "T9 a second purge finds nothing left to remove";
 
-select case when count(*) = 1 then 'PASS' else 'FAIL got ' || count(*) end
+select case when count(*) = 2 then 'PASS' else 'FAIL got ' || count(*) end
   as "T10 the record of the first purge survived the second"
 from public.activity_log
-where action = 'activity_log_purged' and (details->>'rows_removed')::int = 2;
+where action = 'activity_log_purged' and (details->>'rows_removed')::int = 0;
 
 reset test.uid;
 

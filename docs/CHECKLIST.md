@@ -179,6 +179,15 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 149 | The Trade Board never puts the documents line on a Buy request, never on a Sell offer with no document ticked, and never shows a count of documents | MUST NOT |
 | 150 | The words verified, checked and trusted (and their Spanish forms) never appear on the Trade Board's documents line or its filter | MUST NOT |
 | 151 | The Trade Board's documents filter starts on "All offers", and "Only offers with documents stated" only narrows the list: it never changes the order and never ranks by documents | does |
+| 152 | Only the admin appoints the senior stand-in, and only the admin or the senior stand-in appoints the junior stand-in; a junior stand-in and a member can appoint nobody | MUST NOT |
+| 153 | There are never more than three Operators, the admin included: one admin, one senior stand-in and one junior stand-in, and a fourth is refused whoever asks | MUST NOT |
+| 154 | No one can demote the admin, and the admin's profile cannot be deleted | MUST NOT |
+| 155 | A stand-in cannot change the account of anyone of the same or a higher rank (a junior not the senior or the admin, the senior not the admin), and cannot suspend themselves | MUST NOT |
+| 156 | Only the admin and the senior stand-in can delete a member; a junior stand-in cannot, and no one can delete the admin's account or their own | MUST NOT |
+| 157 | No recovery link is ever made for the admin's account; only the admin makes one for the senior stand-in; a junior stand-in makes them for members only | MUST NOT |
+| 158 | No one signed in, the admin included, can edit or delete an activity-log entry, and the orphan clean-up no longer removes any; stand-ins can read the log | MUST NOT |
+| 159 | The admin appoints the senior stand-in and the senior appoints the junior; the admin turns any stand-in back into a regular member, and demoting the senior leaves the junior in place; each change is written to the activity log | does |
+| 160 | A junior stand-in still does the day-to-day Operator work on members: suspending and reinstating a member | does |
 
 ## Open questions on this list
 

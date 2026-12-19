@@ -116,7 +116,8 @@ async function main() {
           ('handle_new_user'),('protect_profile_columns'),('protect_listing_columns'),
           ('protect_document_request_columns'),('get_invitation_by_token'),
           ('mark_invitation_used'),('next_reference'),('get_public_listings'),
-          ('generate_matches_for_listing'),('send_listing_reminders'),('send_manual_reminder')
+          ('generate_matches_for_listing'),('send_listing_reminders'),('send_manual_reminder'),
+          ('caller_operator_rank'),('appoint_stand_in'),('demote_stand_in'),('authorize_member_delete'),('authorize_recovery_link')
         ) as f(expected)
         left join pg_proc p on p.proname = f.expected and p.pronamespace = 'public'::regnamespace
         order by f.expected;
