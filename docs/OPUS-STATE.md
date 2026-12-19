@@ -422,3 +422,4 @@
 - 2026-12-19 15:13 hourly: live 2f68a76, CI green, 0 open PRs; stand-in job local-only, waiting on owner's answer on held-member traces then labels; sizes B3 119k, S2 109k, me 123k.
 - 2026-12-19 19:13 hourly: live 2f68a76, CI green, 0 PRs; stand-in job local HEAD bdce5c7, waiting owner OK on console messages then BATCH GO; sizes B3 194k (told to save), me ~180k.
 - 2026-12-19 20:13 hourly: 093-097 APPLIED LIVE (owner yes), read back OK; PR 255 head f853b63 re-running 4 failed browser tests (passed on prior head); live site 2f68a76.
+- 2026-12-19 21:08: PR 255 merged bd8afef, live REVISION=bd8afef, site 200. 093-097 live. Hourly PAUSED (helpers idle). Next owner items: deploy edge functions delete-member/restore-member/operator-recovery-link (never run; needs owner yes); operator@ mailbox test; S2's 6 later gaps.
