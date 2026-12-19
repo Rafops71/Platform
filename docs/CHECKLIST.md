@@ -198,6 +198,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 168 | A senior stand-in cannot delete a member without typing a reason; the reason is kept with the hold and the admin can read it; the held member gets exactly one email giving that reason, from the platform with Reply-To the owner's platform address (operator@myplatform.trade), and every other email to a held member is still blocked | MUST NOT |
 | 169 | When the admin restores a member, exactly one email goes to them ("your access is restored", Reply-To the owner's platform address), and the old "registration approved" email and notice are not sent again | MUST NOT |
 | 170 | The admin cannot delete a member without typing a reason; one email giving that reason goes to the member before the account is removed, so the address is still known, with no reply invitation and Reply-To the owner's platform address | MUST NOT |
+| 171 | In the Operator console only the admin and the senior stand-in are offered Delete, only the admin is offered Restore member, and nobody is offered Delete for a member who is already on hold | MUST NOT |
 
 ## Open questions on this list
 

@@ -1124,7 +1124,7 @@ async function makeRestore(button, profileId) {
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body.restored) {
-      showError(body.error || `The member could not be restored (${res.status}).`);
+      showError(body.error || 'The member could not be restored.');
       return;
     }
     showSuccess('Member restored.');
@@ -1197,7 +1197,7 @@ async function makeDelete(button, profileId, reason) {
     });
     const body = await res.json().catch(() => ({}));
     if (!(res.ok && body.deleted)) {
-      showError(body.error || `The member could not be deleted (${res.status}).`);
+      showError(body.error || 'The member could not be deleted.');
       return;
     }
     showSuccess('Member deleted.');
