@@ -413,3 +413,9 @@
 - Tabled: pitch + intro film, company setup, .com address, member-check sheet, backup person, Cloudflare AI listing check, restore drill settings, films (on hold).
 - 2026-12-16 OWNER RULE: whether a lawyer reviews the Terms is his decision. Do not mention lawyer review again. Hourly check paused 13 Dec (owner: no checks while idle); resume when helpers have work. JLINK parked.
 - 2026-12-16 10:13 UTC hourly: #249 (commodity-names test, Item 127) merged 25e9ff6; main CI running, live still ec57274 until publish; demo 25e9ff6; 0 PRs; S2 ~166k, B3 177k, me 221k. Second-opinion follow-up (row-wide span, line 51) waits owner A/B.
+
+## SAVE 2026-12-19 (before compact)
+- Done: #249 and #254, the commodity-names test hardening for Item 127. All checks green; the second-opinion points were checked and none acted on. Watch the next 4 nightly Security grid crowd scans (one slow run on 14 Dec on staging).
+- IN PROGRESS: stand-in Operators (Builder 3, local branch, migration 093). The decisions file on that branch is docs/AGREED-2026-12-19-stand-in-operators.md: admin = owner; admin's appointees = senior (max 2); a senior's appointees = junior; cap 3 total in the DB; no one touches the admin; seniors can't act on each other; juniors suspend only; the log is readable and never editable; one-button demote; a senior's delete is a hidden 30-day hold, restorable by the admin; recovery-link limits. Still owed to owner: console button wording, then BATCH GO. Nothing live.
+- Owner rules: don't mention lawyer review; pause the hourly check when idle (currently on for this job); Builder uses Haiku heavily; the repo stays public during development.
+- JLINK parked. Tabled list unchanged (see the 12 Dec save).
