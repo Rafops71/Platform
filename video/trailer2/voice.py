@@ -41,7 +41,7 @@ def run(cmd, **kw):
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    spec = json.load(open(os.path.join(HERE, 'parts.json'), encoding='utf8'))
+    spec = json.load(open(os.environ.get('PARTS') or os.path.join(HERE, 'parts.json'), encoding='utf8'))
     g = json.load(open(os.path.join(ROOT, 'video', 'script.json')))['voice']['gemini']
     style = ('Confident, warm, polished narrator for a premium private trading platform. Calm, measured delivery at about '
              '130 words per minute, with natural pauses between sentences and a clearly longer pause between paragraphs. Do not rush.')

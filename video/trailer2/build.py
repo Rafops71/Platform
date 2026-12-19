@@ -27,7 +27,7 @@ def main():
     voice, out = sys.argv[1:3]
     cap = sys.argv[3] if len(sys.argv) > 3 else None
     os.makedirs(out, exist_ok=True)
-    spec = json.load(open(os.path.join(HERE, 'parts.json'), encoding='utf8'))
+    spec = json.load(open(os.environ.get('PARTS') or os.path.join(HERE, 'parts.json'), encoding='utf8'))
     parts = spec['parts']
     sent, heard_by = {}, {}
     for n, idxs in enumerate(spec['requests']):
@@ -111,12 +111,13 @@ def main():
         lab[f'a{i}'] = lab[f't{i}']
     scenes.append(dict(kind='appshots', labels=lab))
     scenes.append(dict(kind='broker', labels=dict(memberA='Member', memberB='Member', operator='Operator', caption='', agreed='', **sentence_labels(3))))
-    ts = [word_time(4, w) for w in ('members', 'documents', 'transactions')]
+    L = spec.get('labels', {})
+    ts = [word_time(4, w) for w in L.get('words', ('members', 'documents', 'transactions'))]
     base = [tl[(4, 0)][0] - bounds[4] if v is None else v + (tl[(4, 0)][0] - sent[(4, 0)][0]) - bounds[4] for v in ts]
-    scenes.append(dict(kind='benefits', labels=dict(b1='Members', b1line='', b2='Documents', b2line='', b3='Transactions', b3line='', **sentence_labels(4)),
+    scenes.append(dict(kind='benefits', labels=dict(b1=L.get('b1', 'Members'), b1line='', b2=L.get('b2', 'Documents'), b2line='', b3=L.get('b3', 'Transactions'), b3line='', **sentence_labels(4)),
                        at=[max(0.4, x) for x in base]))
-    scenes.append(dict(kind='tagline', labels=dict(title='Free to join and use.', **sentence_labels(5, skip_first=True))))
-    scenes.append(dict(kind='tagline', labels=dict(title='Where opportunity meets discretion.')))
+    scenes.append(dict(kind='tagline', labels=dict(title=L.get('tag1', 'Free to join and use.'), **sentence_labels(5, skip_first=True))))
+    scenes.append(dict(kind='tagline', labels=dict(title=L.get('tag2', 'Where opportunity meets discretion.'))))
 
     cuts = []
     for i, sc in enumerate(scenes):

@@ -1,0 +1,15 @@
+{
+  "note": "DRAFT for the owner to correct (19 Dec 2026). Film 2: the platform's features. Same 7-part shape as video/trailer2.",
+  "parts": [
+    ["Here is what you can do on MyPlatform."],
+    ["Post a buying or selling opportunity in minutes.", "Contact details are kept out of listings, so your identity stays private."],
+    ["Browse every open opportunity, filter by commodity, and save your searches.", "When a new listing matches, you are notified."],
+    ["Send an enquiry, and the Operator carries it to the other side.", "Your mailbox keeps every conversation in one place."],
+    ["Your listings.", "Your enquiries.", "Your messages."],
+    ["The platform works in English and Spanish, on a computer or a phone.", "Free to join, with a success fee only on a concluded deal."],
+    ["MyPlatform. Where opportunity meets discretion."]
+  ],
+  "requests": [[0, 1, 2, 3, 4, 5, 6]],
+  "labels": {"b1": "Listings", "b2": "Enquiries", "b3": "Messages", "words": ["listings", "enquiries", "messages"],
+             "tag1": "Free to join.", "tag2": "Where opportunity meets discretion."}
+}

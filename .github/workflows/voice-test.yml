@@ -245,7 +245,7 @@ jobs:
   trailer_capture:
     # Sharp pictures of the real app (Browse with real listings posted through the app's own form) for the new
     # English trailer. Uses the live project like the films do, so it holds the same place in the queue as CI.
-    if: ${{ inputs.only == 'trailer-capture' }}
+    if: ${{ inputs.only == 'trailer-capture' || inputs.only == 'intro' }}
     name: New English trailer pictures (the real app)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -349,3 +349,97 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           LISTING_EMAIL_FROM: ${{ secrets.LISTING_EMAIL_FROM }}
+
+  intro_voice:
+    # Owner's ask, 19 Dec 2026: two intro films (about, features), same voice as the trailer. DRAFT texts in video/intro/.
+    if: ${{ inputs.only == 'intro' || inputs.only == 'intro-voice' }}
+    name: Intro film voice (${{ matrix.film }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        film: [about, features]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install faster-whisper soundfile numpy
+      - name: Speak, slow, listen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PARTS: video/intro/${{ matrix.film }}.json
+        run: python3 video/trailer2/voice.py voice-out
+      - if: always()
+        run: cat voice-out/voice-table.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No table." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: intro-voice-${{ matrix.film }}
+          path: |
+            voice-out/voice-*.wav
+            voice-out/voice-*.json
+            voice-out/voice-table.md
+          retention-days: 14
+
+  intro_render:
+    if: ${{ inputs.only == 'intro' }}
+    needs: [intro_voice, trailer_capture]
+    name: Intro film render (${{ matrix.film }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        film: [about, features]
+    env:
+      OM_SHA: '195eab24478dc9363326aec437aefc3701635ddf'
+      PARTS: video/intro/${{ matrix.film }}.json
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install numpy soundfile pillow
+      - uses: actions/download-artifact@v7
+        with:
+          name: intro-voice-${{ matrix.film }}
+          path: voice
+      - uses: actions/download-artifact@v7
+        with:
+          name: trailer-capture-en
+          path: capture
+      - run: python3 video/trailer2/build.py voice build capture
+      - name: OpenMontage
+        run: |
+          mkdir om && cd om && git init -q && git remote add origin https://github.com/calesthio/OpenMontage
+          git fetch -q --depth 1 origin "$OM_SHA" && git checkout -q FETCH_HEAD
+          cd remotion-composer && npm ci --no-audit --no-fund
+          cp ../../video/trailer2/MyPlatformScenes.tsx src/components/MyPlatformScenes.tsx
+          git apply ../../video/trailer/explainer.patch
+          mkdir -p public/mp
+          cp ../../build/narration.wav public/mp/narration-en-new.wav
+          cp ../../build/trailer-en.json public/mp/trailer-en-new.json
+          cp ../../build/listing-0.png ../../build/listing-1.png ../../build/browse-top.png public/mp/
+      - name: Render
+        run: cd om/remotion-composer && npx remotion render src/index.tsx Explainer ../../intro-${{ matrix.film }}-en.mp4 --props=public/mp/trailer-en-new.json --codec h264 --crf 22 --concurrency 4
+      - name: Check it
+        run: |
+          F=intro-${{ matrix.film }}-en.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of default=nw=1 $F | tee -a "$GITHUB_STEP_SUMMARY"
+          ffmpeg -i $F -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a "$GITHUB_STEP_SUMMARY"
+          for t in 3 12 25 35 45 55; do ffmpeg -v error -y -ss $t -i $F -frames:v 1 -vf scale=960:-1 "frame-$t.png" || true; done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: intro-${{ matrix.film }}-en
+          path: |
+            intro-*.mp4
+            frame-*.png
+            build/timeline.md
+            voice/voice-table.md
+          retention-days: 14

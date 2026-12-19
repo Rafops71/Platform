@@ -1,0 +1,15 @@
+{
+  "note": "DRAFT for the owner to correct (19 Dec 2026). Film 1: what MyPlatform is, its purpose and its style. Same 7-part shape as video/trailer2 so the same scenes are used.",
+  "parts": [
+    ["Welcome to MyPlatform.", "A private, invitation-only marketplace for physical commodities."],
+    ["Traders need to find real counterparties.", "But showing your hand too early can cost you the deal."],
+    ["On MyPlatform, members post what they want to buy or sell: the commodity, the quantity, the origin and the Incoterm.", "Other members see the opportunity, never who posted it."],
+    ["Every message passes through the Operator.", "Names are shared only when both sides agree on the essential terms."],
+    ["Discreet for members.", "Clear on documents.", "Calm on transactions."],
+    ["Joining is free.", "A success fee is due only when an introduction leads to a concluded deal, as agreed in advance."],
+    ["MyPlatform. Where opportunity meets discretion."]
+  ],
+  "requests": [[0, 1, 2, 3, 4, 5, 6]],
+  "labels": {"b1": "Members", "b2": "Documents", "b3": "Transactions", "words": ["members", "documents", "transactions"],
+             "tag1": "Joining is free.", "tag2": "Where opportunity meets discretion."}
+}
