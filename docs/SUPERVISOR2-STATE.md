@@ -15,6 +15,11 @@ After a summary or compaction: re-read docs/RULES-OF-THE-ROAD.md and this file f
 ## Overseer rule (owner's standing order, 12 Dec)
 Builder 3 works mostly through Haiku subagents and reviews their results. After each piece of work it sends me a summary. I check it with tools (diff, CI runs, owner's rules; nothing weakened) and report in one short message: OK, or the problems with evidence. I do not push, merge or change anything for it.
 
+Owner order, 19 Dec: Builder 3 must use Haiku subagents as much as possible. In every report I check that Builder 3 lists which parts Haiku did, and tell the overseer if it did not use them.
+
+## Job in flight (19 Dec): stand-in Operators
+Decisions file docs/AGREED-2026-12-19-stand-in-operators.md (on Builder 3's branch). Check each reported step against it: every Operator path covered, revert works, prohibition tests exist, nothing applied live. Report to the overseer in short lines.
+
 ## State
 - No open work of mine. Last job checked: the commodity-names test follow-up (merged). Item 127 passed in CI.
 - Crowd scan (5000 ms limit): passed after the foreign-key and policy-lookup migrations, but scheduled runs still show occasional stalls (one run failed with three requests about 7.2 s; the next run passed). Judged staging noise, not proven. The overseer tracks the next nightly runs.
