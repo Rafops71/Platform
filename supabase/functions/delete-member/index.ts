@@ -69,19 +69,21 @@ Deno.serve(async (req: Request) => {
     // while the address is still known (sql/097; the row has no link to the profile, so it survives the delete). Reply-To is the owner's address.
     const { data: noticeId, error: noticeError } = await asCaller.rpc('queue_admin_delete_notice', { p_profile: profileId, p_reason: reason });
     if (noticeError) return reply(noticeError.code === '42501' ? 403 : noticeError.code === '22023' ? 400 : 502, { error: noticeError.message });
-    // Logged first: the profile row goes with the account.
+    // The actor is looked up now (the caller's profile stays), but the log row is written only AFTER the delete has succeeded:
+    // a failed delete leaves the member in place and must leave no 'member_deleted' entry saying otherwise.
     const { data: actor } = await admin.from('profiles').select('id').eq('user_id', caller.user.id).maybeSingle();
-    await admin.rpc('log_activity', {
-      p_user_id: actor?.id ?? null,
-      p_action: 'member_deleted',
-      p_details: { profile: profileId },
-    });
     const { error: delError } = await admin.auth.admin.deleteUser(userId);
     if (delError) {
       // The member is still here, so the notice must not go out: take it back if the sender has not sent it yet.
       if (noticeId) await admin.from('email_outbox').delete().eq('id', noticeId).is('sent_at', null);
       return reply(502, { error: `Supabase would not delete the account: ${delError.message}` });
     }
+    // The log row names the profile by id only, so it does not need the (now deleted) profile row.
+    await admin.rpc('log_activity', {
+      p_user_id: actor?.id ?? null,
+      p_action: 'member_deleted',
+      p_details: { profile: profileId },
+    });
   } else {
     // A SENIOR'S DELETE: the member is hidden and locked out at once (the database rule), the login is blocked,
     // and nothing is removed for 30 days (purge_removed_members, daily). The answer below is the SAME as the admin's.

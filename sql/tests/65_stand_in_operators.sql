@@ -285,8 +285,11 @@ select case when pg_temp.as65('admin', 'update public.activity_log set action = 
   as "T37 Item158 the log's own trigger refuses an edit or delete from a signed-in session even where the privileges would allow it";
 select case when pg_temp.as65(null, 'update public.activity_log set action = action where false') = 'ok'
              and pg_temp.as65(null, 'update public.activity_log set user_id = user_id') = 'ok'
+             and pg_temp.as65(null, 'insert into public.activity_log (user_id, action, details) values (null, ''t38_teardown_probe'', ''{}''::jsonb)') = 'ok'
+             and pg_temp.as65(null, 'delete from public.activity_log where action = ''t38_teardown_probe''') = 'ok'
+             and pg_temp.as65(null, 'do $x$ begin if exists (select 1 from public.activity_log where action = ''t38_teardown_probe'') then raise exception ''probe row left''; end if; end $x$') = 'ok'
             then 'PASS' else 'FAIL' end
-  as "T38 a direct connection with no session (test teardown, the account-delete step) is not blocked";
+  as "T38 a direct connection with no session (test teardown, the account-delete step) is not blocked, for a delete as well as an update";
 select case when pg_temp.q65('junior', 'select count(*) from public.activity_log') ~ '^[1-9]'
              and pg_temp.q65('m1', 'select count(*) from public.activity_log') = '0'
             then 'PASS' else 'FAIL' end
