@@ -125,6 +125,7 @@ alter table public.profiles drop constraint if exists profiles_status_check;
 alter table public.profiles add constraint profiles_status_check check (status in ('pending','approved','rejected','suspended'));
 alter table public.profiles drop column if exists removed_at;
 alter table public.profiles drop column if exists removed_by;
+alter table public.profiles drop column if exists appointed_by;
 alter table public.profiles drop column if exists removed_prev_status;
 
 drop trigger if exists trg_activity_log_immutable on public.activity_log;

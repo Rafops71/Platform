@@ -21,6 +21,8 @@ begin;
 
 -- ---------------------------------------------------------------- the seats --
 alter table public.profiles add column if not exists operator_tier text;
+-- Owner, 19 Dec 2026: a senior acts only on the junior they appointed themselves (the admin on any); null = nobody's but the admin's.
+alter table public.profiles add column if not exists appointed_by uuid references public.profiles(id) on delete set null;
 alter table public.profiles drop constraint if exists profiles_operator_tier_check;
 alter table public.profiles add constraint profiles_operator_tier_check
   check (operator_tier is null or (role = 'operator' and operator_tier in ('admin', 'senior', 'junior')));
@@ -143,6 +145,10 @@ begin
     if v_target >= v_actor then
       raise exception 'You cannot change an account of your own rank or above' using errcode = '42501';
     end if;
+    -- a senior changes only the junior they appointed; any other Operator seat is the admin's
+    if v_target = 1 and v_actor = 2 and old.appointed_by is distinct from public.current_profile_id() then
+      raise exception 'You can only act on the junior stand-in you appointed' using errcode = '42501';
+    end if;
   elsif new.status is distinct from old.status then
     raise exception 'An Operator cannot change their own status' using errcode = '42501';
   end if;
@@ -194,7 +200,8 @@ begin
   end if;
 
   perform set_config('myplatform.stand_in_change', 'on', true);
-  update public.profiles set role = 'operator', operator_tier = p_tier where id = p_profile;
+  update public.profiles set role = 'operator', operator_tier = p_tier,
+         appointed_by = case when p_tier = 'junior' then v_me else null end where id = p_profile;
   perform set_config('myplatform.stand_in_change', 'off', true);
 
   insert into public.activity_log (user_id, action, details)
@@ -226,9 +233,16 @@ begin
   if v_t.id = v_me or v_trank >= v_actor then
     raise exception 'You cannot demote an account of your own rank or above' using errcode = '42501';
   end if;
+  if v_trank = 1 and v_actor = 2 and v_t.appointed_by is distinct from v_me then
+    raise exception 'You can only demote the junior stand-in you appointed' using errcode = '42501';
+  end if;
 
   perform set_config('myplatform.stand_in_change', 'on', true);
-  update public.profiles set role = 'participant', operator_tier = null where id = p_profile;
+  update public.profiles set role = 'participant', operator_tier = null, appointed_by = null where id = p_profile;
+  -- a senior leaving the seat leaves their junior to the admin alone
+  if v_t.operator_tier = 'senior' then
+    update public.profiles set appointed_by = null where appointed_by = p_profile;
+  end if;
   perform set_config('myplatform.stand_in_change', 'off', true);
 
   insert into public.activity_log (user_id, action, details)
@@ -258,7 +272,8 @@ begin
   end if;
   if v_t.user_id = auth.uid()
      or v_t.operator_tier = 'admin'
-     or (v_t.role = 'operator' and (case v_t.operator_tier when 'senior' then 2 else 1 end) >= v_actor) then
+     or (v_t.role = 'operator' and (case v_t.operator_tier when 'senior' then 2 else 1 end) >= v_actor)
+     or (v_t.role = 'operator' and v_actor = 2 and v_t.appointed_by is distinct from public.current_profile_id()) then
     raise exception 'That account cannot be deleted by you' using errcode = '42501';
   end if;
   -- hard = the admin's delete: final at once. Otherwise the edge function calls soft_remove_member().
@@ -370,7 +385,8 @@ begin
   end if;
   v_trank := case when v_t.role <> 'operator' then 0
                   else (case v_t.operator_tier when 'admin' then 3 when 'senior' then 2 else 1 end) end;
-  if v_trank = 3 or (v_trank > 0 and v_trank >= v_actor) then
+  if v_trank = 3 or (v_trank > 0 and v_trank >= v_actor)
+     or (v_trank = 1 and v_actor = 2 and v_t.appointed_by is distinct from public.current_profile_id()) then
     raise exception 'You cannot make a recovery link for that account' using errcode = '42501';
   end if;
   return v_t.id;

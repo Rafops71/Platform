@@ -208,13 +208,15 @@ select case when (select r from r24) = 'ok'
             then 'PASS' else 'FAIL' end
   as "T24 Item159 the admin demotes the senior to a regular member and the junior stays junior";
 create temp table r25a as select pg_temp.as65('admin', format('select public.appoint_stand_in(%L, ''senior'')', pg_temp.p65('senior'))) as r;
-create temp table r25b as select pg_temp.as65('senior', format('select public.demote_stand_in(%L)', pg_temp.p65('junior'))) as r;
+-- owner, 19 Dec 2026: the junior's appointing senior was demoted, so this junior is the admin's alone; the new senior is refused and the admin demotes
+create temp table r25x as select pg_temp.as65('senior', format('select public.demote_stand_in(%L)', pg_temp.p65('junior'))) as r;
+create temp table r25b as select pg_temp.as65('admin', format('select public.demote_stand_in(%L)', pg_temp.p65('junior'))) as r;
 create temp table s25 as select role || ':' || coalesce(operator_tier, '-') as v from public.profiles where email = 'si-junior@example.invalid';
 create temp table r25c as select pg_temp.as65('senior', format('select public.appoint_stand_in(%L, ''junior'')', pg_temp.p65('junior'))) as r;
-select case when (select r from r25a) = 'ok' and (select r from r25b) = 'ok' and (select v from s25) = 'participant:-' and (select r from r25c) = 'ok'
+select case when (select r from r25a) = 'ok' and (select r from r25x) = '42501' and (select r from r25b) = 'ok' and (select v from s25) = 'participant:-' and (select r from r25c) = 'ok'
              and (select role || ':' || operator_tier from public.profiles where email = 'si-junior@example.invalid') = 'operator:junior'
             then 'PASS' else 'FAIL' end
-  as "T25 Item159 the senior seat can be filled again, and the senior removes and re-makes the junior";
+  as "T25 Item159 the senior seat can be filled again; the new senior cannot demote the old senior's junior (the admin does), and then makes a junior of their own";
 
 -- ---- F. deleting a member: the rule the edge function asks first ----
 select case when pg_temp.q65('junior', format('public.authorize_member_delete(%L)', pg_temp.p65('m2'))) = 'ERR 42501'

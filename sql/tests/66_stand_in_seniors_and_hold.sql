@@ -249,4 +249,34 @@ select case when not has_function_privilege('authenticated', 'public.purge_remov
             then 'PASS' else 'FAIL' end
   as "T20 Item163 only service_role can run the purge";
 
+-- ---- a senior acts only on the junior they appointed (owner, 19 Dec 2026) ----
+select case when pg_temp.q66('s1', 'select appointed_by = (select id from public.profiles where email = ''h-s1@example.invalid'') from public.profiles where email = ''h-j@example.invalid''') = 'true'
+             and pg_temp.q66('s1', format('public.authorize_recovery_link(%L)', 'h-j@example.invalid')) = pg_temp.p66('j')::text
+             and pg_temp.q66('s1', format('(public.authorize_member_delete(%L))->>''hard''', pg_temp.p66('j'))) = 'false'
+             and pg_temp.as66('s1', format('update public.profiles set status = ''suspended'' where id = %L', pg_temp.p66('j'))) = 'ok'
+             and pg_temp.as66('s1', format('update public.profiles set status = ''approved'' where id = %L', pg_temp.p66('j'))) = 'ok'
+            then 'PASS' else 'FAIL' end
+  as "T26 Item165 a senior can suspend, reinstate, recovery-link and delete the junior they appointed themselves";
+-- the appointing senior leaves; the admin appoints the other one: the junior is now the admin's alone
+select pg_temp.as66('admin', format('select public.demote_stand_in(%L)', pg_temp.p66('s1')));
+create temp table r27 as select pg_temp.as66('admin', format('select public.appoint_stand_in(%L, ''senior'')', pg_temp.p66('s2'))) as r;
+select case when (select r from r27) = 'ok'
+             and (select appointed_by is null from public.profiles where email = 'h-j@example.invalid')
+             and pg_temp.as66('s2', format('select public.demote_stand_in(%L)', pg_temp.p66('j'))) = '42501'
+             and pg_temp.as66('s2', format('update public.profiles set status = ''suspended'' where id = %L', pg_temp.p66('j'))) = '42501'
+             and pg_temp.q66('s2', format('public.authorize_member_delete(%L)', pg_temp.p66('j'))) = 'ERR 42501'
+             and pg_temp.as66('s2', format('select public.soft_remove_member(%L)', pg_temp.p66('j'))) = '42501'
+             and pg_temp.q66('s2', format('public.authorize_recovery_link(%L)', 'h-j@example.invalid')) = 'ERR 42501'
+             and (select status from public.profiles where email = 'h-j@example.invalid') = 'approved'
+            then 'PASS' else 'FAIL' end
+  as "T27 Item165 a different senior, or any senior once the appointing senior is gone, cannot demote, suspend, delete or recovery-link that junior (prohibition)";
+select case when pg_temp.q66('admin', format('public.authorize_recovery_link(%L)', 'h-j@example.invalid')) = pg_temp.p66('j')::text
+             and pg_temp.q66('admin', format('(public.authorize_member_delete(%L))->>''hard''', pg_temp.p66('j'))) = 'true'
+             and pg_temp.as66('admin', format('update public.profiles set status = ''suspended'' where id = %L', pg_temp.p66('j'))) = 'ok'
+             and pg_temp.as66('admin', format('update public.profiles set status = ''approved'' where id = %L', pg_temp.p66('j'))) = 'ok'
+             and pg_temp.as66('admin', format('select public.demote_stand_in(%L)', pg_temp.p66('j'))) = 'ok'
+            then 'PASS' else 'FAIL' end
+  as "T28 Item165 the admin can always act on any junior, whoever appointed them";
+
+
 \echo 'done'
