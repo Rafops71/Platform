@@ -425,3 +425,7 @@
 - 2026-12-19 21:08: PR 255 merged bd8afef, live REVISION=bd8afef, site 200. 093-097 live. Hourly PAUSED (helpers idle). Next owner items: deploy edge functions delete-member/restore-member/operator-recovery-link (never run; needs owner yes); operator@ mailbox test; S2's 6 later gaps.
 - 2026-12-19 23:45 FILMS (owner: don't bug him until both done): branch claude/intro-films-2026-12-19, scripts video/intro/{about,features}.json (~2 min, DRAFT), voice run 50554381522 OK, render run 50554893024 (only=intro-render, pics from public demo). Deliver both mp4 via SendUserFile when done. Builder told to push HANDOFF PR (owner-approved send); merge it when green.
 - 2026-12-20 00:05 FILMS: rerun 50556422231 (only=intro: voice+render, ~265/272 words for >=2 min). When done: download artifacts intro-about-en / intro-features-en, check length >=120s, SendUserFile both. PR 256 (HANDOFF) merged 28f679b. Builder asked owner 3 Qs; my rec: edge fns not yet, mailbox not yet, wording keep as is.
+
+## 20 Dec — after compaction
+- Film run 50556422231 (only=intro) running; waiter bu8nmm8xd. Next: download artifacts intro-about-en / intro-features-en, check >=120 s + sound, SendUserFile both. Don't bug owner before both done.
+- Owner rule (again, angry): compact myself early and SAVE notes before every compact, without being asked.
