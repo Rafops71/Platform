@@ -232,6 +232,39 @@ the same commit.
 - **Latest information as of the day.** Re-check anything time-sensitive on
   the day it is asked, not from an earlier session.
 
+## How the three AI roles work (his decision, 2026-12-20)
+
+The three roles stay: Overseer (Opus), Supervisor (Sonnet), Builder (Sonnet,
+with Haiku helpers). Every security and testing safeguard stays as it is.
+
+- **A. Supervisor.** Checks that the Builder's work matches the decisions,
+  requirements and instructions the Overseer gave. Does not repeat CI checks,
+  tests or the second-opinion review that already passed. Does investigate
+  any failure or mismatch.
+- **B. Haiku.** The Builder gives clearly defined, simple jobs to Haiku: file
+  searches, log extraction, document summaries, straightforward research. Not
+  when handing over and checking would cost more than doing it on Sonnet.
+  Every report lists which jobs were delegated and which model did them.
+- **C. Overseer.** Relies on the Supervisor's checked findings instead of
+  repeating the whole review. Keeps the big decisions, unresolved risks and
+  final approval.
+- **D. Permanent rules.** Every important instruction or correction from the
+  owner goes into this file (or the right project file) at once. Show him the
+  file and line numbers. Never say something is saved without checking it.
+- **E. Before repeating a failed test, CI run or film run:** 1) find the
+  failure, 2) find its cause, 3) decide whether it is the app, the
+  environment, the test or the production script, 4) propose the fix,
+  5) check the fix. Never re-run a failure without knowing why it failed.
+- **Films.** Start from the owner's earlier, corrected film scripts and change
+  only what the platform now does differently. Every claim must be checked
+  against the app. Show him the text before spending anything on voice or
+  video. (Lesson of 2026-12-19: "grains" was invented.)
+- **Never archive or stop a helper session without asking him first.**
+- **Usage baseline (2026-12-20, list-price value from each session's own
+  record, not his bill):** Builder $322.56, Supervisor $230.36, Overseer
+  $143.36. Compare after the next 10 development tasks; log each task in
+  `docs/USAGE-LOG.md`.
+
 ## Audience
 
 The owner is not a developer, reads on a small screen, and wants short answers
