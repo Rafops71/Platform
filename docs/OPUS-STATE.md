@@ -429,3 +429,4 @@
 ## 20 Dec — after compaction
 - Film run 50556422231 (only=intro) running; waiter bu8nmm8xd. Next: download artifacts intro-about-en / intro-features-en, check >=120 s + sound, SendUserFile both. Don't bug owner before both done.
 - Owner rule (again, angry): compact myself early and SAVE notes before every compact, without being asked.
+- 20 Dec ~00:30: films delivered (2:02, 2:07). Owner: very poor; I invented "grains" (never from memory!). No more films without his written instructions (say / never say / screens). Spanish not needed. Builder un-archived; owner fixed its orange himself. Never archive helpers without asking. Everything idle. Owner returns tomorrow.
