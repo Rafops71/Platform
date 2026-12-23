@@ -430,3 +430,11 @@
 - Film run 50556422231 (only=intro) running; waiter bu8nmm8xd. Next: download artifacts intro-about-en / intro-features-en, check >=120 s + sound, SendUserFile both. Don't bug owner before both done.
 - Owner rule (again, angry): compact myself early and SAVE notes before every compact, without being asked.
 - 20 Dec ~00:30: films delivered (2:02, 2:07). Owner: very poor; I invented "grains" (never from memory!). No more films without his written instructions (say / never say / screens). Spanish not needed. Builder un-archived; owner fixed its orange himself. Never archive helpers without asking. Everything idle. Owner returns tomorrow.
+
+## 23 Dec: member film "One deal, start to finish" (DRAFT text, waiting for owner)
+- PR 257 (orchestration rules) merged 2ec35d2. Owner picked this concept and asked for full text. Nothing rendered.
+- All spoken lines = approved video/trailer2/parts.json, in this order: part 2, 1, 3, 4 (sentence 1), NEW-1, 4 (sentence 2), NEW-2, 5, 6, 7.
+- NEW-1 (from terms.s1): "The Operator reads each message to protect anonymity, and decides what is passed on."
+- NEW-2 (word for word from the app, welcome.role.p): "Introductions are made only after a commission agreement has been executed."
+- Example deal = demo listing 1: copper cathodes, 500 metric tons, South Africa, CIF. The app never shows names, so the film must not either.
+- Order: text OK -> stills OK -> only then voice and video.
