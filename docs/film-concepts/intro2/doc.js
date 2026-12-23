@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'),fs=require('fs');
+const N='<b class=n>NEW</b> ';
+const s=[
+['The world of trade','The Earth turns slowly. Gold ships’ routes run from port to port, with rings pulsing at each departure and arrival.','A private marketplace for physical commodities. By invitation only.'],
+['The mine','The camera glides over an open copper mine at sunrise. Trucks drive up the road.',N+'Copper leaves the mine. Somewhere, a buyer is looking for it.'],
+['The copper','We move between stacks of finished copper, ready to ship.',N+'MyPlatform helps the two sides find each other, through the Operator.'],
+['The problem','A loaded ship lies in thick fog. You can see something is there, but not who it belongs to.','In commodity trading, it is often hard to know who is on the other side. Showing your position too early can weaken your commercial standing.'],
+['The Trade Board','The real app of today, large and sharp. The list rolls into view.','Members post buying and selling opportunities with the key details: commodity, quantity, origin and Incoterm.'],
+['The offer','We open the copper offer. No name is shown.','Each member states their role and declares the documentation available. Other members see the opportunity, not the member’s identity.'],
+['The Operator','Two members stay hidden behind frosted glass. Every message travels through the Operator in the middle.','All communication passes through the Operator.'],
+['The introduction','The same ship as scene 4. The fog lifts, the sun comes through and everything is clear.','Introduction follows only once both sides agree on the essential terms and wish to proceed.'],
+['The signature','A gold pen signs. The ink follows the nib.','The platform does not verify members, documents or transactions. Each member stands behind their own statements.'],
+['The world again','Back up to the turning Earth, with all its routes moving.','Free to join and use. We are remunerated by a success fee, payable only when an introduction leads to a successful conclusion, as defined and agreed in advance in the per-deal agreement. Where opportunity meets discretion.']];
+const f='data:font/woff2;base64,'+fs.readFileSync('../sb/node_modules/@fontsource/spectral/files/spectral-latin-400-normal.woff2','base64');
+const h=`<style>@font-face{font-family:S;src:url(${f})}@page{size:1600px 1130px;margin:0}*{box-sizing:border-box}body{margin:0;font-family:S;color:#12203a}section{width:1600px;height:1130px;page-break-after:always;overflow:hidden}img{display:block;width:1600px;height:900px}.r{display:grid;grid-template-columns:330px 1fr 1fr;gap:44px;padding:26px 50px;font-size:25px;line-height:1.32}h1{font-size:34px;margin:0;font-weight:400;line-height:1.15}small{display:block;color:#5a6b85;font-size:19px}.n{background:#b4691f;color:#fff;font-weight:400;font-size:17px;padding:2px 9px;border-radius:4px}</style>`+s.map((x,i)=>`<section><img src="data:image/jpeg;base64,${fs.readFileSync(`out/frame${String(i+1).padStart(2,'0')}.jpg`,'base64')}"><div class=r><div><small>Scene ${i+1} of 10</small><h1>${x[0]}</h1></div><div><small>What moves</small>${x[1]}</div><div><small>The voice says</small>${x[2]}</div></div></section>`).join('');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:1130}});await p.setContent(h);await p.evaluate(()=>document.fonts.ready);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.r')].map(e=>[...e.children].some(c=>c.getBoundingClientRect().height>204||c.scrollHeight>204))));
+await p.pdf({path:'out/MyPlatform-intro-storyboard.pdf',width:'1600px',height:'1130px',printBackground:true});await p.screenshot({path:'out/last.png',clip:{x:0,y:9*1130,width:1600,height:1130},fullPage:true});await b.close()})()
