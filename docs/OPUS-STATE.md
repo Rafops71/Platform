@@ -438,3 +438,5 @@
 - NEW-2 (word for word from the app, welcome.role.p): "Introductions are made only after a commission agreement has been executed."
 - Example deal = demo listing 1: copper cathodes, 500 metric tons, South Africa, CIF. The app never shows names, so the film must not either.
 - Order: text OK -> stills OK -> only then voice and video.
+- 23 Dec owner rule: films use FREE services only (no paid video tools). Add to CLAUDE.md "Films" line in the next batch (needs BATCH GO).
+- He found "One deal, start to finish" lame. He is asking ChatGPT for 3 scenarios in 3 styles; wait for them. Free plugin offered: video-shotcraft.
