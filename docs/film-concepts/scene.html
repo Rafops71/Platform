@@ -1,0 +1,114 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Arch;font-weight:700;src:url(node_modules/@fontsource/archivo/files/archivo-latin-700-normal.woff2)}
+@font-face{font-family:Arch;font-weight:400;src:url(node_modules/@fontsource/archivo/files/archivo-latin-400-normal.woff2)}
+@font-face{font-family:Spec;font-weight:300;src:url(node_modules/@fontsource/spectral/files/spectral-latin-300-normal.woff2)}
+@font-face{font-family:Spec;font-weight:400;src:url(node_modules/@fontsource/spectral/files/spectral-latin-400-normal.woff2)}
+@font-face{font-family:Spec;font-weight:700;src:url(node_modules/@fontsource/spectral/files/spectral-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;position:relative}
+canvas{position:absolute;inset:0}#o{position:absolute;inset:0;font-family:Arch;color:#fff}
+#o>*{position:absolute}.c{left:0;right:0;text-align:center}
+.s1 .big{font-weight:700;font-size:104px;letter-spacing:-1px;text-shadow:0 4px 40px #000}
+.s1 .lab{font-weight:700;font-size:44px;letter-spacing:6px;text-shadow:0 2px 20px #000}
+.s3 .big{font-family:Spec;font-weight:400;font-size:82px;text-shadow:0 4px 30px #000}
+.s3 .lab{font-family:Spec;font-size:46px;letter-spacing:4px;text-shadow:0 2px 16px #000}
+.s2{color:#111!important;font-family:Spec!important;background:#fbfbf9}.s2 .big{font-weight:300;font-size:92px;letter-spacing:-1px}
+.s2 .lab{font-size:38px;font-weight:400}
+.vig{inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.62))}
+.grain{inset:0;opacity:.09;mix-blend-mode:overlay}
+</style></head><body><div id="o"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const id=location.hash.slice(1),[film,n]=id.split('-'),k=+n,O=document.getElementById('o');O.className=film;
+const h=s=>O.insertAdjacentHTML('beforeend',s);
+await document.fonts.ready;await Promise.all(['700 50px Arch','400 50px Arch','300 50px Spec','400 50px Spec','700 50px Spec'].map(f=>document.fonts.load(f)));
+const RED=0xff2a1f,S=new T.Scene();let cam=new T.PerspectiveCamera(32,16/9,.1,200),bloom=.55,exp=1;
+const std=(c,r=.6,m=0,x={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...x});
+const add=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const spot=(c,i,p,t,a=.5,sh=true)=>{const l=new T.SpotLight(c,i,0,a,.7,1.6);l.position.set(...p);l.target.position.set(...t);l.castShadow=sh;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0004;l.shadow.radius=6;S.add(l,l.target);return l};
+const tex=u=>new Promise(r=>new T.TextureLoader().load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;r(t)}));
+const glow=(c,x,y,z,s,o=1)=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:o}));sp.position.set(x,y,z);sp.scale.set(s,s,1);S.add(sp);return sp};
+// human bust: elliptical rings [y, half width, half depth, z shift]
+function bust(){const K=[[-1.6,1.62,.72,0],[-.9,1.56,.7,0],[-.35,1.45,.62,0],[-.02,1.22,.5,0],[.14,.86,.42,0],[.25,.48,.35,0],[.36,.33,.31,.02],[.52,.3,.3,.03],[.66,.34,.36,.06],[.8,.42,.46,.05],[.98,.48,.53,.02],[1.16,.5,.56,0],[1.34,.49,.56,-.02],[1.5,.44,.5,-.03],[1.62,.34,.39,-.03],[1.7,.2,.23,-.03],[1.735,.001,.001,-.03]];
+ const P=K.map(a=>new T.Vector4(a[1],a[2],a[3],a[0])),R=140,Q=72,v=[],ix=[];
+ const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+ for(let i=0;i<=R;i++){const f=i/R*(P.length-1),j=Math.min(f|0,P.length-2),t=f-j,g=q=>{const p=P[Math.max(0,Math.min(P.length-1,q))];return p};const e=['x','y','z','w'].map(a=>cr(g(j-1)[a],g(j)[a],g(j+1)[a],g(j+2)[a],t));
+  for(let q=0;q<=Q;q++){const a=q/Q*Math.PI*2;v.push(Math.max(0,e[0])*Math.cos(a),e[3],Math.max(0,e[1])*Math.sin(a)+e[2])}}
+ for(let i=0;i<R;i++)for(let q=0;q<Q;q++){const a=i*(Q+1)+q,b=a+Q+1;ix.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
+ const G=new T.Group();add(g,std(0x0b0b0d,.62,0,{side:T.DoubleSide}),0,0,0,G);
+ for(const s of[-1,1]){const e=add(new T.SphereGeometry(.12,24,24),std(0x0b0b0d,.6),s*.5,1.06,-.02,G);e.scale.set(.4,1,.62)}
+ return G}
+const wallFog=(c,d)=>{S.background=new T.Color(c);S.fog=new T.FogExp2(c,d)};
+const beam=(c,x1,y1,x2,y2,w=.02,z=0,i=4)=>{const L=Math.hypot(x2-x1,y2-y1),m=add(new T.BoxGeometry(L,w,w),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i)}),(x1+x2)/2,(y1+y2)/2,z);m.rotation.z=Math.atan2(y2-y1,x2-x1);m.castShadow=false;return m};
+const screen=async(u,w,x,y,z,ry=0,rx=0,em=.9)=>{const t=await tex(u),H=w*t.image.height/t.image.width,G=new T.Group();G.position.set(x,y,z);G.rotation.set(rx,ry,0);S.add(G);add(new RoundedBoxGeometry(w+.1,H+.1,.09,6,.05),std(0x08090b,.25,.8),0,0,-.05,G);const m=add(new T.PlaneGeometry(w,H),new T.MeshBasicMaterial({map:t,color:new T.Color(em,em,em)}),0,0,.003,G);m.castShadow=false;return G};
+const paper=(draw,w=1.5,H=2.1)=>{const cv=document.createElement('canvas');cv.width=900;cv.height=900*H/w;const g=cv.getContext('2d');g.fillStyle='#f3f0e8';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#1a1a1a';draw(g,cv.width,cv.height);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return new T.Mesh(new T.PlaneGeometry(w,H,12,12),std(T3?0x8f8b84:0xffffff,.95,0,{map:t,side:T.DoubleSide}))};
+const lines=(g,W,y,n,d=46)=>{g.fillStyle='#9a968c';for(let i=0;i<n;i++)g.fillRect(90,y+i*d,(W-180)*(i%4==3?.6:1),9)};
+const agree=(g,W,H)=>{g.font='700 58px Spec';g.fillText('Commission Agreement',90,140);g.fillRect(90,175,W-180,4);lines(g,W,240,13);g.strokeStyle='#1c2f6b';g.lineWidth=7;for(const x of[110,W/2+40]){g.beginPath();g.moveTo(x,H-190);for(let i=0;i<9;i++)g.quadraticCurveTo(x+i*32+10,H-190+(i%2?52:-62),x+i*32+32,H-185);g.stroke();g.fillStyle='#1a1a1a';g.fillRect(x-10,H-130,W/2-150,4)}};
+const T3=film==='s3';
+if(film==='s1'){
+ wallFog(0x050507,.035);cam.position.set(0,.75,11);cam.lookAt(0,.45,0);bloom=.6;
+ const pair=(x,z=0,s=1.35,ry=.95)=>{const a=bust(),b=bust();a.position.set(-x,-.6,z);b.position.set(x,-.6,z);a.rotation.y=ry;b.rotation.y=-ry;a.scale.setScalar(s);b.scale.setScalar(s);S.add(a,b);return[a,b]};
+ const smoke=(c,o=.35)=>{for(let i=0;i<26;i++)glow(c,(Math.sin(i*12.9)*7),(Math.cos(i*7.3)*2.6),-4+Math.sin(i*3.1)*1.6,5+i%4,o*.16)};
+ const rims=(c,i)=>{spot(c,i,[-1.2,1.6,-4],[-3.2,.4,0],.8,false);spot(c,i,[1.2,1.6,-4],[3.2,.4,0],.8,false);spot(0x6f8fb8,i*.4,[-9,4,-3],[-3,.5,0],.6,false);spot(0x6f8fb8,i*.4,[9,4,-3],[3,.5,0],.6,false)};
+ if(k===1){pair(3.35);smoke('rgba(255,50,35,.9)',.5);rims(RED,420);const p=new T.PointLight(RED,60,0,1.6);p.position.set(0,.5,.4);S.add(p);beam(RED,0,-6,0,7,.022,0,5);h('<div class="big c" style="top:850px">INFORMATION IS POWER.</div>')}
+ if(k===2){pair(2.75,0,1.55);smoke('rgba(255,50,35,.8)',.4);rims(RED,420);const p=new T.PointLight(RED,45,0,1.6);p.position.set(0,.5,.6);S.add(p);beam(RED,0,-6,0,7,.014,-.4,4);
+  [['500 MT',905,235,74],['CIF',1010,350,54],['LME + 120 USD',800,455,62],['SOUTH AFRICA',850,575,50],['GRADE A',890,675,58],['99.99%',960,775,44]].forEach(([t,x,y,s],i)=>h(`<div style="left:${x-120}px;top:${y}px;font:700 ${s}px Arch;color:rgba(255,${190-i*10},${175-i*10},${.95-i*.09});text-shadow:0 0 26px rgba(255,60,40,.8);filter:blur(${[0,1.4,0,.8,2,2.6][i]}px)">${t}</div>`));
+  h('<div class="lab" style="left:215px;top:930px">BUYER</div><div class="lab" style="right:205px;top:930px">SELLER</div>')}
+ if(k===3){smoke('rgba(70,120,190,.8)',.4);await screen('app/boardc.png',6.7,2.25,.5,-.4,-.42,0,.86);add(new T.PlaneGeometry(60,40),std(0x0a0b0e,.22,.6),0,-2.75,0).rotation.x=-Math.PI/2;spot(0x9fc4ee,120,[2,3,6],[1,-2.7,0],.8,false);const p=new T.PointLight(0xbfd8f6,40,0,1.7);p.position.set(1.5,-.6,2.4);S.add(p);h('<div class="big" style="left:110px;top:400px;font-size:74px;line-height:1.12">PRIVATE.<br>BY INVITATION<br>ONLY.</div>')}
+ if(k===4){smoke('rgba(70,120,190,.8)',.3);cam.position.set(-1.3,.5,8.4);cam.lookAt(.2,.35,0);await screen('app/modal.png',5.1,1.55,.5,0,-.3,.02,.95);h('<div style="left:100px;top:255px;font:700 118px/1 Arch">500</div><div style="left:100px;top:375px;font:700 54px/1.1 Arch">METRIC TONS</div><div style="left:100px;top:475px;width:90px;height:6px;background:#ff3a2b"></div><div style="left:100px;top:515px;font:700 46px/1.45 Arch">COPPER CATHODES<br>SOUTH AFRICA<br>CIF</div>')}
+ if(k===5){smoke('rgba(70,120,190,.7)',.3);const env=(x,r)=>{const G=new T.Group();G.position.set(x,.5,0);G.rotation.y=r;S.add(G);add(new RoundedBoxGeometry(3,2,.1,6,.08),std(0x14171d,.35,.5),0,0,0,G);for(let i=0;i<4;i++)add(new T.BoxGeometry(i==3?1.3:2.3,.09,.02),new T.MeshBasicMaterial({color:0x5b6f8a}),i==3?-.5:0,.52-i*.32,.07,G)};env(-4,.42);env(4,-.42);
+  spot(0xbcd6f5,160,[-6,4,5],[-4,.5,0],.5,false);spot(0xbcd6f5,160,[6,4,5],[4,.5,0],.5,false);
+  add(new T.SphereGeometry(.42,48,48),new T.MeshBasicMaterial({color:new T.Color(3.2,2.9,2.5)}),0,.5,0);glow('rgba(255,235,205,.9)',0,.5,-.1,4.6,.75);for(const r of[.85,1.2]){const m=add(new T.TorusGeometry(r,.012,12,120),new T.MeshBasicMaterial({color:new T.Color(1.6,1.45,1.2)}),0,.5,0)}
+  beam(0xffe6c4,-2.4,.5,-.5,.5,.02,0,1.6);beam(0xffe6c4,.5,.5,2.4,.5,.02,0,1.6);for(const x of[-2,-1.45,1.5,2.05]){add(new T.BoxGeometry(.3,.2,.04),new T.MeshBasicMaterial({color:new T.Color(1.5,1.4,1.25)}),x,.5,.05)}
+  h('<div class="lab c" style="top:770px;font-size:52px">THE OPERATOR</div><div class="c" style="top:845px;font:400 34px Arch;color:#c9d2dd">COMMUNICATION THROUGH THE OPERATOR</div>')}
+ if(k===6){pair(4.3,-2.2,1.5,.9);smoke('rgba(235,215,185,.8)',.35);rims(0xffe2bd,300);const d=paper(agree);d.position.set(0,.62,2);d.rotation.set(-.12,.16,-.02);d.scale.setScalar(1.55);d.castShadow=true;S.add(d);spot(0xfff2dd,34,[-2.5,5,7],[0,.6,2],.5);h('<div class="big c" style="top:900px;font-size:72px">AGREEMENT FIRST. INTRODUCTION SECOND.</div>')}
+ if(k===7){pair(3.5,0,1.35);smoke('rgba(150,185,230,.8)',.42);rims(0xd9e8ff,360);beam(0xffffff,-2.55,.35,2.55,.35,.02,.9,2.6);glow('rgba(220,235,255,.8)',0,.35,.8,3.2,.4);h('<div class="big c" style="top:860px;font-size:88px">FREE TO JOIN. FREE TO USE.</div>')}
+ if(k===8){bloom=.3;glow('rgba(90,130,185,.7)',0,.4,-3,13,.32);h('<div class="c" style="top:385px;font:700 170px Spec">MyPlatform</div><div class="c" style="top:640px;font:400 50px Spec;color:#d6dde6">Where opportunity meets discretion.</div>')}
+ if(k!==8)h('<div class="vig"></div>');
+}
+if(T3){
+ wallFog(0x07080a,.028);bloom=.22;exp=1.25;
+ const wood=(()=>{const c=document.createElement('canvas');c.width=2048;c.height=512;const g=c.getContext('2d');g.fillStyle='#2a1a11';g.fillRect(0,0,2048,512);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){g.strokeStyle=`rgba(${r()>.5?'96,60,36':'14,8,5'},${r()*.22})`;g.lineWidth=r()*3;const y=r()*512;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(600,y+r()*26-13,1400,y+r()*26-13,2048,y+r()*12-6);g.stroke()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+ add(new T.PlaneGeometry(80,80),std(0x17181b,.55,.1),0,-1.55,0).rotation.x=-Math.PI/2;
+ const table=k<8;
+ const chair=(x,z,ry,lit)=>{const G=new T.Group();G.position.set(x,-1.55,z);G.rotation.y=ry;S.add(G);const L=std(lit?0x7a4a2a:0x1f2126,.5,.05),M=std(0x9a8a72,.25,.95);add(new RoundedBoxGeometry(1.15,.2,1.1,6,.09),L,0,.98,0,G);const b=add(new RoundedBoxGeometry(1.12,1.55,.17,6,.08),L,0,1.92,-.55,G);b.rotation.x=-.1;for(const s of[-1,1]){add(new RoundedBoxGeometry(.09,.09,.85,4,.03),M,s*.6,1.42,-.05,G);add(new T.CylinderGeometry(.03,.03,.45,12),M,s*.6,1.2,.32,G)}add(new T.CylinderGeometry(.05,.05,.8,16),M,0,.5,0,G);for(let i=0;i<5;i++){const a=add(new T.BoxGeometry(.6,.05,.07),M,0,.08,0,G);a.rotation.y=i*Math.PI*2/5;a.translateX(.3)}return G};
+ let near=0;if(k===6||k===7)near=1.7;
+ if(table){const L=k===6||k===7?6.6:10;add(new RoundedBoxGeometry(L,.16,2.7,6,.06),std(0xffffff,.3,.05,{map:wood}),0,0,0);for(const s of[-1,1])add(new T.BoxGeometry(.16,1.5,1.5),std(0x0d0d0f,.4,.6),s*(L/2-1.2),-.8,0);
+  chair(-5.7+near,0,Math.PI/2);chair(5.7-near,0,-Math.PI/2);if(k>=5)chair(0,-1.95,0,true)}
+ const lamp=(x,i=150,a=.62)=>{add(new T.CylinderGeometry(.18,.62,.42,48,1,true),std(0x111214,.35,.8,{side:T.DoubleSide}),x,3.5,0);add(new T.CylinderGeometry(.012,.012,5,8),std(0x111214),x,6.2,0);const b=add(new T.SphereGeometry(.14,24,24),new T.MeshBasicMaterial({color:new T.Color(4,3.2,2.2)}),x,3.4,0);b.castShadow=false;spot(0xffd9a6,i,[x,3.3,0],[x,0,0],a)};
+ const sheet=(x,z,ry,txt)=>{const p=paper((g,W,H)=>{g.font='700 76px Spec';g.fillText(txt,90,160);g.fillRect(90,200,W-180,4);lines(g,W,270,14)},1,1.4);p.rotation.set(-Math.PI/2,0,ry);p.position.set(x,.09,z);p.castShadow=p.receiveShadow=true;S.add(p);return p};
+ S.add(new T.HemisphereLight(0x6f86a8,0x1a120c,1.5));
+ if(k<8){for(const s of[-1,1]){spot(0x8fb2e6,260,[s*8.5,4.5,-3.5],[s*(5.6-near),.2,0],.42,false);spot(0xffdcb0,95,[s*3,4.6,4.5],[s*(5.6-near),.1,0],.36,false)}add(new T.PlaneGeometry(60,16),std(0x2a2f38,.95),0,5,-7);spot(0x9db8de,150,[0,9,-3],[0,2,-7],.8,false);if(k>=5)spot(0xffe2b8,150,[0,3.6,5.5],[0,.7,-2.2],.2,false)}
+ if(k===1){lamp(0,105,.75);sheet(-1.7,.1,-1.35,'BUY');sheet(1.75,-.1,1.42,'SELL');spot(0x88a8d8,90,[-9,4,5],[-5.7,0,0],.4,false);spot(0x88a8d8,90,[9,4,5],[5.7,0,0],.4,false);cam.fov=34;cam.position.set(0,3.1,12.4);cam.lookAt(0,.85,0);h('<div class="big c" style="top:890px">Two sides. One opportunity.</div>')}
+ if(k===2){lamp(0,105,.75);sheet(-1.7,.1,-1.35,'BUY');sheet(1.75,-.1,1.42,'SELL');spot(0x88a8d8,130,[9,4,4],[5.7,0,0],.4,false);spot(0x88a8d8,60,[-9,4,5],[-5.7,0,0],.4,false);cam.fov=38;cam.position.set(-9.2,2.5,1.9);cam.lookAt(1.2,.2,-.2);h('<div class="lab" style="left:230px;top:860px">BUYER</div><div class="lab" style="left:1010px;top:215px;font-size:36px">SELLER</div>')}
+ if(k===3){lamp(0,120,.7);const g=await screen('app/boardc.png',4.9,0,1.62,-.5,0,-.12,.92);const p=new T.PointLight(0xcfe2fb,26,0,1.7);p.position.set(0,1.1,1.2);S.add(p);cam.fov=34;cam.position.set(1.2,2.3,9.2);cam.lookAt(0,1.1,0);h('<div class="c" style="top:850px;font:700 76px Spec;text-shadow:0 3px 24px #000">MyPlatform</div><div class="lab c" style="top:950px;font-size:38px;letter-spacing:1px">Private marketplace</div>')}
+ if(k===4){lamp(0,90,.7);await screen('app/modal.png',4.7,1.75,1.75,-.3,-.24,-.05,.95);const p=new T.PointLight(0xcfe2fb,26,0,1.7);p.position.set(1,1.1,1.6);S.add(p);cam.fov=34;cam.position.set(0,2,8.6);cam.lookAt(0,1.35,0);h('<div style="left:120px;top:235px;font:400 150px/1 Spec">500 MT</div><div style="left:128px;top:425px;font:400 62px/1.4 Spec">Copper Cathodes<br>South Africa<br>CIF</div>')}
+ if(k===5){lamp(0,80,.7);sheet(-1.35,-.35,-1.2,'BUY');sheet(1.35,-.35,1.2,'SELL');spot(0xffe0b0,330,[0,5.5,2.6],[0,.2,-2],.24);glow('rgba(255,200,130,.8)',0,1.1,-2.9,5.2,.22);cam.fov=34;cam.position.set(0,3.3,8.4);cam.lookAt(0,.45,-.6);h('<div class="lab c" style="top:900px;font-size:66px">The Operator</div>')}
+ if(k===6){lamp(0,85,.7);sheet(-.55,.2,.02,'BUY');sheet(.55,.2,-.02,'SELL');const d=paper(agree,1.35,1.9);d.position.set(1.95,1.5,.3);d.rotation.set(-.08,-.22,0);d.scale.setScalar(1.05);S.add(d);spot(0xfff0d8,60,[1.2,2,7.5],[1.95,1.5,.3],.16,false);spot(0xffe0b0,120,[0,5.5,2.6],[0,.2,-2],.3);cam.fov=34;cam.position.set(0,2.9,9.4);cam.lookAt(0,.75,0);h('<div class="big c" style="top:905px;font-size:72px">Agreement before introduction.</div>')}
+ if(k===7){lamp(-1.6,150,.72);lamp(1.6,150,.72);const c=new T.CatmullRomCurve3([-4,-2.4,0,2.4,4].map((x,i)=>new T.Vector3(x,[.55,.5,.42,.5,.55][i],0)));add(new T.TubeGeometry(c,100,.016,10),new T.MeshBasicMaterial({color:new T.Color(3,2.5,1.7)}));spot(0xffe0b0,160,[0,6,3],[0,0,-1.5],.45,false);spot(0xffd9a6,130,[-8,5,4],[-4,0,0],.4,false);spot(0xffd9a6,130,[8,5,4],[4,0,0],.4,false);cam.fov=34;cam.position.set(4.6,5.6,12.6);cam.lookAt(0,.05,0);h('<div class="big c" style="top:905px;font-size:70px">No membership fee. No usage fee.</div>')}
+ if(k===8){spot(0xffd9a6,170,[0,7,-1],[0,-1.5,-1],.42,false);glow('rgba(255,205,140,.6)',0,1.3,-4,11,.25);cam.position.set(0,1.2,11);cam.lookAt(0,.6,0);h('<div class="c" style="top:360px;font:700 160px Spec">MyPlatform</div><div class="c" style="top:600px;font:400 50px Spec;color:#eadfce">Where opportunity meets discretion.</div>')}
+ h('<div class="vig" style="opacity:.75"></div>');
+}
+if(film!=='s2'){cam.updateProjectionMatrix();const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1920,1080);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=exp;document.body.prepend(r.domElement);
+ const rt=new T.WebGLRenderTarget(1920,1080,{samples:4,type:T.HalfFloatType}),c=new EffectComposer(r,rt);c.addPass(new RenderPass(S,cam));c.addPass(new UnrealBloomPass(new T.Vector2(1920,1080),bloom,.7,.9));c.addPass(new OutputPass());c.render();
+ h('<svg class="grain" width="1920" height="1080"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1920" height="1080" filter="url(#g)"/></svg>');
+}else{
+ const svg=s=>h(`<svg width="1920" height="1080" fill="none" stroke="#111" stroke-width="2.5">${s}</svg>`);
+ const ph=(u,w,x,y,t)=>h(`<img src="${u}" style="width:${w}px;left:${x}px;top:${y}px;transform:${t};border-radius:14px;box-shadow:0 70px 120px -30px rgba(20,28,40,.34),0 8px 24px rgba(20,28,40,.1)">`);
+ if(k===1){svg('<path d="M420 470H1500"/><circle cx="960" cy="470" r="13" fill="#111"/>');h('<div class="big c" style="top:590px;font-size:80px">Not every opportunity needs to be public.</div>')}
+ if(k===2){svg('<circle cx="620" cy="440" r="190"/><rect x="1110" y="250" width="380" height="380"/><path d="M810 440H1110" stroke-dasharray="3 14" stroke-linecap="round"/>');h('<div class="lab c" style="top:790px;font-size:46px">Buyers. Sellers. Representatives of principals.</div>')}
+ if(k===3){ph('app/boardc.png',1330,700,120,'perspective(2600px) rotateY(-17deg) rotateX(5deg)');h('<div class="big" style="left:120px;top:400px;line-height:1.08">A private<br>marketplace.</div>')}
+ if(k===4){h('<div class="big" style="left:130px;top:140px;font-size:250px;line-height:1">500 MT</div>');svg('<path d="M140 450H1780"/>');h('<div class="big" style="left:135px;top:505px;font-size:84px;line-height:1.4">Copper Cathodes<br>South Africa<br>CIF</div>');ph('app/modal.png',820,970,510,'none')}
+ if(k===5){svg('<rect x="190" y="330" width="430" height="290" rx="6"/><path d="M240 400H570M240 455H570M240 510H450"/><rect x="1300" y="330" width="430" height="290" rx="6"/><path d="M1350 400H1680M1350 455H1680M1350 510H1560"/><path d="M620 475H880M1040 475H1300"/><circle cx="960" cy="475" r="80" fill="#111"/>');h('<div class="lab c" style="top:590px;font-size:44px">The Operator</div><div class="big c" style="top:790px;font-size:84px">Discretion by design.</div>')}
+ if(k===6){svg('<circle cx="700" cy="420" r="170"/><rect x="1050" y="250" width="340" height="340"/><path d="M870 420H1050" stroke-width="5"/>');h('<div style="left:872px;top:270px;width:176px;height:246px;background:#fff;border:2.5px solid #111;padding:24px 18px;font:400 21px/1.15 Spec">Commission Agreement<svg width="136" height="130" stroke="#111" stroke-width="2" fill="none"><path d="M0 14H136M0 34H136M0 54H90"/><path d="M4 104q14-34 24 0t24 0 24-4 30 2" stroke="#27618f" stroke-width="3.5"/></svg></div><div class="big c" style="top:745px;font-size:70px;line-height:1.25">Terms agreed.<br>Commission agreement executed.</div>')}
+ if(k===7){h('<div class="big c" style="top:335px;font-size:150px;line-height:1.2">Free to join.<br>Free to use.</div>')}
+ if(k===8){svg('<path d="M760 610H1160"/>');h('<div class="c" style="top:365px;font:700 160px Spec">MyPlatform</div><div class="c" style="top:660px;font:400 50px Spec">Where opportunity meets discretion.</div>')}
+}
+await Promise.all([...document.images].map(i=>i.decode()));window.ready=1;
+</script></body></html>

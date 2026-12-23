@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900},deviceScaleFactor:2});
+await p.goto('https://myplatform-demo.pages.dev/index.html');await p.getByText('Enter the demo').first().click();await p.waitForTimeout(4000);
+await p.locator('button[data-screen="browse"]').first().click();await p.waitForTimeout(2000);
+await p.screenshot({path:'app/board.png'});
+const rows=p.locator('#screen-browse .trade-row');console.log('rows',await rows.count());
+const r=rows.filter({hasText:'SELL-26-001'}).first();console.log(await r.innerText());
+await r.scrollIntoViewIfNeeded();await r.screenshot({path:'app/row.png'});
+await r.click();await p.waitForTimeout(1500);await p.screenshot({path:'app/detail.png',fullPage:true});
+console.log((await p.locator('body').innerText()).slice(0,3500));
+await b.close()})().catch(e=>{console.error(e);process.exit(1)});

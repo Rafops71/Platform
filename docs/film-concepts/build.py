@@ -1,0 +1,46 @@
+import json,html
+F=[("s1","The Unseen Counterparty","Thriller","Two people who must not show who they are. Red tension, then calm.","Strongest first five seconds. Risk: too dramatic if the music is overdone.",[
+("INFORMATION IS POWER.","Black screen, a metal impact. Two huge silhouettes, a red line between them.","In commodities, revealing too much can cost you more than keeping silent.","Deep impact, low drone",5),
+("BUYER / SELLER","They move closer. Deal details flash between them. Faces stay dark.","A buyer has a requirement. A seller has an opportunity. But neither necessarily wants to reveal who they are too soon.","Slow pulse",7),
+("PRIVATE. BY INVITATION ONLY.","The red goes. The real Trade Board lights up the dark.","MyPlatform creates a private environment where physical commodity opportunities can be presented without displaying the member's identity.","Music gains purpose",9),
+("500 METRIC TONS / COPPER CATHODES / SOUTH AFRICA / CIF","Slow close-up of the real offer, so people can read it.","Members present the essentials: commodity, quantity, origin and Incoterm. They also declare their commercial role and the documentation available.","Soft interface sounds",10),
+("THE OPERATOR","Messages from both sides travel into one bright point.","All communication passes through the Operator. Every message is read, and the Operator decides what information is passed between the parties, to protect their anonymity.","Music builds",12),
+("AGREEMENT FIRST. INTRODUCTION SECOND.","The light turns warm. A signed agreement stands between them.","Only when both sides agree on the essential terms and wish to proceed, and a commission agreement has been executed, does an introduction take place.","Strongest point",11),
+("FREE TO JOIN. FREE TO USE.","The red line that split them is now a white line that joins them.","Joining and using MyPlatform is free. The Operator earns a success fee only when an introduction leads to a successful conclusion, as agreed in advance.","Calm, confident",10),
+("Where opportunity meets discretion.","The name, alone.","MyPlatform. Where opportunity meets discretion.","Final impact, fade",6)]),
+("s2","The Art of Discretion","Luxury minimalist","White space, thin lines, one idea at a time. Like an advert for a fine watch.","Easiest to make well. Risk: quiet opening, easy to scroll past.",[
+("Not every opportunity needs to be public.","One black dot opens into a fine line.","Not every opportunity needs to be public.","One piano note",5),
+("Buyers. Sellers. Representatives of principals.","A circle and a square. Two sides, no names.","In physical commodities, the right conversation can begin long before identities need to be revealed.","Sparse piano",8),
+("A private marketplace.","The camera glides across the real Trade Board.","MyPlatform is a private, invitation-only marketplace for physical commodity opportunities.","Music opens gently",10),
+("500 MT / Copper Cathodes / South Africa / CIF","The deal in large, elegant type beside the real offer.","Members present their opportunities with the essential commercial details: commodity, quantity, origin and delivery terms.","Precise soft clicks",10),
+("Discretion by design.","Two messages, one point between them: the Operator.","Identities remain undisclosed. Communication passes through the Operator, who reads every message and decides what is communicated between the parties.","Understated",10),
+("Terms agreed. Commission agreement executed.","The two shapes meet, joined by the signed agreement.","An introduction follows only when both sides agree on the essential terms and wish to proceed, and a commission agreement has been executed.","Music resolves",10),
+("Free to join. Free to use.","Only words.","There is no joining fee and no usage fee. The Operator earns a success fee only when an introduction leads to a successful conclusion, as agreed in advance.","Opens slightly",7),
+("Where opportunity meets discretion.","The name, alone.","MyPlatform. Where opportunity meets discretion.","Last piano note",5)]),
+("s3","The Conversation That Never Happened","A story told with objects","A long table, empty chairs, two sheets of paper. Nobody is ever seen.","Most memorable and most original. Risk: the picture idea must not hide the app.",[
+("Two sides. One opportunity.","A long table at night. A sheet of paper slides in from each end.","What if two commercial opportunities could meet before either side knew who was sitting opposite?","Paper on wood, deep room tone",5),
+("BUYER / SELLER","The camera travels the length of the table, chair to chair.","A buyer looking for supply. A seller with an available opportunity. Both have something to discuss. Neither needs to reveal their identity immediately.","Quiet rhythm",9),
+("MyPlatform. Private marketplace.","The real Trade Board rises from the table.","MyPlatform brings these opportunities into a private, invitation-only environment for physical commodities.","More structure",11),
+("500 MT / Copper Cathodes / South Africa / CIF","The real offer, close and readable.","A commodity. A quantity. An origin. An Incoterm. Members also declare their commercial role and the documentation available.","Light interface sounds",11),
+("The Operator","A third chair lights up. Both papers slide towards it.","The Operator sits at the centre of every conversation. All messages pass through the Operator, who reads them and decides what is passed between the parties.","Gentle build",11),
+("Agreement before introduction.","The papers line up, the agreement is signed, the chairs move closer.","When both sides agree on the essential terms and wish to proceed, and the commission agreement has been executed, the introduction can take place.","Calm resolution",11),
+("No membership fee. No usage fee.","The camera rises. One line of light joins the two chairs.","Membership is free. Usage is free. The Operator earns a success fee only when an introduction leads to a successful conclusion, as agreed in advance.","Warm",10),
+("Where opportunity meets discretion.","The room fades. The name stays.","MyPlatform. Where opportunity meets discretion.","Soft last note",7)])]
+e=html.escape;b=''
+for id,t,st,idea,why,sc in F:
+    w=[len(x[2].split()) for x in sc];tot=sum(w);real=round(sum(max(x[4],n/2.17) for x,n in zip(sc,w)))
+    print(id,tot,'words; planned',sum(x[4] for x in sc),'real',real,[(i+1,x[4],round(n/2.17,1)) for i,(x,n) in enumerate(zip(sc,w)) if n/2.17>x[4]+.5])
+    b+=f'<section class="{id}" id="{id}"><div class="in"><header><h2>{e(t)}</h2><p><b>{e(st)}.</b> {e(idea)}</p><p>{e(why)}</p><p>About {real} seconds at our narrator\'s pace.</p></header>'
+    for i,(on,see,say,snd,_) in enumerate(sc,1):
+        b+=f'<figure><img src="{id}-{i}.jpg" width="1600" height="900" alt="{e(see)}" loading="lazy"><figcaption><h3>Scene {i}</h3><p class="say">“{e(say)}”</p><p>{e(see)}</p><p class="q">Sound: {e(snd.lower())}</p></figcaption></figure>'
+    b+='</div></section>'
+open('page/index.html','w').write('''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyPlatform film storyboards</title><meta name="claude:search" content="Storyboards with concept art for three versions of a MyPlatform film: a thriller, a luxury minimalist film and a story told with a table and empty chairs. Eight pictures each, with the spoken words, what is seen and the sound.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap"><style>
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}body{margin:0;font:17px/1.5 "Source Sans 3",system-ui,sans-serif;background:#0b0c0f;color:#f1f1ee}
+h1,h2{font-family:Spectral,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:16px;margin:0 0 6px;font-weight:600}
+.in{max-width:1240px;margin:auto;padding:56px 16px}p{margin:10px 0 0;max-width:65ch}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+nav a{color:inherit;text-decoration:none;font-weight:600}nav a:focus-visible{outline:3px solid #fff;outline-offset:4px}nav img{margin-bottom:8px}img{display:block;width:100%;height:auto;border-radius:6px}
+section .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 28px}header{grid-column:1/-1}figure{margin:0}figcaption{padding-top:14px}.say{font:400 20px/1.4 Spectral,Georgia,serif;margin-top:0}.q{opacity:.72}
+.s1{background:#190707}.s2{background:#fff;color:#14161a}.s2 img{box-shadow:0 0 0 1px #d8d8d4}.s3{background:#0d1626}
+@media(max-width:720px){section .in{grid-template-columns:minmax(0,1fr);gap:34px}.in{padding:36px 16px}}</style></head><body>
+<div class="in"><h1>Three films for MyPlatform</h1><p>Concept art for each scene. The app screens are the real ones, with the demo\'s example data. Tap a film to go to it.</p><nav>'''+''.join(f'<a href="#{f[0]}"><img src="{f[0]}-{p}.jpg" width="1600" height="900" alt="">{e(f[1])}<br><span style="font-weight:400">{e(f[2])}</span></a>' for f,p in zip(F,(1,4,5)))+'</nav></div>'+b+'</body></html>')

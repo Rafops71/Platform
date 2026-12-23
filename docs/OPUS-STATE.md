@@ -440,3 +440,4 @@
 - Order: text OK -> stills OK -> only then voice and video.
 - 23 Dec owner rule: films use FREE services only (no paid video tools). Add to CLAUDE.md "Films" line in the next batch (needs BATCH GO).
 - He found "One deal, start to finish" lame. He is asking ChatGPT for 3 scenarios in 3 styles; wait for them. Free plugin offered: video-shotcraft.
+- 23 Dec: storyboards made for ChatGPT's 3 scenarios (24 frames; sources in docs/film-concepts/, npm: three@0.180.0, @fontsource/spectral, @fontsource/archivo). s1 thriller, s2 minimalist, s3 table. My pick: s3 opening + s1 pace. Waiting for owner's choice; no voice or video yet.
