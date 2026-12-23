@@ -441,3 +441,4 @@
 - 23 Dec owner rule: films use FREE services only (no paid video tools). Add to CLAUDE.md "Films" line in the next batch (needs BATCH GO).
 - He found "One deal, start to finish" lame. He is asking ChatGPT for 3 scenarios in 3 styles; wait for them. Free plugin offered: video-shotcraft.
 - 23 Dec: storyboards made for ChatGPT's 3 scenarios (24 frames; sources in docs/film-concepts/, npm: three@0.180.0, @fontsource/spectral, @fontsource/archivo). s1 thriller, s2 minimalist, s3 table. My pick: s3 opening + s1 pace. Waiting for owner's choice; no voice or video yet.
+- 23 Dec: owner CHOSE film 3 (the table). 23 s silent moving test made (scenes 1, 2, 3, 5; own synthesised sound, no voice). Sources docs/film-concepts/{anim.html,movie.js,sound.py}; frames render locally at about 5/s with 4 workers. Next after his OK: final text (add "does not verify" line?), Gemini Algieba voice, all 8 scenes.
