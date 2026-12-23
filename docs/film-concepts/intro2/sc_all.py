@@ -215,7 +215,33 @@ def port():
 def depth_pass(path,far):
     m=M(); c=m.n('CameraData'); m.o(m.n('Emission',Strength=1.)); e=[n for n in m.t.nodes if n.type=='EMISSION'][0]; m.set(e.inputs[0],m.math('DIVIDE',c.outputs['View Distance'],far)); 
     bpy.context.view_layer.material_override=m.m; world(bg=(1,1,1,1)); S.view_settings.view_transform='Raw'; S.view_settings.look='None'; C.samples=8; C.use_denoising=False; S.render.image_settings.file_format='PNG'; S.render.filepath=path; S.render.image_settings.color_depth='16'; bpy.ops.render.render(write_still=True)
+BS=tuple(bpy.data.images.load(T('boardi.png')).size); MS=tuple(bpy.data.images.load(T('modali.png')).size)
 OUT=f'{H}/out/{name}_{Q}.png'; S.render.filepath=OUT; S.render.image_settings.file_format='PNG'; dep=None
+if name=='spin':
+    A,B=int(sys.argv[3]),int(sys.argv[4]); NF=int(sys.argv[5]); C.samples=10; C.max_bounces=2; C.transparent_max_bounces=6; S.render.resolution_x,S.render.resolution_y=960,540; S.render.use_persistent_data=True
+    SUN=ll(48,24); world(bg=(.0012,.003,.009,1)); before=set(bpy.data.objects); globe(0); G2=(1,.45,.07,1); thin=emit(G2,1.1); hot=emit((1,.5,.1,1),3.2); wh=emit((1,.8,.5,1),6); PT=[smooth(w,1.012) for w in RT]; e=link(bpy.data.objects.new('spin',None))
+    for i,(w,p) in enumerate(zip(RT,PT)): tube(p,.0024 if i==0 else .0016,thin)
+    ports=[ll(*a,1.012) for w,k in zip(RT,(2,2,2,1,1,1,1,1,1)) for a in((w[0],w[-1]) if k==2 else (w[0],))]
+    for c in ports: ball(c,.008,wh)
+    for q in set(bpy.data.objects)-before:
+        if q is not e and q.name[:2]!='at': q.parent=e
+    stars(260,0); sun(SUN,4.2,.5); p=ll(16,8,5.1); r=p.cross(V((0,0,1))).normalized(); cam(p,-r*.68,50)
+    for F in range(A,B):
+        t=F/24; e.rotation_euler[2]=math.radians(-26+7.5*t); b4=set(bpy.data.objects)
+        for i,p in enumerate(PT):
+            L=len(p); n=2 if L>150 else 1
+            for h in range(n):
+                k=int(((t*46/L+h/n+i*.23)%1)*L); q=p[max(0,k-26):k+1]
+                if len(q)>2: tube(q,.0042,hot,radii=[(j+1)/len(q) for j in range(len(q))]); ball(q[-1],.0068,wh)
+        for j,c in enumerate(ports):
+            u=c.normalized(); a=u.orthogonal().normalized(); b=u.cross(a)
+            for off in(0,.5):
+                ph=(t*.55+j*.17+off)%1; R0=.01+.036*ph; tube([c+(a*math.cos(x*math.pi/20)+b*math.sin(x*math.pi/20))*R0 for x in range(40)],.0016*(1-ph)+.0001,hot,True)
+        new=set(bpy.data.objects)-b4
+        for q in new: q.parent=e
+        S.render.filepath=f'{H}/spin/{F:04d}.png'; bpy.ops.render.render(write_still=True)
+        for q in new: d=q.data; bpy.data.objects.remove(q); (bpy.data.meshes if d.id_type=='MESH' else bpy.data.curves).remove(d)
+    sys.exit()
 if name in('globe','globe2'):
     if name=='globe': SUN=ll(48,24); world(bg=(.0012,.003,.009,1)); globe(0); routes(1); stars(260,0); sun(SUN,4.2,.5); p=ll(16,8,5.1); r=p.cross(V((0,0,1))).normalized(); cam(p,-r*.68,50)
     else: SUN=ll(66,26); world(bg=(.0012,.003,.009,1)); globe(1); routes(1); stars(260,0); sun(SUN,4.6,.5); p=ll(20,4,2.75); cam(p,ll(20,40,.78),42)
@@ -255,12 +281,44 @@ elif name=='copper':
                 for p in range(24): box((x+random.uniform(-.014,.014),y+random.uniform(-.014,.014),z0+.018+p*.035),(1.0,1.0,.024),cop,random.uniform(-.008,.008),.004)
                 for q in(-.22,.22): box((x+q,y,z0+.425),(.032,1.05,.88),stl)
     area((-4,-1,5),(0,3,0),500,3,(1,.8,.6)); area((6,8,5),(0,3,.5),700,4,(.65,.8,1)); cam((-2.6,-3.1,1.75),(.5,2.2,.75),38,2.2,(-.6,-.4,.9))
+elif name=='bulk':
+    world('qwantani_sunset_puresky',.85,150); sun((-.75,.35,.4),4.2,.6,(1,.85,.66)); NX,NY=420,420
+    def bh(x,y):
+        best=0
+        for xc,y0,y1 in((-34,-10,330),(26,20,330),(86,-40,330),(-94,0,330)):
+            e=max(0,y0-y,y-y1); r=math.hypot(x-xc,e); top=17+1.2*math.cos(y*.33+xc); best=max(best,top-r*.72)
+        if best<=0: return best*0+noise.noise(V((x*.2,y*.2,0)))*.12
+        return best+noise.noise(V((x*.13,y*.13,2)))*.9+noise.noise(V((x*.6,y*.6,5)))*.32+noise.noise(V((x*1.7,y*1.7,1)))*.14
+    P=[(-130+260*i/NX,-60+400*(j/NY)**1.5) for j in range(NY+1) for i in range(NX+1)]; k=NX+1
+    m=M(); g=m.n('NewGeometry'); b=m.n('BsdfPrincipled',Roughness=.95); sx=m.n('SeparateXYZ'); m.t.links.new(g.outputs['Position'],sx.inputs[0]); mr=m.n('MapRange'); m.t.links.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=.1; mr.inputs[2].default_value=1.4
+    z=m.n('TexNoise',Scale=.35,Detail=10.); m.t.links.new(g.outputs['Position'],z.inputs[0]); z2=m.n('TexVoronoi',Scale=3.2); m.t.links.new(g.outputs['Position'],z2.inputs[0])
+    ore=m.mix(z.outputs[0],(.22,.05,.022,1),(.40,.125,.055,1)); m.set(b.inputs['Base Color'],m.mix(mr.outputs[0],(.24,.15,.11,1),ore)); b1=m.n('Bump',Strength=.3,Distance=.2); m.t.links.new(z2.outputs[0],b1.inputs['Height']); m.t.links.new(b1.outputs[0],b.inputs['Normal'])
+    mesh('ore',[(x,y,bh(x,y)) for x,y in P],[(j*k+i,j*k+i+1,(j+1)*k+i+1,(j+1)*k+i) for j in range(NY) for i in range(NX)],m.o(b),smooth=True); mesh('far',[(-4000,-60,-.4),(4000,-60,-.4),(4000,5000,-.4),(-4000,5000,-.4)],[(0,1,2,3)],m.m)
+    yl=pbr((.82,.4,.03,1),.45,bump=.05,scale=.5); dk=pbr((.05,.055,.06,1),.6); wt=pbr((.75,.76,.75,1),.5); om=pbr((.25,.07,.03,1),.95)
+    def stacker(y):
+        cx=-4
+        for a in(-5,5):
+            for c in(-5,5): beam((cx+a,y+c,1),(cx+a*.6,y+c*.6,15),1.1,yl); box((cx+a,y+c,.8),(1.6,3.4,1.6),dk)
+        box((cx,y,15.5),(9,9,1.4),yl); box((cx+1,y,18.5),(5,5,5),wt); beam((cx,y,16),(cx,y,34),1.1,yl); tip=V((27,y+3,27)); root=V((cx,y,19)); bk=V((cx-24,y-2,21))
+        for q in(-1.3,1.3):
+            o=V((0,q,0)); beam(root+o,tip+o,.55,yl); beam(root+o+V((0,0,2.6)),tip+o+V((0,0,1.2)),.4,yl); beam(root+o,bk+o,.6,yl); beam(V((cx,y,34)),tip*.55+root*.45+o+V((0,0,1.9)),.22,yl); beam(V((cx,y,34)),tip*.93+root*.07+o+V((0,0,1.3)),.22,yl); beam(V((cx,y,34)),bk+o,.22,yl)
+            for u in range(12): a=root.lerp(tip,u/12)+o; c=root.lerp(tip,(u+1)/12)+o; beam(a if u%2 else a+V((0,0,2.5-u*.11)),c+V((0,0,2.4-u*.11)) if u%2 else c,.2,yl)
+        beam(root+V((0,0,.6)),tip+V((0,0,.6)),1.5,dk); box(bk+V((0,0,-1.5)),(7,5,5),dk); box((cx+4,y-3.6,14),(2.6,2.6,2.8),wt); box((cx+4,y-4.95,14.3),(2.1,.1,1.4),dk)
+        for _ in range(420):
+            u=random.random(); s0=random.uniform(.12,.42); box((27+1.2*(1-u*.2)+random.gauss(0,.3+.35*u),y+3+random.gauss(0,.35+.4*u),26.5-9.5*u),(s0,s0,s0*.9),om,random.random()*3)
+    stacker(62); stacker(215)
+    for y in range(-58,330,6): box((-4,y,.9),(.3,.3,1.6),dk); box((-4,y,1.7),(3,.3,.3),dk)
+    box((-4,140,2),(2.2,400,.25),om)
+    for y in(20,120): beam((-64,y,0),(-64,y,26),.5,wt); box((-64,y,26),(4,1,.8),emit((1,.8,.5,1),5))
+    ty=pbr((.72,.36,.02,1),.45)
+    for x,y in((-58,34),(57,58)): box((x,y,4.6),(7.4,12,4.2),ty,0,.3); box((x,y-6.8,4),(6,3,4.6),ty,0,.3); box((x,y-8.4,5.4),(4.6,.2,1.5),dk); [box((x+a,y+c,1.7),(1.8,3.4,3.4),dk,0,.6) for a in(-3,3) for c in(-5.5,3.5)]
+    cam((-22,-52,13.5),(14,60,14.5),30); dep=(1200,)
 elif name in('port','fog'):
     if name=='port': world('qwantani_sunset_puresky',1.,200); sun((.55,-.62,.34),3.6,.6,(1,.84,.64)); port(); cam((292,-196,48),(38,6,31),35); dep=(9000,)
     else: world('belfast_sunset_puresky',.8,40); port(); cam((292,-196,48),(38,6,31),35); dep=(1200,)
 elif name in('board','deal'):
     S.view_settings.look='None'; S.view_settings.view_transform='Standard'
-    world('belfast_sunset_puresky',.34,20); f,w,h=(('boardc.png',1860,1180) if name=='board' else('modal.png',1118,680)); A=w/h; hh=2.; ww=hh*A
+    world('belfast_sunset_puresky',.34,20); f,w,h=(('boardi.png',*BS) if name=='board' else('modali.png',*MS)); A=w/h; hh=2.; ww=hh*A
     m=M(); m.o(m.n('Emission',Strength=.97)); e=[n for n in m.t.nodes if n.type=='EMISSION'][0]; m.set(e.inputs[0],m.img(f))
     uv=lambda p,k,i:[(0,0),(1,0),(1,1),(0,1)][i]; r=math.radians(-9 if name=='board' else 8)
     fr=pbr((.03,.035,.045,1),.22,1.); b=box((0,.045,1.32),(ww+.07,.07,hh+.07),fr,r,.025); s=mesh('s',[(-ww/2,0,-hh/2),(ww/2,0,-hh/2),(ww/2,0,hh/2),(-ww/2,0,hh/2)],[(0,1,2,3)],m.m,uv); s.location=(math.sin(-r)*0,-.001*1,1.32); s.rotation_euler[2]=r
@@ -292,7 +350,7 @@ elif name=='pen':
         c=bpy.data.curves.new('t','FONT'); c.body=t; c.font=bpy.data.fonts.load(T(f)); c.size=size; c.extrude=ex; c.space_line=1.05
         if w: c.text_boxes[0].width=w
         o=link(bpy.data.objects.new('t',c)); o.location=(x,y,.006+ex); c.materials.append(m); return o
-    txt("Seller's statement",'ser5.ttf',.5,-2.75,3.55,g); txt('SELL-26-001   Copper Cathodes, Grade A','ser.ttf',.25,-2.75,3.1,g)
+    txt("Seller's statement",'ser5.ttf',.5,-2.75,3.55,g); txt('SELL-26-008   Iron Ore, 50,000 metric tons','ser.ttf',.25,-2.75,3.1,g)
     txt('I confirm this offer is true to the best of my knowledge, and that any documents I or my source provide are genuine and unaltered.','ser.ttf',.275,-2.75,2.6,g,w=3.75)
     txt('Signed','ser.ttf',.2,-2.75,.55,g); beam((-2.75,-.62,.003),(2.6,-.62,.003),.012,g)
     sg=txt('The Seller','sig.ttf',1.25,-2.2,-.45,ink,.003); bpy.context.view_layer.update(); d=sg.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()

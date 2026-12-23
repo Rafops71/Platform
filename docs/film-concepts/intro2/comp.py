@@ -26,7 +26,7 @@ R='400-normal'; I='400-italic'; w=(247,249,252); op=lambda n:Image.open(f'out/{n
 fr={
 1:text(op('globe'),[('MyPlatform',92,R),('A private marketplace',40,R),('for physical commodities.',40,R),('By invitation only.',40,I)],(1010,310),w),
 2:text(haze('pit',3500,(700,2600),(.80,.62,.50),.0),[('From the mine…',58,I)],(80,770),w,shade=.6),
-3:text(op('copper'),[('…to the market.',58,I)],(80,770),w,shade=.6),
+3:text(haze('bulk',1200,(60,420),(.86,.76,.68),.0),[('…to the market.',58,I)],(80,770),w,shade=.6),
 4:text(haze('fog',1200,(120,105),(.66,.70,.76),.97),[('Who is on the other side?',62,I)],(800,120),(18,32,58),'ma'),
 5:op('board'),6:op('deal'),
 7:text(op('operator'),[('Operator',44,R)],(800,770),(18,32,58),'ma'),
