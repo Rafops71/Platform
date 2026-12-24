@@ -462,3 +462,8 @@
 - His rules for this film: pale sky, no black; no stock pictures; no single commodity in the words; readable text; free services only; line A approved; the line "MyPlatform helps the two sides find each other, through the Operator." is used in the films he saw but he never said yes to it in words.
 - Still open besides the film: "free services only for films" line in CLAUDE.md (needs BATCH GO); operator@ mailbox test; 3 edge functions (his "not yet").
 - Local worktrees /home/user/wt-film (film branch, pushed) and /home/user/wt-rules (merged) can go. Helpers idle, hourly check paused.
+
+## 24 Dec, after the compact: words for the opening scene
+- He asked: "fill the 30 seconds with text, elaborate a little bit more on what is said". Sent globe-v5.mp4 (replaces v4): same pictures, new voice for the whole 30 s, each spoken sentence on screen (capt.py adds voice and captions).
+- Text: video/intro/intro3-opening.json (film branch). NEW, WAITING for his yes: "They cross the oceans from South America, Africa and Australia, to China and beyond." / "Behind every cargo, a seller and a buyer had to find each other first." / "MyPlatform helps the two sides find each other, through the Operator."
+- When making the rest, the voice starts at intro3.json part 3 ("In commodity trading, it is often hard to know...").
