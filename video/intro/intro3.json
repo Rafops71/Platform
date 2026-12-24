@@ -1,14 +1,51 @@
 {
  "note": "New intro, 24 Dec 2026. Built on the November trailer. Every sentence is the owner-approved text of video/trailer2/parts.json, except part 2: its first sentence was picked by the owner on 24 Dec (line A), its second is NEW and proposed to him the same day.",
  "parts": [
-  ["A private marketplace for physical commodities.", "By invitation only."],
-  ["Every day, commodities leave their place of origin, bound for a buyer somewhere in the world.", "MyPlatform helps the two sides find each other."],
-  ["In commodity trading, it is often hard to know who is on the other side.", "Showing your position too early can weaken your commercial standing."],
-  ["Members post buying and selling opportunities with the key details: commodity, quantity, origin and Incoterm.", "Each member states their role and declares the documentation available.", "Other members see the opportunity, not the member's identity."],
-  ["All communication passes through the Operator.", "Introduction follows only once both sides agree on the essential terms and wish to proceed."],
-  ["And the deal is signed."],
-  ["Free to join and use.", "We are remunerated by a success fee, payable only when an introduction leads to a successful conclusion, as defined and agreed in advance in the per-deal agreement."],
-  ["Where opportunity meets discretion."]
+  [
+   "A private marketplace for physical commodities.",
+   "By invitation only."
+  ],
+  [
+   "Every day, commodities leave their place of origin, bound for a buyer somewhere in the world.",
+   "MyPlatform helps the two sides find each other."
+  ],
+  [
+   "In commodity trading, it is often hard to know who is on the other side.",
+   "Showing your position too early can weaken your commercial standing."
+  ],
+  [
+   "Members post buying and selling opportunities with the key details: commodity, quantity, origin and Incoterm.",
+   "Each member states their role and declares the documentation available.",
+   "Other members see the opportunity, not the member's identity."
+  ],
+  [
+   "All communication passes through the Operator.",
+   "Introduction follows only once both sides agree on the essential terms and wish to proceed."
+  ],
+  [
+   "And the deal is signed."
+  ],
+  [
+   "Free to join. Free to use.",
+   "A success fee is due only when a deal succeeds."
+  ],
+  [
+   "MyPlatform.",
+   "Where opportunity meets discretion."
+  ]
  ],
- "requests": [[0, 1, 2, 3], [4, 5, 6, 7]]
+ "requests": [
+  [
+   0,
+   1,
+   2,
+   3
+  ],
+  [
+   4,
+   5,
+   6,
+   7
+  ]
+ ]
 }

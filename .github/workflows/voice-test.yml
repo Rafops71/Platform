@@ -359,7 +359,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        film: [intro3-deal]
+        film: [intro3-closing]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
