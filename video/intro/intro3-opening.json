@@ -1,9 +1,9 @@
 {
- "note": "Opening scene (30 s) of the new intro, 24 Dec 2026. Part 1 is approved text; the first sentence of part 2 is the owner's line A; the rest is a DRAFT written because he asked to fill the 30 seconds and elaborate. He has not approved it yet.",
+ "note": "Opening scene (30 s) of the new intro, 24 Dec 2026. Part 1 is approved text; the first sentence of part 2 is the owner's line A; the rest was written for him and corrected by him the same day (no \"through the Operator\"; \"China, Europe and beyond\").",
  "parts": [
   ["A private marketplace for physical commodities.", "By invitation only."],
-  ["Every day, commodities leave their place of origin, bound for a buyer somewhere in the world.", "They cross the oceans from South America, Africa and Australia, to China and beyond.", "Behind every cargo, a seller and a buyer had to find each other first."],
-  ["MyPlatform helps the two sides find each other, through the Operator."]
+  ["Every day, commodities leave their place of origin, bound for a buyer somewhere in the world.", "They cross the oceans from South America, Africa and Australia, to China, Europe and beyond.", "Behind every cargo, a seller and a buyer had to find each other first."],
+  ["MyPlatform helps the two sides find each other."]
  ],
  "requests": [[0, 1, 2]]
 }
