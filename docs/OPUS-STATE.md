@@ -490,3 +490,8 @@ His words: "you can do a draft clip by clip until we have an agreement on everyt
 - NO full-quality render until ALL scenes, words and music are agreed. Then one big final render of everything.
 - The 3 s mine test (run in mine/run, already going when he said this) only serves as the sample of the final look.
 - Add to CLAUDE.md Films rule at the next BATCH GO.
+
+## 24 Dec: mine pit REJECTED, new scene 2 = the loading belt
+- He saw the 11 s rough draft and the 3 s realistic test. His words: "although i admire the render, its not a good idea like this, perhaps instead of a mine pit, perhaps a truck below a belt that gets filled up and drives away in a cloud of dust with another ready in background". So: render quality liked, pit idea dropped.
+- New scene 2 (11 s, same two voice lines), described to him, WAITING for his yes before the rough draft: 0-4 s low camera, truck under a high conveyor belt, rock pouring in; 4-8 s load is full, belt stream thins, truck pulls away toward/past the camera; 8-11 s it leaves in a cloud of dust, the second truck rolls forward out of the dust to take its place.
+- Reuse from video/intro/mine/mine.py: truck, rocks with physics, dust.py, cliffs, light.
