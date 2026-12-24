@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const [,,a,b,step]=process.argv;
+(async()=>{const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8133/g_close.html');await p.waitForFunction('window.ready',null,{timeout:90000});
+for(let f=+a;f<+b;f+=+step){const s=Date.now();await p.evaluate(t=>frame(t),5+f/24);await p.screenshot({path:`f/${String(f).padStart(4,'0')}.jpg`,type:'jpeg',quality:96});if(+step>5)console.log(f,Date.now()-s)}await br.close()})()
