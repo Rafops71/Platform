@@ -1,0 +1,119 @@
+<!doctype html><style>body{margin:0;overflow:hidden}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+// Scene 2: an open pit mine. Everything is built here in code; metres. Rock surfaces: Poly Haven (CC0).
+import * as T from 'three';import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';import {RoundedBoxGeometry as RB} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1920,H=1080,PI=Math.PI,V=(x,y,z)=>new T.Vector3(x,y,z),R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(W,H);document.body.prepend(R.domElement);R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},s5=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*x*(x*(x*6-15)+10)},mix=(a,b,k)=>a+(b-a)*k;
+const S=new T.Scene(),C=new T.PerspectiveCamera(36,W/H,.5,6000);
+const rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:4}),EC=new EffectComposer(R,rt);EC.addPass(new RenderPass(S,C));EC.addPass(new UnrealBloomPass(new T.Vector2(W,H),.28,.6,1.0));EC.addPass(new OutputPass());
+const FOG=new T.Color().setRGB(.80,.87,.93);S.fog=new T.FogExp2(FOG,.00105);
+const sunD=V(.62,.66,.42).normalize();
+const NG=`float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=0.,w=.5;for(int i=0;i<5;i++){a+=w*ns(p);p=p*2.03+7.;w*=.5;}return a;}`;
+const sky=new T.Mesh(new T.SphereGeometry(5000,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:0},sun:{value:sunD}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.9999;}',fragmentShader:NG+`varying vec3 d;uniform float t;uniform vec3 sun;void main(){vec3 n=normalize(d);float y=clamp(n.y,0.,1.);vec3 a=vec3(.45,.66,.86),b=vec3(.76,.87,.955),c=vec3(.894,.933,.964);vec3 k=mix(c,mix(b,a,smoothstep(.12,.55,y)),smoothstep(0.,.16,y));vec2 p=n.xz/(n.y+.16);float w=smoothstep(.5,.85,fb(p*vec2(1.1,2.2)+vec2(t*.006,3.)))*smoothstep(.02,.2,y);k=mix(k,vec3(.97,.985,1.),w*.55);k+=vec3(.10,.08,.04)*pow(max(dot(n,sun),0.),8.);gl_FragColor=vec4(k*k,1.);}`}));sky.frustumCulled=false;sky.renderOrder=-9;S.add(sky);
+S.add(new T.HemisphereLight('#cfe2f7','#a98a68',1.55));const sun=new T.DirectionalLight('#fff0d8',4.0);sun.position.copy(sunD).multiplyScalar(600).add(V(0,-40,0));sun.target.position.set(0,-40,0);sun.castShadow=true;{const c=sun.shadow.camera;c.left=c.bottom=-265;c.right=c.top=265;c.near=100;c.far=1000;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.25}S.add(sun,sun.target);
+// ---------- ground
+const hs=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)},ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return mix(mix(hs(i,j),hs(i+1,j),f),mix(hs(i,j+1),hs(i+1,j+1),f),g)},fb=(x,y,o=4)=>{let a=0,w=.5;for(let i=0;i<o;i++){a+=w*ns(x,y);x=x*2.03+7;y=y*2.03+7;w*=.5}return a};
+const BH=13,BW=27,NL=6,FL=-BH*NL,R0=a=>238+17*Math.sin(2*a+1)+9*Math.sin(3*a+.4)+5*Math.sin(7*a);
+const PILE=[[-20,-24,21,8.5],[-38,-14,17,7],[-6,-36,18,7]];
+function ground(x,z){const r=Math.hypot(x,z);let a=Math.atan2(z,x);if(a<0)a+=2*PI;const n=fb(x/7+31,z/7+5,4)-.47,q=a/(2*PI),d=(R0(a)-r)/BW,ue=d+q;let u=ue;const f0=ue-Math.floor(ue);u+=n*.16*ss(.6,.74,f0);
+const fl=Math.floor(u),f=u-fl;let st=ss(.0,1,(f-.70)/.27);st=mix(st,cl((f-.70)/.27),.6);let h=-BH*(fl+st-q)+1.5*Math.exp(-(((f-.645)/.026)**2));let k=0;
+if(h>0){h=0}else k=1;if(h<FL){h=FL}const on=h>FL?1:0;
+h+=(fb(x/3,z/3,3)-.45)*(.25+.9*ss(.68,.75,f)*on*k);
+if(r>200){const o=r-R0(a);if(o>0)h+=(fb(x/260+3,z/260,5)-.36)*230*ss(40,1500,o)+(fb(x/40,z/40,4)-.45)*7*ss(4,60,o)}
+for(const[px,pz,pr,ph]of PILE){const e=Math.hypot(x-px,z-pz)/pr;if(e<1.2)h=Math.max(h,FL+ph*(1-e)*(1+.35*(fb(x/2.2,z/2.2,4)-.47)*2))}
+return[h,f,k*on]}
+{const A=1150,rr=[];for(let r=0;r<275;r+=.6)rr.push(r);for(let r=275;r<4200;r*=1.045)rr.push(r);const n=rr.length,p=new Float32Array(n*A*3),i2=new Float32Array(n*A*2),ix=new Uint32Array((n-1)*A*6);let o=0;for(let i=0;i<n;i++)for(let j=0;j<A;j++){const a=j/A*2*PI,x=rr[i]*Math.cos(a),z=rr[i]*Math.sin(a),[h,f,k]=ground(x,z),q=i*A+j;p.set([x,h,z],q*3);i2.set([f,k],q*2);if(i<n-1){const b=i*A+(j+1)%A;ix.set([q,b,q+A,b,b+A,q+A],o);o+=6}}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('bf',new T.BufferAttribute(i2,2));g.setIndex(new T.BufferAttribute(ix,1));g.computeVertexNormals();
+const [t1,t2]=await Promise.all(['aerial_rocks_02.jpg','rock_face_03.jpg'].map(u=>new T.TextureLoader().loadAsync(u)));for(const t of[t1,t2]){t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}
+const m=new T.MeshStandardMaterial({roughness:.97,metalness:0});m.onBeforeCompile=s=>{s.uniforms.t1={value:t1};s.uniforms.t2={value:t2};
+s.vertexShader='attribute vec2 bf;varying vec2 vb;varying vec3 wp,wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvb=bf;wp=position;wn=normal;');
+s.fragmentShader='uniform sampler2D t1,t2;varying vec2 vb;varying vec3 wp,wn;float gH;'+NG+'\n'+s.fragmentShader.replace('#include <map_fragment>',`
+vec3 N=normalize(wn);float up=smoothstep(.62,.9,N.y);
+vec3 g1=mix(texture2D(t1,wp.xz/11.).rgb,texture2D(t1,wp.zx/37.).rgb,.4);vec3 bw=pow(abs(N),vec3(3.));bw/=bw.x+bw.y+bw.z;
+vec3 f1=texture2D(t2,wp.zy/13.).rgb*bw.x+texture2D(t2,wp.xy/13.).rgb*bw.z+texture2D(t2,wp.xz/13.).rgb*bw.y;
+float l1=dot(g1,vec3(.33)),l2=dot(f1,vec3(.33));gH=mix(l2*1.6,l1*.55,up);
+float ma=fb(wp.xz/55.),st=fb(vec2(wp.y*.42+fb(wp.xz/60.)*5.,3.));
+vec3 road=mix(vec3(.47,.375,.285),vec3(.60,.50,.39),ma)*(.62+l1*1.5);
+vec3 rk=mix(vec3(.36,.27,.21),mix(vec3(.60,.42,.29),vec3(.55,.50,.45),smoothstep(.45,.7,ma)),smoothstep(.3,.65,st))*(.42+l2*2.1);
+vec3 k=mix(rk,road,up);
+float tr=vb.y*up;float w1=smoothstep(.035,.0,abs(vb.x-.20))+smoothstep(.035,.0,abs(vb.x-.44));k*=1.-.16*clamp(w1,0.,1.)*tr*(.6+.4*ns(wp.xz*.9));
+k*=mix(1.,.72+.28*smoothstep(.0,.09,vb.x),vb.y); // darker at the foot of each wall
+float far=smoothstep(250.,420.,length(wp.xz));vec3 veg=mix(vec3(.30,.33,.17),vec3(.50,.44,.27),smoothstep(.35,.62,fb(wp.xz/90.)))*(.55+l1*1.5);k=mix(k,veg,far*.85*smoothstep(.7,.93,N.y));
+diffuseColor.rgb=k*k*1.25;`).replace('#include <normal_fragment_maps>',`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float bx=dFdx(gH),by=dFdy(gH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(bx*r1+by*r2);normal=normalize(abs(dt)*normal-gr*1.3*exp(-length(vViewPosition)/260.));}`)};
+const M=new T.Mesh(g,m);M.receiveShadow=M.castShadow=true;M.frustumCulled=false;S.add(M)}
+const gy=(x,z)=>ground(x,z)[0];
+// ---------- machines
+const mt=(c,r=.5,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const YE=mt('#e9a512',.42),YD=mt('#c98a0c',.5),BK=mt('#1d1f22',.75),GR=mt('#5b6066',.5,.4),TY=mt('#202124',.92,0),GL=mt('#23384a',.12,.5),WH=mt('#e9edf0',.5),RIM=mt('#d99a14',.5),OR=mt('#5d463a',.95,0),LT=new T.MeshBasicMaterial({color:new T.Color(2.2,2.1,1.8)}),RD=mt('#a22a1c',.5);
+const bx=(p,m,x,y,z,a,b,c,rx=0,ry=0,rz=0,rad=.08)=>{const o=new T.Mesh(rad?new RB(a,b,c,2,Math.min(rad,a/2.1,b/2.1,c/2.1)):new T.BoxGeometry(a,b,c),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o},cyl=(p,m,x,y,z,r,l,ax='z',n=28,r2=r)=>{const o=new T.Mesh(new T.CylinderGeometry(r2,r,l,n),m);if(ax=='z')o.rotation.x=PI/2;if(ax=='x')o.rotation.z=PI/2;o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const rod=(p,m,a,b,r)=>{const d=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),10),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.castShadow=true;p.add(o);return o};
+const heap=(a,b,c,sd=1)=>{const g=new T.IcosahedronGeometry(1,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=V(p.getX(i),p.getY(i),p.getZ(i));const k=1+(fb(v.x*4+sd*9+v.y*3,v.z*4+v.y*2,4)-.47)*.55;p.setXYZ(i,v.x*k,Math.max(-.25,v.y*k),v.z*k)}g.computeVertexNormals();const o=new T.Mesh(g,OR);o.scale.set(a,b,c);o.castShadow=o.receiveShadow=true;return o};
+const tyre=(()=>{const pf=[[.62,-.5],[.86,-.5],[.97,-.42],[1,-.3],[1,.3],[.97,.42],[.86,.5],[.62,.5]].map(q=>new T.Vector2(q[0],q[1]));const g=new T.LatheGeometry(pf,40);g.rotateX(PI/2);return g})();
+function wheel(r,w){const g=new T.Group();const o=new T.Mesh(tyre,TY);o.scale.set(r,r,w);o.castShadow=o.receiveShadow=true;g.add(o);for(let i=0;i<30;i++){const a=i/30*2*PI;for(const s of[-1,1]){const l=new T.Mesh(new T.BoxGeometry(r*.13,r*.05,w*.44),TY);l.position.set(Math.cos(a)*r*1.0,Math.sin(a)*r*1.0,s*w*.23);l.rotation.set(0,0,a+PI/2+s*.0);l.rotateY(s*.35);g.add(l)}}cyl(g,RIM,0,0,0,r*.63,w*.72);for(const s of[-1,1]){cyl(g,GR,0,0,s*w*.33,r*.34,w*.2);for(let i=0;i<10;i++){const a=i/10*2*PI;cyl(g,BK,Math.cos(a)*r*.48,Math.sin(a)*r*.48,s*w*.365,r*.035,.08,'z',8)}}return g}
+// haul truck: front is +x
+function truck(load){const g=new T.Group(),b=new T.Group();g.wh=[];
+bx(g,GR,-.2,2.35,0,11.5,.9,2.3);bx(g,YD,4.9,2.2,0,1.6,1.3,6.6);// frame, bumper
+bx(g,YE,4.6,4.0,0,2.6,2.1,3.7);bx(g,BK,5.93,3.95,0,.1,1.75,3.0);for(let i=0;i<9;i++)bx(g,GR,6.0,3.2+i*.19,0,.08,.05,2.9,0,0,0,0);
+for(const s of[-1,1]){bx(g,YE,4.15,4.35,s*3.0,3.3,.22,2.35);bx(g,YE,2.55,3.6,s*3.05,.22,1.6,2.2,0,0,-.25);for(const y of[2.55,2.95])bx(g,LT,5.73,y-.3,s*2.45,.06,.22,.5,0,0,0,0)}
+bx(g,YE,4.0,5.12,0,3.6,.16,8.1);// deck
+bx(g,YE,3.7,6.15,2.35,1.9,1.95,2.0);bx(g,GL,4.67,6.4,2.35,.06,1.05,1.75);bx(g,GL,3.75,6.4,3.37,1.5,1.0,.06);bx(g,GL,3.75,6.4,1.33,1.5,1.0,.06);bx(g,WH,3.7,7.18,2.35,2.1,.12,2.2);
+bx(g,YD,3.9,5.75,-2.2,1.6,1.1,1.5);cyl(g,GR,4.2,5.9,-.4,.42,1.5,'y');
+const P=[];for(const z of[-4,4])for(let i=0;i<4;i++)P.push([V(2.4+i*1.12,5.2,z),V(2.4+i*1.12,6.25,z)]);for(let i=0;i<7;i++)P.push([V(5.78,5.2,-4+i*1.333),V(5.78,6.25,-4+i*1.333)]);P.forEach(q=>rod(g,WH,q[0],q[1],.035));for(const y of[5.75,6.25]){rod(g,WH,V(5.78,y,-4),V(5.78,y,4),.035);for(const z of[-4,4])rod(g,WH,V(2.4,y,z),V(5.78,y,z),.035)}
+for(const s of[-1,1]){rod(g,WH,V(5.95,1.9,s*3.0),V(5.95,5.1,s*1.75),.05);rod(g,WH,V(5.95,1.9,s*3.6),V(5.95,5.1,s*2.35),.05);for(let i=0;i<8;i++)bx(g,GR,5.97,2.1+i*.38,s*(3.3-i*.148),.22,.05,.62,0,0,0,0)}
+// dump body
+const side=new T.Shape();[[-6.6,5.0],[-5.9,3.75],[-1,3.25],[2.0,3.5],[2.75,7.3],[-6.9,6.5]].forEach((q,i)=>i?side.lineTo(...q):side.moveTo(...q));for(const s of[-1,1]){const o=new T.Mesh(new T.ExtrudeGeometry(side,{depth:.22,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2}),YE);o.position.z=s*3.95-.11;o.castShadow=o.receiveShadow=true;b.add(o);for(let i=0;i<7;i++)bx(b,YD,-5.7+i*1.22,5.1+i*.06,s*4.2,.32,2.9-Math.abs(i-4)*.05,.3,0,0,-.02);bx(b,YD,-2.1,6.95,s*4.18,9.7,.32,.36,0,0,.083)}
+bx(b,YD,-2.4,3.45,0,7.6,.3,7.8);bx(b,YE,2.4,5.4,0,.3,3.9,7.9,0,0,-.19);bx(b,YE,4.35,7.42,0,3.7,.24,8.1,0,0,.03);for(let i=0;i<6;i++)bx(b,YD,4.35,7.6,-3.4+i*1.36,3.6,.16,.22,0,0,.03);
+const L=heap(4.3,2.0,3.5,load+1);L.position.set(-1.9,6.15,0);b.add(L);g.load=L;const base=new T.Mesh(new T.BoxGeometry(8,.3,7.6),OR);base.position.set(-2,5.6,0);b.add(base);g.lb=base;g.set=k=>{L.scale.y=Math.max(.01,2.1*k);L.position.y=mix(4.2,6.05,ss(0,.7,k));base.position.y=mix(3.9,5.9,ss(0,.7,k));L.visible=k>.02;base.visible=k>.02};g.set(load);g.add(b);
+for(const s of[-1,1]){const w=wheel(2.0,1.45);w.position.set(3.75,2.0,s*3.2);g.add(w);g.wh.push(w);for(const k of[0,1]){const v=wheel(2.0,1.35);v.position.set(-2.9,2.0,s*(1.75+k*1.5));g.add(v);g.wh.push(v)}}return g}
+// hydraulic excavator: arm reaches along +x of the turning house
+function digger(){const g=new T.Group();for(const s of[-1,1]){bx(g,BK,0,1.05,s*3.1,10.2,1.9,1.5,0,0,0,.9);bx(g,GR,0,1.1,s*3.1,7.6,.9,1.7);for(let i=0;i<24;i++){bx(g,GR,-4.6+i*.4,2.03,s*3.1,.27,.1,1.62,0,0,0,0);bx(g,GR,-4.6+i*.4,.06,s*3.1,.27,.1,1.62,0,0,0,0)}}bx(g,GR,0,1.5,0,4,1,5);cyl(g,GR,0,2.2,0,2.1,.7,'y',40);
+const h=new T.Group();h.position.y=2.6;g.add(h);bx(h,YE,-1.6,1.9,0,8.6,3.1,6.2,0,0,0,.25);bx(h,YD,-5.7,1.7,0,1.7,2.9,6.4,0,0,0,.5);bx(h,BK,-2.6,1.9,3.13,4.4,1.7,.06);bx(h,BK,-2.6,1.9,-3.13,4.4,1.7,.06);for(let i=0;i<8;i++)for(const s of[-1,1])bx(h,GR,-2.6,1.2+i*.2,s*3.17,4.3,.05,.05,0,0,0,0);bx(h,GR,0,.1,0,9,.4,6);
+bx(h,YE,1.7,4.6,2.0,2.7,3.1,2.1,0,0,0,.15);bx(h,GL,3.07,4.9,2.0,.06,2.1,1.8);bx(h,GL,1.8,5.1,3.07,2.0,1.5,.06);bx(h,GL,1.8,5.1,.93,2.0,1.5,.06);bx(h,WH,1.7,6.22,2.0,2.9,.14,2.3);cyl(h,GR,-3.2,4.2,-1.6,.3,1.9,'y');cyl(h,GR,-3.2,4.2,-.6,.3,1.9,'y');
+for(const z of[-3,3]){rod(h,WH,V(-5.6,4.4,z),V(.2,4.4,z),.04);for(let i=0;i<5;i++)rod(h,WH,V(-5.6+i*1.45,3.4,z),V(-5.6+i*1.45,4.4,z),.035)}
+const plate=(pts,w,m)=>{const s=new T.Shape();pts.forEach((q,i)=>i?s.lineTo(...q):s.moveTo(...q));const o=new T.Mesh(new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:2}),m);o.position.z=-w/2;o.castShadow=o.receiveShadow=true;return o};
+const B=new T.Group();B.position.set(2.6,2.2,-.6);h.add(B);B.add(plate([[-.6,-.5],[-.5,.7],[4.6,1.9],[10.9,.5],[11,-.4],[4.9,.3]],1.5,YE));
+const K=new T.Group();K.position.set(10.7,0,0);B.add(K);K.add(plate([[-1.9,.9],[-1.7,-.1],[0,-.7],[6.5,-.32],[6.5,.32],[.3,1.15]],1.15,YE));
+const Q=new T.Group();Q.position.set(6.3,0,0);K.add(Q);
+const sh=[[0,.5],[.2,-1.1],[1.1,-2.5],[2.6,-2.9],[3.9,-2.3],[3.8,-2.05],[2.6,-2.55],[1.3,-2.2],[.55,-1.0],[.4,.5]];for(const z of[-2.0]){const o=plate(sh,4.0,GR);Q.add(o)}for(const s of[-1,1]){const o=plate([[0,.5],[.2,-1.1],[1.1,-2.5],[2.6,-2.9],[3.9,-2.3],[2.2,.5]],.16,GR);o.position.z=s*2.0-.08;Q.add(o)}for(let i=0;i<6;i++)bx(Q,WH,4.15,-2.05,-1.75+i*.7,.75,.2,.26,0,0,.5);bx(Q,YD,.2,.35,0,1.1,.8,1.4);
+const L=heap(1.9,1.0,1.8,5);L.position.set(1.9,-.9,0);Q.add(L);const F=new T.Mesh(new T.BoxGeometry(2.6,1.2,3.8),OR);F.position.set(1.8,-1.4,0);Q.add(F);
+const cy=[0,1,2,3].map(()=>{const a=new T.Mesh(new T.CylinderGeometry(.27,.27,1,16),YD),b=new T.Mesh(new T.CylinderGeometry(.15,.15,1,12),WH);a.castShadow=b.castShadow=true;h.add(a,b);return[a,b]});
+const loc=(o,x,y,z)=>h.worldToLocal(o.localToWorld(V(x,y,z))),pist=(c,a,b,k=.55)=>{const d=b.clone().sub(a),l=d.length(),q=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize());c[0].position.copy(a).addScaledVector(d,k/2);c[0].scale.y=l*k;c[1].position.copy(a).addScaledVector(d,(1+k)/2);c[1].scale.y=l*(1-k);c[0].quaternion.copy(q);c[1].quaternion.copy(q)};
+g.pose=(yaw,b,k,q,full)=>{h.rotation.y=yaw;B.rotation.z=b;K.rotation.z=k;Q.rotation.z=q;L.scale.y=.01+full;L.visible=F.visible=full>.03;F.scale.y=.05+.95*full;F.position.y=-2.1+.7*full;g.updateMatrixWorld(true);
+pist(cy[0],V(3.6,1.0,-1.55),loc(B,4.7,.6,-.95));pist(cy[1],V(3.6,1.0,.35),loc(B,4.7,.6,.95));pist(cy[2],loc(B,4.9,2.1,0),loc(K,-1.7,.75,0));pist(cy[3],loc(K,.6,1.3,0),loc(Q,.3,.8,0),.6)};g.tip=()=>Q.localToWorld(V(3.4,-1.7,0));return g}
+// ---------- cast
+const DG=V(-9,FL,-12);DG.y=gy(DG.x,DG.z);const D=digger();D.position.copy(DG);S.add(D);
+const TA=truck(0);S.add(TA);TA.position.set(5.2,FL,-11);TA.rotation.y=-1.42;TA.position.y=gy(5.2,-11)-.1;
+// road trucks: [start angle, direction (+1 = downhill), lap, lane, load]
+const rd=(a,lap,lane)=>{const q=a/(2*PI);return R0(((a%(2*PI))+2*PI)%(2*PI))-(lap+lane-q)*BW};
+const RT=[];for(const[a,di,lane,ld]of[[.35,-1,.44,1],[.95,1,.20,0],[1.75,-1,.44,1],[2.35,1,.2,0],[3.05,-1,.44,1],[3.7,1,.2,0],[4.2,-1,.44,1],[4.75,1,.2,0],[5.5,-1,.44,1],[7.1,1,.2,0],[7.9,-1,.44,1],[8.9,1,.2,0],[9.8,-1,.44,1],[10.6,1,.2,0],[11.4,-1,.44,1],[13.4,-1,.44,1],[14.3,1,.2,0],[16.0,-1,.44,1],[17.6,1,.2,0]])RT.push({o:truck(ld),a,di,lane});RT.forEach(t=>S.add(t.o));
+// a continuous angle: every full turn is one bench deeper
+const RP=(t,q)=>{const a=t.a+t.di*q;let r=0;const A=((a%(2*PI))+2*PI)%(2*PI),lap=Math.floor(a/(2*PI));r=R0(A)-(lap+t.lane-A/(2*PI)+1)*BW;return[r*Math.cos(a),r*Math.sin(a),r]};
+const FP=new T.CatmullRomCurve3([V(-66,0,22),V(-44,0,17),V(-20,0,13),V(4,0,13),V(26,0,15),V(46,0,8),V(62,0,-10)],false,'centripetal');const FT=truck(0);S.add(FT);const FLN=FP.getLength();
+const X=V(),Y=V(),Z=V(),M4=new T.Matrix4();function seat(o,x,z,dx,dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;const g=(f,s)=>{let y=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)y+=gy(x+dx*(f+i)-dz*(s+j*.7),z+dz*(f+i)+dx*(s+j*.7));return V(x+dx*f-dz*s,y/9,z+dz*f+dx*s)};const a=g(3.7,3),b=g(3.7,-3),c=g(-2.9,3),d=g(-2.9,-3);X.copy(a).add(b).sub(c).sub(d).normalize();Z.copy(a).add(c).sub(b).sub(d).normalize();Y.copy(Z).cross(X).normalize();Z.copy(X).cross(Y);M4.makeBasis(X,Y,Z);o.quaternion.setFromRotationMatrix(M4);o.position.set(x,(a.y+b.y+c.y+d.y)/4-.12,z)}
+// ---------- dust: puffs born behind the wheels, plus the falling ore
+const ND=2600,dg=new T.BufferGeometry(),dp=new Float32Array(ND*3),da=new Float32Array(ND*4);dg.setAttribute('position',new T.BufferAttribute(dp,3));dg.setAttribute('q',new T.BufferAttribute(da,4));
+const dm=new T.Points(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{f:{value:1}},vertexShader:'attribute vec4 q;varying vec4 v;uniform float f;void main(){v=q;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(900.,q.x*f/-p.z);}',fragmentShader:NG+'varying vec4 v;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);float n=fb(p*1.6+v.zz*17.);float a=smoothstep(1.,.15,r+(n-.5)*.7)*v.y;if(a<.004)discard;gl_FragColor=vec4(mix(vec3(.60,.47,.34),vec3(.80,.70,.58),n+.15-p.y*.25),a);}'}));dm.frustumCulled=false;dm.renderOrder=5;S.add(dm);
+const NR=420,rk=new T.InstancedMesh(new T.IcosahedronGeometry(.5,0),OR,NR);rk.castShadow=true;rk.frustumCulled=false;S.add(rk);
+// digging cycle (8 s): seconds, yaw, boom, stick, bucket, fullness
+const YT=Math.atan2(-(TA.position.z+0-DG.z),TA.position.x-DG.x),K0=[[0,1.95,.18,-1.05,-.9,0],[1.5,1.95,.02,-1.45,-1.25,.5],[2.4,1.95,.42,-1.75,-1.75,1],[4.3,YT,.66,-1.30,-1.75,1],[4.9,YT,.66,-1.15,-1.35,.9],[5.8,YT,.68,-1.1,-.25,0],[6.4,YT,.70,-1.1,-.3,0],[8,1.95,.18,-1.05,-.9,0]];
+const cyc=t=>{t=((t%8)+8)%8;let i=0;while(K0[i+1][0]<t)i++;const a=K0[i],b=K0[i+1],k=ss(a[0],b[0],t);return a.map((v,j)=>mix(v,b[j],k))};
+const T0=3.6; // first bucket falls into the truck at T0+4.9.. of the cycle
+const CP=[[-1,V(262,74,214),V(-30,-46,-30)],[3.2,V(196,34,172),V(-22,-52,-26)],[7.4,V(60,-44,66),V(-2,-69,-8)],[11.5,V(31,-65.5,33),V(-1,-70.5,-9)]];
+window.frame=t=>{sky.material.uniforms.t.value=t;
+{const k=s5(-1.2,10.6,t);const cv=frame.c||(frame.c=[1,2].map(j=>new T.CatmullRomCurve3(CP.map(q=>q[j]),false,'centripetal')));C.position.copy(cv[0].getPoint(k));C.lookAt(cv[1].getPoint(k));C.fov=mix(34,38,k)}
+const g=gy(C.position.x,C.position.z)+3.5;if(C.position.y<g)C.position.y=g;C.updateProjectionMatrix();sky.position.copy(C.position);
+let n=0;const puff=(x,y,z,s,a,sd)=>{if(n>=ND)return;dp.set([x,y,z],n*3);da.set([s,a,sd,0],n*4);n++};
+const trail=(at,sp,amt,id)=>{for(let k=0;k<70;k++){const dt=.09,tb=(Math.floor(t/dt)-k)*dt,age=t-tb;if(age>6.2)break;const[x,z,dx,dz]=at(tb),rn=hs(id+.7,Math.round(tb/dt)),r2=hs(id+3.1,Math.round(tb/dt)),s=rn<.5?-1:1;const bx=x-dx*3.6-dz*s*2.6+(r2-.5)*2+age*1.1,bz=z-dz*3.6+dx*s*2.6+(rn-.5)*2+age*.5;puff(bx,gy(bx,bz)+.7+age*.75,bz,3+age*2.6,amt*.34*ss(0,.25,age)*Math.pow(1-age/6.2,1.6),rn*9+r2)}};
+RT.forEach((q,i)=>{const r=RP(q,0)[2],w=9.5/r,at=tt=>{const a=RP(q,w*tt),b=RP(q,w*tt+.02);const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return[a[0],a[1],dx/l,dz/l]};const[x,z,dx,dz]=at(t);const y=gy(x,z);q.o.visible=y>FL+.6&&r>70;if(!q.o.visible)return;seat(q.o,x,z,dx,dz);for(const v of q.o.wh)v.rotation.z=-9.5*t/2-i;trail(at,9.5,q.di>0?.9:.6,i)});
+{const sp=8.5,s0=t=>cl((sp*(t-3.4))/FLN),at=tt=>{const k=s0(tt),p=FP.getPointAt(k),d=FP.getTangentAt(k);return[p.x,p.z,d.x,d.z]};const[x,z,dx,dz]=at(t);seat(FT,x,z,dx,dz);for(const v of FT.wh)v.rotation.z=-sp*t/2;if(t>3.4)trail(tt=>at(Math.max(3.4,tt)),sp,.85,77)}
+{const c=cyc(t+T0);D.pose(...c.slice(1));let ld=.32;for(let k=0;k<4;k++)ld+=.33*ss(5.0+8*k-T0,6.0+8*k-T0,t);TA.set(Math.min(1,ld));
+// ore pouring out of the bucket
+let j=0;const q=V(),I=new T.Matrix4(),Eu=new T.Euler(),sv=V();for(let k=0;k<2;k++){for(let i=0;i<NR/2;i++){const tb=4.95+8*k-T0+.95*(i/(NR/2)),age=t-tb;let s=0;if(age>0&&age<1.1){const c2=cyc(tb+T0);if(!frame.tp)frame.tp={};const kk=k+'_'+Math.floor(i/14);if(!frame.tp[kk]){D.pose(...c2.slice(1));frame.tp[kk]=D.tip()}const p=frame.tp[kk],a=hs(i,k),b=hs(i,9+k),d=hs(i,20+k);q.set(p.x+(a-.5)*2.8,p.y-4.9*age*age-.6*age,p.z+(b-.5)*2.8);s=.25+d*d*1.2;if(q.y<TA.position.y+6)s=0;Eu.set(a*9+age*5,b*9,d*9+age*4)}I.compose(q,new T.Quaternion().setFromEuler(Eu),sv.setScalar(Math.max(1e-4,s)));rk.setMatrixAt(j++,I)}}rk.instanceMatrix.needsUpdate=true;D.pose(...c.slice(1));
+for(let k=0;k<2;k++)for(let i=0;i<46;i++){const tb=5.2+8*k-T0+i*.035,age=t-tb;if(age<0||age>4)continue;const a=hs(i,5),b=hs(i,6);puff(TA.position.x+(a-.5)*6+age*1.3,TA.position.y+6.5+age*.9+b*1.2,TA.position.z+(b-.5)*7+age*.6,3.5+age*3,.30*ss(0,.3,age)*Math.pow(1-age/4,1.5),a*9)}
+for(let k=0;k<3;k++)for(let i=0;i<26;i++){const tb=.4+8*k-T0+i*.07,age=t-tb;if(age<0||age>3.5)continue;const a=hs(i,15),b=hs(i,16);puff(-14+(a-.5)*6+age*1.2,FL+4+age*.8,-25+(b-.5)*6,3.5+age*2.4,.2*ss(0,.3,age)*Math.pow(1-age/3.5,1.5),b*9)}}
+// far puffs first
+const o=[...Array(n).keys()].map(i=>[i,(dp[i*3]-C.position.x)**2+(dp[i*3+1]-C.position.y)**2+(dp[i*3+2]-C.position.z)**2]).sort((a,b)=>b[1]-a[1]);const p2=dp.slice(),a2=da.slice();o.forEach(([i,d],k)=>{dp.set(p2.subarray(i*3,i*3+3),k*3);da.set(a2.subarray(i*4,i*4+4),k*4);da[k*4+1]*=ss(4,14,Math.sqrt(d))});dg.setDrawRange(0,n);dg.attributes.position.needsUpdate=dg.attributes.q.needsUpdate=true;dm.material.uniforms.f.value=H/(2*Math.tan(C.fov*PI/360));
+EC.render()};
+frame(0);window.ready=1;
+</script>
