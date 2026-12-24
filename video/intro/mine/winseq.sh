@@ -1,0 +1,1 @@
+mkdir -p winseq; for i in $(seq 1 240); do n=$(( ((i-1)/3)*3+2 )); while [ ! -e win/$(printf %04d $n).png ]; do n=$((n-3)); [ $n -lt 2 ] && { n=2; break; }; done; ln -sf ../win/$(printf %04d $n).png winseq/$(printf %04d $i).png; done
