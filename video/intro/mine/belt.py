@@ -112,4 +112,6 @@ def build2():
 if sys.argv[1]=='build': build2()
 else:
     bpy.ops.wm.open_mainfile(filepath=f'{HERE}/belt.blend'); a,b,st,w,h,sp=map(int,sys.argv[2:8]); S=setup(w,h,sp); S.cycles.max_bounces=3; S.cycles.diffuse_bounces=2
-    for f in range(a,b+1,st): S.frame_set(f); S.render.filepath=f'{HERE}/br/{f:04d}.png'; bpy.ops.render.render(write_still=True)
+    for f in range(a,b+1,st):
+        if os.path.exists(f'{HERE}/br/{f:04d}.png'): continue # already made
+        S.frame_set(f); S.render.filepath=f'{HERE}/br/{f:04d}.png'; bpy.ops.render.render(write_still=True)
