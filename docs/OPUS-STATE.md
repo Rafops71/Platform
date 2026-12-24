@@ -508,3 +508,4 @@ Two parts: (1) looks like filmed footage; (2) only shows what could really happe
 - Port: the crane should visibly lift from a truck or put onto one; port truck speed and lane; ship to crane size; ropes, crew, wear, buildings behind; the bulk loader must follow a real type.
 - Add to CLAUDE.md Films rule at the next BATCH GO.
 Port draft: he did not yet say agree or change. Asked again.
+- He AGREED the port scene (24 Dec). Now scene 4 (the app) described in words.
