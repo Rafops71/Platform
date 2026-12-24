@@ -518,3 +518,4 @@ Port draft: he did not yet say agree or change. Asked again.
 - He AGREED scene 5 (24 Dec). Now scene 6 (own statements, pen and signature) in words.
 - Scene 6 described, WAITING for yes (9 s, voice-1.wav 9.6-17.2): 0-4.5 s laptop, New Listing form, the box "I confirm this offer is true to the best of my knowledge..." is ticked (real app text, stmt.truth); 4.5-9 s macro of a pen nib signing a paper sales contract at "For the Seller", readable signature "Sam Okafor" (demo name), hand just out of frame. Why: in the app the signature is TYPED, so a paper signature may only be the members' own contract.
 - After that one scene left: closing (free to join, success fee, "Where opportunity meets discretion", globe). Then join all, agree words + music, then the full render.
+- He said yes to scene 6. Built: cap6.js + ink.py + sign.py + sign_draft.sh -> signature-scene-ROUGH-DRAFT.mp4 (9 s). Next: check, send, ask; then the closing scene in words.
