@@ -497,3 +497,4 @@ His words: "you can do a draft clip by clip until we have an agreement on everyt
 - Reuse from video/intro/mine/mine.py: truck, rocks with physics, dust.py, cliffs, light.
 - He said "Make the belt draft" (yes). Built: film branch video/intro/mine/belt.py + belt_dust.py + motion.py; belt_draft.sh makes belt-scene-ROUGH-DRAFT.mp4 (needs mine.py, the scans from dl.py, voice-0.wav, his track). Order: belt_dust.py 1 264, belt.py build, belt_draft.sh. Next: send it to him, ask story/camera/timing; no full render yet.
 - 24 Dec 16:25 UTC: belt draft SENT to him (scratch mine/belt-scene-ROUGH-DRAFT.mp4), waiting for his verdict on story, camera, timing. If yes: describe scene 3 (port with cranes) in words.
+- He AGREED the belt scene (24 Dec). Scene 2 = agreed draft. Improvements for the final render: more rock + visible pile, swirlier dust, less regular rock wall, belt keeps turning. Now: scene 3 (port) described in words, waiting for his yes.
