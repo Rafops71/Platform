@@ -509,3 +509,4 @@ Two parts: (1) looks like filmed footage; (2) only shows what could really happe
 - Add to CLAUDE.md Films rule at the next BATCH GO.
 Port draft: he did not yet say agree or change. Asked again.
 - He AGREED the port scene (24 Dec). Now scene 4 (the app) described in words.
+- He said yes to scene 4, the app (10 s). Built: cap.js records the DEMO build of main (npm run build:demo in a worktree of origin/main, served on :8123; the demo ribbon is hidden for the film) to app4/scr; win.py = port seen from the office window; office.py = desk, laptop, coffee; office_draft.sh -> app-scene-ROUGH-DRAFT.mp4. Voice = voice-0.wav 35.5-39.5 and 40.3-43.8. Opened offer = SELL-26-008 Iron Ore (demo). Next: check, send, ask.
