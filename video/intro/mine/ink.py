@@ -24,9 +24,9 @@ for i,s in enumerate(st):
         t+=d
     cv=np.r_[0,np.abs(np.diff(np.unwrap(np.arctan2(*np.diff(s,axis=0).T[::-1])))),0]; dl=np.r_[0,np.diff(L)]
     for k in range(len(s)): t+=dl[k]/v*(1+min(1.4,2.2*cv[k])); P.append((t,s[k][0],s[k][1],0,1))
-print('ends at',t); P=np.array(P); json.dump([[float(np.interp(f/24,P[:,0],P[:,j])) for j in(1,2,3)]+[bool(f/24<P[0,0]),bool(f/24>P[-1,0])] for f in range(105,220)],open('pen.json','w')); json.dump([float(P[0,0]),float(P[-1,0])],open('pen_t.json','w'))
+print('ends at',t); P=np.array(P); json.dump([[float(np.interp(f/24,P[:,0],P[:,j])) for j in(1,2,3)]+[bool(f/24<P[0,0]),bool(f/24>P[-1,0])] for f in range(105,240)],open('pen.json','w')); json.dump([float(P[0,0]),float(P[-1,0])],open('pen_t.json','w'))
 W,Hh,S=64,30,36; ox,oy=6,11
-for f in range(109,217):
+for f in range(109,231):
     T=f/24; im=Image.new('RGB',(W*S,Hh*S),0); d=ImageDraw.Draw(im)
     for a,b in zip(P,P[1:]):
         if b[0]>T: break

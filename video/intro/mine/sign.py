@@ -11,10 +11,10 @@ def buildB():
     # units: 1 blender unit = 1 cm would lose the light setup; keep metres. Paper = 120 x 80 mm part of a sheet, signature origin at (16, 32) mm from its lower left
     dw=mat('darkwood',(.050,.028,.017),.30,0,.12,300,.25); rbox(None,dw,0,.1,-.0165,1.6,.9,.03,.003); pap=mat('under',(.74,.72,.67),.85,0,.2,900,.04)
     for i in range(4): rbox(None,pap,.0012*i-.002,.03-.0009*i,-.00125+i*.00028,.2100,.2970,.00024,.00005,2,rot=(0,0,.006*i-.012))
-    s=N('contract'); P=s.n('TexCoord').outputs['Object']; X=s.n('SeparateXYZ',Vector=P); u=s.ma('DIVIDE',s.ma('ADD',X.outputs[0],.060),.120); v=s.ma('DIVIDE',s.ma('ADD',X.outputs[1],.040),.080)
+    s=N('contract'); P=s.n('TexCoord').outputs['Object']; X=s.n('SeparateXYZ',Vector=P); u=s.ma('DIVIDE',s.ma('ADD',X.outputs[0],.075),.210); v=s.ma('DIVIDE',s.ma('ADD',X.outputs[1],.1085),.297)
     uv=s.n('CombineXYZ'); s.set(uv.inputs[0],u); s.set(uv.inputs[1],v); im=bpy.data.images.load(f'{A4}/paper.png'); t=s.t.nodes.new('ShaderNodeTexImage'); t.image=im; t.extension='EXTEND'; t.interpolation='Cubic'; s.t.links.new(uv.outputs[0],t.inputs[0])
     iu=s.ma('DIVIDE',s.ma('SUBTRACT',X.outputs[0],-.060+.010+.004-.006+.004),.064); iv=s.ma('DIVIDE',s.ma('SUBTRACT',X.outputs[1],-.040+.0318-.011),.030); iuv=s.n('CombineXYZ'); s.set(iuv.inputs[0],iu); s.set(iuv.inputs[1],iv)
-    ii=bpy.data.images.load(f'{A4}/ink/0109.png'); ii.source='SEQUENCE'; ii.colorspace_settings.name='Non-Color'; k=s.t.nodes.new('ShaderNodeTexImage'); k.image=ii; k.extension='CLIP'; k.interpolation='Cubic'; q=k.image_user; q.frame_duration=216; q.frame_start=1; q.frame_offset=0; q.use_auto_refresh=True; s.t.links.new(iuv.outputs[0],k.inputs[0]); sp=s.n('SeparateColor'); s.set(sp.inputs[0],k); ink,wet=sp.outputs[0],sp.outputs[1]
+    ii=bpy.data.images.load(f'{A4}/ink/0109.png'); ii.source='SEQUENCE'; ii.colorspace_settings.name='Non-Color'; k=s.t.nodes.new('ShaderNodeTexImage'); k.image=ii; k.extension='CLIP'; k.interpolation='Cubic'; q=k.image_user; q.frame_duration=230; q.frame_start=1; q.frame_offset=0; q.use_auto_refresh=True; s.t.links.new(iuv.outputs[0],k.inputs[0]); sp=s.n('SeparateColor'); s.set(sp.inputs[0],k); ink,wet=sp.outputs[0],sp.outputs[1]
     fib=s.noise(P,900.,6,.7); fib2=s.noise(P,5200.,4,.6); base=s.mix(s.ma('MULTIPLY',fib,.16),(.86,.845,.80,1),(.70,.68,.62,1)); m=s.n('Mix'); m.data_type='RGBA'; m.blend_type='MULTIPLY'; m.inputs[0].default_value=1.; s.set(m.inputs[6],base); s.set(m.inputs[7],t); col=s.mix(ink,m.outputs[2],(.002,.005,.035,1))
     rg=s.ma('SUBTRACT',.88,s.ma('MULTIPLY',wet,.52)); b=s.n('BsdfPrincipled',IOR=1.45); s.set(b.inputs['Base Color'],col); s.set(b.inputs['Roughness'],rg); s.set(b.inputs['Specular IOR Level'],s.ma('SUBTRACT',.5,s.ma('MULTIPLY',ink,.40))); h=s.ma('ADD',s.ma('MULTIPLY',s.ma('ADD',fib,s.ma('MULTIPLY',fib2,.6)),s.ma('SUBTRACT',1.,wet)),s.ma('MULTIPLY',wet,1.6)); bp=s.n('Bump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.00009; s.set(bp.inputs['Height'],h); s.t.links.new(bp.outputs[0],b.inputs['Normal']); s.t.links.new(b.outputs[0],s.out.inputs[0])
     bm=bmesh.new(); bmesh.ops.create_grid(bm,x_segments=2,y_segments=2,size=.5); bmesh.ops.scale(bm,vec=(.2100,.2970,1),verts=bm.verts); bmesh.ops.translate(bm,vec=(.030,.040,0),verts=bm.verts); fin(bm,'sheet',s.m,None,(0,0,0))
@@ -43,12 +43,12 @@ def buildB():
         l=bpy.data.lights.new(nm,'AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=e; l.color=c; o=bpy.data.objects.new(nm,l); o.location=loc; o.rotation_euler=(V(to)-V(loc)).to_track_quat('-Z','Y').to_euler(); link(o)
     for i in range(3): area(f'win{i}',(-.75+.36*i,1.05,.62),(0,0,0),.30,.75,6.,(1,.95,.87))
     area('fill',(.9,-.7,.8),(0,0,0),.8,.6,2.2,(.85,.92,1)); c=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',c); link(cam); S.camera=cam; c.lens=60; c.clip_start=.005; c.dof.use_dof=True; c.dof.aperture_fstop=12.; cam.rotation_mode='QUATERNION'
-    pts=[(4.5,V((-.075,-.120,.088)),V((-.026,-.002,0))),(6.0,V((-.045,-.108,.084)),V((-.022,-.004,0))),(7.6,V((-.020,-.104,.088)),V((-.014,-.004,0))),(9.1,V((-.013,-.116,.100)),V((-.016,-.006,0)))]
+    pts=[(4.5,V((-.075,-.120,.088)),V((-.026,-.002,0))),(6.0,V((-.045,-.108,.084)),V((-.022,-.004,0))),(7.6,V((-.020,-.104,.088)),V((-.014,-.004,0))),(9.7,V((-.013,-.116,.100)),V((-.016,-.006,0)))]
     def at(t,i):
         j=max([q for q in range(len(pts)) if pts[q][0]<=t]+[0]); j=min(j,len(pts)-2); a,b=pts[j],pts[j+1]; u=min(1,(t-a[0])/(b[0]-a[0])); tn=lambda q:(pts[min(q+1,len(pts)-1)][i]-pts[max(q-1,0)][i])/(pts[min(q+1,len(pts)-1)][0]-pts[max(q-1,0)][0])*.8; h=b[0]-a[0]; return a[i]*(2*u**3-3*u*u+1)+tn(j)*h*(u**3-2*u*u+u)+b[i]*(3*u*u-2*u**3)+tn(j+1)*h*(u**3-u*u)
-    for f in range(108,218):
+    for f in range(108,232):
         t=f/24; p,tg=at(t,1),at(t,2); nz=lambda s,a:a*MN.noise(V((f*.03,s,0))); p=p+V((nz(1,.0004),0,nz(3,.0004))); key(cam,f,location=p,rotation_quaternion=(tg-p).to_track_quat('-Z','Y')); c.dof.focus_distance=(tg-p).length; c.dof.keyframe_insert('focus_distance',frame=f)
-    S.frame_end=216; bpy.ops.wm.save_as_mainfile(filepath=f'{HERE}/signB.blend'); print('saved',flush=True)
+    S.frame_end=230; bpy.ops.wm.save_as_mainfile(filepath=f'{HERE}/signB.blend'); print('saved',flush=True)
 if MODE=='buildB': buildB()
 else:
     bpy.ops.wm.open_mainfile(filepath=f'{HERE}/sign{MODE[-1]}.blend'); a,b,st,w,h,sp=map(int,sys.argv[2:8]); S=setup(w,h,sp); S.cycles.max_bounces=4; S.view_settings.look='AgX - Base Contrast'; S.view_settings.exposure=.2 if MODE[-1]=='A' else .75
