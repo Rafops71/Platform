@@ -32,10 +32,14 @@ def sky(n,dy=0,shadow=False):
         k=np.asarray(al.filter(ImageFilter.GaussianBlur(26))).astype(float)[...,None]/255*.85; b=b*(1-k)+255*k
     im=Image.fromarray(b.clip(0,255).astype('uint8')); im.paste(full,(0,0),full); return im
 ink=(16,34,66)
+def trip():
+    im=Image.new('RGB',(W,H),(255,255,255)); w3=528
+    for k,(p,x) in enumerate(((haze('bulk',1200,(60,420),(.86,.76,.68),.0),390),(op('copper'),230),(haze('port',9000,(500,2600),(.98,.86,.74),.12),800))): im.paste(p.crop((x,0,x+w3,H)),(k*(w3+8),0))
+    return im
 fr={
 1:text(sky('globe'),[('MyPlatform',92,R),('A private marketplace',40,R),('for physical commodities.',40,R),('By invitation only.',40,I)],(1010,310),ink),
-2:text(haze('pit',3500,(700,2600),(.80,.62,.50),.0),[('From the mine…',58,I)],(80,770),w,shade=.6),
-3:text(haze('bulk',1200,(60,420),(.86,.76,.68),.0),[('…to the market.',58,I)],(80,770),w,shade=.6),
+2:text(haze('pit',3500,(700,2600),(.80,.62,.50),.0),[('From the source…',58,I)],(80,770),w,shade=.6),
+3:text(trip(),[('…to the market.',58,I)],(80,770),w,shade=.6),
 4:text(haze('fog',1200,(120,105),(.66,.70,.76),.97),[('Who is on the other side?',62,I)],(800,120),(18,32,58),'ma'),
 5:sky('board',0,True),6:sky('deal',0,True),
 7:text(op('operator'),[('Operator',44,R)],(800,770),(18,32,58),'ma'),

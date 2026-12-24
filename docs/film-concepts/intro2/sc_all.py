@@ -350,8 +350,8 @@ elif name=='pen':
         c=bpy.data.curves.new('t','FONT'); c.body=t; c.font=bpy.data.fonts.load(T(f)); c.size=size; c.extrude=ex; c.space_line=1.05
         if w: c.text_boxes[0].width=w
         o=link(bpy.data.objects.new('t',c)); o.location=(x,y,.006+ex); c.materials.append(m); return o
-    txt("Seller's statement",'ser5.ttf',.5,-2.75,3.55,g); txt('SELL-26-008   Iron Ore, 50,000 metric tons','ser.ttf',.25,-2.75,3.1,g)
-    txt('I confirm this offer is true to the best of my knowledge, and that any documents I or my source provide are genuine and unaltered.','ser.ttf',.275,-2.75,2.6,g,w=3.75)
+    txt("Seller's statement",'ser5.ttf',.5,-2.75,3.55,g); None
+    txt('I confirm this offer is true to the best of my knowledge, and that any documents I or my source provide are genuine and unaltered.','ser.ttf',.285,-2.75,2.95,g,w=3.75)
     txt('Signed','ser.ttf',.2,-2.75,.55,g); beam((-2.75,-.62,.003),(2.6,-.62,.003),.012,g)
     sg=txt('The Seller','sig.ttf',1.25,-2.2,-.45,ink,.003); bpy.context.view_layer.update(); d=sg.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     vs=[sg.matrix_world@q.co for q in d.vertices]; e=max(vs,key=lambda q:q.x); print('sig end',e,'min x',min(q.x for q in vs)); pts=[V((e.x-.01,e.y,.008))]
