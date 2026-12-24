@@ -475,3 +475,52 @@ jobs:
             build/timeline.md
             voice/voice-table.md
           retention-days: 14
+
+  mine_prep:
+    # The realistic mine shot, 24 Dec 2026 (owner said yes to a 3 second test). Blender, free scans (Poly Haven, CC0).
+    if: ${{ inputs.only == 'mine' }}
+    name: Mine shot, build the scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libxfixes3 libgl1 libegl1 libxxf86vm1
+      - run: pip install -q bpy==5.3.1 scipy numpy
+      - run: |
+          cd video/intro/mine && python3 dl.py && python3 mine.py build | grep -E 'rocks|kept|falling|saved|Error' && python3 dust.py | grep dust; ls smoke | wc -l; test -f mine.blend -a -f smoke/d_0113.vdb
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mine-scene
+          path: video/intro/mine
+          compression-level: 1
+          retention-days: 3
+
+  mine_render:
+    needs: mine_prep
+    name: Mine shot, frames from ${{ matrix.a }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        a: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libxfixes3 libgl1 libegl1 libxxf86vm1
+      - run: pip install -q bpy==5.3.1 scipy numpy
+      - uses: actions/download-artifact@v6
+        with:
+          name: mine-scene
+          path: video/intro/mine
+      - run: cd video/intro/mine && mkdir -p fr && python3 mine.py frames ${{ matrix.a }} 113 18 1920 1080 48 | grep -E 'Saved|Error|Time' ; ls -la fr; test "$(ls fr | wc -l)" = 4
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mine-frames-${{ matrix.a }}
+          path: video/intro/mine/fr
+          retention-days: 7
