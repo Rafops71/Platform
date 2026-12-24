@@ -483,3 +483,10 @@
 - Opening globe scene v7 + HIS track (version 2) = chosen. File only in scratch mus/opening-2-your-earlier-track.mp4 (licence: never commit); rebuild with intro3-globe/music/mix.sh.
 - Blender notes: bpy 5.3.1 from pip needs Python 3.13; its own smoke tool is broken, so dust.py is our own; openvdb sits in bpy's inner site-packages; haze over .002 kills the sun.
 - Rules he gave today: absolutely realistic, nothing cartoonish; walk him through each scene in words BEFORE building; he has plenty of allowance, Overseer does most work. Waiting for the next BATCH GO: add "films: free services only", "absolutely realistic", "walk through first" to CLAUDE.md.
+
+## 24 Dec, OWNER RULE: drafts first, full render last
+His words: "you can do a draft clip by clip until we have an agreement on everything and once we have agreement on everything you can render the hell out of everything".
+- Every scene: walk-through in words -> his yes -> quick ROUGH moving draft (small picture, few samples, made in minutes) -> his changes -> agreed.
+- NO full-quality render until ALL scenes, words and music are agreed. Then one big final render of everything.
+- The 3 s mine test (run in mine/run, already going when he said this) only serves as the sample of the final look.
+- Add to CLAUDE.md Films rule at the next BATCH GO.
