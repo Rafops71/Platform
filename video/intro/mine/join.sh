@@ -1,5 +1,8 @@
-# join.sh RUN_ID : fetch the frames of a mine run and make the moving clip (24 fps, light film grain)
-cd "$(dirname "$0")"; R=$1; rm -rf got; mkdir got
-gh api "repos/Rafops71/Platform/actions/runs/$R/artifacts?per_page=100" --jq '.artifacts[]|select(.name|startswith("mine-frames"))|.id' | while read a; do gh api repos/Rafops71/Platform/actions/artifacts/$a/zip > a.zip && unzip -qo a.zip -d got; done
-ls got | wc -l
-ffmpeg -v error -y -framerate 24 -start_number 42 -i got/%04d.png -vf "noise=alls=5:allf=t" -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart mine-test.mp4; ffprobe -v error -show_entries format=duration -of csv=p=0 mine-test.mp4
+# joins the seven drafts, one continuous run of the owner's track; needs voice.sh first. NEVER commit the result (music licence)
+T=$(ls /root/.claude/uploads/*/8779d5d7*.mp3); M=../mine; g=(-17 0.9); 
+for i in 0 1 2 3 4 5 6 7 8 9; do l=$(ffmpeg -i v$i.wav -af ebur128 -f null - 2>&1 | grep 'I:' | tail -1 | awk '{print $2}'); G[$i]=$(python3 -c "print(round(-17-($l),1))"); done
+D=(0 30400 35000 41700 52200 56550 60200 72050 74280 84480); A=""; for i in 0 1 2 3 4 5 6 7 8 9; do A="$A[$((i+8))]volume=${G[$i]}dB,adelay=${D[$i]}:all=1[a$i];"; done
+n(){ echo "[$1]fps=24,scale=1280:720:flags=lanczos,setsar=1,format=yuv420p,settb=1/24,setpts=PTS-STARTPTS[s$1];"; }
+ffmpeg -v error -y -i ../g3/globe-v7.mp4 -i $M/belt-scene-ROUGH-DRAFT.mp4 -i $M/port-scene-ROUGH-DRAFT.mp4 -i $M/app-scene-ROUGH-DRAFT.mp4 -i $M/operator-scene-ROUGH-DRAFT.mp4 -i $M/signing-scene-ROUGH-DRAFT.mp4 -i $M/closing-scene-ROUGH-DRAFT.mp4 -i "$T" $(for i in 0 1 2 3 4 5 6 7 8 9; do echo -i v$i.wav; done) -filter_complex "$(for i in 0 1 2 3 4 5 6; do n $i; done)
+[s0][s1]xfade=duration=0.5:offset=29.5[x1];[x1][s2]concat=n=2:v=1:a=0,settb=1/24[x2];[x2][s3]xfade=duration=0.4:offset=50.1[x3];[x3][s4]xfade=duration=0.4:offset=59.7[x4];[x4][s5]xfade=duration=0.4:offset=69.3[x5];[x5][s6]xfade=duration=0.6:offset=73.78,fade=t=out:st=88.1:d=0.65:color=white[v];
+$A[a0][a1][a2][a3][a4][a5][a6][a7][a8][a9]amix=10:normalize=0,apad,asplit[v1][k1];[7]loudnorm=I=-24:TP=-3:LRA=14,aresample=48000[m];[m][k1]sidechaincompress=threshold=0.02:ratio=3:attack=120:release=700[mm];[v1][mm]amix=2:normalize=0,afade=t=out:st=86.3:d=2.45,alimiter=limit=0.89:level=0,aresample=48000[a]" -map "[v]" -map "[a]" -t 88.75 -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 224k -movflags +faststart whole-film-ROUGH-DRAFT.mp4

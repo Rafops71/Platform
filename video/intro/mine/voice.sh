@@ -1,0 +1,2 @@
+V=../st2/voice; f(){ ffmpeg -v error -y -ss $2 -to $3 -i $1 -af "aresample=48000" -ac 2 v$4.wav; }
+f $V/voice-0.wav 17.14 21.5 1; f $V/voice-0.wav 22.1 25.5 2; f $V/voice-0.wav 26.4 34.8 3; f $V/voice-0.wav 35.5 39.5 4; f $V/voice-0.wav 40.3 43.8 5; f $V/voice-1.wav 0 9.1 6; f ../v6b/voice-0.wav 0 1.28 7; f ../v7/voice-0.wav 0 5.8 8; f ../v7/voice-0.wav 7.1 10.56 9; ffmpeg -v error -y -i ../g3/globe-v7.mp4 -vn -ar 48000 -ac 2 v0.wav
