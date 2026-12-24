@@ -525,3 +525,4 @@ Port draft: he did not yet say agree or change. Asked again.
 - He said YES ('Make the signing scene'): pen only, new voice line.
 - New scene 6 (signing only, 5 s, voice v6/voice-0.wav from run 51675371537) SENT, waiting for verdict. If yes: closing scene in words (free to join, success fee, 'Where opportunity meets discretion', globe). For the final: hand shadow, whiter paper.
 - He rejected the words 'directly with each other' ("with who else should they sign?"). Proposed instead: 'And the deal is signed.' WAITING for his choice; the pictures of scene 6 stay unless he says otherwise.
+- He chose 'And the deal is signed.' Voice = v6b/voice-0.wav (run 51679402670), starts at 2.75 s. New clip SENT, waiting for verdict.
