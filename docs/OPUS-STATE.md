@@ -475,3 +475,11 @@
 - Mine scene: first draft in three.js (docs/film-concepts/intro3-mine/m.html; moves, trucks + excavator + terraced pit) looks computer-made: NOT realistic enough, not shown to him. Plan proposed: Blender Cycles (path tracing, real light), a 3-second moving test first. Waiting for his yes to the walk-through.
 - He (24 Dec): has a free reset and plenty of weekly allowance; "you can do yourself most of the work, we will allocate later more to github". So: do the work here; GitHub only for heavy rendering for now.
 - Mine 3-second test ACCEPTED TO MAKE; Blender scene in video/intro/mine (film branch: dl.py, mine.py, dust.py), job `mine` in voice-test.yml, run 51585352890, frames 42-113 at 1920x1080. When done: join at 24 fps, check, send moving.
+
+## 24 Dec, READY FOR COMPACT (2): the mine test
+- Improved version rendering: run 51591915686 (job `mine` in voice-test.yml, film branch claude/intro-films-2026-12-19, 18 machines, about 35-45 min from 13:20 UTC). Frames kept 7 days as artifacts mine-frames-*. The older run 51585352890 was cancelled on purpose (gear-like tyres, floating pink stones).
+- WHEN DONE: run video/intro/mine/join.sh 51591915686 (72 frames, 42-113, gives mine-test.mp4, 3 s, no sound), LOOK at 4+ frames, then SEND IT MOVING to him. Ask: real enough? Yes -> build the full 11 s mine scene (walk-through he accepted: 0-4 s high above the pit, trucks on the road, dust; 4-8 s glide down past the rock; 8-11 s excavator loads, second truck rolls past). No -> drop or change the scene.
+- Voice for the mine: "In commodity trading, it is often hard to know who is on the other side. Showing your position too early can weaken your commercial standing."
+- Opening globe scene v7 + HIS track (version 2) = chosen. File only in scratch mus/opening-2-your-earlier-track.mp4 (licence: never commit); rebuild with intro3-globe/music/mix.sh.
+- Blender notes: bpy 5.3.1 from pip needs Python 3.13; its own smoke tool is broken, so dust.py is our own; openvdb sits in bpy's inner site-packages; haze over .002 kills the sun.
+- Rules he gave today: absolutely realistic, nothing cartoonish; walk him through each scene in words BEFORE building; he has plenty of allowance, Overseer does most work. Waiting for the next BATCH GO: add "films: free services only", "absolutely realistic", "walk through first" to CLAUDE.md.
