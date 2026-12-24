@@ -528,3 +528,4 @@ Port draft: he did not yet say agree or change. Asked again.
 - He chose 'And the deal is signed.' Voice = v6b/voice-0.wav (run 51679402670), starts at 2.75 s. New clip SENT, waiting for verdict.
 - He AGREED scene 6 (signing, "And the deal is signed.").
 - Scene 7, closing (about 14 s), described, WAITING for yes: 0-6 s the loaded ship from scene 3 leaves the port at sunrise, camera rises; 6-10 s up through thin cloud; 10-14 s the opening globe turning with lit routes in a pale sky, name MyPlatform + "Where opportunity meets discretion." Voice proposed: "Free to join. Free to use. A success fee is due only when a deal succeeds. MyPlatform. Where opportunity meets discretion." (short version of the long approved fee sentence).
+- He said YES to the closing scene ('Make closing draft') with the short fee sentence.
