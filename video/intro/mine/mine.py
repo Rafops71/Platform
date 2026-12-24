@@ -49,8 +49,8 @@ def paint(name,col,rough=.5,dirt=1.,chips=1.,metal=0.,rustc=(.10,.045,.022,1)):
     base=s.mix(s.ramp(big,.3,.75).outputs[0],col,tuple(c*.72+.03 for c in col[:3])+(1,))
     base=s.mix(s.ma('MULTIPLY',s.ramp(fine,.45,.8).outputs[0],.35),base,tuple(c*.45 for c in col[:3])+(1,))
     # edge wear
-    bv=s.n('Bevel',Radius=.07); bv.samples=4; dt=s.n('VectorMath',operation='DOT_PRODUCT'); s.set(dt.inputs[0],bv); s.set(dt.inputs[1],g.outputs['Normal'])
-    ed=s.ma('SUBTRACT',1.,dt.outputs['Value']); e2=s.ma('MULTIPLY',ed,16.); w=s.ma('MULTIPLY',e2,s.ramp(s.noise(vv,5,8,.75),.42,.62).outputs[0]); cs=s.ramp(s.noise(vv,2.6,12,.78),.612,.63).outputs[0]
+    bv=s.n('Bevel',Radius=.06); bv.samples=4; dt=s.n('VectorMath',operation='DOT_PRODUCT'); s.set(dt.inputs[0],bv); s.set(dt.inputs[1],g.outputs['Normal'])
+    ed=s.ma('SUBTRACT',1.,dt.outputs['Value']); e2=s.ma('MULTIPLY',ed,7.); w=s.ma('MULTIPLY',e2,s.ramp(s.noise(vv,3.2,9,.8),.40,.60).outputs[0]); cs=s.ramp(s.noise(vv,2.6,12,.78),.612,.63).outputs[0]
     chip=s.ma('MINIMUM',s.ma('MULTIPLY',s.ma('ADD',s.ma('MULTIPLY',w,1.5),cs),chips),1.)
     k=s.mix(chip,base,s.mix(fine,rustc,(.16,.14,.12,1)))
     # vertical rain and oil streaks
@@ -61,8 +61,8 @@ def paint(name,col,rough=.5,dirt=1.,chips=1.,metal=0.,rustc=(.10,.045,.022,1)):
     md=s.ramp(s.noise(vv,.9,12,.72),.50,.60).outputs[0]; k=s.mix(s.ma('MULTIPLY',md,.55*dirt),k,(.135,.095,.065,1))
     # dust: settles on what faces up, sprays up from the wheels
     nz=s.n('SeparateXYZ',Vector=g.outputs['Normal']).outputs[2]; pz=s.n('SeparateXYZ',Vector=P).outputs[2]
-    up=s.ramp(nz,.15,.85).outputs[0]; low=s.n('MapRange',Value=pz); low.inputs[1].default_value=.3; low.inputs[2].default_value=5.; low.inputs[3].default_value=.95; low.inputs[4].default_value=.10
-    dn=s.ramp(s.noise(vv,1.7,9,.68),.3,.68).outputs[0]; d=s.ma('MULTIPLY',s.ma('MAXIMUM',s.ma('MULTIPLY',up,.9),s.ma('MULTIPLY',low.outputs[0],dn)),dirt); d=s.ma('MINIMUM',s.ma('ADD',d,.10*dirt),.97)
+    up=s.ramp(nz,.15,.85).outputs[0]; low=s.n('MapRange',Value=pz); low.inputs[1].default_value=.3; low.inputs[2].default_value=5.; low.inputs[3].default_value=.95; low.inputs[4].default_value=.05
+    dn=s.ramp(s.noise(vv,1.7,9,.68),.3,.68).outputs[0]; d=s.ma('MULTIPLY',s.ma('MAXIMUM',s.ma('MULTIPLY',up,.9),s.ma('MULTIPLY',low.outputs[0],dn)),dirt); d=s.ma('MINIMUM',s.ma('ADD',d,.05*dirt),.97)
     k=s.mix(d,k,s.mix(sp,DUST,(.24,.18,.13,1)))
     r=s.ma('ADD',s.ma('MULTIPLY',d,.45),s.ma('ADD',s.ma('MULTIPLY',fine,.22),rough-.12)); r=s.ma('MINIMUM',r,1.)
     bp=s.n('Bump',Strength=.22,Distance=.012,Height=s.ma('ADD',fine,s.ma('MULTIPLY',s.ma('SUBTRACT',1.,chip),.8))); s.set(bp.inputs['Normal'],bv)
@@ -72,14 +72,14 @@ def scan(name,tx,sc,tint=(1,1,1,1),big=True,disp=0,nstr=1.):
     c=s.mix(1.,c,tint,'MULTIPLY')
     if big: c=s.mix(s.ma('MULTIPLY',s.ramp(s.noise(P,.13,5),.35,.7).outputs[0],.45),c,s.mix(1.,c,(.62,.55,.5,1),'MULTIPLY'))
     nm=s.n('NormalMap',Strength=nstr,Color=s.img(tx+'_nor_gl.jpg',m,True,True)); s.bsdf(Base_Color=c,Roughness=.95,Normal=nm); return s.m
-YE=paint('yellow',(.62,.375,.030,1),.40); YD=paint('yellow2',(.47,.275,.026,1),.48); GR=paint('steel',(.10,.10,.10,1),.45,.9,1.2,.5); BK=paint('black',(.018,.018,.02,1),.6,.75,.3); WH=paint('white',(.55,.54,.5,1),.5,.7,.8); WORN=paint('worn',(.20,.17,.15,1),.38,.75,1.6,.75)
+YE=paint('yellow',(.62,.375,.030,1),.40); YD=paint('yellow2',(.47,.275,.026,1),.48); GR=paint('steel',(.055,.055,.058,1),.45,.7,1.2,.5); BK=paint('black',(.018,.018,.02,1),.6,.75,.3); WH=paint('white',(.55,.54,.5,1),.5,.7,.8); WORN=paint('worn',(.115,.095,.082,1),.36,.42,1.6,.8)
 def rubber():
     s=N('rubber'); g=s.n('NewGeometry'); P=g.outputs['Position']; tc=s.n('TexCoord').outputs['Object']; n=s.noise(tc,2.5,9,.7); r=s.n('VectorMath',operation='LENGTH'); mp=s.n('Mapping',Vector=tc,Scale=(1,1,0)); s.set(r.inputs[0],mp)
-    d=s.ma('MINIMUM',s.ma('ADD',s.ma('MULTIPLY',s.ramp(n,.32,.66).outputs[0],.62),.28),.92); k=s.mix(d,(.017,.016,.016,1),DUST); f=s.noise(tc,28,6,.7)
+    d=s.ma('MINIMUM',s.ma('ADD',s.ma('MULTIPLY',s.ramp(n,.32,.66).outputs[0],.50),.10),.80); k=s.mix(d,(.017,.016,.016,1),DUST); f=s.noise(tc,28,6,.7)
     s.bsdf(Base_Color=k,Roughness=.93,Normal=s.n('Bump',Strength=.35,Distance=.015,Height=f)); return s.m
 RU=rubber()
 def glass():
-    s=N('glass'); P=s.n('NewGeometry').outputs['Position']; d=s.ramp(s.noise(P,1.8,8,.7),.35,.75).outputs[0]; a=s.n('BsdfPrincipled',Base_Color=(.012,.018,.022,1),Roughness=.06,Metallic=0.,IOR=1.6); b=s.n('BsdfPrincipled',Base_Color=DUST,Roughness=.9); x=s.n('MixShader'); s.set(x.inputs[0],s.ma('ADD',s.ma('MULTIPLY',d,.45),.12)); s.set(x.inputs[1],a); s.set(x.inputs[2],b); s.t.links.new(x.outputs[0],s.out.inputs[0]); return s.m
+    s=N('glass'); P=s.n('NewGeometry').outputs['Position']; d=s.ramp(s.noise(P,1.8,8,.7),.35,.75).outputs[0]; a=s.n('BsdfPrincipled',Base_Color=(.012,.018,.022,1),Roughness=.06,Metallic=0.,IOR=1.6); b=s.n('BsdfPrincipled',Base_Color=DUST,Roughness=.9); x=s.n('MixShader'); s.set(x.inputs[0],s.ma('ADD',s.ma('MULTIPLY',d,.28),.05)); s.set(x.inputs[1],a); s.set(x.inputs[2],b); s.t.links.new(x.outputs[0],s.out.inputs[0]); return s.m
 GL=glass()
 def lamp():
     s=N('lamp'); s.bsdf(Base_Color=(.8,.8,.75,1),Roughness=.15,Emission_Color=(1,.86,.62,1),Emission_Strength=5.); return s.m
@@ -91,12 +91,13 @@ def fin(bm,n,m,p,loc=(0,0,0),rot=(0,0,0),bev=0,seg=2,smooth=True):
     if smooth: me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); md=None; me.set_sharp_from_angle(angle=.6)
     return link(o,p)
 def bx(p,m,x,y,z,a,b,c,rx=0,ry=0,rz=0,r=.03):
-    bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=(a,b,c),verts=bm.verts); return fin(bm,'b',m,p,(x,y,z),(rx,ry,rz),min(r,a*.3,b*.3,c*.3))
+    r=r*.38; bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=(a,b,c),verts=bm.verts); return fin(bm,'b',m,p,(x,y,z),(rx,ry,rz),min(r,a*.3,b*.3,c*.3))
 def cy(p,m,x,y,z,r,l,ax='z',n=32,r2=None,bev=.02):
     bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r if r2 is None else r2,depth=l); return fin(bm,'c',m,p,(x,y,z),{'z':(0,0,0),'y':(PI/2,0,0),'x':(0,PI/2,0)}[ax],min(bev,r*.2,l*.2))
 def rod(p,m,a,b,r,n=12):
     a,b=V(a),V(b); d=b-a; bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r,depth=d.length); o=fin(bm,'r',m,p,(a+b)/2); o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); return o
 def plate(p,m,pts,w,z=0,bev=.03):
+    bev*=.4
     bm=bmesh.new(); vs=[bm.verts.new((x,y,z-w/2)) for x,y in pts]; f=bm.faces.new(vs); e=bmesh.ops.extrude_face_region(bm,geom=[f]); bmesh.ops.translate(bm,vec=(0,0,w),verts=[v for v in e['geom'] if isinstance(v,bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); return fin(bm,'p',m,p,bev=min(bev,w*.3))
 def bolts(p,m,cx,cy_,z,R,n,r=.05,l=.07):
     for i in range(n): a=i/n*2*PI; cy(p,m,cx+R*math.cos(a),cy_+R*math.sin(a),z,r,l,'z',6,bev=.008)
@@ -108,19 +109,18 @@ _ty={}
 def wheel(p,x,y,z,R,w,side,front=True,ang=0):
     g=empty('wheel',p,(x,y,z),(0,0,ang))
     if (R,w) not in _ty:
-        bm=bmesh.new(); pf=[(.60,-.40),(.63,-.47),(.74,-.52),(.86,-.51),(.93,-.47),(.955,-.40),(.955,.40),(.93,.47),(.86,.51),(.74,.52),(.63,.47),(.60,.40)]; n=96; rg=[]
+        bm=bmesh.new(); pf=[(.60,-.40),(.63,-.47),(.655,-.485),(.66,-.505),(.68,-.505),(.685,-.495),(.76,-.525),(.84,-.52),(.85,-.532),(.865,-.53),(.87,-.51),(.93,-.485),(.958,-.44),(.965,-.2),(.968,0),(.965,.2),(.958,.44),(.93,.485),(.87,.51),(.865,.53),(.85,.532),(.84,.52),(.76,.525),(.685,.495),(.68,.505),(.66,.505),(.655,.485),(.63,.47),(.60,.40)]; n=96; rg=[]
         for i in range(n): a=i/n*2*PI; rg.append([bm.verts.new((R*r*math.cos(a),R*r*math.sin(a),w*q)) for r,q in pf])
         for i in range(n):
             for j in range(len(pf)-1): bm.faces.new((rg[i][j],rg[(i+1)%n][j],rg[(i+1)%n][j+1],rg[i][j+1]))
         # deep block tread: shoulder lugs and staggered centre blocks
-        nl=22
+        nl=30
         for i in range(nl):
             for s in(-1,1):
-                a=(i+(.25 if s>0 else -.25)+.25)/nl*2*PI
-                for (zc,zw,da,lw,h) in((s*.345,.30,0,.155,.052),(s*.13,.17,.55*s,.17,.05)):
-                    b2=bmesh.ops.create_cube(bm,size=1)['verts']; M=Matrix.Rotation(a+da/nl*2*PI*.5,4,'Z')@Matrix.Translation((R*(.955+h/2-.01),0,w*zc))@Matrix.Rotation(s*.42,4,'X')@Matrix.Diagonal((R*h+.02,R*lw,w*zw,1)); bmesh.ops.transform(bm,matrix=M,verts=b2)
-                    bmesh.ops.scale(bm,vec=(1,1,1),verts=b2)
-                b2=bmesh.ops.create_cube(bm,size=1)['verts']; M=Matrix.Rotation(a,4,'Z')@Matrix.Translation((R*.895,0,s*w*.50))@Matrix.Diagonal((R*.13,R*.12,w*.06,1)); bmesh.ops.transform(bm,matrix=M,verts=b2)
+                a=(i+(.5 if s>0 else 0))/nl*2*PI
+                for (zc,zw,da,lw,h,tw) in((s*.375,.23,0,.150,.030,.10),(s*.175,.215,.32,.150,.032,.34)):
+                    b2=bmesh.ops.create_cube(bm,size=1)['verts']
+                    M=Matrix.Rotation(a+da/nl*2*PI,4,'Z')@Matrix.Translation((R*(.955+h/2-.012),0,w*zc))@Matrix.Rotation(s*tw,4,'X')@Matrix.Diagonal((R*h+.03,R*lw,w*zw,1)); bmesh.ops.transform(bm,matrix=M,verts=b2)
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces); o=fin(bm,'tyre',RU,g,bev=0); _ty[(R,w)]=o.data
     else: link(bpy.data.objects.new('tyre',_ty[(R,w)]),g)
     f=side
@@ -166,7 +166,7 @@ def truck(root):
     B=empty('body',t); sd=[(-6.7,5.15),(-5.9,3.75),(-1,3.25),(1.95,3.45),(2.7,7.35),(-6.95,6.6)]
     for q in(-1,1):
         plate(B,YE,sd,.10,q*3.95)
-        for i in range(9): xx=-5.9+i*.98; bx(B,YE,xx,5.2-.02*abs(i-5),q*4.1,.24,2.75,.26,rz=-.03,r=.05)
+        for i in range(9): xx=-5.9+i*.98; bx(B,YE,xx,5.2-.02*abs(i-5),q*4.09,.17,2.75,.22,rz=-.03,r=.05)
         bx(B,YE,-2.1,6.98,q*4.06,9.75,.34,.40,rz=.078,r=.07); bx(B,YD,-2.0,3.7,q*4.05,7.6,.3,.3,r=.05)
     plate(B,YD,[(-6.7,5.15),(-5.9,3.72),(-1,3.2),(2.0,3.42),(2.0,3.6),(-1,3.42),(-5.8,3.95),(-6.6,5.25)],7.9)
     bx(B,YE,2.33,5.4,0,.16,4.0,7.9,rz=-.19); [bx(B,YE,2.5,5.4,-3.2+i*1.28,.2,3.8,.22,rz=-.19) for i in range(6)]
@@ -208,8 +208,15 @@ def digger(root):
     K=empty('stick',B,(10.7,.05,0)); plate(K,YE,[(-2.0,1.0),(-1.85,.1),(-.3,-.62),(6.3,-.36),(6.55,0),(6.3,.36),(.5,1.2)],1.0,bev=.05); [cy(K,GR,x,y,0,r,1.5,'z',28) for x,y,r in((-1.6,.65,.24),(6.2,0,.24),(.7,1.1,.22),(4.9,.1,.2))]
     Q=empty('bucket',K,(6.2,0,0)); out=[(.35,.55),(.55,-.6),(.1,-1.75),(-.9,-2.45),(-2.1,-2.5),(-3.55,-1.95)]
     inn=[(-3.5,-1.85),(-2.1,-2.36),(-.95,-2.3),(-.05,-1.65),(.38,-.6),(.18,.5)]
+    def curve(q,n=7):
+        o=[]
+        for i in range(len(q)-1):
+            a,b,c,d=q[max(0,i-1)],q[i],q[i+1],q[min(len(q)-1,i+2)]
+            for k in range(n): t=k/n; o.append(tuple(.5*(2*b[z]+(c[z]-a[z])*t+(2*a[z]-5*b[z]+4*c[z]-d[z])*t*t+(3*b[z]-a[z]-3*c[z]+d[z])*t**3) for z in(0,1)))
+        return o+[q[-1]]
+    so=out; out=curve(out); inn=curve(inn)
     plate(Q,WORN,out+inn,3.7,bev=.02); [plate(Q,WORN,out+[(-2.4,-.6),(-.3,.6)],.13,q*1.9) for q in(-1,1)]; [bx(Q,WORN,-2.35+.02,-.72,q*1.9,3.0,.26,.2,rz=.50+0.0) for q in()]
-    [bx(Q,WORN,-3.85,-1.82,-1.65+i*.66,.95,.22,.27,rz=-.38,r=.07) for i in range(6)]; [bx(Q,GR,.1,.45,q*.62,1.0,1.1,.16) for q in(-1,1)]; [bx(Q,WORN,.62-.1,-.4,-1.4+i*.93,.16,1.8,.12,rz=.08) for i in range(4)]
+    [bx(Q,WORN,-3.85,-1.82,-1.65+i*.66,.95,.22,.27,rz=-.38,r=.07) for i in range(6)]; [bx(Q,GR,.1,.45,q*.62,1.0,1.1,.16) for q in(-1,1)]; [bx(Q,WORN,-1.6,-2.55,-1.4+i*.93,1.5,.07,.22,rz=-.02) for i in range(4)]; [bx(Q,GR,-1.9,-1.55,q*1.98,3.2,.24,.05,rz=.42) for q in(-1,1)]
     link1=[]
     def ram(par,r1,r2): return par,r1,r2
     def cyl(a_o,a,b_o,b,r,k=.56):
@@ -253,7 +260,7 @@ def ground():
 def imp(n):
     k=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{HERE}/as/{n}/{n}.gltf'); r=[o for o in bpy.data.objects if o not in k and o.type=='MESH']
     for o in r:
-        o.data.transform(o.matrix_world); o.parent=None; o.matrix_world=Matrix(); c=sum((V(b) for b in o.bound_box),V())/8; o.data.transform(Matrix.Translation(-c))
+        o.data.transform(o.matrix_world); o.parent=None; o.matrix_world=Matrix(); vs=[v.co for v in o.data.vertices]; c=V([(max(v[i] for v in vs)+min(v[i] for v in vs))/2 for i in range(3)]); o.data.transform(Matrix.Translation(-c))
         for u in list(o.users_collection): u.objects.unlink(o)
         for m in o.data.materials:
             t=m.node_tree; b=next(x for x in t.nodes if x.type=='BSDF_PRINCIPLED'); l=b.inputs['Base Color'].links
@@ -281,13 +288,13 @@ def build():
         for q,*_ in rl: q.keyframe_insert('rotation_quaternion',frame=f); q.keyframe_insert('scale',frame=f)
     S.frame_set(1); bpy.context.view_layer.update()
     # scanned rock everywhere
-    bl=[m for n in('02','03','04','05','06') for m in imp('namaqualand_boulder_'+n)]; sm=imp('namaqualand_rocks_01')+imp('namaqualand_stones_01')+imp('rock_07'); cl1=imp('namaqualand_cliff_01'); cl2=imp('namaqualand_cliff_02'); fa=imp('rock_face_01')+imp('rock_face_02')
+    bl=[m for n in('02','03','04','05','06') for m in imp('namaqualand_boulder_'+n)]; sm=imp('rock_07')+imp('rock_09')+bl[:]; cl1=imp('namaqualand_cliff_01'); cl2=imp('namaqualand_cliff_02'); fa=imp('rock_face_01')+imp('rock_face_02')
     siz={m.name:max((max(v.co[i] for v in m.vertices)-min(v.co[i] for v in m.vertices)) for i in range(3)) for m in bl+sm}
-    for i in range(2600): # stones on the ground, denser near the lens and along the bank
-        x,y=(random.uniform(-20,18),random.uniform(-16,9)) if i<2100 else (random.uniform(-50,50),random.uniform(12,50)); s=.05+.35*random.random()**5
+    for i in range(5200): # stones on the ground, denser near the lens and along the bank
+        x,y=(random.uniform(-20,18),random.uniform(-16,9)) if i<4600 else (random.uniform(-50,50),random.uniform(12,50)); s=.035+.30*random.random()**6
         if abs(abs(y)-3.3)<1.1 and s>.12: continue
         m=random.choice(sm); put(m,(x,y,gz(x,y)+s*.12),s/siz[m.name])
-    for i in range(260): y=random.uniform(-22,14); x=-8.9+random.gauss(0,.9); x=-9.6 if abs(y)<5 and x>-9.2 else x; s=.25+1.0*random.random()**3; m=random.choice(bl); put(m,(x,y,gz(x,y)+s*.1),s/siz[m.name])
+    for i in range(420): y=random.uniform(-22,14); x=-8.55+random.gauss(0,.42); s=.16+.75*random.random()**3.5; s=min(s,.4) if abs(y)<5 else s; m=random.choice(bl); put(m,(x,y,gz(x,y)+s*.1),s/siz[m.name])
     for x,y,s in((-8.4,-9.5,1.7),(-10.6,-12,1.2),(12.6,9,1.9),(10.2,11,1.3),(-6.4,-12.5,.8),(15.5,6.4,1.),(6.5,-14.5,.5),(-1.5,-15.5,.35)): m=random.choice(bl); put(m,(x,y,gz(x,y)+s*.2),s/siz[m.name])
     for r,(y0,z0,sc) in enumerate(((34,3.6,1.15),(50,11,1.5),(68,20,1.9))): # benches of the pit wall
         for i in range(-7,8):
@@ -320,7 +327,7 @@ def build():
         L=math.hypot(x2-x1,y2-y1); a=math.atan2(y2-y1,x2-x1); nx,ny=math.sin(a),-math.cos(a); cxx,cyy=(x1+x2)/2,(y1+y2)/2; sg=1 if (nx*(cxx+1.3)+ny*(cyy+1.1))>0 else -1; wall(Bu,cxx+sg*nx*.12,cyy+sg*ny*.12,0,L+.15,.34,4.1,rz=a,kin=True)
     [wall(Bu,-1.4,-1.0,q*2.02,4.6,3.6,.3,kin=True) for q in(-1,1)]
     act=[]
-    def rock(p,s): m=random.choice(bl+sm[:4]); o=bpy.data.objects.new('ld',hullm(m)); o.location=p; o.scale=(s,)*3; o.rotation_euler=[random.uniform(0,6.3) for _ in range(3)]; link(o); rb(o,'ACTIVE','CONVEX_HULL',2600*.45*s**3); act.append((o,m)); return o
+    def rock(p,s): m=random.choice(bl); o=bpy.data.objects.new('ld',hullm(m)); o.location=p; o.scale=(s,)*3; o.rotation_euler=[random.uniform(0,6.3) for _ in range(3)]; link(o); rb(o,'ACTIVE','CONVEX_HULL',2600*.45*s**3); act.append((o,m)); return o
     BM=body.matrix_world.copy(); n=0
     random.seed(11)
     for layer in range(8):
@@ -357,9 +364,9 @@ def build():
             q=o['f%d'%f]; M=Matrix((q[0:4],q[4:8],q[8:12],q[12:16])); l,r,s=M.decompose(); o.location=l; o.rotation_quaternion=r; o.scale=s*k; o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f)
             del o['f%d'%f]
     # ---- light and camera
-    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; t=w.node_tree; e=t.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{HERE}/as/tex/quarry_01_puresky.hdr'); mp=t.nodes.new('ShaderNodeMapping'); tc=t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc.outputs[0],mp.inputs[0]); t.links.new(mp.outputs[0],e.inputs[0]); bgd=next(x for x in t.nodes if x.type=='BACKGROUND'); mm=t.nodes.new('ShaderNodeMix'); mm.data_type='RGBA'; mm.inputs[0].default_value=.5; lp=t.nodes.new('ShaderNodeLightPath'); mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.42; mr.inputs[4].default_value=.92; t.links.new(lp.outputs['Is Camera Ray'],mr.inputs[0]); t.links.new(mr.outputs[0],bgd.inputs[1]); t.links.new(e.outputs[0],mm.inputs[6]); mm.inputs[7].default_value=(.70,.84,1.0,1); t.links.new(mm.outputs[2],bgd.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,1.2); bgd.inputs[1].default_value=.75; w['bg']=1
+    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; t=w.node_tree; e=t.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{HERE}/as/tex/quarry_01_puresky.hdr'); mp=t.nodes.new('ShaderNodeMapping'); tc=t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc.outputs[0],mp.inputs[0]); t.links.new(mp.outputs[0],e.inputs[0]); bgd=next(x for x in t.nodes if x.type=='BACKGROUND'); mm=t.nodes.new('ShaderNodeMix'); mm.data_type='RGBA'; mm.inputs[0].default_value=.62; lp=t.nodes.new('ShaderNodeLightPath'); mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.42; mr.inputs[4].default_value=.92; t.links.new(lp.outputs['Is Camera Ray'],mr.inputs[0]); t.links.new(mr.outputs[0],bgd.inputs[1]); t.links.new(e.outputs[0],mm.inputs[6]); mm.inputs[7].default_value=(.62,.80,1.0,1); t.links.new(mm.outputs[2],bgd.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,1.2); bgd.inputs[1].default_value=.75; w['bg']=1
     l=bpy.data.lights.new('sun','SUN'); l.energy=6.0; l.angle=.0095; l.color=(1,.92,.81); o=bpy.data.objects.new('sun',l); o.rotation_euler=V((-.55,.42,-.52)).to_track_quat('-Z','Y').to_euler(); link(o)
-    c=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',c); link(cam); S.camera=cam; c.lens=37; c.sensor_width=36; c.dof.use_dof=True; c.dof.aperture_fstop=1.6; c.clip_end=600
+    c=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',c); link(cam); S.camera=cam; c.lens=37; c.sensor_width=36; c.dof.use_dof=True; c.dof.aperture_fstop=.9; c.clip_end=600
     for f in range(F0-1,F1+2):
         k=(f-42)/72; nz=lambda s,a: a*(MN.noise(V((f*.035,s,0)))+.35*MN.noise(V((f*.13,s+5,0)))); p=V((12.6-1.3*k,-25.5+1.1*k,3.6+.35*k))+V((nz(1,.05),nz(2,.05),nz(3,.05))); tg=V((-3.6-.4*k,0,6.6))+V((nz(7,.14),nz(8,.1),nz(9,.12)))
         cam.location=p; cam.rotation_mode='QUATERNION'; cam.rotation_quaternion=(tg-p).to_track_quat('-Z','Y'); cam.keyframe_insert('location',frame=f); cam.keyframe_insert('rotation_quaternion',frame=f)
@@ -374,7 +381,7 @@ def build():
     haze()
     bpy.ops.wm.save_as_mainfile(filepath=f'{HERE}/mine.blend'); print('saved',flush=True)
 def haze():
-    s=N('haze'); v=s.n('VolumeScatter',Color=(.93,.95,1,1),Density=.0016,Anisotropy=.35); s.t.links.new(v.outputs[0],s.out.inputs[1]); bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=(260,150,70),verts=bm.verts); fin(bm,'haze',s.m,None,(0,38,34),smooth=False)
+    s=N('haze'); v=s.n('VolumeScatter',Color=(.93,.95,1,1),Density=.0012,Anisotropy=.35); s.t.links.new(v.outputs[0],s.out.inputs[1]); bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=(260,150,70),verts=bm.verts); fin(bm,'haze',s.m,None,(0,38,34),smooth=False)
 def setup(w,h,spp):
     S=bpy.context.scene; S.render.resolution_x=w; S.render.resolution_y=h; S.cycles.samples=spp; S.cycles.use_denoising=True; S.cycles.denoiser='OPENIMAGEDENOISE'; S.cycles.max_bounces=5; S.cycles.diffuse_bounces=3; S.cycles.glossy_bounces=2; S.cycles.volume_bounces=1; S.cycles.use_adaptive_sampling=True; S.cycles.adaptive_threshold=.03; S.cycles.sample_clamp_indirect=6; S.render.use_motion_blur=True; S.render.motion_blur_shutter=.5; S.render.use_persistent_data=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.15; S.render.image_settings.file_format='PNG'; return S
 if __name__=='__main__':
