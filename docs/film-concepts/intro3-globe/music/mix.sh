@@ -1,0 +1,2 @@
+# mix.sh LETTER : voice on top, music dips gently under the voice
+cd "$(dirname "$0")"; ffmpeg -v error -y -i ../g3/globe-v6.mp4 -i $1.wav -filter_complex "[0:a]aresample=48000,asplit=2[v][k];[1:a]loudnorm=I=-24:TP=-3:LRA=14,aresample=48000[m];[m][k]sidechaincompress=threshold=0.02:ratio=2.5:attack=120:release=700:makeup=1[d];[v]volume=1[v2];[v2][d]amix=2:normalize=0,alimiter=limit=0.89:level=0,aresample=48000[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 224k -t 30 -movflags +faststart opening-music-$1.mp4
