@@ -500,3 +500,11 @@ His words: "you can do a draft clip by clip until we have an agreement on everyt
 - He AGREED the belt scene (24 Dec). Scene 2 = agreed draft. Improvements for the final render: more rock + visible pile, swirlier dust, less regular rock wall, belt keeps turning. Now: scene 3 (port) described in words, waiting for his yes.
 - He said yes to the port (scene 3, 10 s, voice 'Members post buying and selling opportunities...' = voice-0.wav 26.4-34.8). Built: film branch video/intro/mine/port.py; 'port.py build' then port_draft.sh -> port-scene-ROUGH-DRAFT.mp4. Next: check, send, ask.
 - 24 Dec 17:55 UTC: port draft SENT, waiting for his verdict. For the final render: crane container clearer, loose cargo pouring more visible, land behind the port needs buildings/hills, ship details, seagulls nearer. If yes: describe scene 4 (the app) in words.
+
+## 24 Dec, OWNER RULE: final render like real life
+His words: "make sure its rendered like real life images when we get to full agreement make sure it portrays real life possibilities it should reflect real life".
+Two parts: (1) looks like filmed footage; (2) only shows what could really happen. BEFORE the final render, look up real references (sizes, speeds, how it is done) for every scene and fix what is not true to life. Seen so far in our own drafts:
+- Belt: stones up to about half a metre on the belt look too big, should be crushed rock; the full truck pulls away much too fast (2.6 m/s2); check how trucks are really filled from a belt (chute or bin?).
+- Port: the crane should visibly lift from a truck or put onto one; port truck speed and lane; ship to crane size; ropes, crew, wear, buildings behind; the bulk loader must follow a real type.
+- Add to CLAUDE.md Films rule at the next BATCH GO.
+Port draft: he did not yet say agree or change. Asked again.
