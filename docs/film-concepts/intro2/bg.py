@@ -15,12 +15,13 @@ def mk(n,k):
     halo=np.asarray(al.filter(ImageFilter.GaussianBlur(26))).astype(float)[...,None]/255; halo=halo*(.85 if k!='B' else .7); b=b*(1-halo)+255*halo
     im=Image.fromarray(b.clip(0,255).astype('uint8')); im.paste(g,(0,0),g)
     return im,ink
-o=[]
-for k in 'ABC':
-    im,ink=mk('globe',k); d=ImageDraw.Draw(im); y=310
-    for t,s,i in(('MyPlatform',92,0),('A private marketplace',40,0),('for physical commodities.',40,0),('By invitation only.',40,1)): d.text((1010,y),t,font=F(i,s),fill=ink); y+=int(s*1.28)
-    d.text((1530,30),k,font=F(0,46),fill=ink); im.save(f'out/bg_{k}.jpg',quality=93); o.append(im)
-    e,ink=mk('globe2',k); o.append(e)
-s=Image.new('RGB',(1610,455*3))
-for i,x in enumerate(o): s.paste(x.resize((800,450)),((i%2)*810,(i//2)*455))
-s.save('sheet.png')
+if __name__=='__main__':
+    o=[]
+    for k in 'ABC':
+        im,ink=mk('globe',k); d=ImageDraw.Draw(im); y=310
+        for t,s,i in(('MyPlatform',92,0),('A private marketplace',40,0),('for physical commodities.',40,0),('By invitation only.',40,1)): d.text((1010,y),t,font=F(i,s),fill=ink); y+=int(s*1.28)
+        d.text((1530,30),k,font=F(0,46),fill=ink); im.save(f'out/bg_{k}.jpg',quality=93); o.append(im)
+        e,ink=mk('globe2',k); o.append(e)
+    s=Image.new('RGB',(1610,455*3))
+    for i,x in enumerate(o): s.paste(x.resize((800,450)),((i%2)*810,(i//2)*455))
+    s.save('sheet.png')

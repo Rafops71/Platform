@@ -319,11 +319,11 @@ elif name in('port','fog'):
     else: world('belfast_sunset_puresky',.8,40); port(); cam((292,-196,48),(38,6,31),35); dep=(1200,)
 elif name in('board','deal'):
     S.view_settings.look='None'; S.view_settings.view_transform='Standard'
-    world('belfast_sunset_puresky',.34,20); f,w,h=(('boardi.png',*BS) if name=='board' else('modali.png',*MS)); A=w/h; hh=2.; ww=hh*A
+    world('studio_small_09',.8,20); f,w,h=(('boardi.png',*BS) if name=='board' else('modali.png',*MS)); A=w/h; hh=2.; ww=hh*A
     m=M(); m.o(m.n('Emission',Strength=.97)); e=[n for n in m.t.nodes if n.type=='EMISSION'][0]; m.set(e.inputs[0],m.img(f))
     uv=lambda p,k,i:[(0,0),(1,0),(1,1),(0,1)][i]; r=math.radians(-9 if name=='board' else 8)
     fr=pbr((.03,.035,.045,1),.22,1.); b=box((0,.045,1.32),(ww+.07,.07,hh+.07),fr,r,.025); s=mesh('s',[(-ww/2,0,-hh/2),(ww/2,0,-hh/2),(ww/2,0,hh/2),(-ww/2,0,hh/2)],[(0,1,2,3)],m.m,uv); s.location=(math.sin(-r)*0,-.001*1,1.32); s.rotation_euler[2]=r
-    s.location=V((0,.045,1.32))+V((math.sin(r)*.0372,-math.cos(r)*.0372,0)); mesh('t',[(-30,-8,.2),(30,-8,.2),(30,5,.2),(-30,5,.2)],[(0,1,2,3)],pbr((.02,.03,.045,1),.16)); cam((.2,-5.6,1.5),(0,0,1.24),44,1.6); area((-4,-2,4),(0,0,1),120,2,(1,.8,.55))
+    s.location=V((0,.045,1.32))+V((math.sin(r)*.0372,-math.cos(r)*.0372,0)); S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'; cam((.2,-5.6,1.5),(0,0,1.24),44,1.6); area((-4,-2,4),(0,0,1),120,2,(1,.8,.55))
 elif name=='operator':
     world('studio_small_09',.55,0,bg=(.55,.68,.82,1)); mesh('f',[(-30,-30,0),(30,-30,0),(30,30,0),(-30,30,0)],[(0,1,2,3)],pbr((.5,.62,.75,1),.2)); gold=pbr((1,.66,.28,1),.16,1.); sk=pbr((.02,.035,.07,1),.7)
     gl=M(); gb=gl.n('BsdfPrincipled',Roughness=.42,IOR=1.3); gb.inputs['Base Color'].default_value=(.86,.93,1,1); gb.inputs['Transmission Weight'].default_value=1.; gl=gl.o(gb)
