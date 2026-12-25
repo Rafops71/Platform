@@ -1,0 +1,2 @@
+# handshake 1: m_g1.mp4 (mv.py gen 97 g:1, then dec g1) slowed to 7 s for the film
+ffmpeg -v error -y -i m_g1.mp4 -vf "trim=start_frame=6,setpts=1.86*(PTS-STARTPTS),minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,scale=1280:-2:flags=lanczos,crop=1280:720,curves=all='0/0.035 0.5/0.52 1/0.97',eq=saturation=0.88,unsharp=5:5:0.4,tpad=stop_mode=clone:stop_duration=1,trim=0:7" -c:v libx264 -crf 12 shake7.mp4

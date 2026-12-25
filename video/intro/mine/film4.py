@@ -20,7 +20,7 @@ C+=[o('v1',17.14,17.24,21.5,"In commodity trading, it is often hard to know who 
 F=ImageFont.truetype('../g3/400-normal.ttf',62)
 for i,(a,b,t) in enumerate(C):
     im=Image.new('RGBA',(W*2,H*2)); w=F.getlength(t); y=1283; assert w<2300,t; m=Image.new('L',im.size); ImageDraw.Draw(m).rounded_rectangle((W-w/2-50,y-55,W+w/2+50,y+55),55,fill=235); im.paste((246,250,254,255),(0,0),m); ImageDraw.Draw(im).text((W,y),t,font=F,fill=(16,32,68,255),anchor='mm'); im.resize((W,H),Image.LANCZOS).save(f'caps/{i:02d}.png')
-for n,s,inp,L,x in SEG: ff(*inp,'-an','-t',L,'-vf',f'fps={FPS},scale={W}:{H}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration=1,trim=0:{L},format=yuv420p','-c:v','libx264','-preset','veryfast','-crf',12,f'seg/{n}.mp4')
+for n,s,inp,L,x in SEG: ff(*inp,'-an','-t',L,'-vf',f'fps={FPS},scale={W}:{H}:flags=lanczos,setsar=1'+(",curves=all='0/0 0.5/0.36 0.8/0.71 0.95/0.95 1/1'" if n=='post' else '')+f',tpad=stop_mode=clone:stop_duration=1,trim=0:{L},format=yuv420p','-c:v','libx264','-preset','veryfast','-crf',12,f'seg/{n}.mp4')
 inp=[]; g=f'color=white:s={W}x{H}:r={FPS}:d={END},format=yuv420p[b0];'; k=0
 for i,(n,s,_,L,x) in enumerate(SEG): inp+=['-i',f'seg/{n}.mp4']; g+=f'[{i}]format=yuva420p'+(f',fade=in:st=0:d={x}:alpha=1' if x else '')+f",setpts=PTS+{s}/TB[s{i}];[b{i}][s{i}]overlay=eof_action=pass:enable='between(t,{s},{s+L})'[b{i+1}];"
 k=len(SEG); last=f'b{k}'
