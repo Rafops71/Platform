@@ -554,3 +554,4 @@ Port draft: he did not yet say agree or change. Asked again.
 - Handshake 1 now lasts 7 s (scratchpad gen/m_g1.mp4, prompt g seed 1; also on the film branch, video/intro/gen, with shake7.sh). Seed 2 and the earlier long try let go: not used.
 - App screens whiter, right offer, dates and times. Whole film: scratchpad MyPlatform-intro-DRAFT-4.mp4 (96.6 s, -17.9 LUFS, no black or frozen parts). Never commit the film: it holds the owner's track.
 - For the final: the signature says Sam Okafor for the SELLER, but in the app scenes Sam Okafor is the BUYER; the seller is Alex Morgan. Owner to choose the fix.
+- Owner chose: Alex Morgan signs for the seller. Done in draft 5 (scratchpad MyPlatform-intro-DRAFT-5.mp4, film5.py; old Sam frames in mine/sr_sam). Draft 5 sent; waiting for his comments or his agreement on the whole film. After agreement: measure one full-quality picture per scene, then the final render.
