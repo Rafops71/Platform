@@ -1,3 +1,12 @@
-{"note":"Voice for the email client's draft film. Branch only, never merge.",
-"parts":[["All your email, in one calm place."],["Ask a plain question, and the right emails appear."],["A long conversation becomes a few clear lines. And if there is a meeting in it, you will see it."],["Don't feel like typing? Just say what you want, and the email is written for you."],["Read it, press Send, and it's done."]],
-"requests":[[0,1,2,3,4]]}
+{"note":"Voice for the email client's two full draft films. Branch only, never merge.",
+"parts":[
+["Every day, more emails. Work, family, bills, holidays. And all of them in different places.","Now they arrive in one calm place. Every account, one inbox."],
+["Looking for something? Just ask, the way you would ask a person.","The offer Anna sent last week. Press Enter, and the right emails appear."],
+["Eight messages about one party? Press Summarise, and the whole conversation becomes a few clear lines.","It even spots the meeting, with the date and the time. One click, and it is in your calendar."],
+["An email in another language? Press Translate, and read it in your own."],
+["Don't feel like typing? Press Speak, and talk. Your words appear while you are speaking.","Then the whole email is written for you."],
+["Need to answer quickly? Ask for a suggested reply, and choose the tone. Friendly, formal, or brief.","Change what you like, and send."],
+["And that invoice somebody scanned months ago? You only remember the amount. Type it in.","The search looks inside attachments too. Even inside scanned pages."],
+["Some emails can wait. Snooze them, and they come back when you need them.","Write now, and send later. Get a reminder when nobody replies.","And if you pressed Send too soon, just press Undo."],
+["All your email is kept on your own computer, so you can read it even without internet.","Your email, made simple."]],
+"requests":[[0,1,2,3,4,5,6,7,8]]}
