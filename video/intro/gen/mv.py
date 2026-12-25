@@ -1,15 +1,15 @@
 import torch,sys,time,gc,os; torch.set_grad_enabled(False)
 st=sys.argv[1]; W,H=832,480; B=torch.bfloat16
 S=" The two hands stay firmly clasped together and shake gently up and down twice, forearms and sleeves moving naturally with the shake, then hold still. Fingers keep their shape and position. Realistic documentary footage, slow steady camera push in, natural light."
-P={'a':"Close-up of a firm business handshake between two men in suits in a modern office."+S,'b':"Two business people in dark suits shaking hands across a wooden meeting table, evening city skyline behind the windows."+S,'c':"Two business people shaking hands in front of a large window with a port, container cranes and a ship blurred in the background."+S}
+P={'d':"Close-up of a calm, firm business handshake between two men in suits in a quiet modern office at dusk. The two hands stay firmly clasped together and move slowly and softly up and down, unhurried, then rest still in a firm grip. Fingers keep their shape and position. Slow motion, realistic documentary footage, very slow steady camera push in, soft low contrast natural evening light.",'a':"Close-up of a firm business handshake between two men in suits in a modern office."+S,'b':"Two business people in dark suits shaking hands across a wooden meeting table, evening city skyline behind the windows."+S,'c':"Two business people shaking hands in front of a large window with a port, container cranes and a ship blurred in the background."+S}
 if st=='enc':
     from transformers import AutoTokenizer,UMT5EncoderModel; from diffusers import AutoencoderKLWan; from PIL import Image,ImageOps; import numpy as np
     tk=AutoTokenizer.from_pretrained('fw/tokenizer'); te=UMT5EncoderModel.from_pretrained('fw/text_encoder',torch_dtype=B)
-    for k in P:
+    for k in (sys.argv[2:] or P):
         i=tk([P[k]],padding='max_length',max_length=512,truncation=True,return_tensors='pt'); n=int(i.attention_mask.sum()); e=te(i.input_ids,i.attention_mask).last_hidden_state.float(); e[:,n:]=0; torch.save(e,f'e_{k}.pt')
     del te; gc.collect(); vae=AutoencoderKLWan.from_pretrained('fw/vae',torch_dtype=torch.float32); m=torch.tensor(vae.config.latents_mean).view(1,-1,1,1,1); s=torch.tensor(vae.config.latents_std).view(1,-1,1,1,1)
-    for k in P:
-        im=ImageOps.fit(Image.open(f'keep/z_{k}1.png').convert('RGB'),(W,H),Image.LANCZOS); x=torch.from_numpy(np.array(im)).float().permute(2,0,1)[None,:,None]/127.5-1
+    for k in (sys.argv[2:] or P):
+        im=ImageOps.fit(Image.open(f'keep/z_{'a' if k=='d' else k}1.png').convert('RGB'),(W,H),Image.LANCZOS); x=torch.from_numpy(np.array(im)).float().permute(2,0,1)[None,:,None]/127.5-1
         torch.save((vae.encode(x).latent_dist.mode()-m)/s,f'c_{k}.pt'); print('enc',k,flush=True)
 if st=='gen':
     from diffusers import WanTransformer3DModel; T=WanTransformer3DModel.from_pretrained('fw/transformer',torch_dtype=B); N=int(sys.argv[2])
