@@ -2,15 +2,15 @@
 import sys,glob,json,math,random; import numpy as np; sys.path.insert(0,glob.glob('hfx/**/HersheyFonts',recursive=True)[0].rsplit('/',1)[0])
 from HersheyFonts import HersheyFonts; from PIL import Image,ImageDraw,ImageFilter
 H=HersheyFonts(); H.load_default_font('scripts'); H.normalize_rendering(15.5); random.seed(3)
-raw=[np.array(s,float) for s in H.strokes_for_text('Sam Okafor') if len(s)>1]; mx=max(s[:,0].max() for s in raw); 
+raw=[np.array(s,float) for s in H.strokes_for_text('Alex Morgan') if len(s)>1]; mx=max(s[:,0].max() for s in raw); 
 def sm(p,n=10):
     q=np.vstack([2*p[0]-p[1],p,2*p[-1]-p[-2]]); o=[]
     for i in range(1,len(q)-2):
         for k in range(n): t=k/n; o.append(.5*(2*q[i]+(q[i+1]-q[i-1])*t+(2*q[i-1]-5*q[i]+4*q[i+1]-q[i+2])*t*t+(3*q[i]-q[i-1]-3*q[i+1]+q[i+2])*t**3))
     o=np.array(o+[p[-1]]); K=np.hanning(9); K/=K.sum(); pd=np.pad(o,((4,4),(0,0)),'edge'); r=np.stack([np.convolve(pd[:,j],K,'valid') for j in(0,1)],1); r[0]=o[0]; r[-1]=o[-1]; return r
-st=[]
+wx=max(np.array(s)[:,0].max() for s in H.strokes_for_text('Alex'))+.5; st=[]
 for s in raw:
-    s=s.copy(); w2=s[:,0]>mx*.42; s[:,0]-=w2*2.6; st.append(sm(s))
+    s=s.copy(); w2=s[:,0].min()>wx-1.5; s[:,0]-=w2*2.6; st.append(sm(s))
 lo=min(s[:,0].min() for s in st); hi=max(s[:,0].max() for s in st); sc=50/(hi-lo); base=0
 for s in st: s[:,0]=(s[:,0]-lo)*sc; s[:,1]*=sc; s[:,0]+=.17*s[:,1]; s[:,1]+=.028*s[:,0]+.35*np.sin(s[:,0]*.21)
 
