@@ -61,15 +61,39 @@ def side(tag,tone,red,suit,flip,seed):
     sleeve(A,.028,.20,.0305,.034,cloth('shirt',(.62,.64,.67,1),900,.8,.35),seed,.0010); sleeve(A,.043,.42,.0370,.056,cloth('suit'+tag,suit,520),seed+9,.0060,.0028)
     # rest frame: fingers -z, thumb +x, palm +y  ->  fingers +X, thumb +Z, palm +Y
     M=Matrix(json.load(open('grip.json'))['M']); A.matrix_world=(Matrix.Rotation(PI,4,'Z') if flip else Matrix.Identity(4))@M; return o,A
+OPEN={'hand':[((0,1,0),18)],'index0':[((1,0,0),6)],'index1':[((1,0,0),10)],'index2':[((1,0,0),7)],'middle0':[((1,0,0),8)],'middle1':[((1,0,0),12)],'middle2':[((1,0,0),8)],'ring0':[((1,0,0),10)],'ring1':[((1,0,0),14)],'ring2':[((1,0,0),9)],'pinky0':[((0,1,0),-4),((1,0,0),12)],'pinky1':[((1,0,0),15)],'pinky2':[((1,0,0),9)],'thumb0':[((0,1,0),-6),((1,0,0),-8)],'thumb1':[((0,1,0),-4)],'thumb2':[((0,1,0),2)],'thumb3':[((0,1,0),6)]}
+FN=168; HIT=2.35
 def buildS():
-    side('A',(.50,.265,.165,1),(.56,.20,.125,1),(.013,.020,.040,1),False,2.); side('B',(.235,.115,.062,1),(.25,.085,.045,1),(.050,.052,.056,1),True,7.)
-    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; bg=next(q for q in w.node_tree.nodes if q.type=='BACKGROUND'); bg.inputs[0].default_value=(.75,.83,1,1); bg.inputs[1].default_value=.35
+    """hands meet at HIT s, two shakes, hold; behind them the office with the evening window; the frosted glass is laid over it afterwards"""
+    fr=open('frost.py').read(); G_=globals(); exec(compile(fr[:fr.index("def buildF")].replace("MODE=sys.argv[1]","MODE='x'"),'f','exec'),G_)
+    a=side('A',(.50,.265,.165,1),(.56,.20,.125,1),(.013,.020,.040,1),False,2.); b=side('B',(.235,.115,.062,1),(.25,.085,.045,1),(.050,.052,.056,1),True,7.); g=json.load(open('grip.json'))['grip']; E=lambda x:max(0,min(1,x))**2*(3-2*max(0,min(1,x)))
+    base=[(q[1],q[1].matrix_world.copy()) for q in(a,b)]; bpy.context.view_layer.update()
+    for f in range(0,FN+2):
+        t=f/24; close=E((t-HIT+.16)/.36); far=1-E((t-.2)/(HIT-.2)); far=far**.9; sh=0. if t<HIT+.2 else .021*math.sin((t-HIT-.2)*2*PI*1.75)*math.exp(-((t-HIT-.2)/.85)**2)*min(1,(t-HIT-.2)/.15)
+        for i,(A,M) in enumerate(base):
+            q=1 if i==0 else -1; pr=E((t-HIT+.55)/.5); off=V((-q*(.30*far+.0*(1-pr)),-q*.034*(1-close)*1.,-.05*far*far+sh+.0025*MN.noise(V((t*.7,i*0.,1.))))); T=Matrix.Translation(off)@Matrix.Rotation(math.radians(q*(5*far)+q*0),4,'Y')@Matrix.Rotation(math.radians(sh*60),4,'X'); N_=T@M; key(A,f,location=N_.to_translation(),rotation_euler=N_.to_euler('XYZ',A.rotation_euler) if f else N_.to_euler())
+            mixr={}
+            for n in g:
+                go={tuple(k):v for k,v in OPEN.get(n,[])}; gg={tuple(k):v for k,v in g[n]}; mixr[n]=[(k,go.get(k,0)*(1-close)+gg.get(k,0)*close) for k in((0,1,0),(1,0,0))]
+            pose(A,mixr,f)
+    # background: the same evening window, far behind; warm lamps
+    e=N('dusk'); x=e.n('SeparateXYZ',Vector=e.n('TexCoord').outputs['Object']); r=e.ramp(e.ma('ADD',e.ma('MULTIPLY',x.outputs[2],.36),.5),0.,1.); r.color_ramp.elements[0].color=(1.,.60,.36,1); r.color_ramp.elements[1].color=(.45,.62,.86,1); q=r.color_ramp.elements.new(.42); q.color=(.98,.84,.68,1); em=e.n('Emission',Strength=1.7); e.set(em.inputs[0],r); e.t.links.new(em.outputs[0],e.out.inputs[0]); G_['quad']('win',e.m,None,5.6,2.5,(0,4.6,.25),(0,0,0)); steel=mat_('steelb',(.05,.052,.055),.35); wall=mat_('wallb',(.42,.40,.38),.85); [bx(None,steel,x_,4.5,.25,.09,.05,2.7,r=.003) for x_ in(-1.9,0.05,1.9)]; bx(None,wall,0,4.7,-1.05,9,.1,.3); bx(None,wall,-3.4,2,.2,.1,6,3); bx(None,wall,3.4,2,.2,.1,6,3); bx(None,mat_('floorb',(.16,.13,.11),.4),0,2,-1.12,7,8,.05)
+    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; bg=next(q for q in w.node_tree.nodes if q.type=='BACKGROUND'); bg.inputs[0].default_value=(.75,.83,1,1); bg.inputs[1].default_value=.22
     def area(loc,sx,sy,e,c):
-        l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=e; l.color=c; o=bpy.data.objects.new('a',l); o.location=loc; o.rotation_euler=(-V(loc)).to_track_quat('-Z','Y').to_euler(); link(o)
-    area((-.9,-.9,1.1),.7,.9,16,(1,.93,.84)); area((1.2,.7,.7),.5,1.,16,(1,.78,.55)); area((.3,-1.5,.1),1.2,.6,3.5,(.8,.9,1))
-    c=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',c); link(cam); S.camera=cam; c.lens=70; c.clip_start=.01; cam.location=(.08,-.80,.17); cam.rotation_euler=(V((0,0,-.005))-cam.location).to_track_quat('-Z','Y').to_euler(); bpy.ops.wm.save_as_mainfile(filepath=f'{HERE}/shake.blend'); print('saved')
+        l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=e; l.color=c; o=bpy.data.objects.new('a',l); o.location=loc; o.rotation_euler=(-V(loc)).to_track_quat('-Z','Y').to_euler(); link(o); o.visible_camera=False
+    area((-.9,-.9,1.1),.7,.9,17,(1,.93,.84)); area((1.2,.7,.7),.5,1.,20,(1,.78,.55)); area((.3,-1.5,.1),1.2,.6,3.5,(.8,.9,1)); area((-.6,1.4,.7),1.2,1.,16,(1,.86,.70))
+    c=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',c); link(cam); S.camera=cam; c.lens=60; c.clip_start=.01; c.dof.use_dof=True; c.dof.aperture_fstop=2.8; cam.rotation_mode='QUATERNION'
+    for f in range(0,FN+2,2):
+        u=f/FN; p=V((.16,-1.02,.20)).lerp(V((.02,-.70,.13)),u*u*(3-2*u)*.6+u*.4); tg=V((0,0,-.01)); p+=V((.002*MN.noise(V((f*.03,1,0))),0,.002*MN.noise(V((f*.03,3,0))))); key(cam,f,location=p,rotation_quaternion=(tg-p).to_track_quat('-Z','Y')); c.dof.focus_distance=(tg-p).length-.02; c.dof.keyframe_insert('focus_distance',frame=f)
+    S.frame_end=FN; bpy.ops.wm.save_as_mainfile(filepath=f'{HERE}/shake.blend'); print('saved')
+def mat_(n,c,r): s=N(n); s.bsdf(Base_Color=(*c,1),Roughness=r); return s.m
+def key(o,f,**k):
+    for a,v in k.items(): setattr(o,a,v); o.keyframe_insert(a,frame=f)
 if __name__=='__main__':
     if sys.argv[1]=='build': buildS()
     else:
-        bpy.ops.wm.open_mainfile(filepath=f'{HERE}/shake.blend'); f,w,h,sp=map(int,sys.argv[2:6]); S=setup(w,h,sp); S.view_settings.look='AgX - Base Contrast'; S.frame_set(f); cam=S.camera
-        for i,p in enumerate([(.08,-.80,.17),(.10,.80,.20),(.0,-.30,.78),(.0,-.5,-.6)][:int(sys.argv[7]) if len(sys.argv)>7 else 1]): cam.location=p; cam.rotation_euler=(V((0,0,-.005))-V(p)).to_track_quat('-Z','Y').to_euler(); S.render.filepath=os.path.abspath(sys.argv[6])+f'{i}.png'; bpy.ops.render.render(write_still=True)
+        bpy.ops.wm.open_mainfile(filepath=f'{HERE}/shake.blend'); a,b,st,w,h,sp=map(int,sys.argv[2:8]); S=setup(w,h,sp); S.view_settings.look='AgX - Base Contrast'; S.view_settings.exposure=.15; os.makedirs(HERE+'/hr',exist_ok=True)
+        for f in range(a,b+1,st):
+            p=f'{HERE}/hr/{f:04d}.png'
+            if os.path.exists(p): continue
+            S.frame_set(f); S.render.filepath=p; bpy.ops.render.render(write_still=True)
