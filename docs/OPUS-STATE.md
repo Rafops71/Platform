@@ -549,3 +549,8 @@ Port draft: he did not yet say agree or change. Asked again.
 - 25 Dec: three handshake start pictures SENT, all look real (scratchpad gen/keep/z_a1 close up, z_b1 across the table, z_c1 port office). WAITING for his choice of 1, 2 or 3. Movement: gen/mv.py enc | gen <frames> a:1 | dec a1 (FastWan, 3 steps, 832x480, 49 frames in 3 min; decoding is slow, over 7 min). First moving clip not yet seen. The film needs 7 s = 168 frames, the model was trained on 121 at most.
 - 25 Dec 05:00: handshake 1 MOVES well (gen/m_a1.mp4, hands intact); 2 s test sent. First 5 frames jump in colour: cut them. Final clip: longer, calmer shake, softer evening colours to match the film. b1 and c1 decoding, then send.
 - 25 Dec: he chose "Use handshake 1". Running: long calm version (gen/mv.py, clip d1, 121 frames, log mv3.log) -> make gen/shake7.mp4 (7 s, drop first ~6 frames, slowed, evening colours). Then mine/scr.sh renders whiter screens with the right offer SELL-26-009 (cr3, pt2, po2). Then whole/film4.py -> whole-film-DRAFT-4.mp4: check and send WHOLE film.
+
+## 25 Dec 2026 - draft 4 sent, waiting for the owner's comments
+- Handshake 1 now lasts 7 s (scratchpad gen/m_g1.mp4, prompt g seed 1; also on the film branch, video/intro/gen, with shake7.sh). Seed 2 and the earlier long try let go: not used.
+- App screens whiter, right offer, dates and times. Whole film: scratchpad MyPlatform-intro-DRAFT-4.mp4 (96.6 s, -17.9 LUFS, no black or frozen parts). Never commit the film: it holds the owner's track.
+- For the final: the signature says Sam Okafor for the SELLER, but in the app scenes Sam Okafor is the BUYER; the seller is Alex Morgan. Owner to choose the fix.
