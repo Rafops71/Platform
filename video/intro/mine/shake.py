@@ -57,16 +57,16 @@ GRIP={'hand':[((0,1,0),15)],
  'thumb0':[((0,1,0),4),((1,0,0),2)],'thumb1':[((0,1,0),2),((1,0,0),10)],'thumb2':[((0,1,0),10),((1,0,0),12)],'thumb3':[((0,1,0),10),((1,0,0),14)]}
 TILT=33.; GAP=.0065; WEB=(.036,.018,-.082)
 def side(tag,tone,red,suit,flip,seed):
-    o,A=rig(tag); o.data.materials.clear(); o.data.materials.append(skin(tone,red)); nail(o,tuple(min(1,c*1.15+.05) for c in tone[:3])+(1,)); pose(A,json.load(open('grip.json'))['grip'])
+    o,A=rig(tag); o.data.materials.clear(); o.data.materials.append(skin(tone,red)); nail(o,tuple(min(1,c*1.15+.05) for c in tone[:3])+(1,)); pose(A,json.load(open(GJ))['grip'])
     sleeve(A,.028,.20,.0305,.034,cloth('shirt',(.62,.64,.67,1),900,.8,.35),seed,.0010); sleeve(A,.043,.42,.0370,.056,cloth('suit'+tag,suit,520),seed+9,.0060,.0028)
     # rest frame: fingers -z, thumb +x, palm +y  ->  fingers +X, thumb +Z, palm +Y
-    M=Matrix(json.load(open('grip.json'))['M']); A.matrix_world=(Matrix.Rotation(PI,4,'Z') if flip else Matrix.Identity(4))@M; return o,A
+    M=Matrix(json.load(open(GJ))['M']); A.matrix_world=(Matrix.Rotation(PI,4,'Z') if flip else Matrix.Identity(4))@M; return o,A
 OPEN={'hand':[((0,1,0),18)],'index0':[((1,0,0),6)],'index1':[((1,0,0),10)],'index2':[((1,0,0),7)],'middle0':[((1,0,0),8)],'middle1':[((1,0,0),12)],'middle2':[((1,0,0),8)],'ring0':[((1,0,0),10)],'ring1':[((1,0,0),14)],'ring2':[((1,0,0),9)],'pinky0':[((0,1,0),-4),((1,0,0),12)],'pinky1':[((1,0,0),15)],'pinky2':[((1,0,0),9)],'thumb0':[((0,1,0),-6),((1,0,0),-8)],'thumb1':[((0,1,0),-4)],'thumb2':[((0,1,0),2)],'thumb3':[((0,1,0),6)]}
-FN=168; HIT=2.35
+FN=168; HIT=2.35; GJ=os.environ.get('GJ','grip2.json')
 def buildS():
     """hands meet at HIT s, two shakes, hold; behind them the office with the evening window; the frosted glass is laid over it afterwards"""
     fr=open('frost.py').read(); G_=globals(); exec(compile(fr[:fr.index("def buildF")].replace("MODE=sys.argv[1]","MODE='x'"),'f','exec'),G_)
-    a=side('A',(.50,.265,.165,1),(.56,.20,.125,1),(.013,.020,.040,1),False,2.); b=side('B',(.235,.115,.062,1),(.25,.085,.045,1),(.050,.052,.056,1),True,7.); g=json.load(open('grip.json'))['grip']; E=lambda x:max(0,min(1,x))**2*(3-2*max(0,min(1,x)))
+    a=side('A',(.50,.265,.165,1),(.56,.20,.125,1),(.013,.020,.040,1),False,2.); b=side('B',(.235,.115,.062,1),(.25,.085,.045,1),(.050,.052,.056,1),True,7.); g=json.load(open(GJ))['grip']; E=lambda x:max(0,min(1,x))**2*(3-2*max(0,min(1,x)))
     base=[(q[1],q[1].matrix_world.copy()) for q in(a,b)]; bpy.context.view_layer.update()
     for f in range(0,FN+2):
         t=f/24; close=E((t-HIT+.16)/.36); far=1-E((t-.2)/(HIT-.2)); far=far**.9; sh=0. if t<HIT+.2 else .021*math.sin((t-HIT-.2)*2*PI*1.75)*math.exp(-((t-HIT-.2)/.85)**2)*min(1,(t-HIT-.2)/.15)
