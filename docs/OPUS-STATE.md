@@ -539,3 +539,4 @@ Port draft: he did not yet say agree or change. Asked again.
 - Old trailer = films/trailer-en.mp4 on the film branch (handshake, Operator in the middle with envelopes, pen).
 - He said YES to all five new scenes ('Add all five scenes'). First: handshake test (free hand model).
 - 25 Dec 00:45: all 5 new scenes built and rendering in $S/mine (post.py po/ pt/, frost.py fr/, shake.py hr/, link.py kr/); join with $S/whole/film2.py -> whole-film-DRAFT-2.mp4 (96.6 s). For the final: phone clock 00:30 vs evening light, contact scene still shows iron ore SELL-26-008 (should be the manganese offer SELL-26-009, asked by the member who got the alert).
+- 25 Dec: whole-film-DRAFT-2.mp4 (96.6 s, -17.9 LUFS, no black/frozen parts) sent to the owner; waiting for his comments on the whole.
