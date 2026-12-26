@@ -661,3 +661,5 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - 26 Dec: he said NO to "Sell or Buy"; wants something like "Add Post" that covers a request or a proposal. Council (3 agents) asked again: New Trade won 2 of 3 (weak: sounds like a deal already done), New Interest won 1, Add to Board named by 2. Recommended "Add to Board"; picture name-choices.png sent. Waiting.
 
 - 26 Dec: he asked what other platforms call it. Real pages read (scratchpad/names): most common verb POST. Trade: RecycleInMe "Post an Offer to Sell / to Buy", MetalsPlace "Post a listing", TradeKey "Post RFQ", go4WorldBusiness "Post Buy Lead", IndiaMART/ExportersIndia "Post Your Requirement"; "Add a Listing" recycle.net. Recommendation after this: "Post a Listing" or "Add a Listing". Waiting.
+
+- **DECIDED 26 Dec (his words: "Use Post a Listing"): "New Listing" becomes "Post a Listing"** (menu, blue button, page title). Not built; Spanish still to propose; no BATCH GO.
