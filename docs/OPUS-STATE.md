@@ -629,3 +629,4 @@ Fix options need his choice and BATCH GO; nothing changed yet.
 F. Stress part 1 done: 19 of 19 at 1,000 members, 800 offers, 4,000 messages, 48 at once; browse 20 ms, analytics 21 ms; posting one offer ~306 ms, nearly all of it the per-member emails (finding A).
 G. Live and staging both have no compute add-on (API billing/addons), same settings: shared CPU, 60 connections. Launch risk: the same stall with many members at once.
 Open question to the owner: one daily email with all new offers (recommended) or only matching offers.
+15:41 UTC: PR 267 MERGED (845869f) after attempt 2 all green, 173 of 173. Main CI run 51969670540 must publish; then check the live app (#purity select, A7/A8 no star, app files identical to main), tell him LIVE. No staging load until that run is done. If main goes red on the staging stall: same cause; find it first, one re-run at most.
