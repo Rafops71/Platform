@@ -565,3 +565,9 @@ Port draft: he did not yet say agree or change. Asked again.
 - PR 264 merged (abd2970) and LIVE: the new style is on app.myplatform.trade, live check green, 171 of 171 proven. Next batch: usage-log row 1 (phone fix). Film waits for his choice of app scene (1, 2, 3, or 1+2).
 - TABLED by the owner (26 Dec): moving this session into a Claude Code "Project". Read in Anthropic's guide: files Claude made do not move, the old session is archived. Before any move: save the film drafts and drawn frames somewhere lasting.
 - Asked him: app scenes 1+2 with two new sentences: "Choose a commodity, read the offers, and open the one that fits." and "Ask a question. All communication passes through the Operator, and the answer comes back the same way."
+
+## 26 Dec 2026 - RESUME HERE after a compact
+- His words: he wants to SEE AND HEAR the app scenes; they were too fast "to hear and read, see and comprehend"; ALL THREE scenes, with "filler comments so no awkward silences".
+- Doing: fuller DRAFT words (video/intro/intro3-appscenes.json, not approved yet) spoken by voice-test.yml; feat/getv.sh fetches the result to scratchpad appv3/ (voice-0/1/2.wav + words with times).
+- Next: retime feat/feat.py so each picture step happens while its sentence is spoken (slower, one thing at a time, fewer camera moves, hold the details window), captions = the spoken words, his music softly under the voice (never commit a film with the track), check frames and sound, send all three. Pictures: scratchpad feat/ (L/D/P.png stills, s/*.png app states, pts.json).
+- Then: he chooses/changes words and scenes -> whole film draft 7 (base film6.py; the app scenes go after the alert at 56.75-61.75 and replace write/link/read at 61.75-73.25).
