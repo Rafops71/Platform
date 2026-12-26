@@ -55,6 +55,11 @@ test.describe('documents on the Trade Board', () => {
     await expect(mark).toHaveCount(1);
     await expect(mark).toHaveText(/Documents stated by seller · 10 Dec$/);
     await expect(rowOf(page, ref.sellOne).locator('[data-board-documents]')).toHaveText(/Documents stated by seller · 10 Dec$/);
+    // On a phone too the line is under the commodity, not squeezed in beside it (the demo twin also checks that no word breaks).
+    await page.setViewportSize({ width: 390, height: 844 });
+    const name = await rowOf(page, ref.sellDocs).locator('[data-commodity-name]').boundingBox();
+    const line = await mark.boundingBox();
+    expect(line.y, 'the documents line is under the commodity on a phone').toBeGreaterThanOrEqual(name.y + name.height - 1);
   });
 
   test('Item149 no mark on a Buy request, none on a Sell offer without a ticked document, and no count anywhere', async ({ page }) => {
