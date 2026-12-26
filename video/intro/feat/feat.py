@@ -26,34 +26,44 @@ def tap(im,x,y,k,u):
     o=im.copy(); cv2.circle(o,(int(x*k),int(y*k)),int((14+16*u)*k),(.75,.55,.35),-1,cv2.LINE_AA); a=.38*(1-u); im[:]=im*(1-a)+o*a
 b=lambda n:P[n]
 off=lambda p,x=0,y=0:[p[0]+x,p[1]+y]
-# each scene: plate, length, screens {quad:(ui px width, states, cursor path, taps)}, camera keys (t,(cx,cy,width) in plate fractions), captions
+# timed to the voice: V = (clip, source from, to, film time). Everything on screen follows those sentences.
+R=lambda t:[(-9,t)]
+HL=json.load(open('hl.json')); hl=[]
 if N==1:
-    S=dict(plate='L',T=10.5,scr={'screen':(1280,[(0,'L_board'),(2.3,'L_chosen'),(3.3,'L_found'),(4.6,'L_hover'),(5.2,'L_detail')],[(0,(900,560)),(1.2,(900,560)),(2.1,b('L_commodity')),(2.5,b('L_commodity')),(3.1,b('L_apply')),(3.7,b('L_apply')),(4.7,off(b('L_row'),-230,0)),(5.6,off(b('L_row'),-230,0)),(8.2,(700,520)),(9.6,b('L_contact'))],[])},
-      cam=[(0,(.5,.5,1.)),(.6,(.5,.5,1.)),(2.4,(.47,.36,.62)),(4.4,(.46,.37,.56)),(6.6,(.505,.205,.38)),(10.5,(.505,.205,.35))],cap=[(.3,4.4,"Choose a commodity and read the offers."),(5.,10.2,"Open the one that fits and see the details.")])
+    V=[(0,0,6.2,.8),(0,6.95,11.35,7.9),(0,11.88,20.85,13.6),(0,21.85,25.1,23.7)]; o=13.6-11.88
+    S=dict(plate='L',T=29.,scr={'screen':(1280,[(0,'L_board'),(9.9,'L_chosen'),(11.3,'L_found'),(13.0,'L_hover'),(14.2,'L_detail'),(26.4,'L_type000')],[(0,(900,560)),(8.3,(900,560)),(9.5,b('L_commodity')),(10.2,b('L_commodity')),(11.1,b('L_apply')),(12.0,b('L_apply')),(13.2,off(b('L_row'),-230,0)),(14.4,off(b('L_row'),-230,0)),(15.6,(800,560)),(24.0,(800,560)),(25.6,b('L_contact')),(29,b('L_contact'))],[])},
+      cap=[(.8,2.85,"This is the Trade Board:"),(2.95,7.3,"every offer and every request, in one list."),(7.9,12.6,"Choose a commodity, and you see only the listings that matter to you."),(13.6,16.2,"Open one, and read the details:"),(16.35,20.0,"the quantity, the Incoterm, the origin,"),(20.15,22.9,"and the documents the seller has stated."),(23.7,27.3,"If it fits, you contact the seller with one click.")])
+    hl=[('qty',15.0+o),('inc',16.16+o),('ori',17.48+o),('doc',18.88+o)]
 if N==2:
-    S=dict(plate='D',T=14.5,scr={'screen':(1280,[(0,lambda t:typed('L_type',TX,.5,19,t)),(4.1,'L_sent'),(10.4,'L_mail'),(11.6,'L_answer')],[(0,(760,430)),(3.0,(760,430)),(3.8,b('L_send')),(10.4,b('L_send')),(11.4,off(b('L_mailrow'),20,0)),(12.2,off(b('L_mailrow'),20,0)),(13.4,(900,560))],[]),
-      'pscreen':(390,[(0,'S_list0'),(4.9,'S_list'),(5.9,'S_open'),(7.0,lambda t:typed('S_type',RX,7.3,26,t)),(9.9,'S_sent')],None,[(5.6,b('S_row')),(6.75,b('S_reply')),(9.65,b('S_send'))])},
-      cam=[(0,'La'),(3.9,'La'),(5.2,'Pa'),(9.9,'Pb'),(11.2,'Lb'),(13.4,'Lb'),(14.5,'Lb')],cap=[(.3,4.6,"Ask the seller a question."),(5.0,9.9,"The Operator passes it on, and the seller replies."),(10.5,14.2,"The answer comes back the same way.")])
+    V=[(1,0,1.98,.8),(1,2.42,9.0,5.9),(1,9.65,13.25,14.0),(1,13.85,16.9,19.3)]
+    S=dict(plate='D',T=26.5,scr={'screen':(1280,[(0,lambda t:typed('L_type',TX,.9,17,t)),(5.2,'L_sent'),(20.3,'L_mail'),(21.6,'L_answer')],[(0,(760,430)),(3.9,(760,430)),(4.9,b('L_send')),(20.3,b('L_send')),(21.3,off(b('L_mailrow'),20,0)),(22.2,off(b('L_mailrow'),20,0)),(23.2,(900,560))],[]),
+      'pscreen':(390,[(0,'S_list0'),(12.9,'S_list'),(14.9,'S_open'),(16.5,lambda t:typed('S_type',RX,16.7,30,t)),(18.9,'S_sent')],None,[(14.6,b('S_row')),(16.2,b('S_reply')),(18.6,b('S_send'))])},
+      cap=[(.8,3.4,"Write your question, and send it."),(5.9,8.95,"All communication passes through the Operator,"),(9.05,13.0,"so both sides stay anonymous until the introduction."),(14.0,18.0,"The seller receives your question, and writes a reply."),(19.3,23.2,"And the answer comes back to your mailbox, the same way.")])
 if N==3:
-    n=12; S=dict(plate='P',T=12.5,scr={'pscreen':(390,[(0,'B_board'),(.7,lambda t:'B_scroll%02d'%max(1,round(12*ez(.6,2.2,t)))),(3.4,'B_detail'),(6.0,lambda t:typed('B_type',TX,6.3,30,t)),(8.9,'B_sent'),(10.0,'B_mail'),(11.0,'B_answer')],None,[(3.1,b('B_row')),(5.7,b('B_contact')),(8.6,b('B_send')),(10.75,b('B_mailrow'))])},
-      cam=None,cap=[(.3,3.3,"Read the offers."),(3.6,5.9,"Open the one you like."),(6.1,9.6,"Ask your question."),(9.9,12.3,"And read the answer.")])
+    V=[(2,0,3.45,.8),(2,4.15,7.3,5.4),(2,7.98,10.1,10.8),(2,11.1,14.1,15.0)]
+    S=dict(plate='P',T=21.,scr={'pscreen':(390,[(0,'B_board'),(5.4,lambda t:'B_scroll%02d'%max(1,round(12*ez(5.3,7.6,t)))),(8.5,'B_detail'),(10.8,lambda t:typed('B_type',TX,11.0,24,t)),(14.0,'B_sent'),(15.6,'B_mail'),(17.0,'B_answer')],None,[(8.2,b('B_row')),(10.5,b('B_contact')),(13.7,b('B_send')),(16.7,b('B_mailrow'))])},
+      cap=[(.8,2.0,"Away from your desk?"),(2.1,4.7,"It all works on your phone as well."),(5.4,9.0,"Scroll through the offers, and open the one you like."),(10.8,13.3,"Ask your question, wherever you are."),(15.0,18.6,"And when the answer arrives, you read it right there.")])
 pl=plate(S['plate']); PH,PW=pl.shape[:2]; Q=json.load(open(S['plate']+'.json'))
 def onplate(q,px,py,uw,uh):
     c=Q[q]; M=cv2.getPerspectiveTransform(np.float32([[0,0],[uw,0],[uw,uh],[0,uh]]),np.float32([[c[k][0]*PW,c[k][1]*PH] for k in('01','11','10','00')])); v=M@np.array([px,py,1.]); return v[0]/v[2]/PW,v[1]/v[2]/PH
 def fr(q,px,py,uw,uh,width): x,y=onplate(q,px,py,uw,uh); return (x,y,width)
 if N==1:
-    f=lambda x,y,w:fr('screen',x,y,1280,800,w); S['cam']=[(0,(.5,.5,1.)),(.6,(.5,.5,1.)),(2.4,f(560,330,.60)),(4.4,f(560,350,.56)),(6.6,f(640,215,.36)),(10.5,f(640,215,.335))]
+    f=lambda x,y,w:fr('screen',x,y,1280,800,w); S['cam']=[(0,(.5,.5,1.)),(1.2,(.5,.5,1.)),(4.6,f(640,330,.60)),(8.0,f(640,330,.59)),(13.9,f(640,330,.58)),(15.9,f(640,215,.36)),(26.3,f(640,215,.345)),(27.8,f(640,215,.36)),(29.,f(640,215,.355))]
 if N==2:
     f=lambda x,y,w:fr('screen',x,y,1280,800,w); g=lambda x,y,w:fr('pscreen',x,y,390,844,w); D={'La':f(640,190,.33),'Pa':g(195,330,.34),'Pb':g(195,250,.31),'Lb':f(760,300,.40)}
-    S['cam']=[(0,f(640,250,.40)),(2.6,D['La']),(3.9,D['La']),(5.2,D['Pa']),(9.9,D['Pb']),(11.2,D['Lb']),(14.5,(.5,.5,1.))]; S['cam'][-1:]=[(12.9,f(760,290,.38)),(14.5,(.5,.5,1.))]
+    W0=(.5,.5,1.); S['cam']=[(0,f(640,230,.36)),(4.2,D['La']),(7.2,f(640,190,.34)),(9.4,W0),(11.6,W0),(13.5,D['Pa']),(18.9,D['Pb']),(19.5,D['Pb']),(21.3,D['Lb']),(24.2,f(760,290,.39)),(26.2,W0)]
 if N==3:
-    g=lambda x,y,w:fr('pscreen',x,y,390,844,w); S['cam']=[(0,(.5,.5,1.)),(2.4,g(195,400,.62)),(3.6,g(195,250,.52)),(9.2,g(195,210,.48)),(10.4,g(195,280,.52)),(12.5,g(195,280,.47))]
+    g=lambda x,y,w:fr('pscreen',x,y,390,844,w); S['cam']=[(0,(.5,.5,1.)),(1.5,(.5,.5,1.)),(4.8,g(195,400,.64)),(7.6,g(195,400,.62)),(9.2,g(195,250,.52)),(14.2,g(195,210,.48)),(15.8,g(195,280,.52)),(21.,g(195,270,.46))]
 def frame(f):
     t=f/FPS; cx,cy,w=path(S['cam'],t); h=w*(PW*H/W)/PH; cx=min(1-w/2,max(w/2,cx)); cy=min(1-h/2,max(h/2,cy)); s=W*SS/(w*PW); A=np.array([[s,0,-(cx-w/2)*PW*s],[0,s,-(cy-h/2)*PH*s],[0,0,1.]])
     out=cv2.warpPerspective(pl,A,(W*SS,H*SS),flags=cv2.INTER_CUBIC if s>1 else cv2.INTER_AREA)
     for q,(uw,st,cur,taps) in S['scr'].items():
         im=ui(pick(st,t)); k=im.shape[1]/uw
         if cur or taps: im=im.copy()
+        if q=='screen':
+            for n_,(z,t1) in enumerate(hl):      # a soft marker on the words being spoken
+                t2=hl[n_+1][1]+.1 if n_+1<len(hl) else 23.3; al=min(1,(t-t1)/.25,(t2-t)/.25)
+                if al>0: x,y,ww,hh=[int(v*k) for v in HL[z]]; im=im.copy() if not (cur or taps) else im; pd=int(4*k); m=np.zeros(im.shape[:2],np.float32); cv2.rectangle(m,(x-pd,y-pd//2),(x+ww+pd,y+hh+pd//2),1,-1); m=cv2.GaussianBlur(m,(0,0),1.2*k)[...,None]*al; im=im*(1-m*(1-np.array([.45,.88,1.],np.float32)))
         if cur: arrow(im,*path(cur,t),k)
         for a,p in taps: tap(im,*p,k,(t-a)/.29)
         uh,uww=im.shape[:2]; c=Q[q]; M=A@cv2.getPerspectiveTransform(np.float32([[0,0],[uww,0],[uww,uh],[0,uh]]),np.float32([[c[z][0]*PW,c[z][1]*PH] for z in('01','11','10','00')]))
@@ -71,6 +81,12 @@ def cap(t):
 if __name__=='__main__':
     n=int(S['T']*FPS)
     if len(sys.argv)>2: X=[frame(int(i)) for i in np.linspace(4,n-6,12)]; cv2.imwrite(f'x{N}.png',np.vstack([np.hstack([cv2.resize(X[r*3+c],(640,360),interpolation=cv2.INTER_AREA) for c in range(3)]) for r in range(4)])); sys.exit()
-    p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart app-scene-{N}.mp4'.split(),stdin=subprocess.PIPE)
+    p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 15 -pix_fmt yuv420p pic{N}.mp4'.split(),stdin=subprocess.PIPE)
     for f in range(n): p.stdin.write(frame(f).tobytes())
     p.stdin.close(); p.wait(); print(N,'done')
+    import re
+    lufs=lambda fn:float(re.findall(r'I:\s+(-?[\d.]+)',subprocess.run(['ffmpeg','-i',fn,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1])
+    T=S['T']; vf=f'../appv3/voice-{N-1}.wav'; gn=-17-lufs(vf); g=''
+    for i,(_,a,e,t) in enumerate(V): g+=f'[1]atrim={a}:{e},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.03,afade=t=out:st={e-a-.06:.2f}:d=0.06,volume={gn:.1f}dB,adelay={int(t*1000)}:all=1[a{i}];'
+    g+=''.join(f'[a{i}]' for i in range(len(V)))+f"amix={len(V)}:normalize=0,apad,asplit[v1][k1];[2]atrim=57:{57+T},asetpts=PTS-STARTPTS,loudnorm=I=-24:TP=-3:LRA=14,aresample=48000[m];[m][k1]sidechaincompress=threshold=0.02:ratio=3:attack=120:release=700[mm];[v1][mm]amix=2:normalize=0,afade=t=in:d=0.5,afade=t=out:st={T-1.5}:d=1.5,alimiter=limit=0.89:level=0,aresample=48000[a]"
+    subprocess.run(['ffmpeg','-v','error','-y','-i',f'pic{N}.mp4','-i',vf,'-i',glob.glob('/root/.claude/uploads/*/8779d5d7*.mp3')[0],'-filter_complex',g,'-map','0:v','-map','[a]','-t',str(T),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',f'app-voice-{N}.mp4'],check=True); print('sound',N)
