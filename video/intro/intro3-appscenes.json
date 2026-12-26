@@ -1,0 +1,5 @@
+{
+ "note": "Two app scenes, DRAFT sentences for the owner to hear (26 Dec 2026). Not approved yet.",
+ "parts": [["Choose a commodity."], ["Read the offers."], ["Open the one that fits."], ["Ask a question."], ["All communication passes through the Operator."], ["The answer comes back the same way."]],
+ "requests": [[0, 1, 2], [3, 4, 5]]
+}
