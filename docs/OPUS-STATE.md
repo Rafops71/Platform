@@ -653,3 +653,5 @@ BLOCK 3 to send after: "What is your role in this offer?" and the truth sentence
 FILM: draft 8 stands, he is pretty happy; ending unchanged; phone scene stays; Operator sentence agreed ("Every message goes through the Operator, who reviews it before passing it on. Both sides stay anonymous until the introduction."), not yet put in; HOLD, no new draft or render until he says so. Globe move and clearer man: not asked for.
 STRESS TEST still to do: part 2 (staging with many members at once; not while CI runs), who-can-see-what attempts, grade not enforced in the database, then the three-list report.
 267 is live and checked (31 commodities, live files = main 845869f).
+
+- 26 Dec: owner REJECTED "Post Offer or Request" (too long, not proper) and wants to SEE every council suggestion as a picture before he agrees. Sent menu-choices.png: 1 "Sell or Buy", 2 "Post", 3 no menu item, two buttons "+ Sell Offer" / "+ Buy Request" in My Listings (recommended). Waiting. Rest of block 1, blocks 2 and 3: show as pictures, one at a time.
