@@ -1,0 +1,334 @@
+diff --git a/app.html b/app.html
+index 4233ed4..21ad55f 100644
+--- a/app.html
++++ b/app.html
+@@ -188,8 +188,8 @@
+           </div>
+         </div>
+ 
+-        <label for="specification" data-i18n="form.specification">Specification / Grade</label>
+-        <textarea id="specification"></textarea>
++        <label for="specification"><span data-i18n="form.specification">Specification / Grade</span> *</label>
++        <textarea id="specification" required></textarea>
+ 
+         <label for="incoterm"><span data-i18n="form.incoterm">Incoterm</span> *</label>
+         <select id="incoterm" required></select>
+diff --git a/js/app.js b/js/app.js
+index afe2385..f93780d 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -558,6 +558,7 @@ async function loadCommodities() {
+   if (chosen && Array.from(select.options).some(o => o.value === chosen)) {
+     select.value = chosen;
+   }
++  showSpecificationHint();
+ 
+   // The Browse filter offers the same curated list, plus whatever free-text
+   // commodities actually exist on listings (added via "Other").
+@@ -572,6 +573,13 @@ async function loadCommodities() {
+   }
+ }
+ 
++/** The grey hint in the Specification / Grade box: for Gold it asks for the purity (owner, 26 Dec 2026); no hint for the others. */
++function showSpecificationHint() {
++  const key = `form.specHint.${document.getElementById('commodity-select').value}`;
++  const hint = t(key);
++  document.getElementById('specification').placeholder = hint === key ? '' : hint;
++}
++
+ function wireListingForm() {
+   document.querySelectorAll('input[name="type"]').forEach(r =>
+     r.addEventListener('change', () => {
+@@ -581,7 +589,10 @@ function wireListingForm() {
+ 
+   document.getElementById('commodity-select').addEventListener('change', (e) => {
+     document.getElementById('commodity-other').classList.toggle('hidden', e.target.value !== '__other__');
++    showSpecificationHint();
+   });
++  // The box is required (owner, 26 Dec 2026). Only spaces is not a grade: it is emptied, so the browser asks for it.
++  document.getElementById('specification').addEventListener('change', (e) => { if (!e.target.value.trim()) e.target.value = ''; });
+ 
+   document.getElementById('listing-cancel-btn').addEventListener('click', () => {
+     resetListingForm();
+@@ -709,6 +720,7 @@ function resetListingForm() {
+   populateSelect('unit', UNITS, true, unitLabel);
+   populateSelect('price_unit', UNITS, true, unitLabel);
+   populateSelect('location', COUNTRIES, true, countryLabel);
++  showSpecificationHint();
+   showRoleQuestions();
+   showPriceFields();
+   renderDocChecklist();
+@@ -786,6 +798,7 @@ async function editListing(id) {
+   document.getElementById('commodity-select').value = isKnownCommodity ? listing.commodity : '__other__';
+   document.getElementById('commodity-other').classList.toggle('hidden', isKnownCommodity);
+   document.getElementById('commodity-other').value = isKnownCommodity ? '' : listing.commodity;
++  showSpecificationHint();
+ 
+   document.getElementById('quantity').value = listing.quantity ?? '';
+   setSelectValue('unit', listing.unit);
+diff --git a/js/demo/seed.js b/js/demo/seed.js
+index ec1782a..6e2aa1e 100644
+--- a/js/demo/seed.js
++++ b/js/demo/seed.js
+@@ -108,7 +108,7 @@
+     L(7, { type: 'buy', commodity: 'LNG', quantity: 40000, incoterm: 'DAP', destination: 'Italy',
+       specification: 'Pipeline-quality LNG', price_conditions: 'Index-linked', poster_role: 'principal',
+       principal_kind: 'trader', docs_seen: 'no' }),
+-    L(8, { type: 'sell', commodity: 'Aluminum Ingots — A7/A8', quantity: 250, incoterm: 'CIF', origin: 'Oman',
++    L(8, { type: 'sell', commodity: 'Aluminum Ingots — A7', quantity: 250, incoterm: 'CIF', origin: 'Oman',
+       specification: 'A7E, 99.7% aluminium', price_conditions: 'LME cash settlement plus premium',
+       // A principal's older yes (from before the 23 Nov question by role) is not a claim: this listing reads "No supporting
+       // documentation stated", as a real older listing does.
+@@ -116,7 +116,7 @@
+     L(9, { type: 'sell', commodity: 'Thermal Coal', quantity: 20000, incoterm: 'FOB', origin: 'Colombia',
+       specification: '6000 kcal/kg NAR, sulphur maximum 0.6%', price_conditions: 'Fixed price per ton',
+       status: 'closed', poster_role: 'principal', principal_kind: 'producer' }),
+-    L(10, { type: 'buy', commodity: 'Gold', quantity: 100, unit: 'Kilograms', incoterm: 'CFR', destination: 'Switzerland',
++    L(10, { type: 'buy', commodity: 'Gold — Bullion', quantity: 100, unit: 'Kilograms', incoterm: 'CFR', destination: 'Switzerland',
+       specification: 'Bars, 99.5% minimum', price_type: 'reference', price_reference: 'LBMA (gold)', price_direction: 'discount',
+       price_adjust_kind: 'percent', price_adjust: 1, price_unit: null, currency: null, poster_role: 'principal',
+       principal_kind: 'trader', docs_seen: 'not_held', docs_showable: 'no' }),
+@@ -261,7 +261,7 @@
+       region: null, listing_status: null, created_at: ago(6) },
+     // A search that keeps a side and an incoterm (decision 50): offers of aluminium, CIF.
+     // (tests/demo/demo.spec.js expects "1 matching": SELL-26-005 is the only CIF aluminium offer in this seed.)
+-    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7/A8', listing_type: 'sell', incoterm: 'CIF',
++    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7', listing_type: 'sell', incoterm: 'CIF',
+       region: null, listing_status: null, created_at: ago(5) },
+   ];
+ 
+@@ -273,10 +273,10 @@
+   ];
+ 
+   const commodityNames = [
+-    'Aluminum Ingots — A7/A8', 'Antimony', 'Chrome Concentrate', 'Chrome Ore', 'Copper Cathodes — Grade A',
+-    'Copper Concentrate', 'Crude Oil', 'EN590 Diesel', 'Ferrochrome', 'HMS 1&2 (80:20)',
+-    'Gold', 'Hot Briquetted Iron (HBI)', 'Iron Ore', 'Jet A-1', 'Lead Concentrate', 'Lead Ingots', 'LNG',
+-    'Manganese Concentrate', 'Manganese Ore', 'Palladium', 'Petroleum Coke', 'Platinum', 'Silver', 'Steel Billets',
++    'Aluminum Ingots — A7', 'Aluminum Ingots — A8', 'Antimony', 'Chrome Concentrate', 'Chrome Ore', 'Copper Cathodes — Grade A',
++    'Copper Concentrate', 'Crude Oil', 'EN590 Diesel', 'Ferrochrome — High Carbon', 'Ferrochrome — Low Carbon', 'HMS 1&2 (80:20)',
++    'Gold — Bullion', 'Gold — Doré', 'Hot Briquetted Iron (HBI)', 'Iron Ore', 'Jet A-1', 'Lead Concentrate', 'Lead Ingots', 'LNG',
++    'Manganese Concentrate', 'Manganese Ore', 'Palladium', 'Petroleum Coke — Calcined', 'Petroleum Coke — Fuel Grade', 'Platinum', 'Silver', 'Steel Billets',
+     'Thermal Coal', 'Urea', 'Zinc Concentrate', 'Zinc Ingots',
+   ];
+   const commodities = commodityNames.map((name, i) => ({
+diff --git a/js/i18n.js b/js/i18n.js
+index db587f0..fe52ab4 100644
+--- a/js/i18n.js
++++ b/js/i18n.js
+@@ -236,6 +236,8 @@ const STRINGS = {
+     'form.quantity': 'Quantity',
+     'form.unit': 'Unit',
+     'form.specification': 'Specification / Grade',
++    'form.specHint.Gold — Doré': 'Write the purity, for example: 88% gold',
++    'form.specHint.Gold — Bullion': 'Write the purity, for example: 99.5% or 99.99%',
+     'form.incoterm': 'Incoterm',
+     'form.origin': 'Origin',
+     'form.destination': 'Destination',
+@@ -842,6 +844,8 @@ const STRINGS = {
+     'form.quantity': 'Cantidad',
+     'form.unit': 'Unidad',
+     'form.specification': 'Especificación / Grado',
++    'form.specHint.Gold — Doré': 'Indique la pureza, por ejemplo: 88 % de oro',
++    'form.specHint.Gold — Bullion': 'Indique la pureza, por ejemplo: 99,5 % o 99,99 %',
+     'form.incoterm': 'Incoterm',
+     'form.origin': 'Origen',
+     'form.destination': 'Destino',
+@@ -1390,6 +1394,8 @@ const COUNTRY_ES = {
+ // The database keeps the English name; this is only what a Spanish reader is shown. A commodity that is not here (one an Operator
+ // adds later, or text typed under "Other") is shown as it is. The Operator console stays in English and does not use this.
+ const COMMODITY_NAMES_ES = {
++  'Aluminum Ingots — A7': 'Lingotes de aluminio — A7',
++  'Aluminum Ingots — A8': 'Lingotes de aluminio — A8',
+   'Aluminum Ingots — A7/A8': 'Lingotes de aluminio — A7/A8',
+   'Antimony': 'Antimonio',
+   'Chrome Concentrate': 'Concentrado de cromo',
+@@ -1399,7 +1405,11 @@ const COMMODITY_NAMES_ES = {
+   'Crude Oil': 'Petróleo crudo',
+   'EN590 Diesel': 'Diésel EN590',
+   'Ferrochrome': 'Ferrocromo',
++  'Ferrochrome — High Carbon': 'Ferrocromo — Alto carbono',
++  'Ferrochrome — Low Carbon': 'Ferrocromo — Bajo carbono',
+   'Gold': 'Oro',
++  'Gold — Bullion': 'Oro — Refinado (bullion)',
++  'Gold — Doré': 'Oro — Doré',
+   'HMS 1&2 (80:20)': 'HMS 1&2 (80:20)',
+   'Hot Briquetted Iron (HBI)': 'Hierro briquetado en caliente (HBI)',
+   'Iron Ore': 'Mineral de hierro',
+@@ -1411,6 +1421,8 @@ const COMMODITY_NAMES_ES = {
+   'Manganese Ore': 'Mineral de manganeso',
+   'Palladium': 'Paladio',
+   'Petroleum Coke': 'Coque de petróleo',
++  'Petroleum Coke — Calcined': 'Coque de petróleo — Calcinado',
++  'Petroleum Coke — Fuel Grade': 'Coque de petróleo — Grado combustible',
+   'Platinum': 'Platino',
+   'Silver': 'Plata',
+   'Steel Billets': 'Palanquillas de acero',
+diff --git a/scripts/apply-sql.js b/scripts/apply-sql.js
+index 7801c92..acb0516 100644
+--- a/scripts/apply-sql.js
++++ b/scripts/apply-sql.js
+@@ -127,6 +127,7 @@ const DEFAULT_ORDER = [
+   '095_held_message_stubs.sql',
+   '096_held_notice.sql',
+   '097_member_notices.sql',
++  '098_split_commodities.sql',
+   'seed_commodities.sql',
+ ];
+ 
+diff --git a/scripts/pg-harness.js b/scripts/pg-harness.js
+index 31a6c5b..1a276c9 100644
+--- a/scripts/pg-harness.js
++++ b/scripts/pg-harness.js
+@@ -130,6 +130,7 @@ const SETUP = [
+   'sql/095_held_message_stubs.sql',
+   'sql/096_held_notice.sql',
+   'sql/097_member_notices.sql',
++  'sql/098_split_commodities.sql',
+   'sql/seed_commodities.sql',
+ ];
+ 
+diff --git a/scripts/run-sql-tests.js b/scripts/run-sql-tests.js
+index e19408d..44e702b 100644
+--- a/scripts/run-sql-tests.js
++++ b/scripts/run-sql-tests.js
+@@ -117,6 +117,7 @@ const SUITES = [
+   'sql/tests/68_held_message_stubs.sql',
+   'sql/tests/69_held_notice.sql',
+   'sql/tests/70_member_notices.sql',
++  'sql/tests/71_split_commodities.sql',
+ ];
+ 
+ // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
+diff --git a/sql/098_split_commodities.sql b/sql/098_split_commodities.sql
+new file mode 100644
+index 0000000..6e0d6b1
+--- /dev/null
++++ b/sql/098_split_commodities.sql
+@@ -0,0 +1,43 @@
++-- 098: four commodities that held two products each become eight (owner's decision, 26 Dec 2026; docs/AGREED-2026-12-26-split-commodities.md).
++-- applied-probe: select (select count(*) from public.commodities where name in ('Aluminum Ingots — A7', 'Aluminum Ingots — A8', 'Gold — Bullion', 'Gold — Doré', 'Petroleum Coke — Fuel Grade', 'Petroleum Coke — Calcined', 'Ferrochrome — High Carbon', 'Ferrochrome — Low Carbon')) = 8
++--
++--   Aluminum Ingots — A7/A8  ->  Aluminum Ingots — A7           + Aluminum Ingots — A8
++--   Gold                     ->  Gold — Bullion                 + Gold — Doré
++--   Petroleum Coke           ->  Petroleum Coke — Fuel Grade    + Petroleum Coke — Calcined
++--   Ferrochrome              ->  Ferrochrome — High Carbon      + Ferrochrome — Low Carbon
++--
++-- WHAT IT CHANGES, nothing else: rows of public.commodities. The old row is renamed to the first new name (same id, same sort order) and
++-- the second name is added with the same sort order (the pages sort by name).
++-- LISTINGS AND SAVED SEARCHES ARE NOT TOUCHED. They store the commodity by name, and nobody can know which of the two products an old
++-- "Gold" meant, so nothing is guessed: such a listing keeps the name its member chose. On the live database, read before this was
++-- written: 0 listings and 0 saved searches carried any of the four old names.
++-- IDEMPOTENT: a second run finds nothing to do. If a new name is already there, it is left as it is.
++-- Revert: sql/revert/098_split_commodities_revert.sql. Proof: sql/tests/71_split_commodities.sql.
++
++begin;
++
++do $split$
++declare
++  r record;
++begin
++  for r in select * from (values
++      ('Aluminum Ingots — A7/A8', 'Aluminum Ingots — A7',        'Aluminum Ingots — A8'),
++      ('Gold',                    'Gold — Bullion',              'Gold — Doré'),
++      ('Petroleum Coke',          'Petroleum Coke — Fuel Grade', 'Petroleum Coke — Calcined'),
++      ('Ferrochrome',             'Ferrochrome — High Carbon',   'Ferrochrome — Low Carbon')
++    ) as v(c_old, c_first, c_second)
++  loop
++    if exists (select 1 from public.commodities where name = r.c_first) then
++      -- Both there (an older file put the old name back): the old row has nothing left to carry.
++      delete from public.commodities where name = r.c_old;
++    else
++      update public.commodities set name = r.c_first where name = r.c_old;
++    end if;
++    insert into public.commodities (name, sort_order)
++      select r.c_second, c.sort_order from public.commodities c where c.name = r.c_first
++      on conflict (name) do nothing;
++  end loop;
++end
++$split$;
++
++commit;
+diff --git a/sql/NEXT b/sql/NEXT
+index ed20d52..6849f5e 100644
+--- a/sql/NEXT
++++ b/sql/NEXT
+@@ -1 +1 @@
+-098
++099
+diff --git a/sql/revert/098_split_commodities_revert.sql b/sql/revert/098_split_commodities_revert.sql
+new file mode 100644
+index 0000000..92d4a52
+--- /dev/null
++++ b/sql/revert/098_split_commodities_revert.sql
+@@ -0,0 +1,27 @@
++-- Revert of 098: the four old names come back (the same rows, by id) and the four added rows go.
++-- Listings and saved searches are not touched: one made with a new name keeps that name as plain text.
++
++begin;
++
++do $unsplit$
++declare
++  r record;
++begin
++  for r in select * from (values
++      ('Aluminum Ingots — A7/A8', 'Aluminum Ingots — A7',        'Aluminum Ingots — A8'),
++      ('Gold',                    'Gold — Bullion',              'Gold — Doré'),
++      ('Petroleum Coke',          'Petroleum Coke — Fuel Grade', 'Petroleum Coke — Calcined'),
++      ('Ferrochrome',             'Ferrochrome — High Carbon',   'Ferrochrome — Low Carbon')
++    ) as v(c_old, c_first, c_second)
++  loop
++    delete from public.commodities where name = r.c_second;
++    if exists (select 1 from public.commodities where name = r.c_old) then
++      delete from public.commodities where name = r.c_first;
++    else
++      update public.commodities set name = r.c_old where name = r.c_first;
++    end if;
++  end loop;
++end
++$unsplit$;
++
++commit;
+diff --git a/sql/seed_commodities.sql b/sql/seed_commodities.sql
+index b07e3af..ca8e86b 100644
+--- a/sql/seed_commodities.sql
++++ b/sql/seed_commodities.sql
+@@ -8,7 +8,7 @@
+ -- "Other (specify)" choice with a free-text box (spec Section 8 requires that
+ -- fallback). Seeding a plain "Other" row as well would put two different
+ -- "Other" entries in the same dropdown, one of which silently discards the
+--- typed-in commodity name. The dropdown shows these 23 plus "Other (specify)",
++-- typed-in commodity name. The dropdown shows these 26 (and the metals sql/077 and sql/098 add) plus "Other (specify)",
+ -- which is always rendered last regardless of sort order.
+ -- ============================================================================
+ 
+@@ -19,7 +19,8 @@
+ alter table public.commodities add column if not exists sort_order integer;
+ 
+ insert into public.commodities (name) values
+-  ('Aluminum Ingots — A7/A8'),
++  ('Aluminum Ingots — A7'),
++  ('Aluminum Ingots — A8'),
+   ('Antimony'),
+   ('Chrome Concentrate'),
+   ('Chrome Ore'),
+@@ -27,7 +28,8 @@ insert into public.commodities (name) values
+   ('Copper Concentrate'),
+   ('Crude Oil'),
+   ('EN590 Diesel'),
+-  ('Ferrochrome'),
++  ('Ferrochrome — High Carbon'),
++  ('Ferrochrome — Low Carbon'),
+   ('HMS 1&2 (80:20)'),
+   ('Hot Briquetted Iron (HBI)'),
+   ('Iron Ore'),
+@@ -37,7 +39,8 @@ insert into public.commodities (name) values
+   ('LNG'),
+   ('Manganese Concentrate'),
+   ('Manganese Ore'),
+-  ('Petroleum Coke'),
++  ('Petroleum Coke — Calcined'),
++  ('Petroleum Coke — Fuel Grade'),
+   ('Steel Billets'),
+   ('Thermal Coal'),
+   ('Zinc Concentrate'),

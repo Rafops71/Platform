@@ -1,0 +1,16 @@
+// Photographs + text + option lists of every screen of the demo. node photo.js before|after port
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');const K=process.argv[2],PORT=+process.argv[3];const D=__dirname+'/'+K;fs.mkdirSync(D+'/shots',{recursive:true});
+const MIME={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const srv=(kind,p)=>new Promise(r=>http.createServer((q,s)=>{const f=path.join(D,kind,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f.endsWith('/')?f+'index.html':f,(e,b)=>{if(e){s.writeHead(404);s.end()}else{s.writeHead(200,{'content-type':MIME[path.extname(f)]||'text/html'});s.end(b)}})}).listen(p,r));
+(async()=>{await srv('member',PORT);await srv('operator',PORT+1);const b=await chromium.launch();const out={errors:[]};
+const T=new Date('2026-12-26T12:00:00+01:00');
+const run=async(kind,port,vp,lang)=>{const c=await b.newContext({viewport:vp,timezoneId:'Europe/Brussels',serviceWorkers:'block'});const p=await c.newPage();p.on('pageerror',e=>out.errors.push(kind+lang+vp.width+': '+e.message));p.on('console',m=>m.type()==='error'&&out.errors.push(kind+lang+vp.width+': '+m.text().slice(0,200)));await p.clock.setFixedTime(T);
+ await p.goto(`http://127.0.0.1:${port}/index.html`);await p.click('button:has-text("Enter")');await p.waitForURL(/(app|operator)\.html/);await p.waitForTimeout(1200);
+ if(lang==='es'){await p.evaluate(()=>[...document.querySelectorAll('.lang-btn')].find(x=>x.textContent.trim()==='ES')?.click());await p.waitForTimeout(700)}
+ await p.addStyleTag({content:'*{transition:none!important;animation:none!important;caret-color:transparent!important}'});
+ const screens=await p.evaluate(()=>[...new Set([...document.querySelectorAll('[data-screen]')].map(e=>e.dataset.screen))]);
+ const snap=async n=>{const k=[kind,lang,vp.width,n].join('_');await p.screenshot({path:`${D}/shots/${k}.png`,fullPage:true});out[k]={text:await p.evaluate(()=>document.body.innerText),opts:await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('select')].map(s=>[s.id,[...s.options].map(o=>o.value+'|'+o.textContent.trim())])))}};
+ for(const s of screens){await p.evaluate(s=>{const e=[...document.querySelectorAll(`[data-screen="${s}"]`)][0];e.click()},s);await p.waitForTimeout(700);await p.evaluate(()=>{scrollTo(0,0);document.activeElement&&document.activeElement.blur()});await snap(s);
+  if(s==='browse'){const n=await p.locator('.trade-row').count();for(let i=0;i<n;i++){await p.evaluate(i=>{const r=document.querySelectorAll('.trade-row')[i];(r.querySelector('button,a')||r).click()},i);await p.waitForTimeout(250);await snap('card'+String(i).padStart(2,'0'));await p.keyboard.press('Escape');await p.waitForTimeout(100)}}}
+ await c.close()};
+const jobs=[];for(const vp of [{width:1280,height:800},{width:390,height:844}]){for(const l of ['en','es'])jobs.push(run('member',PORT,vp,l));jobs.push(run('operator',PORT+1,vp,'en'))}await Promise.all(jobs);fs.writeFileSync(D+'/dump.json',JSON.stringify(out,null,1));console.log(K,'pictures',Object.keys(out).length-1,'errors',out.errors);process.exit(0)})()
