@@ -555,3 +555,8 @@ Port draft: he did not yet say agree or change. Asked again.
 - App screens whiter, right offer, dates and times. Whole film: scratchpad MyPlatform-intro-DRAFT-4.mp4 (96.6 s, -17.9 LUFS, no black or frozen parts). Never commit the film: it holds the owner's track.
 - For the final: the signature says Sam Okafor for the SELLER, but in the app scenes Sam Okafor is the BUYER; the seller is Alex Morgan. Owner to choose the fix.
 - Owner chose: Alex Morgan signs for the seller. Done in draft 5 (scratchpad MyPlatform-intro-DRAFT-5.mp4, film5.py; old Sam frames in mine/sr_sam). Draft 5 sent; waiting for his comments or his agreement on the whole film. After agreement: measure one full-quality picture per scene, then the final render.
+
+## 26 Dec 2026 - draft 6 sent
+- Owner said of draft 5 "It's impressive not bad", but the fee sentence was too ambiguous. He chose: "A commission is due only when an introduction leads to a concluded deal." (matches section 8 of the Terms). He rejected "agreed in writing beforehand": redundant, every commission in the trade is agreed in writing. Never use "success fee" / "a deal succeeds" in the film again.
+- "Free to join. Free to use." was spoken again: the old take rose like a question (pitch measured), the new one falls. Voice: video/intro/mine/v8fee.wav on the film branch; film6.py joins it.
+- Waiting: his agreement on the whole film, then the final-version steps.
