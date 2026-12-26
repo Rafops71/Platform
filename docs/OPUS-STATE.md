@@ -602,3 +602,5 @@ PR 266 MERGED (f96b18e), 173/173 on the PR head; main CI run 51958045253 still r
 Finding for that report: the grade is required in the form only, not in the database.
 
 FILM, APPROVED 26 Dec 14:30 ("Approve all"): offer = Aluminum Ingots — A7, grade 99.70% minimum, 1,000 metric tons, LME - 8%, FOB, origin South Africa. Lines: (1) "…with the key details: commodity, quantity, price, origin and Incoterm." (2) "Open one, and read the details: the quantity, the price, the Incoterm, the origin, and the documents the seller has stated." (3) "If the price and the terms suit you, you contact the seller with one click."
+
+LIVE since 26 Dec ~14:37 UTC: commodity split + required grade. Main run 51958045253 all green, 173 of 173; live app/app.js/i18n.js identical to main f96b18e; live DB equals the benchmark (functions, triggers, policies, templates, 23 other commodities); SELL-26-001 only changed reminder date. NOW: film draft 8 (scratchpad whole/film8.py, feat8/, app8/, mine/pt8). THEN: A-Z stress test.
