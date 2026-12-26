@@ -8,7 +8,7 @@
 -- "Other (specify)" choice with a free-text box (spec Section 8 requires that
 -- fallback). Seeding a plain "Other" row as well would put two different
 -- "Other" entries in the same dropdown, one of which silently discards the
--- typed-in commodity name. The dropdown shows these 23 plus "Other (specify)",
+-- typed-in commodity name. The dropdown shows these 26 (and the metals sql/077 and sql/098 add) plus "Other (specify)",
 -- which is always rendered last regardless of sort order.
 -- ============================================================================
 
@@ -19,7 +19,8 @@
 alter table public.commodities add column if not exists sort_order integer;
 
 insert into public.commodities (name) values
-  ('Aluminum Ingots — A7/A8'),
+  ('Aluminum Ingots — A7'),
+  ('Aluminum Ingots — A8'),
   ('Antimony'),
   ('Chrome Concentrate'),
   ('Chrome Ore'),
@@ -27,7 +28,8 @@ insert into public.commodities (name) values
   ('Copper Concentrate'),
   ('Crude Oil'),
   ('EN590 Diesel'),
-  ('Ferrochrome'),
+  ('Ferrochrome — High Carbon'),
+  ('Ferrochrome — Low Carbon'),
   ('HMS 1&2 (80:20)'),
   ('Hot Briquetted Iron (HBI)'),
   ('Iron Ore'),
@@ -37,7 +39,8 @@ insert into public.commodities (name) values
   ('LNG'),
   ('Manganese Concentrate'),
   ('Manganese Ore'),
-  ('Petroleum Coke'),
+  ('Petroleum Coke — Calcined'),
+  ('Petroleum Coke — Fuel Grade'),
   ('Steel Billets'),
   ('Thermal Coal'),
   ('Zinc Concentrate'),

@@ -127,6 +127,7 @@ const DEFAULT_ORDER = [
   '095_held_message_stubs.sql',
   '096_held_notice.sql',
   '097_member_notices.sql',
+  '098_split_commodities.sql',
   'seed_commodities.sql',
 ];
 

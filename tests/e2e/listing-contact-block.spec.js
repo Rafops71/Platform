@@ -34,6 +34,7 @@ async function fillOffer(page) {
   await page.selectOption('#unit', OFFER.unit);
   await page.selectOption('#incoterm', OFFER.incoterm);
   await page.selectOption('#location', OFFER.origin);
+  await page.fill('#specification', 'Standard grade');   // required (Item 173)
   await page.selectOption('#poster_role', 'principal');
   await page.selectOption('#principal_kind', 'producer');
   await page.selectOption('#docs_held', 'held');

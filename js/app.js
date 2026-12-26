@@ -558,6 +558,7 @@ async function loadCommodities() {
   if (chosen && Array.from(select.options).some(o => o.value === chosen)) {
     select.value = chosen;
   }
+  showSpecificationHint();
 
   // The Browse filter offers the same curated list, plus whatever free-text
   // commodities actually exist on listings (added via "Other").
@@ -572,6 +573,13 @@ async function loadCommodities() {
   }
 }
 
+/** The grey hint in the Specification / Grade box: for Gold it asks for the purity (owner, 26 Dec 2026); no hint for the others. */
+function showSpecificationHint() {
+  const key = `form.specHint.${document.getElementById('commodity-select').value}`;
+  const hint = t(key);
+  document.getElementById('specification').placeholder = hint === key ? '' : hint;
+}
+
 function wireListingForm() {
   document.querySelectorAll('input[name="type"]').forEach(r =>
     r.addEventListener('change', () => {
@@ -581,7 +589,10 @@ function wireListingForm() {
 
   document.getElementById('commodity-select').addEventListener('change', (e) => {
     document.getElementById('commodity-other').classList.toggle('hidden', e.target.value !== '__other__');
+    showSpecificationHint();
   });
+  // The box is required (owner, 26 Dec 2026). Only spaces is not a grade: it is emptied, so the browser asks for it.
+  document.getElementById('specification').addEventListener('change', (e) => { if (!e.target.value.trim()) e.target.value = ''; });
 
   document.getElementById('listing-cancel-btn').addEventListener('click', () => {
     resetListingForm();
@@ -709,6 +720,7 @@ function resetListingForm() {
   populateSelect('unit', UNITS, true, unitLabel);
   populateSelect('price_unit', UNITS, true, unitLabel);
   populateSelect('location', COUNTRIES, true, countryLabel);
+  showSpecificationHint();
   showRoleQuestions();
   showPriceFields();
   renderDocChecklist();
@@ -786,6 +798,7 @@ async function editListing(id) {
   document.getElementById('commodity-select').value = isKnownCommodity ? listing.commodity : '__other__';
   document.getElementById('commodity-other').classList.toggle('hidden', isKnownCommodity);
   document.getElementById('commodity-other').value = isKnownCommodity ? '' : listing.commodity;
+  showSpecificationHint();
 
   document.getElementById('quantity').value = listing.quantity ?? '';
   setSelectValue('unit', listing.unit);

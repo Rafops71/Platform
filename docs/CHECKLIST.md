@@ -135,7 +135,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 105 | On New listing the role question comes directly below the listing type, and a Sell offer's Principal option carries only the seller's half of its words | does |
 | 106 | The Documentation Available list on the Sell form is the owner's fourteen items in three sections, with CIS directly below KYC | does |
 | 107 | A listing can carry a reference price (a benchmark, a premium or discount, an amount or a percentage) and is worded exactly "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%" / fixed "9,500 USD per metric ton" in Browse, the Operator's Read panel and Spanish; a half-filled price is never stored | does |
-| 108 | Gold, Silver, Platinum and Palladium are in the commodity drop-down | does |
+| 108 | Gold (Bullion and Doré), Silver, Platinum and Palladium are in the commodity drop-down | does |
 | 109 | The member chooses the reference price and the unit themselves: nothing is pre-selected or suggested, Bushels is no longer offered, and a listing that already stores it still shows it | does |
 | 110 | The member's menu bar reads Home, Trade Board, My Listings, New Listing, Mailbox, Help, with no Notifications or Profile button; the bell and the member's name sit together in the header, the name opens the Profile and the bell opens Notifications | does |
 | 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening a message clears its own one (looking at the list reads nothing), and one member's reads never touch another's | does |
@@ -199,6 +199,8 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 169 | When the admin restores a member, exactly one email goes to them ("your access is restored", Reply-To the owner's platform address), and the old "registration approved" email and notice are not sent again | MUST NOT |
 | 170 | The admin cannot delete a member without typing a reason; one email giving that reason goes to the member before the account is removed, so the address is still known, with no reply invitation and Reply-To the owner's platform address | MUST NOT |
 | 171 | In the Operator console only the admin and the senior stand-in are offered Delete, only the admin is offered Restore member, and nobody is offered Delete for a member who is already on hold | MUST NOT |
+| 172 | Aluminum Ingots A7 and A8, Gold Bullion and Gold Doré, Petroleum Coke Fuel Grade and Calcined, and Ferrochrome High Carbon and Low Carbon are eight separate commodities; an offer of one is never matched with a request for the other; and splitting them changed no listing | does |
+| 173 | An offer or a request cannot be posted without its Specification / Grade, and spaces alone do not count; for gold the box asks for the purity | MUST NOT |
 
 ## Open questions on this list
 

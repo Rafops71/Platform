@@ -553,7 +553,7 @@ test.describe('demo build', () => {
     await clickNav(page, 'New Listing');
     await page.check('input[name="type"][value="sell"]');
     const commodities = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
-    for (const name of ['Gold', 'Silver', 'Platinum', 'Palladium']) expect(commodities, name).toContain(name);
+    for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver', 'Platinum', 'Palladium']) expect(commodities, name).toContain(name);
     for (const food of ['Wheat', 'Sugar', 'Soybeans']) expect(commodities, `${food} is not offered`).not.toContain(food);
     for (const id of ['unit', 'price_unit']) {
       expect(await page.locator(`#${id} option`).evaluateAll((os) => os.map((o) => o.value)), `#${id}`).not.toContain('Bushels');
@@ -563,7 +563,8 @@ test.describe('demo build', () => {
     expect(await page.locator('#price_reference option').evaluateAll((os) => os.map((o) => o.value)))
       .toEqual(['', 'LME', 'LBMA (gold)', 'Brent', 'WTI', 'Shanghai exchange (SHFE)', 'Platts', '__other__']);
     // A reference-priced listing can be posted in the demo and reads the same way among the member's own listings and in Browse.
-    await page.selectOption('#commodity-select', 'Gold');
+    await page.selectOption('#commodity-select', 'Gold — Bullion');
+    await page.fill('#specification', '99.99%');
     await page.fill('#quantity', '5');
     await page.selectOption('#unit', 'Kilograms');
     await page.selectOption('#incoterm', 'CIF');
@@ -586,6 +587,7 @@ test.describe('demo build', () => {
     await clickNav(page, 'New Listing');
     await page.check('input[name="type"][value="buy"]');
     await page.selectOption('#commodity-select', { index: 1 });
+    await page.fill('#specification', 'Standard grade');
     await page.fill('#quantity', '250');
     await page.selectOption('#unit', { index: 1 });
     await page.selectOption('#incoterm', 'CIF');
@@ -670,7 +672,7 @@ test.describe('demo build', () => {
     await clickNav(page, 'My Listings');
     await page.locator('.my-tab[data-my-tab="saved"]').click();
     const row = page.locator('#saved-searches-list .list-row', { hasText: 'Sell Offer · CIF' });
-    await expect(row).toContainText('Aluminum Ingots — A7/A8 · Sell Offer · CIF');
+    await expect(row).toContainText('Aluminum Ingots — A7 · Sell Offer · CIF');
     await expect(row.locator('.badge')).toHaveText('1 matching');
     await row.locator('[data-open-search]').click();
     await expect(page.locator('#browse-filter-incoterm')).toHaveValue('CIF');
@@ -724,6 +726,7 @@ async function fillBuyRequest(page) {
   await page.click('nav.tabs button[data-screen="new-listing"]');
   await page.check('input[name="type"][value="buy"]');
   await page.selectOption('#commodity-select', { index: 1 });
+  await page.fill('#specification', 'Standard grade');
   await page.fill('#quantity', '250');
   await page.selectOption('#unit', { index: 1 });
   await page.selectOption('#incoterm', 'CIF');
@@ -757,7 +760,7 @@ test('the listing form refuses a contact detail in the specification, price cond
     await page.click('#listing-submit-btn');
     await expect(page.locator('.toast-error').last()).toContainText('Contact details are not allowed. The Operator connects you.', { timeout: 10_000 });
     await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
-    await page.fill('#' + field, '');
+    await page.fill('#' + field, field === 'specification' ? 'Standard grade' : '');
   }
   await page.fill('#notes', 'Shipment 2026-11-04, 1 000 000 kg in all');
   await page.click('#listing-submit-btn');
@@ -861,4 +864,33 @@ test('Contact is hidden on the member\'s own listings (Trade Board window and th
   await page.click('#listing-detail [data-close-listing]');
   await page.locator('#notifications-list .list-row', { hasText: 'Diesel' }).click();
   await expect(contact, 'a notice about another member\'s listing opens it with Contact').toBeVisible({ timeout: 10_000 });
+});
+
+test('an offer or a request cannot be posted without its Specification / Grade, and gold asks for the purity (demo twin of checklist Items 172 and 173)', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'principal');
+  await page.check('#truth-confirm');
+  const box = page.locator('#specification');
+  await expect(page.locator('label[for="specification"]')).toHaveText('Specification / Grade *');
+  for (const type of ['buy', 'sell']) {
+    await page.check(`input[name="type"][value="${type}"]`);
+    if (type === 'sell') { await page.selectOption('#principal_kind', 'producer'); await page.selectOption('#docs_held', 'held'); }
+    for (const empty of ['', '   ']) {
+      await box.fill(empty);
+      await page.click('#listing-submit-btn');
+      expect(await box.evaluate((e) => e.validity.valueMissing), `${type}: "${empty}" is not a grade`).toBe(true);
+      await page.waitForTimeout(500);
+      await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
+    }
+  }
+  const hint = async (name) => { await page.selectOption('#commodity-select', name); return box.getAttribute('placeholder'); };
+  expect(await hint('Gold — Doré')).toBe('Write the purity, for example: 88% gold');
+  expect(await hint('Gold — Bullion')).toBe('Write the purity, for example: 99.5% or 99.99%');
+  expect((await hint('Silver')) || '', 'no hint for the others').toBe('');
+  const names = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
+  for (const old of ['Aluminum Ingots — A7/A8', 'Gold', 'Petroleum Coke', 'Ferrochrome']) expect(names, `${old} is split`).not.toContain(old);
+  await box.fill('99.99%');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings'), 'with a grade it is posted').toBeVisible({ timeout: 10_000 });
 });

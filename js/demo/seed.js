@@ -108,7 +108,7 @@
     L(7, { type: 'buy', commodity: 'LNG', quantity: 40000, incoterm: 'DAP', destination: 'Italy',
       specification: 'Pipeline-quality LNG', price_conditions: 'Index-linked', poster_role: 'principal',
       principal_kind: 'trader', docs_seen: 'no' }),
-    L(8, { type: 'sell', commodity: 'Aluminum Ingots — A7/A8', quantity: 250, incoterm: 'CIF', origin: 'Oman',
+    L(8, { type: 'sell', commodity: 'Aluminum Ingots — A7', quantity: 250, incoterm: 'CIF', origin: 'Oman',
       specification: 'A7E, 99.7% aluminium', price_conditions: 'LME cash settlement plus premium',
       // A principal's older yes (from before the 23 Nov question by role) is not a claim: this listing reads "No supporting
       // documentation stated", as a real older listing does.
@@ -116,7 +116,7 @@
     L(9, { type: 'sell', commodity: 'Thermal Coal', quantity: 20000, incoterm: 'FOB', origin: 'Colombia',
       specification: '6000 kcal/kg NAR, sulphur maximum 0.6%', price_conditions: 'Fixed price per ton',
       status: 'closed', poster_role: 'principal', principal_kind: 'producer' }),
-    L(10, { type: 'buy', commodity: 'Gold', quantity: 100, unit: 'Kilograms', incoterm: 'CFR', destination: 'Switzerland',
+    L(10, { type: 'buy', commodity: 'Gold — Bullion', quantity: 100, unit: 'Kilograms', incoterm: 'CFR', destination: 'Switzerland',
       specification: 'Bars, 99.5% minimum', price_type: 'reference', price_reference: 'LBMA (gold)', price_direction: 'discount',
       price_adjust_kind: 'percent', price_adjust: 1, price_unit: null, currency: null, poster_role: 'principal',
       principal_kind: 'trader', docs_seen: 'not_held', docs_showable: 'no' }),
@@ -261,7 +261,7 @@
       region: null, listing_status: null, created_at: ago(6) },
     // A search that keeps a side and an incoterm (decision 50): offers of aluminium, CIF.
     // (tests/demo/demo.spec.js expects "1 matching": SELL-26-005 is the only CIF aluminium offer in this seed.)
-    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7/A8', listing_type: 'sell', incoterm: 'CIF',
+    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7', listing_type: 'sell', incoterm: 'CIF',
       region: null, listing_status: null, created_at: ago(5) },
   ];
 
@@ -273,10 +273,10 @@
   ];
 
   const commodityNames = [
-    'Aluminum Ingots — A7/A8', 'Antimony', 'Chrome Concentrate', 'Chrome Ore', 'Copper Cathodes — Grade A',
-    'Copper Concentrate', 'Crude Oil', 'EN590 Diesel', 'Ferrochrome', 'HMS 1&2 (80:20)',
-    'Gold', 'Hot Briquetted Iron (HBI)', 'Iron Ore', 'Jet A-1', 'Lead Concentrate', 'Lead Ingots', 'LNG',
-    'Manganese Concentrate', 'Manganese Ore', 'Palladium', 'Petroleum Coke', 'Platinum', 'Silver', 'Steel Billets',
+    'Aluminum Ingots — A7', 'Aluminum Ingots — A8', 'Antimony', 'Chrome Concentrate', 'Chrome Ore', 'Copper Cathodes — Grade A',
+    'Copper Concentrate', 'Crude Oil', 'EN590 Diesel', 'Ferrochrome — High Carbon', 'Ferrochrome — Low Carbon', 'HMS 1&2 (80:20)',
+    'Gold — Bullion', 'Gold — Doré', 'Hot Briquetted Iron (HBI)', 'Iron Ore', 'Jet A-1', 'Lead Concentrate', 'Lead Ingots', 'LNG',
+    'Manganese Concentrate', 'Manganese Ore', 'Palladium', 'Petroleum Coke — Calcined', 'Petroleum Coke — Fuel Grade', 'Platinum', 'Silver', 'Steel Billets',
     'Thermal Coal', 'Urea', 'Zinc Concentrate', 'Zinc Ingots',
   ];
   const commodities = commodityNames.map((name, i) => ({

@@ -130,6 +130,7 @@ const SETUP = [
   'sql/095_held_message_stubs.sql',
   'sql/096_held_notice.sql',
   'sql/097_member_notices.sql',
+  'sql/098_split_commodities.sql',
   'sql/seed_commodities.sql',
 ];
 

@@ -4,7 +4,7 @@
 //   Item107 A listing can carry a reference price (a benchmark, premium or discount, an amount or a percentage), and Browse,
 //           the Operator's Read panel and Spanish word it exactly as the owner fixed: "Price: LME + 120 USD per metric ton",
 //           "Price: Brent - 3%", and a fixed price "9,500 USD per metric ton"
-//   Item108 Gold, Silver, Platinum and Palladium are in the commodity drop-down
+//   Item108 Gold (Bullion and Doré), Silver, Platinum and Palladium are in the commodity drop-down
 //   Item109 The member chooses everything themselves: nothing is pre-selected or suggested for a reference price or a unit,
 //           Bushels is no longer offered, and a listing that already stores it still shows it
 //
@@ -252,13 +252,13 @@ test.describe('reference prices', () => {
     expect(rows[0]).toEqual({ price_reference: null, price_direction: null, price_adjust_kind: null, price_adjust: null, price_conditions: '9800' });
   });
 
-  test('Item108 Gold, Silver, Platinum and Palladium are in the commodity drop-down, once each', async ({ page }) => {
+  test('Item108 Gold (Bullion and Doré), Silver, Platinum and Palladium are in the commodity drop-down, once each', async ({ page }) => {
     await signIn(page, poster, 'app.html');
     await openScreen(page, 'new-listing');
-    await expect.poll(async () => (await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value))).includes('Gold'),
+    await expect.poll(async () => (await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value))).includes('Gold — Bullion'),
       { timeout: 20_000 }).toBe(true);
     const values = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
-    for (const name of ['Gold', 'Silver', 'Platinum', 'Palladium']) {
+    for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver', 'Platinum', 'Palladium']) {
       expect(values.filter((v) => v === name), name).toHaveLength(1);
     }
   });
