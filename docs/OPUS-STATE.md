@@ -610,3 +610,5 @@ LIVE since 26 Dec ~14:37 UTC: commodity split + required grade. Main run 5195804
 26 Dec 15:30: gold lists built (doré 95..70 exact, bullion 99.5/99.9/99.99/Other), owner: 'thats good'. Commit 361b1a1 local in wt-split, prepush 48/0, demo 40, operator demo 12. NOT pushed: waits for his words BATCH GO.
 
 BATCH GO given 26 Dec ~15:35: PR Rafops71/Platform#267 (head 361b1a1). Merge when every check is green (sha pinned), read second opinion, check live, tell him. Stress test part 1 running on throwaway DB (task output).
+
+PR 267 machine 4 red: Item126/Item60 sign-in timeouts = staging lock waits (cleanup() transactions: slow deletes on activity_log 46k rows / email_outbox 14k rows hold locks; deals 2788 leftovers). One rerun-failed-jobs allowed (run 51965792696). Lasting fix = lighter cleanup, to propose in the stress report. Owner asked: after ChatGPT + his OK, final film render still to do (yes).
