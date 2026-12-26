@@ -608,3 +608,5 @@ LIVE since 26 Dec ~14:37 UTC: commodity split + required grade. Main run 5195804
 26 Dec 15:05: film DRAFT 8 sent (whole film, 2:44, no grade line: owner said "99.7% minimum" is implied by A7). App change in progress, NOT pushed: /home/user/wt-split branch claude/grade-optional-a7-a8 (grade optional for Aluminum A7/A8: owner "Make it optional", "for the alu ok"). OPEN QUESTION to him: gold purity dropdowns. Proposed Doré: Below 70% / 70 to 80 / 80 to 85 / 85 to 90 / 90 to 95 / Above 95 / Exact purity: type it. Bullion: 99.5 / 99.9 / 99.99 / Other: type it. Then tests (Item173), docs, BATCH GO. Then A-Z stress test.
 
 26 Dec 15:30: gold lists built (doré 95..70 exact, bullion 99.5/99.9/99.99/Other), owner: 'thats good'. Commit 361b1a1 local in wt-split, prepush 48/0, demo 40, operator demo 12. NOT pushed: waits for his words BATCH GO.
+
+BATCH GO given 26 Dec ~15:35: PR Rafops71/Platform#267 (head 361b1a1). Merge when every check is green (sha pinned), read second opinion, check live, tell him. Stress test part 1 running on throwaway DB (task output).
