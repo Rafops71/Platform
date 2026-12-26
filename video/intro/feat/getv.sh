@@ -1,0 +1,4 @@
+cd /tmp/claude-0/s/689472387554/scratchpad; gh api -X POST repos/rafops71/platform/actions/workflows/voice-test.yml/dispatches -f ref=claude/intro-films-2026-12-19 -f 'inputs[only]=intro3-voice'; sleep 12
+R=$(gh api "repos/rafops71/platform/actions/workflows/voice-test.yml/runs?per_page=1" --jq '.workflow_runs[0].id'); echo $R
+while :; do s=$(gh api repos/rafops71/platform/actions/runs/$R --jq '.status+" "+(.conclusion//"")'); case $s in completed*) break;; esac; sleep 8; done; echo $s
+mkdir -p appv3; cd appv3; A=$(gh api repos/rafops71/platform/actions/runs/$R/artifacts --jq '.artifacts[0].id'); gh api repos/rafops71/platform/actions/artifacts/$A/zip > a.zip; unzip -oq a.zip; cat voice-table.md; for i in 0 1 2; do ffmpeg -i voice-$i.wav -af silencedetect=n=-38dB:d=0.3 -f null - 2>&1 | grep -o "silence_.*\|Duration[^,]*"; python3 -c "import json;print(' '.join(f\"{w['word']}@{w['start']:.2f}\" for w in json.load(open('voice-$i.words.json'))))"; done
