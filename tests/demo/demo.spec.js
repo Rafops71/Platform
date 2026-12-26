@@ -498,6 +498,40 @@ test.describe('demo build', () => {
     await expect(async () => { expect((await read()).map((r) => r.ref)).toEqual(all.map((r) => r.ref)); }).toPass({ timeout: 10_000 });
   });
 
+  test('on a phone a Trade Board row keeps its words whole: the label and the commodity on one line, the documents line under them (demo twin of checklist Item 148)', async ({ page }) => {
+    // docs/AGREED-2026-12-12-documents-on-board.md, point 8
+    await page.setViewportSize({ width: 390, height: 844 });
+    await enter(page);
+    await clickNav(page, 'Trade Board');
+    await expect(page.locator('#browse-list [data-board-documents]').first()).toBeVisible({ timeout: 10_000 });
+    const rows = await page.locator('#browse-list .trade-row').evaluateAll((trs) => trs.map((tr) => {
+      const name = tr.querySelector('[data-commodity-name]');
+      const cell = name.closest('td');
+      const mark = cell.querySelector('[data-board-documents]');
+      const label = document.createElement('span');   // the label is drawn by CSS; its natural width is measured with a copy
+      const drawn = getComputedStyle(cell, '::before');
+      label.style.cssText = `position:absolute;white-space:nowrap;font:${drawn.font}`;
+      label.textContent = cell.dataset.label;
+      document.body.append(label);
+      const labelWidth = label.getBoundingClientRect().width;
+      label.remove();
+      const n = name.getBoundingClientRect();
+      const m = mark && mark.getBoundingClientRect();
+      return { text: name.textContent, lines: name.getClientRects().length > 1 ? 2 : Math.round(n.height / parseFloat(getComputedStyle(name).lineHeight)),
+        labelWidth, labelDrawn: parseFloat(drawn.width), nameBottom: n.bottom, markTop: m && m.top, markLines: m && Math.round(m.height / parseFloat(getComputedStyle(mark).lineHeight)) };
+    }));
+    expect(rows.some((r) => r.markTop), 'at least one row has the documents line').toBe(true);
+    for (const r of rows) {
+      expect(r.labelDrawn, `the label beside ${r.text} is not squeezed`).toBeGreaterThanOrEqual(r.labelWidth - 1);
+      expect(r.lines, `${r.text} stays on one line`).toBe(1);
+      if (r.markTop) {
+        expect(r.markTop, `the documents line is under ${r.text}`).toBeGreaterThanOrEqual(r.nameBottom - 1);
+        expect(r.markLines, 'the documents line stays on one line').toBe(1);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(390);
+  });
+
   test('the demo prices, commodities and units follow the real site: reference prices worded as fixed, four metals added, no food, no Bushels', async ({ page }) => {
     // docs/AGREED-2026-11-30-listing-documents-lines.md items 9 to 13.
     await enter(page);

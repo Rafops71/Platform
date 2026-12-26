@@ -667,7 +667,11 @@ tr.row-quiet td { color: var(--text-muted); }
   .trade-table td, .my-table td { overflow-wrap: anywhere; }
   .trade-table td > *, .my-table td > * { min-width: 0; }
   .trade-table .trade-tag, .my-table .my-tag, .my-table .row-menu { flex-shrink: 0; }   /* a tag and the ••• button keep their size */
-  .trade-table td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--text-sm); }
+  .trade-table td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--text-sm); flex: none; }   /* a label is never squeezed or broken */
+  /* The commodity with its documents line: name on the label's line, documents line under them (AGREED-2026-12-12, point 8). */
+  .trade-table td:has(> .trade-docs) { flex-wrap: wrap; row-gap: 0; }
+  .trade-table td:has(> .trade-docs) > [data-commodity-name] { flex: 1 1 0; text-align: right; }
+  .trade-table td > .trade-docs { flex: 0 0 100%; text-align: right; }
 }
 
 /* ---------------------------------------------------------------------------
