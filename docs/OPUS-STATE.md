@@ -625,3 +625,7 @@ C. on_listing_matchable ~3.7 ms per offer at 2,000 offers, 1 Operator notificati
 D. Test cleanup locks on staging -> sign-in timeouts (PR 267 machines 2 and 4).
 E. pg-harness start() deletes other myplatform-pgtest-* folders: NEVER run two throwaway databases at once (I crashed my own first stress run that way).
 Fix options need his choice and BATCH GO; nothing changed yet.
+15:27 UTC: PR 267 failed jobs RE-RUN (the one allowed; attempt 2 of run 51965792696). First attempt: 9 failures, all from the staging stall (statements 10-13 s under load, 38 ms when quiet, no disk reads = CPU shortage; free compute, shared CPU). If red again: do NOT re-run; propose lighter cleanup / deleting staging leftovers.
+F. Stress part 1 done: 19 of 19 at 1,000 members, 800 offers, 4,000 messages, 48 at once; browse 20 ms, analytics 21 ms; posting one offer ~306 ms, nearly all of it the per-member emails (finding A).
+G. Live and staging both have no compute add-on (API billing/addons), same settings: shared CPU, 60 connections. Launch risk: the same stall with many members at once.
+Open question to the owner: one daily email with all new offers (recommended) or only matching offers.
