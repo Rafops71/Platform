@@ -591,3 +591,7 @@ Port draft: he did not yet say agree or change. Asked again.
 **Then:** test:sql, demo suites, prepush, photos after + compare, revert proven locally, apply 098 live with apply-sql.yml BEFORE the PR checks (probe line), PR, all checks green, second opinion, merge, check live, compare the live database with the before.
 **Known limit to tell him:** the required box is in the form, not a database rule.
 **After the batch, film:** aluminium A7 (99.70%), price LME - 8% or a premium (waiting for his answer; I advised a premium), 1,000 t CIF UAE proposed, new sentences with "the price"; then draft 8.
+
+## 26 Dec, later: he said "Continue the split" (the "photograph" = a benchmark of a well-working system, not literal pictures)
+Built, tested (prepush 48/48, demo 39, operator demo 12), 098 APPLIED LIVE 13:12 UTC, branch pushed, PR open on claude/split-commodities-1798290012. Left: CI green, second opinion, merge, live check, final database comparison, then report (with: tests that changed, knock-on of the AI check reading every listing, Spanish drafts, form-only requirement).
+Benchmark before 098: commodities other than the four md5 34ae3b9d0709bd1b55e9127d6abe5079, listing dd64a4f5..., functions df520fcc..., triggers e0d6874d..., policies fffba187..., templates 4699a70f...
