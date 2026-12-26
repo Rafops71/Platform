@@ -562,3 +562,4 @@ Port draft: he did not yet say agree or change. Asked again.
 - Waiting: his agreement on the whole film, then the final-version steps.
 - He likes the film as it is but wants more app features: read the offers, open one, see the communication. Three choice scenes sent (scratchpad feat/, film branch video/intro/feat): 1 Find it (10.5 s), 2 The conversation (14.5 s, my advice), 3 All on the phone (12.5 s). Method: one sharp desk still with a white screen (plate.py) + real app pictures laid in (feat.py): fast and sharp, usable for the other app scenes in the final. He picks one, then words, voice, and where it goes.
 - "BATCH GO phone fix" (26 Dec): PR 264, Trade Board words broken on a phone. Merge when green, then report the second opinion.
+- PR 264 merged (abd2970) and LIVE: the new style is on app.myplatform.trade, live check green, 171 of 171 proven. Next batch: usage-log row 1 (phone fix). Film waits for his choice of app scene (1, 2, 3, or 1+2).
