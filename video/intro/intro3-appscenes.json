@@ -1,5 +1,7 @@
 {
- "note": "Two app scenes, DRAFT sentences for the owner to hear (26 Dec 2026). Not approved yet.",
- "parts": [["Choose a commodity."], ["Read the offers."], ["Open the one that fits."], ["Ask a question."], ["All communication passes through the Operator."], ["The answer comes back the same way."]],
- "requests": [[0, 1, 2], [3, 4, 5]]
+ "note": "Three app scenes, DRAFT sentences for the owner to hear (26 Dec 2026). Not approved yet.",
+ "parts": [["This is the Trade Board: every offer and every request, in one list."], ["Choose a commodity, and you see only the listings that matter to you."], ["Open one, and read the details: the quantity, the Incoterm, the origin, and the documents the seller has stated."], ["If it fits, you contact the seller with one click."],
+  ["Write your question, and send it."], ["All communication passes through the Operator, so both sides stay anonymous until the introduction."], ["The seller receives your question, and writes a reply."], ["And the answer comes back to your mailbox, the same way."],
+  ["Away from your desk? It all works on your phone as well."], ["Scroll through the offers, and open the one you like."], ["Ask your question, wherever you are."], ["And when the answer arrives, you read it right there."]],
+ "requests": [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]
 }
