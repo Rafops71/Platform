@@ -655,3 +655,5 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 267 is live and checked (31 commodities, live files = main 845869f).
 
 - 26 Dec: owner REJECTED "Post Offer or Request" (too long, not proper) and wants to SEE every council suggestion as a picture before he agrees. Sent menu-choices.png: 1 "Sell or Buy", 2 "Post", 3 no menu item, two buttons "+ Sell Offer" / "+ Buy Request" in My Listings (recommended). Waiting. Rest of block 1, blocks 2 and 3: show as pictures, one at a time.
+
+- 26 Dec: owner: in the alerts the word stays "Quality", NOT "Purity" (council point 3 rejected on that word). The 3-choice picture confused him; he only wants another NAME for "New Listing". Proposed one name: "Sell or Buy". Waiting.
