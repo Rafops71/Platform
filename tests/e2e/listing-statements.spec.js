@@ -32,6 +32,7 @@ async function fillOffer(page) {
   await page.selectOption('#unit', OFFER.unit);
   await page.selectOption('#incoterm', OFFER.incoterm);
   await page.selectOption('#location', OFFER.origin);
+  await page.fill('#specification', '99.5%');   // required (Item 173)
 }
 
 async function postedBy(account) {
@@ -55,6 +56,34 @@ test.describe.serial('listing statements', () => {
     await expect(page.locator('.toast-error').last()).toContainText(
       'MyPlatform accepts offers no more than two steps from the principal. Please post only offers within that distance.');
     expect(await postedBy(poster), 'a listing was saved beyond the two-step limit').toBe(0);
+  });
+
+  test('Item173 an offer or a request cannot be posted without its Specification / Grade; gold asks for the purity', async ({ page }) => {
+    const before = await postedBy(poster);
+    await signIn(page, poster, 'app.html');
+    await fillOffer(page);
+    await page.selectOption('#poster_role', 'principal');
+    await page.selectOption('#principal_kind', 'producer');
+    await page.selectOption('#docs_held', 'held');
+    await page.check('#truth-confirm');
+    const box = page.locator('#specification');
+    for (const type of ['sell', 'buy']) {
+      await page.check(`input[name="type"][value="${type}"]`);
+      for (const empty of ['', '   ']) {
+        await box.fill(empty);
+        await page.click('#listing-submit-btn');   // the browser's own required-field check stops it
+        expect(await box.evaluate((e) => e.validity.valueMissing), `${type}: "${empty}" is not a grade`).toBe(true);
+        await page.waitForTimeout(1000);
+        await expect(page.locator('#screen-new-listing')).toBeVisible();
+      }
+    }
+    expect(await postedBy(poster), 'a listing was saved without a grade').toBe(before);
+    await pickCommodity(page, 'Gold — Doré');
+    await expect(box).toHaveAttribute('placeholder', 'Write the purity, for example: 88% gold');
+    await pickCommodity(page, 'Gold — Bullion');
+    await expect(box).toHaveAttribute('placeholder', 'Write the purity, for example: 99.5% or 99.99%');
+    await pickCommodity(page, OFFER.commodity);
+    await expect(box).toHaveAttribute('placeholder', '');
   });
 
   test('Item66 the form will not publish without the truth box ticked', async ({ page }) => {
@@ -137,6 +166,7 @@ test.describe.serial('listing statements', () => {
     await page.selectOption('#unit', OFFER.unit);
     await page.selectOption('#incoterm', OFFER.incoterm);
     await page.selectOption('#location', OFFER.origin);
+  await page.fill('#specification', '99.5%');   // required (Item 173)
     // A Buy request is asked nothing about documents; a Sell offer is asked one question.
     await expect(page.locator('#docs-seen-row'), 'a Buy request must not ask about documents').toBeHidden();
     await expect(page.locator('#docs_showable'), 'the "can documents be shown" question is gone').toHaveCount(0);

@@ -98,13 +98,15 @@ test.describe.serial('unit dropdowns are alphabetical', () => {
   // ITEM 17 for commodities (owner, 1 Dec 2026: fixed English and Spanish names; the list is alphabetical in the language on screen).
   // The test used to look at units only. The Spanish names below are the fixed ones; the values under them stay the English names.
   const SPANISH = {
-    'Aluminum Ingots — A7/A8': 'Lingotes de aluminio — A7/A8', 'Antimony': 'Antimonio', 'Chrome Concentrate': 'Concentrado de cromo',
+    'Aluminum Ingots — A7': 'Lingotes de aluminio — A7', 'Aluminum Ingots — A8': 'Lingotes de aluminio — A8', 'Antimony': 'Antimonio', 'Chrome Concentrate': 'Concentrado de cromo',
     'Chrome Ore': 'Mineral de cromo', 'Copper Cathodes — Grade A': 'Cátodos de cobre — Grado A', 'Copper Concentrate': 'Concentrado de cobre',
-    'Crude Oil': 'Petróleo crudo', 'EN590 Diesel': 'Diésel EN590', 'Ferrochrome': 'Ferrocromo', 'Gold': 'Oro',
+    'Crude Oil': 'Petróleo crudo', 'EN590 Diesel': 'Diésel EN590', 'Ferrochrome — High Carbon': 'Ferrocromo — Alto carbono',
+    'Ferrochrome — Low Carbon': 'Ferrocromo — Bajo carbono', 'Gold — Bullion': 'Oro — Refinado (bullion)', 'Gold — Doré': 'Oro — Doré',
     'HMS 1&2 (80:20)': 'HMS 1&2 (80:20)', 'Hot Briquetted Iron (HBI)': 'Hierro briquetado en caliente (HBI)', 'Iron Ore': 'Mineral de hierro',
     'Jet A-1': 'Jet A-1', 'Lead Concentrate': 'Concentrado de plomo', 'Lead Ingots': 'Lingotes de plomo', 'LNG': 'GNL',
     'Manganese Concentrate': 'Concentrado de manganeso', 'Manganese Ore': 'Mineral de manganeso', 'Palladium': 'Paladio',
-    'Petroleum Coke': 'Coque de petróleo', 'Platinum': 'Platino', 'Silver': 'Plata', 'Steel Billets': 'Palanquillas de acero',
+    'Petroleum Coke — Calcined': 'Coque de petróleo — Calcinado',
+    'Petroleum Coke — Fuel Grade': 'Coque de petróleo — Grado combustible', 'Platinum': 'Platino', 'Silver': 'Plata', 'Steel Billets': 'Palanquillas de acero',
     'Thermal Coal': 'Carbón térmico', 'Zinc Concentrate': 'Concentrado de zinc', 'Zinc Ingots': 'Lingotes de zinc',
   };
   const commodityOptions = (page) => page.locator('#commodity-select option').evaluateAll(opts =>
@@ -132,7 +134,7 @@ test.describe.serial('unit dropdowns are alphabetical', () => {
     const english = await commodityOptions(page);
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await expect(page.locator('#unit option[value="Metric tons"]')).toHaveText('Toneladas métricas');
-    await expect.poll(async () => (await commodityOptions(page)).find(o => o.value === 'Gold')?.label, { timeout: 15_000 }).toBe('Oro');
+    await expect.poll(async () => (await commodityOptions(page)).find(o => o.value === 'Silver')?.label, { timeout: 15_000 }).toBe('Plata');
     const spanish = await commodityOptions(page);
     for (const [value, label] of Object.entries(SPANISH)) {
       expect(spanish.find(o => o.value === value)?.label, `the Spanish name of ${value}`).toBe(label);

@@ -193,6 +193,7 @@ test.describe('the screens', () => {
     expect(await page.inputValue('#docs_held'), 'an older answer must not be mapped').toBe('');
     const { rows } = await query('select docs_seen from public.listings where id = $1', [idLegacy]);
     expect(rows[0].docs_seen, 'the older answer is still stored').toBe('yes');
+    await page.fill('#specification', '99.5%');   // required (Item 173); this older listing has none
     await page.check('#truth-confirm');
     await page.click('#listing-submit-btn');
     await expect(page.locator('.toast-error').last()).toContainText('Please answer the question about documents.');

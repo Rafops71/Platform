@@ -247,6 +247,9 @@ async function answerListingStatements(page) {
       if (!(await page.inputValue('#docs_held'))) await page.selectOption('#docs_held', 'held');
     } else if (!(await page.inputValue('#docs_seen'))) await page.selectOption('#docs_seen', 'yes');
   }
+  // The Specification / Grade is required (owner, 26 Dec 2026; Item 173). A spec that cares about it fills it itself.
+  // A bare number, so that these listings ask for no translation, exactly as when the box could stay empty.
+  if (!(await page.inputValue('#specification')).trim()) await page.fill('#specification', '99.5%');
   await page.check('#truth-confirm');
 }
 
