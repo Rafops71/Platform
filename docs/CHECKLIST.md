@@ -200,7 +200,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 170 | The admin cannot delete a member without typing a reason; one email giving that reason goes to the member before the account is removed, so the address is still known, with no reply invitation and Reply-To the owner's platform address | MUST NOT |
 | 171 | In the Operator console only the admin and the senior stand-in are offered Delete, only the admin is offered Restore member, and nobody is offered Delete for a member who is already on hold | MUST NOT |
 | 172 | Aluminum Ingots A7 and A8, Gold Bullion and Gold Doré, Petroleum Coke Fuel Grade and Calcined, and Ferrochrome High Carbon and Low Carbon are eight separate commodities; an offer of one is never matched with a request for the other; and splitting them changed no listing | does |
-| 173 | An offer or a request cannot be posted without its Specification / Grade, and spaces alone do not count; for gold the box asks for the purity | MUST NOT |
+| 173 | An offer or a request cannot be posted without its Specification / Grade, and spaces alone do not count; only Aluminum A7 and A8 may leave it empty, because the name says the grade; for gold a purity must be chosen from a list (doré 95% down to 70%; bullion 99.5%, 99.9%, 99.99% or another) | MUST NOT |
 
 ## Open questions on this list
 

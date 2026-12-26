@@ -558,7 +558,7 @@ async function loadCommodities() {
   if (chosen && Array.from(select.options).some(o => o.value === chosen)) {
     select.value = chosen;
   }
-  showSpecificationHint();
+  showGradeField();
 
   // The Browse filter offers the same curated list, plus whatever free-text
   // commodities actually exist on listings (added via "Other").
@@ -573,11 +573,43 @@ async function loadCommodities() {
   }
 }
 
-/** The grey hint in the Specification / Grade box: for Gold it asks for the purity (owner, 26 Dec 2026); no hint for the others. */
-function showSpecificationHint() {
-  const key = `form.specHint.${document.getElementById('commodity-select').value}`;
+/** The name of these already says the grade, so the Specification / Grade box may stay empty (owner, 26 Dec 2026). */
+const GRADE_IN_NAME = ['Aluminum Ingots — A7', 'Aluminum Ingots — A8'];
+
+/** The purities to choose from for gold (owner, 26 Dec 2026): doré every whole number from 95 down to 70, bullion the three usual ones or another. */
+const PURITIES = {
+  'Gold — Doré': { list: Array.from({ length: 26 }, (_, i) => `${95 - i}%`), other: false },
+  'Gold — Bullion': { list: ['99.5%', '99.9%', '99.99%'], other: true },
+};
+
+/** The Specification / Grade field follows the chosen commodity: a text box that is required, except where the name says the
+ *  grade; for gold a drop-down of purities. The text box always holds the value that is saved; the drop-down only fills it. */
+function showGradeField() {
+  const commodity = document.getElementById('commodity-select').value;
+  const box = document.getElementById('specification');
+  const select = document.getElementById('purity');
+  const purities = PURITIES[commodity];
+  const optional = GRADE_IN_NAME.includes(commodity);
+  document.getElementById('specification-star').classList.toggle('hidden', optional);
+  const value = box.value.trim();
+  const isOther = !!purities?.other && !purities.list.includes(value) && (value !== '' || select.value === '__other__');
+  select.innerHTML = '';
+  if (purities) {
+    const add = (v, label) => { const o = document.createElement('option'); o.value = v; o.textContent = label; select.appendChild(o); };
+    add('', t('stmt.choose'));
+    purities.list.forEach(p => add(p, p));
+    if (purities.other) add('__other__', t('form.commodityOther'));
+    select.value = isOther ? '__other__' : (purities.list.includes(value) ? value : '');
+    if (!isOther) box.value = select.value;   // a text the list does not have is not kept out of sight: it is asked again
+  }
+  select.classList.toggle('hidden', !purities);
+  select.required = !!purities;
+  box.classList.toggle('hidden', !!purities && !isOther);
+  box.required = !optional && (!purities || isOther);
+  document.getElementById('specification-label').htmlFor = purities ? 'purity' : 'specification';
+  const key = `form.specHint.${commodity}`;
   const hint = t(key);
-  document.getElementById('specification').placeholder = hint === key ? '' : hint;
+  box.placeholder = hint === key ? '' : hint;
 }
 
 function wireListingForm() {
@@ -589,9 +621,19 @@ function wireListingForm() {
 
   document.getElementById('commodity-select').addEventListener('change', (e) => {
     document.getElementById('commodity-other').classList.toggle('hidden', e.target.value !== '__other__');
-    showSpecificationHint();
+    // A purity belongs to the gold it was chosen for: going to or from gold starts empty.
+    const purity = document.getElementById('purity');
+    if (PURITIES[e.target.value] || !purity.classList.contains('hidden')) {
+      purity.value = '';
+      document.getElementById('specification').value = '';
+    }
+    showGradeField();
   });
-  // The box is required (owner, 26 Dec 2026). Only spaces is not a grade: it is emptied, so the browser asks for it.
+  document.getElementById('purity').addEventListener('change', (e) => {
+    document.getElementById('specification').value = e.target.value === '__other__' ? '' : e.target.value;
+    showGradeField();
+  });
+  // The box is required for most commodities (see showGradeField). Only spaces is not a grade: it is emptied, so the browser asks for it.
   document.getElementById('specification').addEventListener('change', (e) => { if (!e.target.value.trim()) e.target.value = ''; });
 
   document.getElementById('listing-cancel-btn').addEventListener('click', () => {
@@ -720,7 +762,7 @@ function resetListingForm() {
   populateSelect('unit', UNITS, true, unitLabel);
   populateSelect('price_unit', UNITS, true, unitLabel);
   populateSelect('location', COUNTRIES, true, countryLabel);
-  showSpecificationHint();
+  showGradeField();
   showRoleQuestions();
   showPriceFields();
   renderDocChecklist();
@@ -798,11 +840,11 @@ async function editListing(id) {
   document.getElementById('commodity-select').value = isKnownCommodity ? listing.commodity : '__other__';
   document.getElementById('commodity-other').classList.toggle('hidden', isKnownCommodity);
   document.getElementById('commodity-other').value = isKnownCommodity ? '' : listing.commodity;
-  showSpecificationHint();
 
   document.getElementById('quantity').value = listing.quantity ?? '';
   setSelectValue('unit', listing.unit);
   document.getElementById('specification').value = listing.specification ?? '';
+  showGradeField();
   document.getElementById('incoterm').value = listing.incoterm;
   setSelectValue('location', listing.type === 'sell' ? listing.origin : listing.destination);
   document.getElementById('price_conditions').value = listing.price_conditions ?? '';

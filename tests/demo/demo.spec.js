@@ -564,7 +564,7 @@ test.describe('demo build', () => {
       .toEqual(['', 'LME', 'LBMA (gold)', 'Brent', 'WTI', 'Shanghai exchange (SHFE)', 'Platts', '__other__']);
     // A reference-priced listing can be posted in the demo and reads the same way among the member's own listings and in Browse.
     await page.selectOption('#commodity-select', 'Gold — Bullion');
-    await page.fill('#specification', '99.99%');
+    await page.selectOption('#purity', '99.99%');
     await page.fill('#quantity', '5');
     await page.selectOption('#unit', 'Kilograms');
     await page.selectOption('#incoterm', 'CIF');
@@ -866,13 +866,14 @@ test('Contact is hidden on the member\'s own listings (Trade Board window and th
   await expect(contact, 'a notice about another member\'s listing opens it with Contact').toBeVisible({ timeout: 10_000 });
 });
 
-test('an offer or a request cannot be posted without its Specification / Grade, and gold asks for the purity (demo twin of checklist Items 172 and 173)', async ({ page }) => {
+test('an offer or a request cannot be posted without its Specification / Grade, except Aluminum A7 and A8, and gold has a list of purities (demo twin of checklist Items 172 and 173)', async ({ page }) => {
   await enter(page);
   await fillBuyRequest(page);
   await page.selectOption('#poster_role', 'principal');
+  await page.selectOption('#commodity-select', 'Iron Ore');
   await page.check('#truth-confirm');
   const box = page.locator('#specification');
-  await expect(page.locator('label[for="specification"]')).toHaveText('Specification / Grade *');
+  await expect(page.locator('#specification-label')).toHaveText('Specification / Grade *');
   for (const type of ['buy', 'sell']) {
     await page.check(`input[name="type"][value="${type}"]`);
     if (type === 'sell') { await page.selectOption('#principal_kind', 'producer'); await page.selectOption('#docs_held', 'held'); }
@@ -884,13 +885,51 @@ test('an offer or a request cannot be posted without its Specification / Grade, 
       await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
     }
   }
-  const hint = async (name) => { await page.selectOption('#commodity-select', name); return box.getAttribute('placeholder'); };
-  expect(await hint('Gold — Doré')).toBe('Write the purity, for example: 88% gold');
-  expect(await hint('Gold — Bullion')).toBe('Write the purity, for example: 99.5% or 99.99%');
-  expect((await hint('Silver')) || '', 'no hint for the others').toBe('');
+  const purity = page.locator('#purity');
+  const purities = () => purity.locator('option').evaluateAll((os) => os.map((o) => o.value));
+  const pick = (name) => page.selectOption('#commodity-select', name);
+  await pick('Gold — Doré');
+  await expect(box, 'gold has a list, not a text box').toBeHidden();
+  expect(await purities()).toEqual(['', ...Array.from({ length: 26 }, (_, i) => `${95 - i}%`)]);
+  await page.click('#listing-submit-btn');
+  expect(await purity.evaluate((e) => e.validity.valueMissing), 'gold without a purity').toBe(true);
+  await page.waitForTimeout(500);
+  await expect(page.locator('#screen-new-listing'), 'nothing was saved: the form is still open').toBeVisible();
+  await purity.selectOption('88%');
+  await expect(box).toHaveValue('88%');
+  await pick('Gold — Bullion');
+  await expect(box, 'the doré purity does not stay behind').toHaveValue('');
+  expect(await purities()).toEqual(['', '99.5%', '99.9%', '99.99%', '__other__']);
+  await purity.selectOption('__other__');
+  await expect(box).toBeVisible();
+  await expect(box).toHaveAttribute('placeholder', 'Write the purity, for example: 99.5% or 99.99%');
+  expect(await box.evaluate((e) => e.validity.valueMissing), 'another purity must be written').toBe(true);
+  await pick('Silver');
+  await expect(purity).toBeHidden();
+  expect((await box.getAttribute('placeholder')) || '', 'no hint for the others').toBe('');
   const names = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
   for (const old of ['Aluminum Ingots — A7/A8', 'Gold', 'Petroleum Coke', 'Ferrochrome']) expect(names, `${old} is split`).not.toContain(old);
   await box.fill('99.99%');
   await page.click('#listing-submit-btn');
   await expect(page.locator('#screen-my-listings'), 'with a grade it is posted').toBeVisible({ timeout: 10_000 });
+});
+
+test('Aluminum A7 is posted with an empty grade, and gold keeps its purity when it is opened again to edit (demo twin of checklist Item 173)', async ({ page }) => {
+  await enter(page);
+  const post = async (commodity, purity) => {
+    await fillBuyRequest(page);
+    await page.selectOption('#poster_role', 'principal');
+    await page.check('#truth-confirm');
+    await page.selectOption('#commodity-select', commodity);
+    if (purity) await page.selectOption('#purity', purity); else await page.fill('#specification', '');
+    await expect(page.locator('#specification-star')).toBeVisible({ visible: !!purity });
+    await page.click('#listing-submit-btn');
+    await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#screen-my-listings')).toContainText(commodity);
+  };
+  await post('Aluminum Ingots — A8', null);
+  await post('Gold — Doré', '88%');
+  await page.evaluate(() => editListing(MY_LISTINGS.find((l) => l.commodity === 'Gold — Doré').id));
+  await expect(page.locator('#purity'), 'the edit shows the purity that was saved').toHaveValue('88%');
+  await expect(page.locator('#specification')).toBeHidden();
 });

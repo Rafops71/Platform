@@ -188,7 +188,8 @@
           </div>
         </div>
 
-        <label for="specification"><span data-i18n="form.specification">Specification / Grade</span> *</label>
+        <label for="specification" id="specification-label"><span data-i18n="form.specification">Specification / Grade</span><span id="specification-star"> *</span></label>
+        <select id="purity" class="hidden" aria-labelledby="specification-label"></select>
         <textarea id="specification" required></textarea>
 
         <label for="incoterm"><span data-i18n="form.incoterm">Incoterm</span> *</label>
