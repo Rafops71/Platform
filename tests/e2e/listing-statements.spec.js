@@ -32,7 +32,7 @@ async function fillOffer(page) {
   await page.selectOption('#unit', OFFER.unit);
   await page.selectOption('#incoterm', OFFER.incoterm);
   await page.selectOption('#location', OFFER.origin);
-  await page.fill('#specification', 'Standard grade');   // required (Item 173)
+  await page.fill('#specification', '99.5%');   // required (Item 173)
 }
 
 async function postedBy(account) {
@@ -166,7 +166,7 @@ test.describe.serial('listing statements', () => {
     await page.selectOption('#unit', OFFER.unit);
     await page.selectOption('#incoterm', OFFER.incoterm);
     await page.selectOption('#location', OFFER.origin);
-  await page.fill('#specification', 'Standard grade');   // required (Item 173)
+  await page.fill('#specification', '99.5%');   // required (Item 173)
     // A Buy request is asked nothing about documents; a Sell offer is asked one question.
     await expect(page.locator('#docs-seen-row'), 'a Buy request must not ask about documents').toBeHidden();
     await expect(page.locator('#docs_showable'), 'the "can documents be shown" question is gone').toHaveCount(0);
