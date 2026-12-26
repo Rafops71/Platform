@@ -58,7 +58,7 @@ test.describe.serial('listing statements', () => {
     expect(await postedBy(poster), 'a listing was saved beyond the two-step limit').toBe(0);
   });
 
-  test('Item173 an offer or a request cannot be posted without its Specification / Grade; gold asks for the purity', async ({ page }) => {
+  test('Item173 an offer or a request cannot be posted without its Specification / Grade, except Aluminum A7 and A8; gold has a list of purities', async ({ page }) => {
     const before = await postedBy(poster);
     await signIn(page, poster, 'app.html');
     await fillOffer(page);
@@ -78,12 +78,36 @@ test.describe.serial('listing statements', () => {
       }
     }
     expect(await postedBy(poster), 'a listing was saved without a grade').toBe(before);
+    // Gold: a drop-down of purities instead of the text box, and it is required too.
+    const purity = page.locator('#purity');
+    const purities = () => purity.locator('option').evaluateAll((os) => os.map((o) => o.value));
     await pickCommodity(page, 'Gold — Doré');
-    await expect(box).toHaveAttribute('placeholder', 'Write the purity, for example: 88% gold');
+    await expect(box).toBeHidden();
+    expect(await purities()).toEqual(['', ...Array.from({ length: 26 }, (_, i) => `${95 - i}%`)]);
+    await page.click('#listing-submit-btn');
+    expect(await purity.evaluate((e) => e.validity.valueMissing), 'gold without a purity').toBe(true);
+    await page.waitForTimeout(1000);
+    expect(await postedBy(poster), 'gold was saved without a purity').toBe(before);
+    await purity.selectOption('88%');
+    await expect(box).toHaveValue('88%');       // the text box holds what is saved
     await pickCommodity(page, 'Gold — Bullion');
+    await expect(box).toHaveValue('');          // the doré purity does not stay behind
+    expect(await purities()).toEqual(['', '99.5%', '99.9%', '99.99%', '__other__']);
+    await purity.selectOption('__other__');
+    await expect(box).toBeVisible();
     await expect(box).toHaveAttribute('placeholder', 'Write the purity, for example: 99.5% or 99.99%');
+    expect(await box.evaluate((e) => e.validity.valueMissing), 'another purity must be written').toBe(true);
+    // Aluminum A7 and A8 say the grade in the name: the box may stay empty, and the star is gone.
+    for (const name of ['Aluminum Ingots — A7', 'Aluminum Ingots — A8']) {
+      await pickCommodity(page, name);
+      await expect(box).toBeVisible();
+      await expect(page.locator('#specification-star')).toBeHidden();
+      expect(await box.evaluate((e) => e.validity.valid && e.value === ''), `${name}: an empty box is accepted`).toBe(true);
+    }
     await pickCommodity(page, OFFER.commodity);
+    await expect(page.locator('#specification-star')).toBeVisible();
     await expect(box).toHaveAttribute('placeholder', '');
+    expect(await box.evaluate((e) => e.validity.valueMissing), 'required again for the others').toBe(true);
   });
 
   test('Item66 the form will not publish without the truth box ticked', async ({ page }) => {

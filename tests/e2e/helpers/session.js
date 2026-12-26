@@ -249,7 +249,10 @@ async function answerListingStatements(page) {
   }
   // The Specification / Grade is required (owner, 26 Dec 2026; Item 173). A spec that cares about it fills it itself.
   // A bare number, so that these listings ask for no translation, exactly as when the box could stay empty.
-  if (!(await page.inputValue('#specification')).trim()) await page.fill('#specification', '99.5%');
+  // Gold has a list of purities instead of the text box.
+  if (await page.locator('#purity:not(.hidden)').count()) {
+    if (!(await page.inputValue('#purity'))) await page.selectOption('#purity', { index: 1 });
+  } else if (!(await page.inputValue('#specification')).trim()) await page.fill('#specification', '99.5%');
   await page.check('#truth-confirm');
 }
 
