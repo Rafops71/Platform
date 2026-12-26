@@ -153,6 +153,7 @@ test.describe('the page asks once per save, and the save never depends on it', (
     await page.selectOption('#unit', 'Metric tons');
     await page.selectOption('#incoterm', 'FOB');
     await page.selectOption('#location', 'Chile');
+    await page.fill('#specification', '99.99%');   // the grade is required (Item 173); this one is a bare number
     await saveAndSeeToast(page);
     await page.waitForLoadState('networkidle');
     expect(asked, 'nothing to translate, so nothing is asked').toEqual([]);

@@ -20,3 +20,4 @@ Decision, his words: "batch go and split it because this is insane that we have 
   used to be cleared without asking the model; now that a grade is always there, the model reads every new listing. If the model does not answer, the
   listing waits for the Operator, exactly as a listing with text always has.
 - An older listing without a grade is asked for one the next time its member edits it. Nothing else asks for it.
+- The same for the automatic translation: a grade written in words is translated once, as any free text is; a bare number ("99.99%") is not sent.
