@@ -116,7 +116,7 @@ const myplatform = (function () {
     commodities: [['name']],
     invitations: [['token']],
     document_checklist: [['listing_id', 'doc_type']],
-    saved_searches: [['user_id', 'commodity', 'listing_type', 'region', 'incoterm', 'listing_status']],
+    saved_searches: [['user_id', 'commodity', 'listing_type', 'region', 'incoterm', 'listing_status', 'quality']],
     message_reads: [['user_id', 'message_id']],
   };
 
@@ -130,7 +130,7 @@ const myplatform = (function () {
     message_forward_log: { sent_at: nowIso },
     message_reads: { read_at: nowIso },
     commodities: { sort_order: null },
-    saved_searches: { commodity: null, listing_type: null, region: null, incoterm: null, listing_status: null },
+    saved_searches: { commodity: null, listing_type: null, region: null, incoterm: null, listing_status: null, quality: null, email: true },
   };
 
   const norm = (v) => (v === undefined ? null : v);
@@ -481,6 +481,13 @@ const myplatform = (function () {
   }
 
   const RPCS = {
+    // Mirrors sql/099: the email switch of the caller's own alert.
+    set_alert_email(a) {
+      const p = me();
+      const row = p && db.saved_searches.find((r) => r.id === a.p_alert && r.user_id === p.id);
+      if (row) row.email = !!a.p_on;
+      return null;
+    },
     record_activity(a) {
       const p = me();
       if (p) db.activity_log.push({ id: uuid(), user_id: p.id, action: a.p_action, details: a.p_details || null, created_at: nowIso() });

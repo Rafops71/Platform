@@ -159,3 +159,5 @@ select pg_temp.new_listing('SELL-SM-7', 'available');
 select case when pg_temp.notices_for('SELL-SM-7', 'sm-match@example.invalid') = 1 and (select count(*) from t52_n) = 6
             then 'PASS' else 'FAIL' end
   as "T11 APPLIED AGAIN the trigger is back and a matching listing notifies the member";
+-- the 079 and 090 functions are older than sql/099: put today's back for the tests that follow
+\i sql/099_alerts.sql

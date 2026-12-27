@@ -55,7 +55,7 @@ test.beforeAll(async () => {
   // Five minutes, not the file's sixty seconds. Seeding a few hundred listings
   // is not slow because anything is wrong: each one fires the audit trigger,
   // the Operator feed trigger and the email trigger, and that last one renders
-  // a message per approved member. The work is the point - it is what a member
+  // a message per Operator. The work is the point - it is what a member
   // posting a listing actually costs - and it has to fit in the hook.
   test.setTimeout(300_000);
 
@@ -68,8 +68,8 @@ test.beforeAll(async () => {
 
   // Seeded and swept in ONE transaction, deliberately.
   //
-  // trg_queue_listing_emails puts a row in email_outbox for EVERY approved
-  // member on EVERY new listing, and trg_notify_new_listing adds a row to
+  // trg_queue_listing_emails puts a row in email_outbox for every Operator
+  // (and a member's matching alert puts one for them, sql/099) on EVERY new listing, and trg_notify_new_listing adds a row to
   // every Operator's feed. Seeding a few hundred listings therefore queues
   // well over a thousand emails addressed to real members of this live
   // project, and .github/workflows/send-emails.yml flushes that queue on a

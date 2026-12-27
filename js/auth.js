@@ -27,15 +27,27 @@ window.onLanguageChange = function () {
 
 // ---------------------------------------------------------------- LOGIN ----
 async function initLoginPage() {
+  const notice = document.getElementById('notice');
+  // "Stop emails for this alert" in an alert email (sql/099): one press, signed in or not. The person stays on this page to read it.
+  const stopToken = getQueryParam('stop-alert');
+  if (stopToken) {
+    const { error } = await myplatform.rpc('stop_alert_emails', { p_token: stopToken });
+    if (error) showError(errorMessage(error));
+    else {
+      notice.setAttribute('data-i18n', 'login.alertStopped');
+      notice.textContent = t('login.alertStopped');
+      notice.classList.remove('hidden');
+    }
+  }
+
   // If already signed in with an approved profile, skip straight to the
   // right dashboard instead of showing the login form.
   const profile = await getCurrentProfile();
-  if (profile && profile.status === 'approved') {
+  if (profile && profile.status === 'approved' && !stopToken) {
     window.location.href = profile.role === 'operator' ? 'operator.html' : 'app.html';
     return;
   }
 
-  const notice = document.getElementById('notice');
   if (getQueryParam('pending') === '1') {
     // data-i18n so the sentence follows the language toggle (applyTranslations re-reads it).
     notice.setAttribute('data-i18n', 'login.pending');

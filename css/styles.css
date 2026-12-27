@@ -741,3 +741,9 @@ body.member-look .home-activity h3 { text-transform: none; letter-spacing: 0; co
 /* A text link that is a button ("Show original" in a listing window). */
 .btn-link { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
 .btn-link[hidden] { display: none; }
+
+/* My alerts: the fields two by two, the button in the last cell; one column on a phone. The fixed last row is not an alert. */
+.alert-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: end; margin-bottom: 16px; }
+.alert-form .btn { min-height: 46px; }
+.alert-fixed { margin-top: 8px; }
+@media (max-width: 640px) { .alert-form { grid-template-columns: 1fr; } .alert-form .btn { margin-top: 14px; } }

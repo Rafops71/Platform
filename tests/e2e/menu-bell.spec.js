@@ -1,7 +1,7 @@
 // The member's menu, the bell and the unread count on Mailbox (owner, 1 Dec 2026;
 // docs/AGREED-2026-11-30-listing-documents-lines.md, items 24, 25, 26, 41, 42, 45; sql/078).
 //
-//   Item110 The menu bar reads Home, Trade Board, My Listings, New Listing, Mailbox, Help, and has no Notifications or Profile
+//   Item110 The menu bar reads Home, Trade Board, My Listings, Post a Listing, Mailbox, Help, and has no Notifications or Profile
 //           button; the bell and the member's name sit together in the header; the name opens the Profile, the bell opens
 //           Notifications
 //   Item111 The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message
@@ -76,7 +76,7 @@ test.describe('menu and bell', () => {
       const own = [...e.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains('count-badge')));
       return own.map((n) => n.textContent).join('').trim();
     }));
-    expect(labels, 'the menu bar, in order').toEqual(['Home', 'Trade Board', 'My Listings', 'New Listing', 'Mailbox', 'Help']);
+    expect(labels, 'the menu bar, in order').toEqual(['Home', 'Trade Board', 'My Listings', 'Post a Listing', 'Mailbox', 'Help']);
     await expect(page.locator('nav.tabs button[data-screen="notifications"]'), 'no Notifications button in the bar').toHaveCount(0);
     await expect(page.locator('nav.tabs button[data-screen="profile"]'), 'no Profile button in the bar').toHaveCount(0);
 

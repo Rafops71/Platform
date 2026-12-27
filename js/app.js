@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderLanguageToggle('lang-toggle');
 
   await loadMyListings();
-  await loadSavedSearches();
   await refreshNotificationDot();
   await refreshMailboxCount();
   await loadHome();
@@ -197,11 +196,12 @@ window.onLanguageChange = function (lang) {
   // first drawn in.
   refreshNotificationDot();   // the language pass resets the bell's spoken name; this puts its number back
   if (screen === 'home') loadHome();
-  if (screen === 'my-listings') { loadMyListings(); if (MY_TAB === 'saved') loadSavedSearches(); }
+  if (screen === 'my-listings') { loadMyListings(); }
   if (screen === 'browse') loadBrowseListings();
   if (screen === 'enquiries') loadEnquiries();
   if (screen === 'mailbox') loadMailbox({ keep: true });   // a language change redraws; it must not close the message being read
-  if (screen === 'notifications') loadNotifications();
+  if (screen === 'notifications') { loadAlerts(); loadNotifications(); }
+  showAlertQuality();
   if (screen === 'profile') loadMyActivity();
   if (screen === 'help') renderHelp(document.getElementById('help-list'));
   if (screen === 'new-listing' && !EDITING_LISTING_ID) {
@@ -234,7 +234,7 @@ function showScreen(name) {
   if (name === 'browse') loadBrowseListings();
   if (name === 'mailbox') loadMailbox();
   if (name === 'enquiries') loadEnquiries();
-  if (name === 'notifications') loadNotifications();
+  if (name === 'notifications') { loadAlerts(); loadNotifications(); }
   if (name === 'profile') loadMyActivity();
   if (name === 'new-listing' && !EDITING_LISTING_ID) resetListingForm();
 }
@@ -243,7 +243,7 @@ function showScreen(name) {
 
 // ---------------------------------------------------------- MY LISTINGS ----
 // My Listings (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 28, 29): tabs with counts, a table, and a menu of
-// actions on every row. 'saved' is the sixth tab: the saved searches and the watchlist, no longer a box below the list.
+// actions on every row. What was the saved-searches tab is now "My alerts" on the page the bell opens.
 let MY_TAB = 'all';
 let MY_LISTINGS = [];
 let MY_LISTINGS_ERROR = '';   // the words of a failed read, kept so a tab click or a redraw does not turn it into "no listings"
@@ -262,10 +262,10 @@ function myTabHolds(tab, l) {
 }
 
 function wireMyListings() {
+  wireAlerts();
   document.querySelectorAll('.my-tab').forEach(b => b.addEventListener('click', () => {
     MY_TAB = b.dataset.myTab;
     renderMyListings();
-    if (MY_TAB === 'saved') loadSavedSearches();
   }));
   // A press anywhere else, or Escape, closes an open row menu.
   document.addEventListener('click', (e) => { if (!e.target.closest('.row-menu')) closeRowMenus(); });
@@ -284,10 +284,8 @@ function wireMyListings() {
 function renderMyTabs() {
   document.querySelectorAll('.my-tab').forEach(b => {
     const tab = b.dataset.myTab;
-    if (tab !== 'saved') {
-      const name = tab === 'all' ? t('listings.tab.all') : statusLabel(tab);
-      b.textContent = t('listings.tabLabel', { label: name, count: MY_LISTINGS.filter(l => myTabHolds(tab, l)).length });
-    }
+    const name = tab === 'all' ? t('listings.tab.all') : statusLabel(tab);
+    b.textContent = t('listings.tabLabel', { label: name, count: MY_LISTINGS.filter(l => myTabHolds(tab, l)).length });
     const on = tab === MY_TAB;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -346,7 +344,7 @@ async function loadMyListings() {
   renderMyListings();
 }
 
-/** Draw the tabs (with their counts) and, under them, either the table of the tab chosen or the saved searches. */
+/** Draw the tabs (with their counts) and, under them, either the table of the tab chosen. */
 /** The line under a listing's status while the AI check holds it, or after a refusal (owner, 8 Dec 2026). A refusal gives no reason. */
 function checkNote(listing) {
   if (listing._check === 'checking') return `<div class="list-row-meta" data-check-state="checking">${escapeHtml(t('listings.checking'))}</div>`;
@@ -356,13 +354,7 @@ function checkNote(listing) {
 
 function renderMyListings() {
   const container = document.getElementById('my-listings-list');
-  const savedPanel = document.getElementById('my-saved-panel');
   renderMyTabs();
-  const showingSaved = MY_TAB === 'saved';
-  savedPanel.classList.toggle('hidden', !showingSaved);
-  container.classList.toggle('hidden', showingSaved);
-  if (showingSaved) return;
-
   if (MY_LISTINGS_ERROR) { container.innerHTML = `<p class="empty-state">${escapeHtml(MY_LISTINGS_ERROR)}</p>`; return; }
   if (!MY_LISTINGS.length) { container.innerHTML = `<p class="empty-state">${t('listings.none')}</p>`; return; }
   const shown = MY_LISTINGS.filter(l => myTabHolds(MY_TAB, l));
@@ -571,6 +563,18 @@ async function loadCommodities() {
       browseFilter.appendChild(opt);
     });
   }
+
+  // My alerts offers the same curated list. What was chosen stays chosen when the list is drawn again (a language change).
+  const alertSelect = document.getElementById('alert-commodity');
+  const chosenAlert = alertSelect.value;
+  alertSelect.innerHTML = `<option value="">${escapeHtml(t('form.commoditySelect'))}</option>`;
+  COMMODITIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.name; opt.textContent = commodityLabel(c.name);
+    alertSelect.appendChild(opt);
+  });
+  alertSelect.value = chosenAlert;
+  showAlertQuality();
 }
 
 /** The name of these already says the grade, so the Specification / Grade box may stay empty (owner, 26 Dec 2026). */
@@ -974,7 +978,7 @@ function wireBrowse() {
   document.getElementById('browse-refresh-btn').addEventListener('click', loadBrowseListings);
   document.getElementById('browse-sort').addEventListener('change', loadBrowseListings);
   document.getElementById('browse-filter-documents').addEventListener('change', loadBrowseListings);
-  document.getElementById('browse-save-search-btn').addEventListener('click', saveCurrentSearch);
+  document.getElementById('browse-save-search-btn').addEventListener('click', addAlertFromBoard);
   document.getElementById('browse-filter-side').addEventListener('change', (e) => {
     TRADE_SIDE = e.target.value;
     loadBrowseListings();
@@ -1314,18 +1318,16 @@ function showMoreActivity() {
   renderMyActivity();
 }
 
-// ------------------------------------------------- SAVED SEARCHES ----
+// ------------------------------------------------------- MY ALERTS ----
 //
-// A saved search and a watched commodity are one thing: four optional criteria,
-// any of which may be empty. "Watch Copper" is a saved search with a commodity
-// and nothing else, and the dashboard shows both in the same list rather than
-// pretending they are different features.
+// An alert is a row of saved_searches (sql/012, 081, 099): what a member wants to hear about. Any part may be empty, and a part that
+// is named must be EXACTLY what the new listing says (the owner, 26 Dec 2026: nothing "near" is ever sent). The database does the
+// matching; this page adds, lists and removes alerts and flips their email switch.
 //
-// The criteria are stored; the label is not. A label written at save time would
-// be stuck in whichever language was in use then, so searchLabel() composes it
-// at render time and it follows the interface.
+// The criteria are stored; the label is not. A label written at save time would be stuck in whichever language was in use then, so it
+// is composed at render time and follows the interface.
 
-/** The Browse filters as a saved search would store them: empty means "any",
+/** The filters of the Trade Board as an alert would store them: empty means "any",
  *  and empty is always null, never '', so the uniqueness index can compare
  *  them. */
 function browseFilterCriteria() {
@@ -1341,16 +1343,7 @@ function browseFilterCriteria() {
   };
 }
 
-/** What a saved search keeps (decision 50): the filters above and the side of the switch the member was looking at. A bare commodity
- *  is still a watchlist entry (checklist Item 22), now for the side it was saved from. */
-function savedSearchCriteria() {
-  return { ...browseFilterCriteria(), listing_type: TRADE_SIDE === 'buy' || TRADE_SIDE === 'sell' ? TRADE_SIDE : null };
-}
-
-/** One place deciding whether a listing matches a set of criteria, used both by
- *  Browse and by the dashboard's match counts. Two copies of this would be two
- *  answers to "how many listings match", and the count on the dashboard is only
- *  worth anything if it is the same one Browse would show. */
+/** Whether a listing passes the Trade Board's filters. */
 function listingMatches(listing, c) {
   if (c.listing_type && listing.type !== c.listing_type) return false;
   if (c.commodity && !listing.commodity.toLowerCase().includes(c.commodity.toLowerCase())) return false;
@@ -1363,96 +1356,117 @@ function listingMatches(listing, c) {
   return true;
 }
 
-/** What a saved search is called, in the language on screen now. */
+/** What an alert is called in its notice, in the language on screen now. */
 function searchLabel(row) {
   const parts = [];
   if (row.commodity) parts.push(commodityLabel(row.commodity));
+  if (row.quality) parts.push(row.quality);
   if (row.listing_type) parts.push(row.listing_type === 'sell' ? t('form.sellOffer') : t('form.buyRequest'));
   if (row.region) parts.push(countryLabel(row.region));
   if (row.incoterm) parts.push(row.incoterm);
   if (row.listing_status) parts.push(statusLabel(row.listing_status));
-  return parts.length ? parts.join(' · ') : t('saved.everything');
+  return parts.length ? parts.join(' · ') : t('alerts.everything');
 }
 
-async function loadSavedSearches() {
-  const fresh = renderToken('app:loadSavedSearches');
-  const container = document.getElementById('saved-searches-list');
-  container.innerHTML = `<p class="empty-state">${t('common.loading')}</p>`;
+/** The first line of an alert's row: "{commodity} · {quality} · New Sell Offers · CIF". */
+function alertLabel(row) {
+  const side = row.listing_type ? t(row.listing_type === 'sell' ? 'alerts.sell' : 'alerts.buy') : '';
+  return [row.commodity ? commodityLabel(row.commodity) : t('alerts.everything'), row.quality, side,
+    row.region ? countryLabel(row.region) : '', row.incoterm].filter(Boolean).join(' \u00b7 ');
+}
 
+/** The Quality field follows the commodity: exact figures for gold (the ones a listing can carry), a text for everything else. */
+function showAlertQuality() {
+  const purities = PURITIES[document.getElementById('alert-commodity').value];
+  const select = document.getElementById('alert-quality');
+  const box = document.getElementById('alert-quality-text');
+  const chosen = select.value;
+  select.innerHTML = '';
+  [['', t('alerts.anyQuality')], ...(purities ? purities.list.map(p => [p, p]) : [])].forEach(([value, label]) => {
+    const o = document.createElement('option'); o.value = value; o.textContent = label; select.appendChild(o);
+  });
+  select.value = purities && purities.list.includes(chosen) ? chosen : '';
+  select.classList.toggle('hidden', !purities);
+  box.classList.toggle('hidden', !!purities);
+  document.getElementById('alert-quality-label').htmlFor = purities ? 'alert-quality' : 'alert-quality-text';
+}
+
+function wireAlerts() {
+  document.getElementById('alert-commodity').addEventListener('change', () => {
+    // A quality belongs to the commodity it was given for.
+    document.getElementById('alert-quality').value = '';
+    document.getElementById('alert-quality-text').value = '';
+    showAlertQuality();
+  });
+  document.getElementById('alert-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const commodity = document.getElementById('alert-commodity').value;
+    const quality = document.getElementById(PURITIES[commodity] ? 'alert-quality' : 'alert-quality-text').value.trim();
+    const added = await addAlert('alert-add-btn', { commodity, quality: quality || null, listing_type: document.getElementById('alert-side').value });
+    if (added) { document.getElementById('alert-form').reset(); showAlertQuality(); }
+  });
+}
+
+async function loadAlerts() {
+  const fresh = renderToken('app:loadAlerts');
+  const container = document.getElementById('alerts-list');
   const { data, error } = await myplatform
     .from('saved_searches').select('*').order('created_at', { ascending: false });
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
-  if (!data.length) { container.innerHTML = `<p class="empty-state">${t('saved.none')}</p>`; return; }
 
-  // One call for every count, against the same anonymised view Browse reads.
-  const { data: listings } = await myplatform.rpc('get_public_listings');
-  const all = listings || [];
-
-  if (!fresh()) return;
   container.innerHTML = '';
   data.forEach(row => {
-    const count = all.filter(l => listingMatches(l, row)).length;
     const el = document.createElement('div');
     el.className = 'list-row';
     el.innerHTML = `
       <div class="list-row-top">
-        <span class="list-row-title">${escapeHtml(searchLabel(row))}</span>
-        <span class="badge ${count ? 'badge-green' : 'badge-grey'}">${escapeHtml(t('saved.matches', { count }))}</span>
+        <span class="list-row-title">${escapeHtml(alertLabel(row))}</span>
+        <button type="button" class="btn btn-danger btn-small" data-remove-alert="${row.id}">${escapeHtml(t('alerts.remove'))}</button>
       </div>
-      <div class="row" style="margin-top:4px;">
-        <button class="btn btn-secondary btn-small" data-open-search="${row.id}">${escapeHtml(t('saved.open'))}</button>
-        <button class="btn btn-danger btn-small" data-remove-search="${row.id}">${escapeHtml(t('saved.remove'))}</button>
-      </div>
+      <label class="checkbox-row"><input type="checkbox" data-alert-email="${row.id}" ${row.email ? 'checked' : ''}> <span>${escapeHtml(t('alerts.email'))}</span></label>
     `;
     container.appendChild(el);
   });
-
-  const byId = new Map(data.map(r => [r.id, r]));
-  container.querySelectorAll('[data-open-search]').forEach(b =>
-    b.addEventListener('click', () => openSavedSearch(byId.get(b.dataset.openSearch))));
-  container.querySelectorAll('[data-remove-search]').forEach(b =>
-    b.addEventListener('click', () => removeSavedSearch(b.dataset.removeSearch)));
+  container.querySelectorAll('[data-remove-alert]').forEach(b =>
+    b.addEventListener('click', () => removeAlert(b.dataset.removeAlert)));
+  container.querySelectorAll('[data-alert-email]').forEach(box =>
+    box.addEventListener('change', async () => {
+      box.disabled = true;
+      const { error: failed } = await myplatform.rpc('set_alert_email', { p_alert: box.dataset.alertEmail, p_on: box.checked });
+      box.disabled = false;
+      if (failed) { box.checked = !box.checked; showError(errorMessage(failed)); }   // the tick always shows what is stored
+    }));
 }
 
-/** Put the saved criteria back into Browse and run it. */
-function openSavedSearch(row) {
-  if (!row) return;
-  document.getElementById('browse-filter-commodity').value = row.commodity || '';
-  // The saved incoterm is put back, or cleared when the search names none: a leftover one would hide listings the search counts.
-  document.getElementById('browse-filter-incoterm').value = row.incoterm || '';
-  // A search that carries a side shows that side; one with none covers both sides, so the filter goes back to All.
-  TRADE_SIDE = row.listing_type === 'buy' || row.listing_type === 'sell' ? row.listing_type : 'all';
-  document.getElementById('browse-filter-status').value = row.listing_status || '';
-  showScreen('browse');
+/** Stores one alert, with its email on (the owner, 26 Dec 2026). True when it was added. */
+async function addAlert(buttonId, criteria) {
+  if (!criteria.commodity) { showError(t('form.chooseCommodity')); return false; }
+  return withButtonBusy(buttonId, t('common.saving'), async () => {
+    const { error } = await myplatform.from('saved_searches').insert({ ...criteria, email: true, user_id: CURRENT_PROFILE.id });
+    if (error) {
+      // 23505 is the uniqueness index: the same alert exists already, which is not a failure worth a red toast full of Postgres.
+      showError(error.code === '23505' ? t('alerts.duplicate') : errorMessage(error));
+      return false;
+    }
+    showSuccess(t('alerts.added'));
+    loadAlerts();
+    return true;
+  });
 }
 
-async function saveCurrentSearch() {
-  return withButtonBusy('browse-save-search-btn', t('common.saving'), saveCurrentSearchNow);
+/** The Trade Board's button: an alert for the commodity, side and incoterm on screen. The status filter is left out, because a new
+ *  listing always starts as Available. */
+async function addAlertFromBoard() {
+  const c = browseFilterCriteria();
+  return addAlert('browse-save-search-btn', { commodity: c.commodity, incoterm: c.incoterm, listing_type: TRADE_SIDE === 'buy' || TRADE_SIDE === 'sell' ? TRADE_SIDE : null });
 }
 
-async function saveCurrentSearchNow() {
-  const criteria = savedSearchCriteria();
-
-  const { error } = await myplatform.from('saved_searches')
-    .insert({ ...criteria, user_id: CURRENT_PROFILE.id });
-
-  if (error) {
-    // 23505 is the uniqueness index: the same search is already saved, which is
-    // not a failure worth a red toast full of Postgres.
-    if (error.code === '23505') { showError(t('saved.duplicate')); return; }
-    showError(errorMessage(error));
-    return;
-  }
-  showSuccess(t('saved.saved'));
-  loadSavedSearches();
-}
-
-async function removeSavedSearch(id) {
+async function removeAlert(id) {
   const { error } = await myplatform.from('saved_searches').delete().eq('id', id);
   if (error) { showError(errorMessage(error)); return; }
-  showSuccess(t('saved.removed'));
-  loadSavedSearches();
+  showSuccess(t('alerts.removed'));
+  loadAlerts();
 }
 
 // ------------------------------------------------------------- MAILBOX ----
@@ -1753,11 +1767,11 @@ async function loadNotifications() {
   data.forEach(n => {
     const row = document.createElement('div');
     row.className = 'list-row';
-    // A saved-search match (sql/079) is drawn from its facts, in the language on screen: line 1 names the saved search the way
-    // My Listings does, line 2 is "reference · commodity · quantity unit · incoterm" (owner decision 47). Every other kind
+    // A saved-search match (sql/079) is drawn from its facts, in the language on screen: line 1 names the alert the way
+    // My alerts does, line 2 is "reference · commodity · quantity unit · incoterm" (owner decision 47). Every other kind
     // shows the sentence the database wrote.
     const match = n.type === 'saved_search_match' && n.payload && n.payload.search && n.payload.listing ? n.payload : null;
-    const title = match ? t('notifications.matchSearch', { name: searchLabel(match.search) }) : n.message;
+    const title = match ? t('notifications.matchAlert', { name: searchLabel(match.search) }) : n.message;
     const detail = match ? matchDetailLine(match.listing) : '';
     row.innerHTML = `
       <div class="list-row-top">

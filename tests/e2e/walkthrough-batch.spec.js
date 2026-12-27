@@ -155,7 +155,7 @@ test.describe.serial('the walkthrough batch', () => {
     }, { timeout: 15_000 }).toBe(true);
   });
 
-  test('Item23 sorting never changes which listings Browse shows or counts, and a saved search counts the same in every order', async ({ page }) => {
+  test('Item23 sorting never changes which listings the Trade Board shows or counts', async ({ page }) => {
     await signIn(page, watcher, 'app.html');
     await openScreen(page, 'browse');
     const rows = tradeRows(page);

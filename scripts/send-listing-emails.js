@@ -135,6 +135,7 @@ async function sendOne(client, row) {
         to: row.to_email,
         subject: row.subject,
         text: row.body_text,
+        ...(row.body_html ? { html: row.body_html } : {}),   // sql/099: the alert email has a button
         // Reply-To only where the row has one (resend.com/docs, Send Email: `reply_to`, a string for one address)
         ...(row.reply_to ? { reply_to: row.reply_to } : {}),
       }),
@@ -154,6 +155,9 @@ async function sendOne(client, row) {
   }
 
   const detail = await res.text().catch(() => res.statusText);
+  // 429 says nothing about THIS email: too many a second, or the day's or month's allowance is used up (resend.com/docs, Errors,
+  // read 2026-12-27: the daily one resets at midnight UTC). The row keeps its tries and goes out on a later run, so none is lost.
+  if (res.status === 429) return { ok: false, limited: /rate_limit/.test(detail) ? 'second' : 'quota', note: `HTTP 429: ${detail.slice(0, 200)}` };
   const note = await recordFailure(
     client,
     row,
@@ -183,13 +187,16 @@ async function main() {
     }
 
     const { rows } = await client.query(
-      `select id, to_email, subject, body_text, reply_to, attempts
+      // to_jsonb(...) ->> : null, not an error, on a database that does not have sql/099 yet.
+      `select id, to_email, subject, body_text, to_jsonb(email_outbox) ->> 'body_html' as body_html, reply_to, attempts
        from public.email_outbox
        where sent_at is null and failed_at is null
          -- nothing goes to a member on hold (sql/094), even a row queued before the hold
          -- except the one notice the stand-in's delete writes for the member (allow_to_held, sql/096)
          and (email_outbox.allow_to_held or not exists (select 1 from public.profiles p where p.status = 'removed' and lower(p.email) = lower(email_outbox.to_email)))
-       order by created_at asc`
+       -- What is addressed to one person (registration, invitation, a message waiting) goes before the emails about listings,
+       -- so those cannot use up the day's allowance first.
+       order by (related_listing_id is not null), created_at asc`
     );
 
     // Surface retired rows so a silent permanent failure is still visible.
@@ -211,7 +218,15 @@ async function main() {
     for (const row of rows) {
       console.log(`-> ${row.to_email} — ${row.subject}`);
       if (DRY_RUN) continue;
-      const result = await sendOne(client, row);
+      let result = await sendOne(client, row);
+      for (let i = 0; i < 5 && result.limited === 'second'; i += 1) {
+        await new Promise((r) => setTimeout(r, 1000));
+        result = await sendOne(client, row);
+      }
+      if (result.limited) {
+        console.log(`   STOPPED - ${result.note}\n   ${rows.length - sent - failed} email(s) stay in the queue for a later run.`);
+        break;
+      }
       if (result.ok) { sent++; } else { failed++; console.log(`   FAILED — ${result.note}`); }
     }
 

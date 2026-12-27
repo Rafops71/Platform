@@ -172,6 +172,22 @@ the same commit.
 - **Batching (his rule, 2026-10-29).** Batching: collect the owner’s decisions and changes, and do not push or open a pull request until he writes the trigger words BATCH GO. Exception: an urgent fix (for example the site is down or members are blocked) may be pushed straight away; say plainly that it is urgent and why.
 - **The Operator (his rule, 2026-10-29).** Never name an Operator or say how many there are; always “the Operator”. This holds everywhere: films, repository, HANDOFF, commit messages, notes.
 - **The Operator console and the Operator film stay in English (his final decision, 2026-10-29).** Only the member films are made in English and Spanish.
+- **Spanish: never ask him, never show him (his rule, 30 Nov and 7 Dec 2026; broken and repeated 27 Dec).** He does not
+  speak Spanish. Do not ask him to read, check or approve Spanish, and do not offer to show it. Claude writes it (formal
+  style), a separate reader that has not seen the English translates it back, and Claude fixes what drifted. He decides the
+  English only.
+- **Buttons stay where they are (his rule, 26 Dec 2026).** Never move or propose moving a menu item or button unless he asks.
+- **Words for members sound like business (his rule, 26 Dec 2026):** no childish or chatty sentences.
+- **More of his rules that used to live only in notes (gathered 27 Dec 2026).** Never ask him to type /compact. Never send
+  phone or demo pictures he did not ask for; when he must choose words or a screen, show an English picture first. Never
+  mention a lawyer reviewing the Terms. Never put the hidden copyright phrase in notes, pull requests or commits. He
+  dictates: guess garbled words from context. Both demos must work and be tested before anyone tries them. Pause the hourly
+  check when nothing runs. Use only free tools and services unless he says otherwise.
+- **Films, what he decided (Dec 2026).** Walk him through a scene in words first; rough drafts first, one full render last;
+  everything looks like real life, nothing cartoonish; no stock pictures; no black background; no single commodity, never
+  grains; readable writing; no brand names. Never say that the platform does or does not verify or vet anything, nor that
+  members answer for their own statements. Never "success fee".
+- **After a compact, read this file from origin/main, not from a notes branch,** and trust it over any summary.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every

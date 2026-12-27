@@ -49,10 +49,10 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 19 | Browse never reveals who posted a listing | MUST NOT |
 | 20 | Browse hides nothing but the poster's identity — verified, not assumed | does |
 | 21 | A member can filter and search Browse | does |
-| 22 | A member can save a search, and a bare commodity acts as a watchlist | does |
-| 23 | A saved search reports the same count Browse then shows | does |
-| 24 | A member cannot see another member's saved searches | MUST NOT |
-| 25 | An Operator cannot read members' saved searches | MUST NOT |
+| 22 | A member can add an alert for a commodity, with an exact quality if they wish, under the bell or from the Trade Board | does |
+| 23 | Sorting the Trade Board never changes which listings it shows or how many it counts | does |
+| 24 | A member cannot see another member's alerts | MUST NOT |
+| 25 | An Operator cannot read members' alerts | MUST NOT |
 | 26 | An enquiry about a listing goes to the Operator, not to the listing owner | MUST NOT |
 | 27 | An Operator can forward an enquiry to the listing owner | does |
 | 28 | The owner can reply, and the reply returns through the Operator | does |
@@ -132,22 +132,22 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 102 | A listing's documents status is shown once: the member's claim, or "No supporting documentation stated" when there is none, never both; a Buy request shows no documents line at all; there is no fixed "Document exchange" line | MUST NOT |
 | 103 | A listing's window has no Translate button (the translation of its free text is automatic, with a Show original link), and Contact sits on its own line | does |
 | 104 | A closed listing never appears in Browse, for anyone; the member who posted it still sees it in My listings and the record is kept | MUST NOT |
-| 105 | On New listing the role question comes directly below the listing type, and a Sell offer's Principal option carries only the seller's half of its words | does |
+| 105 | On Post a Listing the role question comes directly below the listing type, and a Sell offer's Principal option carries only the seller's half of its words | does |
 | 106 | The Documentation Available list on the Sell form is the owner's fourteen items in three sections, with CIS directly below KYC | does |
 | 107 | A listing can carry a reference price (a benchmark, a premium or discount, an amount or a percentage) and is worded exactly "Price: LME + 120 USD per metric ton" / "Price: Brent - 3%" / fixed "9,500 USD per metric ton" in Browse, the Operator's Read panel and Spanish; a half-filled price is never stored | does |
 | 108 | Gold (Bullion and Doré), Silver, Platinum and Palladium are in the commodity drop-down | does |
 | 109 | The member chooses the reference price and the unit themselves: nothing is pre-selected or suggested, Bushels is no longer offered, and a listing that already stores it still shows it | does |
-| 110 | The member's menu bar reads Home, Trade Board, My Listings, New Listing, Mailbox, Help, with no Notifications or Profile button; the bell and the member's name sit together in the header, the name opens the Profile and the bell opens Notifications | does |
+| 110 | The member's menu bar reads Home, Trade Board, My Listings, Post a Listing, Mailbox, Help, with no Notifications or Profile button; the bell and the member's name sit together in the header, the name opens the Profile and the bell opens Notifications | does |
 | 111 | The number beside Mailbox is the messages forwarded to the member that they have not opened (a denied message and a message the member wrote never count), opening a message clears its own one (looking at the list reads nothing), and one member's reads never touch another's | does |
 | 112 | The Notifications page shows only the four kinds (a match, a reminder, a status change, an approved registration) and never mail; the bell's red number counts only the unread ones of those four | does |
-| 113 | A member lands on Home after signing in: the banner "Your desk" with the tagline "Where opportunity meets discretion", five icon buttons that open Trade Board, My Listings, New Listing, Mailbox and Help (no Notifications button: the bell covers it), and the "Your Activity" box, and nothing else on the page | does |
+| 113 | A member lands on Home after signing in: the banner "Your desk" with the tagline "Where opportunity meets discretion", five icon buttons that open Trade Board, My Listings, Post a Listing, Mailbox and Help (no Notifications button: the bell covers it), and the "Your Activity" box, and nothing else on the page | does |
 | 114 | "Your Activity" on Home is right: Active Listings counts only listings that are available or in negotiation, Unread Messages is what was forwarded and not yet opened, and Last Login is the sign-in before the current one | does |
-| 115 | A member whose saved search matches a new listing is told once on the bell's Notifications page, in the decided words (line 1: New listing matches your saved search "{name}", line 2: {ref} · {commodity} · {quantity} {unit} · {incoterm}); the poster of the listing, a member whose search does not match, a member who cannot see the listing, and a closed listing never produce a notice, and no member is told twice about one listing | does |
+| 115 | A member whose alert matches a new listing is told once on the bell's Notifications page, in the decided words (line 1: New listing matches your alert "{name}", line 2: {ref} · {commodity} · {quantity} {unit} · {incoterm}); the poster of the listing, a member whose alert does not match, a member who cannot see the listing, and a closed listing never produce a notice, and no member is told twice about one listing | does |
 | 116 | The Trade Board shows one list with both sides, narrowed by a filter "All · Sell · Buy" that starts on All, as a table of Ref. No., Type (a SELL or BUY tag), Commodity, Qty, Incoterm, Price and Posted, filtered by Commodity, Incoterm and Status and ordered by Sort, with no origin or destination filter or column | does |
 | 117 | A row of the Trade Board opens a window with all of the listing's details (origin or destination, quantity, incoterm, price, specification, notes, the listing member's role, the documentation line, status and date posted), and its one button says "Contact seller" on an offer and "Contact buyer" on a request and never mentions the Operator | does |
 | 118 | My Listings is a table of Ref. No., Type, Commodity, Qty, Incoterm, Price, Status, Updated and a ••• column, under tabs with counts (All, Available, Negotiation, Closed with archived listings under it), each tab holding exactly its own listings, with the price worded as the Trade Board words it | does |
 | 119 | Every row of My Listings has a ••• menu with Edit, Renew, Close and Remove (a closed listing has no Renew or Close), and each does what it says | does |
-| 120 | The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list | does |
+| 120 | The alerts are under the bell, and My Listings has only its four tabs | does |
 | 121 | The Mailbox shows the list of messages on the left and the opened message on the right (its full text, the Operator's translation where there is one, and Reply for a message received); the search box narrows the list to the messages that match and says so when none does | does |
 | 122 | An unread message is shown pale blue with a filled dot and a read one white with an empty circle; opening a message makes it read, lowers the red number beside the Mailbox title and the number in the menu by one, and stays read after a reload; a message the member wrote is never unread | does |
 | 123 | On a phone the list fills the screen, tapping a message opens it full screen with a Back button that returns to the list, and neither view scrolls sideways | does |
@@ -158,7 +158,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 128 | The read-only translation mode never returns text of a listing the reader may not see (a stranger, a pending member, a member who has not signed the Terms, another member's closed or archived listing), returns only stored translations made from the current text, takes no hourly slot, spends no units and calls no translation service; the function never takes text from the page, only a listing id | MUST NOT |
 | 129 | When a listing is saved, the language its free text is in is taken from the text when the text is clearly English or Spanish (an offline rule that is never wrong on the samples and says "not sure" for codes, numbers and short product words), and otherwise from the poster's page language; "not sure" never overrides anything, nothing a member sees changes, and the text goes nowhere but the translator | MUST NOT |
 | 130 | A test run leaves none of its own audit rows behind (not by account, listing, message or notification), and does not remove audit rows or notifications of accounts it did not create | MUST NOT |
-| 131 | A saved search keeps the side (Sell offer or Buy request) and the incoterm it was saved with, opening it puts both back, searches that differ only by one of them are both kept, and a new listing notifies only the members whose search names its side and incoterm (or names none) | does |
+| 131 | An alert keeps the side (Sell offer or Buy request) and the incoterm it was added with, alerts that differ only by one of them are both kept, and a new listing notifies only the members whose alert names its side and incoterm (or names none) | does |
 | 132 | The ••• menu of a listing offers Renew only while the listing is Available: never on Negotiation, Closed or Archived; the 30-day "still available" question follows the same rule | MUST NOT |
 | 133 | A member's message is never lost because an Operator account is removed at the same moment. | MUST NOT |
 | 134 | A member who taps a notice on the bell's Notifications page that is about a listing opens that listing, and an unread notice is marked read by the same tap; a notice with no listing, or whose listing is closed or removed, is only marked read: the page does not change and no error is shown | MUST NOT |
@@ -201,6 +201,10 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 171 | In the Operator console only the admin and the senior stand-in are offered Delete, only the admin is offered Restore member, and nobody is offered Delete for a member who is already on hold | MUST NOT |
 | 172 | Aluminum Ingots A7 and A8, Gold Bullion and Gold Doré, Petroleum Coke Fuel Grade and Calcined, and Ferrochrome High Carbon and Low Carbon are eight separate commodities; an offer of one is never matched with a request for the other; and splitting them changed no listing | does |
 | 173 | An offer or a request cannot be posted without its Specification / Grade, and spaces alone do not count; only Aluminum A7 and A8 may leave it empty, because the name says the grade; for gold a purity must be chosen from a list (doré 95% down to 70%; bullion 99.5%, 99.9%, 99.99% or another) | MUST NOT |
+| 174 | A new listing never emails a member who has no alert for it; a member with a matching alert gets one email for that listing, and the Operator gets one | MUST NOT |
+| 175 | An alert whose email is off, by its tick or by the "Stop emails for this alert" link, sends no email and still gives the notice; the link works without signing in and changes nothing else | does |
+| 176 | An alert is never sent a listing that is only near: another quality, a commodity that merely contains the word, or the other side | MUST NOT |
+| 177 | An alert email never says anything about the listing except its reference: no commodity, quality, quantity, price, place or poster | MUST NOT |
 
 ## Open questions on this list
 

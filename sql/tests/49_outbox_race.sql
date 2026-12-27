@@ -34,6 +34,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   jsonb_build_object('first_name','Otto','last_name','Other','phone','+3200004903','country','Chile','language','en'));
 update public.profiles set role = 'operator', status = 'approved' where email = 'or-op@example.invalid';
 update public.profiles set status = 'approved' where email in ('or-poster@example.invalid', 'or-other@example.invalid');
+select public.test_sign_approved();
+insert into public.saved_searches (user_id, listing_type) select id, 'sell' from public.profiles where email = 'or-other@example.invalid';   -- sql/099: a member is mailed only for an alert of their own
 
 -- Step 1 of cleanup(): the outbox rows addressed to the accounts being cleaned up (here: or-op) are deleted.
 delete from public.email_outbox where to_email = 'or-op@example.invalid';

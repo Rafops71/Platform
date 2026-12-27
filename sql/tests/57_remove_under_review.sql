@@ -129,3 +129,4 @@ select case when (select msg from t57 where label = 'again listing') = '23514' a
 select case when not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                              where n.nspname = 'public' and p.prokind = 'f' and (case when p.prokind = 'f' then pg_get_functiondef(p.oid) end) like '%under_review%') then 'PASS' else 'FAIL' end
   as "T5c and the three functions are the new ones again";
+\i sql/099_alerts.sql
