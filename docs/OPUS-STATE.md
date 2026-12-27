@@ -3,6 +3,9 @@
 ## 27 Dec 15:16 UTC, newest: FILMS ARE LIVE on https://myplatform-demo.pages.dev
 - PR 274 and PR 275 merged (main 5a19ca7). Played on the live demo page in Chromium: EN big screen 1080p, ES iPad size 1080p, EN phone size on
   4 Mbit/s 720p with a dip to 480p for 7 s; no stops. NOT tested: real iPhone/iPad (asked him to press play).
+- Main CI on 86165a1 (PR 274) RED, 1 of 352: translate.spec.js:280 timed out at 15:09:02 UTC. Live logs: that request never arrived; the live
+  function's worker shut down at 15:09:02.468. Environment, not the app. No re-run: run 52128163870 on 5a19ca7 tests the same code.
+  Stress list: does the member's translate button give up politely if a request gets lost like this? (not checked)
 - Main CI on 5a19ca7 was still running. NEXT: the stress-test report in three lists; then council blocks 2 and 3 as pictures.
 
 
