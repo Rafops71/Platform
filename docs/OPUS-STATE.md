@@ -19,6 +19,11 @@
 - 25 Nov 22:35 overseer: #154 864af70 all green 22:25, unmerged; told supervisor to merge + watch live publish.
 ## Night of 27 Dec, state at 03:35 UTC (newest, trust this one)
 
+**Update 10:35 UTC. FINAL FILM DONE AND SENT to the owner:** $S/f11/MyPlatform-film-1080p.mp4 (1920x1080, 179.55 s, 132 MB,
+sound identical to draft 10; no flashes, no frozen parts). Main CI after PR 271 all green. NEVER commit the mp4 (music).
+For a website it must be made smaller (Cloudflare Pages 25 MiB per file). Next: his reaction to the film; ask whether the test
+email (03:24 UTC) arrived; ask about clearing old test leftovers on staging; then stress test A-Z; council blocks 2 and 3.
+
 **Update 08:50 UTC.** PR 271 (email fix) MERGED ad374e5, all checks green after one re-run; main CI run 52083244498 watched.
 Main film shares (run 52050639154) hit the 350-minute limit about 09:22 UTC and may lose pictures: the time limit in seq.py
 starts only after the globe part. Backup ready on the film branch: write the missing pictures as {scene:[frames]} in
