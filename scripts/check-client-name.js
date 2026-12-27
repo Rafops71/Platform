@@ -28,8 +28,8 @@ if (!declared) {
 }
 
 // Receivers that are not the client but share a method name. Add here, with a reason.
-// Array.from( is JavaScript's own, not a database call.
-const ALLOWED = new Set(['Array']);
+// Array.from( and Uint8Array.from( are JavaScript's own, not database calls (the second is in js/demo/hls.min.js, the demo's film player).
+const ALLOWED = new Set(['Array', 'Uint8Array']);
 
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
