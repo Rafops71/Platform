@@ -61,7 +61,8 @@ with actual as (
      and has_function_privilege('anon', p.oid, 'execute')
 ), approved(f) as (values
   ('current_profile_id()'), ('get_invitation_by_token(p_token text)'),
-  ('is_approved_participant()'), ('is_operator()')
+  ('is_approved_participant()'), ('is_operator()'),
+  ('stop_alert_emails(p_token uuid)')   -- sql/099: the "Stop emails for this alert" link works without signing in; it can only switch that alert's email off
 ), diff as (
   (select '+' || f d from actual except select '+' || f from approved)
   union all
@@ -83,7 +84,7 @@ with actual as (
   ('submit_candidate_recommendation(p_candidate_name text, p_candidate_company text, p_candidate_email text, p_how_known text, p_commodities text, p_agreed_contact boolean, p_own_experience text)'),
   ('deal_analytics(p_bucket text, p_periods integer)'), ('get_listing_texts(p_listing_id uuid)'), ('get_public_listings()'),
   ('has_accepted_current_terms()'), ('looks_like_po_box(p text)'), ('mark_invitation_used(p_token text)'),
-  ('member_scorecard(p_profile_id uuid)'), ('my_activity_export()'), ('my_listing_checks()'), ('my_enquiries()'), ('my_sent_messages()'), ('my_previous_login()'), ('my_unread_message_count()'), ('next_reference(p_type text)'),
+  ('member_scorecard(p_profile_id uuid)'), ('my_activity_export()'), ('my_listing_checks()'), ('set_alert_email(p_alert uuid, p_on boolean)'), ('my_enquiries()'), ('my_sent_messages()'), ('my_previous_login()'), ('my_unread_message_count()'), ('next_reference(p_type text)'),
   ('operator_analytics(p_bucket text, p_periods integer)'), ('operator_decide_listing_check(p_listing_id uuid, p_approve boolean)'), ('operator_decline_candidate_recommendation(p_id uuid)'),
   ('operator_invite_from_recommendation(p_id uuid, p_token text, p_link text, p_lang text, p_privacy_link text)'),
   ('operator_list_candidate_recommendations()'), ('operator_listings_to_check()'), ('purge_orphaned_activity()'),

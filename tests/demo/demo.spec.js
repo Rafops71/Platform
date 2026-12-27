@@ -309,7 +309,7 @@ test.describe('demo build', () => {
 
   test('the member menu, the bell and the member\'s name work in the demo', async ({ page }) => {
     await enter(page);
-    expect(await navLabels(page)).toEqual(['Home', 'Trade Board', 'My Listings', 'New Listing', 'Mailbox', 'Help']);
+    expect(await navLabels(page)).toEqual(['Home', 'Trade Board', 'My Listings', 'Post a Listing', 'Mailbox', 'Help']);
     await expect(page.locator('nav.tabs button[data-screen="notifications"], nav.tabs button[data-screen="profile"]')).toHaveCount(0);
     await expect(page.locator('#notif-count'), 'two unread notifications of the four kinds').toHaveText('2');
     await page.click('#bell');
@@ -350,7 +350,7 @@ test.describe('demo build', () => {
 
   test('the posting form offers the role choices for a Sell offer and for a Buy request', async ({ page }) => {
     await enter(page);
-    await clickNav(page, 'New Listing');
+    await clickNav(page, 'Post a Listing');
     await page.check('input[name="type"][value="sell"]');
     const roles = await page.locator('#poster_role option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
     expect(roles.sort(), 'principal, mandated and broker are all offered').toEqual(['broker', 'mandated', 'principal']);
@@ -421,7 +421,7 @@ test.describe('demo build', () => {
     await expect(win.locator('[data-translate-btn]'), 'no Translate button').toHaveCount(0);
     await expect(win.locator('[data-contact]')).toHaveText('Contact seller');
     await page.click('#listing-detail [data-close-listing]');
-    await clickNav(page, 'New Listing');
+    await clickNav(page, 'Post a Listing');
     const y = (sel) => page.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel);
     expect(await y('#poster_role')).toBeGreaterThan(await y('input[name="type"]'));
     expect(await y('#poster_role')).toBeLessThan(await y('#commodity-select'));
@@ -550,7 +550,7 @@ test.describe('demo build', () => {
     for (const food of ['Wheat', 'Sugar', 'Soybeans']) {
       expect(all, `${food} is not in the demo's listings`).not.toContain(food);
     }
-    await clickNav(page, 'New Listing');
+    await clickNav(page, 'Post a Listing');
     await page.check('input[name="type"][value="sell"]');
     const commodities = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
     for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver', 'Platinum', 'Palladium']) expect(commodities, name).toContain(name);
@@ -584,7 +584,7 @@ test.describe('demo build', () => {
 
   test('the member can post a buy request and then finds it among their own listings', async ({ page }) => {
     await enter(page);
-    await clickNav(page, 'New Listing');
+    await clickNav(page, 'Post a Listing');
     await page.check('input[name="type"][value="buy"]');
     await page.selectOption('#commodity-select', { index: 1 });
     await page.fill('#specification', 'Standard grade');
@@ -667,18 +667,50 @@ test.describe('demo build', () => {
     await expect(rows).toHaveCount(all);
   });
 
-  test('the saved searches tab shows a search that keeps its side and incoterm, and opening it puts both back', async ({ page }) => {
+  test('My alerts sits under the bell: add one with an exact quality, flip its email, remove it; My Listings has no saved-searches tab', async ({ page }) => {
     await enter(page);
     await clickNav(page, 'My Listings');
-    await page.locator('.my-tab[data-my-tab="saved"]').click();
-    const row = page.locator('#saved-searches-list .list-row', { hasText: 'Sell Offer · CIF' });
-    await expect(row).toContainText('Aluminum Ingots — A7 · Sell Offer · CIF');
-    await expect(row.locator('.badge')).toHaveText('1 matching');
-    await row.locator('[data-open-search]').click();
-    await expect(page.locator('#browse-filter-incoterm')).toHaveValue('CIF');
-    await expect(page.locator('#browse-filter-side')).toHaveValue('sell');
-    await expect(page.locator('#browse-list .trade-row')).toHaveCount(1);
-    await expect(page.locator('#browse-list .trade-row').first()).toContainText('SELL-26-005');
+    await expect(page.locator('.my-tab')).toHaveText([/^All/, /^Available/, /^Negotiation/, /^Closed/]);
+    await page.click('#bell');
+    const rows = page.locator('#alerts-list .list-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Aluminum Ingots — A7 · New Sell Offers · CIF' })).toHaveCount(1);
+    await expect(page.locator('.alert-fixed')).toHaveText(/Messages from the Operator\s*Always on/);
+    await page.selectOption('#alert-side', 'buy');
+    await page.selectOption('#alert-commodity', 'Gold — Doré');
+    await expect(page.locator('#alert-quality-text')).toBeHidden();
+    const choices = await page.locator('#alert-quality option').allTextContents();
+    expect(choices).toEqual(['Any quality', ...Array.from({ length: 26 }, (_, i) => `${95 - i}%`)]);
+    await page.selectOption('#alert-quality', '90%');
+    await page.click('#alert-add-btn');
+    await expect(page.locator('.toast-success').last()).toHaveText('Alert added. To stop email notifications, untick "Email me too".');
+    const gold = rows.filter({ hasText: 'Gold — Doré · 90% · New Buy Requests' });
+    await expect(gold.getByLabel('Email me too'), 'the email is on without another press').toBeChecked();
+    await gold.getByLabel('Email me too').uncheck();
+    await clickNav(page, 'Home');
+    await page.click('#bell');
+    await expect(gold.getByLabel('Email me too'), 'the choice is kept').not.toBeChecked();
+    await gold.getByRole('button', { name: 'Remove' }).click();
+    await expect(gold).toHaveCount(0);
+    await expect(rows).toHaveCount(3);
+  });
+
+  test('Add alert on the Trade Board keeps the side, commodity and incoterm on screen, and asks for a commodity when none is chosen', async ({ page }) => {
+    await enter(page);
+    await clickNav(page, 'Trade Board');
+    await expect(page.locator('#browse-save-search-btn')).toHaveText('Add alert');
+    await page.click('#browse-save-search-btn');
+    await expect(page.locator('.toast-error').last()).toHaveText('Choose or specify a commodity.');
+    await page.selectOption('#browse-filter-side', 'sell');
+    await page.selectOption('#browse-filter-commodity', 'Zinc Ingots');
+    await page.selectOption('#browse-filter-incoterm', 'FOB');
+    await page.click('#browse-save-search-btn');
+    await expect(page.locator('.toast-success').last()).toContainText('Alert added.');
+    await page.click('#browse-save-search-btn');
+    await expect(page.locator('.toast-error').last()).toHaveText('This alert already exists.');
+    await page.click('#bell');
+    const row = page.locator('#alerts-list .list-row', { hasText: 'Zinc Ingots · New Sell Offers · FOB' });
+    await expect(row.getByLabel('Email me too')).toBeChecked();
   });
   test('the demo Mailbox holds two received messages, the older read and the newer unread, and opening the newer one makes it read', async ({ page }) => {
     await enter(page);

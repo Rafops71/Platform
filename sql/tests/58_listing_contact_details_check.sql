@@ -24,6 +24,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   jsonb_build_object('first_name','Rob','last_name','Reader','phone','+3200000581','country','Chile','language','en'));
 update public.profiles set status = 'approved' where email in ('cd-poster@example.invalid', 'cd-reader@example.invalid');
 select public.test_sign_approved();
+insert into public.saved_searches (user_id, listing_type) select id, 'sell' from public.profiles where email = 'cd-reader@example.invalid';   -- sql/099: a member is mailed only for an alert of their own
 
 create temp table t58 (label text, msg text);
 grant all on t58 to authenticated;
@@ -98,7 +99,7 @@ select case when not exists (select 1 from public.listings where reference_numbe
               and exists (select 1 from public.email_outbox o join public.listings l on l.id = o.related_listing_id
                           where l.reference_number = 'SELL-CD-ok-1' and o.to_email = 'cd-reader@example.invalid') then 'PASS'
             else 'FAIL' end
-  as "T4 a refused listing leaves no row and no email carries its text; an accepted one is emailed to the other member";
+  as "T4 a refused listing leaves no row and no email carries its text; an accepted one is emailed to the member whose alert it matches";
 
 -- T5: the revert lets them in, 086 again shuts them out.
 \i sql/revert/086_listing_contact_details_check_revert.sql

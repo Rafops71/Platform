@@ -131,6 +131,7 @@ const SETUP = [
   'sql/096_held_notice.sql',
   'sql/097_member_notices.sql',
   'sql/098_split_commodities.sql',
+  'sql/099_alerts.sql',
   'sql/seed_commodities.sql',
 ];
 

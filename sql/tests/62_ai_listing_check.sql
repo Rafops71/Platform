@@ -29,6 +29,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 update public.profiles set status = 'approved' where email in ('ai-poster@example.invalid','ai-reader@example.invalid');
 update public.profiles set role = 'operator', status = 'approved' where email = 'ai-op@example.invalid';
 select public.test_sign_approved();
+insert into public.saved_searches (user_id, listing_type) select id, 'sell' from public.profiles where email = 'ai-reader@example.invalid';   -- sql/099: a member is mailed only for an alert of their own
 
 \i sql/090_ai_listing_check.sql
 

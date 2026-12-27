@@ -1,6 +1,6 @@
 // Item136 A listing's specification, price conditions and notes may not carry an email address, a web address or a phone number (a prohibition).
 // The database half (every kind, every field, insert and update, the exact sentence, no email queued) is sql/tests/58. This is the half a member meets:
-// the New Listing form shows the red line, nothing is saved, and the other member is sent no email carrying the text.
+// the Post a Listing form shows the red line, nothing is saved, and the other member is sent no email carrying the text.
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');

@@ -36,7 +36,7 @@
     <button data-screen="home" class="active" data-i18n="nav.home">Home</button>
     <button data-screen="browse" data-i18n="nav.browse">Trade Board</button>
     <button data-screen="my-listings" data-i18n="nav.myListings">My Listings</button>
-    <button data-screen="new-listing" data-i18n="nav.newListing">New Listing</button>
+    <button data-screen="new-listing" data-i18n="nav.newListing">Post a Listing</button>
     <button data-screen="mailbox"><span data-i18n="nav.mailbox">Mailbox</span><span id="mail-count" class="count-badge hidden"></span></button>
     <button data-screen="help" data-i18n="nav.help">Help</button>
   </div>
@@ -79,37 +79,24 @@
     <div class="card">
       <div class="flex-between">
         <h2 class="mt-0" data-i18n="listings.mine">My Listings</h2>
-        <button class="btn btn-primary btn-small" data-goto="new-listing" data-i18n="listings.new">+ New Listing</button>
+        <button class="btn btn-primary btn-small" data-goto="new-listing" data-i18n="listings.new">+ Post a Listing</button>
       </div>
       <!-- Tabs with counts (docs/AGREED-2026-11-30-listing-documents-lines.md items 27, 29): All, Available,
-           Negotiation, Closed (archived listings are under Closed), and Saved searches &amp; watchlist as its own tab. -->
+           Negotiation, Closed (archived listings are under Closed). What was the saved-searches tab is "My alerts" under the bell. -->
       <div class="my-tabs" role="tablist">
         <button type="button" class="my-tab active" role="tab" aria-selected="true" data-my-tab="all"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="available"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="negotiation"></button>
         <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="closed"></button>
-        <button type="button" class="my-tab" role="tab" aria-selected="false" data-my-tab="saved" data-i18n="saved.title">Saved searches &amp; watchlist</button>
       </div>
       <div id="my-listings-list" class="stack"><p class="empty-state">Loading…</p></div>
-
-      <!-- Saved searches and the watchlist are the same thing: a saved search
-           with only a commodity in it is "watch this commodity". Matches are
-           counted against the same anonymised view Browse reads, so a count
-           says a listing exists and nothing about who posted it. -->
-      <div id="my-saved-panel" class="hidden">
-        <div class="flex-between">
-          <h3 class="mt-0" data-i18n="saved.title">Saved searches &amp; watchlist</h3>
-          <button class="btn btn-secondary btn-small" data-goto="browse" data-i18n="saved.addFromBrowse">Save one from Browse</button>
-        </div>
-        <div id="saved-searches-list" class="stack"><p class="empty-state">Loading…</p></div>
-      </div>
     </div>
   </section>
 
   <!-- NEW / EDIT LISTING -->
   <section id="screen-new-listing" class="screen">
     <div class="card">
-      <h2 class="mt-0" id="listing-form-title">New Listing</h2>
+      <h2 class="mt-0" id="listing-form-title">Post a Listing</h2>
       <form id="listing-form">
         <input type="hidden" id="listing-id">
 
@@ -338,7 +325,7 @@
           </select>
         </span>
         <button class="btn btn-secondary btn-small" id="browse-refresh-btn" data-i18n="common.apply">Apply</button>
-        <button class="btn btn-secondary btn-small" id="browse-save-search-btn" data-i18n="saved.save">Save this search</button>
+        <button class="btn btn-secondary btn-small" id="browse-save-search-btn" data-i18n="alerts.add">Add alert</button>
       </div>
       <div id="browse-list" class="stack"><p class="empty-state">Loading…</p></div>
     </div>
@@ -383,7 +370,7 @@
   </section>
 
   <!-- HOME: the page a member lands on after signing in (docs/AGREED-2026-11-30-listing-documents-lines.md items 43, 44, 45;
-       docs/style-ref/dashboard-chatgpt.jpg). A blue banner, five icon buttons on a light ground (Trade Board, My Listings, New Listing, Mailbox, Help), and the "Your Activity" box.
+       docs/style-ref/dashboard-chatgpt.jpg). A blue banner, five icon buttons on a light ground (Trade Board, My Listings, Post a Listing, Mailbox, Help), and the "Your Activity" box.
        Nothing else is on it. The tagline is for the live site only: the demo build removes every element marked for the live site only. -->
   <section id="screen-home" class="screen active">
     <div class="home-banner">
@@ -401,7 +388,7 @@
       </button>
       <button type="button" class="home-button" data-goto="new-listing">
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm0-13.5v9M7.5 12h9"/></svg>
-        <span data-i18n="nav.newListing">New Listing</span>
+        <span data-i18n="nav.newListing">Post a Listing</span>
       </button>
       <button type="button" class="home-button" data-goto="mailbox">
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zm0 0 9 7 9-7"/></svg>
@@ -424,6 +411,37 @@
 
   <!-- NOTIFICATIONS -->
   <section id="screen-notifications" class="screen">
+    <!-- MY ALERTS (docs/AGREED-2026-12-26-alerts.md): what the member wants to hear about. Exact matches only. -->
+    <div class="card">
+      <h2 class="mt-0" data-i18n="alerts.title">My alerts</h2>
+      <p class="text-muted" data-i18n="alerts.intro">Select a commodity to receive a notice and an email for each matching listing.</p>
+      <form id="alert-form" class="alert-form">
+        <div>
+          <label for="alert-side" data-i18n="alerts.about">Notify me about</label>
+          <select id="alert-side">
+            <option value="sell" data-i18n="alerts.sell">New Sell Offers</option>
+            <option value="buy" data-i18n="alerts.buy">New Buy Requests</option>
+          </select>
+        </div>
+        <div>
+          <label for="alert-commodity" data-i18n="form.commodity">Commodity</label>
+          <select id="alert-commodity" required></select>
+        </div>
+        <div>
+          <label for="alert-quality" id="alert-quality-label" data-i18n="alerts.quality">Quality</label>
+          <select id="alert-quality" class="hidden"></select>
+          <input type="text" id="alert-quality-text" maxlength="200" data-i18n-placeholder="alerts.anyQuality" placeholder="Any quality">
+        </div>
+        <button type="submit" class="btn btn-primary" id="alert-add-btn" data-i18n="alerts.add">Add alert</button>
+      </form>
+      <div id="alerts-list" class="stack"></div>
+      <div class="list-row alert-fixed">
+        <div class="list-row-top">
+          <span class="list-row-title" data-i18n="alerts.operator">Messages from the Operator</span>
+          <span class="badge badge-green" data-i18n="alerts.alwaysOn">Always on</span>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <h2 class="mt-0" data-i18n="notifications.title">Notifications</h2>
       <div id="notifications-list" class="stack"><p class="empty-state">Loading…</p></div>

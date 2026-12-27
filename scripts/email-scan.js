@@ -18,9 +18,10 @@
 
 const { TAG, buildWorld, account, cleanup, http, asUser, must, releaseListing, guardNotLive } = require('./security-grid');
 
-const KEYS = ['invitation', 'registration_submitted', 'registration_approved', 'registration_rejected', 'new_listing', 'terms_receipt'];
+const KEYS = ['invitation', 'registration_submitted', 'registration_approved', 'registration_rejected', 'alert_match', 'terms_receipt'];
 // English only: the Operator side is English only (owner's rule).
-const ENGLISH_ONLY_KEYS = ['operator_new_message'];
+// new_listing goes only to the Operator since sql/099; its Spanish template is unused.
+const ENGLISH_ONLY_KEYS = ['operator_new_message', 'new_listing'];
 // Templates whose email cannot be made to happen here without touching real
 // state: terms_changed fires only when a Terms version is published, and only
 // to approved non-test members; invitation_recommended is written when an
@@ -101,9 +102,14 @@ async function main() {
       lang.set(people[`receipt-${l}`].email, l);
     }
     // New listings, a sell offer and a buy request, posted by the English
-    // member: every approved member is mailed, each in their own language.
+    // member: the Operator is mailed the listing, and the members with an alert for it a short email in their own language.
     const poster = people['ok-en'];
     const [commodity] = (await http('/rest/v1/commodities?select=name&limit=1')).json;
+    for (const l of ['en', 'es']) {
+      const watcher = l === 'en' ? await account('mail-watch-en', { language: 'en', inviter: w.operator.profileId }) : people['ok-es'];
+      lang.set(watcher.email, l);
+      await must(`alert ${l}`, asUser(watcher, '/rest/v1/saved_searches', { method: 'POST', prefer: 'return=minimal', body: { user_id: watcher.profileId, commodity: commodity.name } }));
+    }
     for (const type of ['sell', 'buy']) {
       const ref = await must('reference', asUser(poster, '/rest/v1/rpc/next_reference', { method: 'POST', body: { p_type: type } }));
       const [posted] = await must(`${type} listing`, asUser(poster, '/rest/v1/listings', {
@@ -122,7 +128,7 @@ async function main() {
     const sent = new Set();
     for (const m of mails) {
       const reader = lang.get(m.to_email) || 'en';
-      const key = m.related_listing_id ? 'new_listing'
+      const key = m.related_listing_id ? (m.to_email === w.operator.email ? 'new_listing' : 'alert_match')
         : KEYS.find((k) => [tpl[`${k}/en`], tpl[`${k}/es`]].some((t) => t && pattern(t.subject).test(m.subject)));
       const where = `${key || 'unknown'} email to ${m.to_email.replace(`${TAG}-`, '')}`;
       if (!key) { fail(`${where}: "${m.subject}" matches no template`); continue; }
@@ -131,7 +137,7 @@ async function main() {
         fail(`${where}: not written from the ${reader === 'es' ? 'Spanish' : 'English'} template`);
       }
       seen.add(`${key}/${reader}`);
-      // One email per reader per event: a listing mails each member once, and
+      // One email per reader per event: a listing mails each reader once, and
       // every other kind is written once for its one reader.
       const once = `${m.to_email}/${key}/${m.related_listing_id || ''}`;
       if (sent.has(once)) fail(`${where}: written twice`);
@@ -144,11 +150,11 @@ async function main() {
       for (const url of all.match(/https?:\/\/[^\s<>"')]+/g) || []) {
         if (!ALLOWED_URL.test(url)) fail(`${where}: links outside the platform - ${url}`);
       }
-      if (key === 'new_listing') {
+      if (key === 'alert_match' && all.includes(commodity.name)) fail(`${where}: names the commodity`);
+      if (key === 'new_listing' || key === 'alert_match') {
         for (const v of Object.values(poster.identity)) {
           if (v && all.includes(v)) fail(`${where}: names the member who posted it ("${v}")`);
         }
-        if (reader === 'es' && !all.includes('Toneladas métricas')) fail(`${where}: the unit is not in Spanish`);
       }
     }
     for (const k of KEYS) for (const l of ['en', 'es']) {

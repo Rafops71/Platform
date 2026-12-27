@@ -1,7 +1,7 @@
 // The Home page (owner, 1 Dec 2026; docs/AGREED-2026-11-30-listing-documents-lines.md, items 43, 44, 45; docs/style-ref/dashboard-chatgpt.jpg).
 //
 //   Item113 A member lands on Home after signing in: the banner "Your desk" with the tagline, five icon buttons that open
-//           Trade Board, My Listings, New Listing, Mailbox and Help, and the "Your Activity" box; and nothing else (no Quick Links,
+//           Trade Board, My Listings, Post a Listing, Mailbox and Help, and the "Your Activity" box; and nothing else (no Quick Links,
 //           Platform Info, Key Features or Market Snapshot) (MUST NOT)
 //   Item114 "Your Activity" is right: Active Listings counts only the member's listings that are available or in
 //           negotiation (never closed or archived); Unread Messages is what was forwarded to the member and not yet opened; Last
@@ -67,7 +67,7 @@ test.describe('home', () => {
       await expect(home.locator('.home-activity-rows dt', { hasText: label })).toHaveCount(1);
     }
     // five icon buttons, each opens its page; the bell (not a button here) covers Notifications
-    const targets = [['Trade Board', 'browse'], ['My Listings', 'my-listings'], ['New Listing', 'new-listing'], ['Mailbox', 'mailbox'], ['Help', 'help']];
+    const targets = [['Trade Board', 'browse'], ['My Listings', 'my-listings'], ['Post a Listing', 'new-listing'], ['Mailbox', 'mailbox'], ['Help', 'help']];
     await expect(home.locator('.home-button')).toHaveCount(targets.length);
     for (const [label, screen] of targets) {
       await openScreen(page, 'home');

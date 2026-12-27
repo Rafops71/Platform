@@ -119,3 +119,4 @@ select pg_temp.si_listing('SELL-SI-3', 'CIF');
 select case when pg_temp.si_notices_for('SELL-SI-3', 'si-fob@example.invalid') = 0 and pg_temp.si_notices_for('SELL-SI-3', 'si-cif@example.invalid') = 1
             then 'PASS' else 'FAIL' end
   as "T8 Item131 APPLIED AGAIN the incoterm is looked at once more";
+\i sql/099_alerts.sql

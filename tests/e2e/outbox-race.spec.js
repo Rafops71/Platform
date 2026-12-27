@@ -2,14 +2,14 @@
 // (docs/AGREED-2026-11-30-cancel-leaves-nothing.md, follow-up: the outbox race). Test infrastructure: it proves no function on docs/CHECKLIST.md.
 //
 // The race (CI run 46400360530, attempt 2, mailbox-flow test 6): cleanup() deletes the email_outbox rows addressed to its
-// accounts early and deletes the accounts last. trg_queue_listing_emails() (sql/008) queues a row for EVERY approved profile
+// accounts early and deletes the accounts last. trg_queue_listing_emails() (sql/008) queues a row for every approved Operator (sql/099; for every member before)
 // whenever ANY listing is posted, linked to that listing. A listing posted by another worker between the two queued a row for
 // an account of this worker, and nothing of this worker removed it. sql/tests/49_outbox_race.sql shows the mechanism in the
 // database; this reproduces it through cleanup() itself: the listing is posted by an account of ANOTHER tag, at the exact
 // moment (cleanup's test seam afterOutboxDelete), so the result does not depend on timing. Without the second delete in
 // cleanup() this test fails with one row; with it, none.
 //
-// It posts a listing, which queues a mail row for every approved account, a neighbour's included, so it runs alone
+// It posts a listing, which queues a mail row for every approved Operator, a neighbour's included, so it runs alone
 // (tests/e2e/exclusive-specs.js).
 
 'use strict';
@@ -41,7 +41,7 @@ test('cleanup() leaves no mail addressed to its accounts when another worker pos
   let posted = null;
   await cleanup({
     afterOutboxDelete: async () => {
-      // "Another worker's spec posts a listing now." Queues a mail row for every approved account, op's included.
+      // "Another worker's spec posts a listing now." Queues a mail row for every approved Operator, op's included.
       const { rows } = await query(
         `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number)
          values ($1, 'sell', 'Race Copper', 1, 'Metric tons', 'FOB', 'Chile', 'available', public.next_reference('sell'))

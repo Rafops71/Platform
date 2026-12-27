@@ -26,7 +26,7 @@ const LISTING = {
   origin: 'Peru',
 };
 
-let operator, poster, hablante, speaker, listingRef;
+let operator, poster, hablante, speaker, quiet, listingRef;
 
 test.beforeAll(async () => {
   assertConfigured();
@@ -37,6 +37,9 @@ test.beforeAll(async () => {
   poster   = await createAccount({ label: 'lgpost', role: 'participant', status: 'approved' });
   hablante = await createAccount({ label: 'lges', role: 'participant', status: 'approved' });
   speaker  = await createAccount({ label: 'lgen', role: 'participant', status: 'approved' });
+  quiet    = await createAccount({ label: 'lgno', role: 'participant', status: 'approved' });
+  // sql/099: a member is mailed about a listing only for an alert of their own. `quiet` has none.
+  await query('insert into public.saved_searches (user_id, commodity) values ($1, $3), ($2, $3)', [hablante.profileId, speaker.profileId, LISTING.commodity]);
 });
 
 test.afterAll(async () => { await cleanup(); });
@@ -68,7 +71,7 @@ test.describe.serial('notification emails follow the recipient language', () => 
     await signIn(page, hablante, 'app.html');
     await page.click('#lang-toggle .lang-btn >> nth=1');
     // The interface really did switch …
-    await expect(page.locator('button[data-screen="new-listing"]')).toContainText('Nueva');
+    await expect(page.locator('button[data-screen="new-listing"]')).toContainText('Crear');
 
     // … and the choice reached the database, which is the part that decides
     // what language their email gets composed in. Written fire-and-forget, so
@@ -85,7 +88,7 @@ test.describe.serial('notification emails follow the recipient language', () => 
     expect(await languageOf(operator.email)).toBe('es');
   });
 
-  test('a new listing emails each member in their own language', async ({ page }) => {
+  test('a new listing is posted', async ({ page }) => {
     await signIn(page, poster, 'app.html');
     await openScreen(page, 'new-listing');
 
@@ -117,16 +120,10 @@ test.describe.serial('notification emails follow the recipient language', () => 
     const mail = await listingMail(hablante.email);
     expect(mail, 'no email was queued for the Spanish participant').toBeTruthy();
 
-    expect(mail.subject).toMatch(/^Nueva Oferta de venta — Antimony \(/);
-    expect(mail.body_text).toContain('Se ha publicado una nueva Oferta de venta');
-    expect(mail.body_text).toContain('Materia prima: Antimony');
-    expect(mail.body_text).toContain('Especificación / grado');
-    expect(mail.body_text).toContain('Origen: Peru');
-    expect(mail.body_text).toContain('Toneladas métricas');
-    expect(mail.body_text).toContain('buzón');
-
-    // No English label left stranded in the middle of it.
-    for (const english of ['Commodity:', 'Quantity:', 'Specification:', 'Origin:', 'Notes:', 'anonymously']) {
+    expect(mail.subject).toBe('Nueva publicación para su alerta en MyPlatform');
+    expect(mail.body_text).toContain(listingRef);
+    expect(mail.body_text).toContain('Inicie sesión en MyPlatform');
+    for (const english of ['A new listing', 'Sign in', 'Stop emails']) {
       expect(mail.body_text, `Spanish email still contains "${english}"`).not.toContain(english);
     }
   });
@@ -135,13 +132,13 @@ test.describe.serial('notification emails follow the recipient language', () => 
     const mail = await listingMail(speaker.email);
     expect(mail, 'no email was queued for the English participant').toBeTruthy();
 
-    expect(mail.subject).toMatch(/^New Sell Offer — Antimony \(/);
-    expect(mail.body_text).toContain('Commodity: Antimony');
-    expect(mail.body_text).toContain('Origin: Peru');
-    expect(mail.body_text).toContain('Metric tons');
-    for (const spanish of ['Materia prima', 'Origen:', 'Observaciones', 'buzón']) {
-      expect(mail.body_text, `English email contains "${spanish}"`).not.toContain(spanish);
-    }
+    expect(mail.subject).toBe('New listing for your alert on MyPlatform');
+    expect(mail.body_text).toContain(`A new listing matches one of your alerts: ${listingRef}.`);
+    expect(`${mail.subject} ${mail.body_text}`, 'nothing about the deal is in it').not.toMatch(/Antimony|640|Peru|FOB|99\.65/);
+  });
+
+  test('Item174 a member with no alert for it gets no email about a new listing', async () => {
+    expect(await listingMail(quiet.email)).toBeUndefined();
   });
 
   test('the operator receives English despite preferring Spanish', async () => {

@@ -6,7 +6,7 @@
 //   Item119 Every row has a ••• menu: Edit, Renew, Close and Remove (a closed listing has no Renew or Close); each does what it
 //           says
 //   Item132 Renew is offered only on an Available listing
-//   Item120 The saved searches and the watchlist are the sixth tab of My Listings, not a box below the list
+//   Item120 The alerts are under the bell, and My Listings has only its four tabs
 //
 // Rows are found by reference number, never by position.
 
@@ -52,7 +52,6 @@ test.describe('my listings', () => {
     await expect(tab('available')).toHaveText('Available (2)');
     await expect(tab('negotiation')).toHaveText('Negotiation (1)');
     await expect(tab('closed'), 'archived listings are counted under Closed').toHaveText('Closed (2)');
-    await expect(tab('saved')).toHaveText('Saved searches & watchlist');
 
     // allTextContents() does not wait. loadMyListings draws the table only after its second fetch (the documents each listing
     // indicates) and until then #my-listings-list holds the "Loading" line, so the headers were read while there were none
@@ -145,18 +144,14 @@ test.describe('my listings', () => {
     await expect(page.locator('.my-tab[data-my-tab="all"]')).toHaveText('All (4)');
   });
 
-  test('Item120 the saved searches are the sixth tab, not a box below the list', async ({ page }) => {
+  test('Item120 the alerts are under the bell, and My Listings has only its four tabs', async ({ page }) => {
     await signIn(page, member, 'app.html');
     await expect(myRow(page, ref.avail1)).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('#my-saved-panel'), 'hidden while the listings are shown').toBeHidden();
-    await expect(page.locator('#saved-searches-list')).toBeHidden();
-    await showMyTab(page, 'saved');
-    await expect(page.locator('#my-saved-panel')).toBeVisible();
-    await expect(page.locator('#my-listings-list'), 'the table is hidden while the saved searches are shown').toBeHidden();
-    await expect(page.locator('#saved-searches-list .list-row')).toHaveCount(1, { timeout: 15_000 });
-    await expect(page.locator('#saved-searches-list')).toContainText('Antimony');
-    // The tabs are in the order the owner chose: the saved searches come last.
     const order = await page.locator('.my-tab').evaluateAll((els) => els.map((e) => e.dataset.myTab));
-    expect(order).toEqual(['all', 'available', 'negotiation', 'closed', 'saved']);
+    expect(order).toEqual(['all', 'available', 'negotiation', 'closed']);
+    await page.click('#bell');
+    await expect(page.locator('#screen-notifications h2').first()).toHaveText('My alerts');
+    await expect(page.locator('#alerts-list .list-row')).toHaveCount(1, { timeout: 15_000 });
+    await expect(page.locator('#alerts-list')).toContainText('Antimony');
   });
 });

@@ -176,9 +176,13 @@ from public.email_outbox where to_email='legacy@example.com';
 \echo ''
 \echo '=========== NEW LISTING ==========='
 
+-- sql/099: a member is mailed only when a listing matches an alert of theirs, with a short email that names the reference only; the
+-- full new-listing email goes to the Operator, always in English. E20-E22 read the Spanish full email, which no member gets any more.
 -- Sofia posts. Edward (en), Nadia (en by default, but rejected so excluded)
 -- and Omar (operator, profile says es) are the candidate recipients.
 \set QUIET on
+select public.test_sign_approved();
+insert into public.saved_searches (user_id, commodity) select id, 'Cobalt' from public.profiles where email='edward@example.com';
 set role authenticated; set test.uid='aaaaaaaa-0000-0000-0000-000000000001';
 insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, specification, notes, price_conditions, currency, status, reference_number, poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
  select id,'sell','Antimony',1200,'Metric tons','FOB','Bolivia','Sb 99.65%','Sin observaciones',14000,'USD','available', public.next_reference('sell'), 'principal','producer','held','on_request',true
@@ -192,14 +196,10 @@ select case when count(*)=0 then 'PASS' else 'FAIL (poster got '||count(*)||')' 
 from public.email_outbox
 where to_email='sofia@example.com' and subject like '%Antimony%';
 
-select case when subject like 'New Sell Offer — Antimony (%'
-                 and position('Commodity: Antimony' in body_text) > 0
-                 and position('Origin: Bolivia' in body_text) > 0
-                 and position('Metric tons' in body_text) > 0
-            then 'PASS' else 'FAIL ('||coalesce(subject,'no row')||')' end
-  as "E17 English participant gets the English listing email"
+select case when count(*)=0 then 'PASS' else 'FAIL (got '||count(*)||')' end
+  as "E17 a member with no alert for it gets no email about a new listing"
 from public.email_outbox
-where to_email='edward@example.com' and subject like '%Antimony%';
+where to_email='edward@example.com' and related_listing_id is not null;
 
 -- The operator prefers Spanish in the UI and must still get English mail.
 select case when subject like 'New Sell Offer — Antimony (%'
@@ -221,46 +221,18 @@ reset role; reset test.uid;
 select public.test_release_listings();   -- sql/090: a member's new listing is held until the check clears it; the email goes out on release
 \set QUIET off
 
-select case when subject like 'Nueva Solicitud de compra — Cobalt (%'
-                 and position('Se ha publicado una nueva Solicitud de compra' in body_text) > 0
-                 and position('Materia prima: Cobalt' in body_text) > 0
-                 and position('Especificación / grado' in body_text) > 0
-                 and position('Observaciones' in body_text) > 0
-                 and position('buzón' in body_text) > 0
+select case when subject = 'Nueva publicación para su alerta en MyPlatform' and position('Inicie sesión' in body_text) > 0
             then 'PASS' else 'FAIL ('||coalesce(subject,'no row')||')' end
-  as "E19 Item48 Spanish participant gets the Spanish listing email"
+  as "E19 Item48 Spanish participant gets the Spanish alert email"
 from public.email_outbox
-where to_email='edward@example.com' and subject like '%Cobalt%';
-
-select case when position('Destino: Spain' in body_text) > 0
-                 and position('Destination' in body_text) = 0
-            then 'PASS' else 'FAIL' end
-  as "E20 a buy request says Destino, not Destination, in Spanish"
-from public.email_outbox
-where to_email='edward@example.com' and subject like '%Cobalt%';
-
-select case when position('Unidades de tonelada métrica seca (DMTU)' in body_text) > 0
-            then 'PASS' else 'FAIL' end
-  as "E21 units are translated inline in the Spanish quantity line"
-from public.email_outbox
-where to_email='edward@example.com' and subject like '%Cobalt%';
-
-select case when position('Ninguno indicado' in body_text) > 0
-            then 'PASS' else 'FAIL' end
-  as "E22 the no-documents fallback is translated too"
-from public.email_outbox
-where to_email='edward@example.com' and subject like '%Cobalt%';
+where to_email='edward@example.com' and related_listing_id is not null;
 
 -- The whole point: no English labels left inside the Spanish email.
-select case when position('Commodity:' in body_text)=0
-                 and position('Quantity:' in body_text)=0
-                 and position('Notes:' in body_text)=0
-                 and position('Documents available:' in body_text)=0
-                 and position('anonymously' in body_text)=0
+select case when body_text !~ 'A new listing|Sign in|Stop emails|Commodity:|Quantity:'
             then 'PASS' else 'FAIL' end
-  as "E23 no English labels survive in the Spanish listing email"
+  as "E23 no English survives in the Spanish alert email"
 from public.email_outbox
-where to_email='edward@example.com' and subject like '%Cobalt%';
+where to_email='edward@example.com' and related_listing_id is not null;
 
 -- And the operator still got English for this one as well.
 select case when position('Destination: Spain' in body_text) > 0

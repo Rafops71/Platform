@@ -1,8 +1,7 @@
 name: Listing Email Notifications
 
-# Drives the 2026-08-26 requirement: every member gets emailed the full
-# content of every new Sell Offer / Buy Request. sql/003_email_notifications.sql
-# queues rows into public.email_outbox on every listing insert; this workflow
+# Sends what the database has queued in public.email_outbox: registration and message emails, the alert emails members asked for
+# and the Operator's email about each new listing (sql/099: members no longer get one for every listing). This workflow
 # just runs scripts/send-listing-emails.js to flush that queue.
 #
 # Requires repo secrets (Settings > Secrets and variables > Actions):

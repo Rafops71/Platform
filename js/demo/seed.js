@@ -243,25 +243,25 @@
       message: 'Your listing ' + listings[0].reference_number + ' is over 30 days old \u2014 please confirm it is still valid or remove it.', related_id: listings[0].id },
     { id: uid(8002), user_id: IDS.memberA, type: 'listing_status_changed', is_read: true, created_at: ago(5),
       message: 'Status of ' + listings[8].reference_number + ' changed to closed.', related_id: listings[8].id },
-    // A new listing that matches the member's saved search "Diesel · Sell Offer" (decision 47): the facts, not the words, are
+    // A new listing that matches the member's alert "EN590 Diesel · Sell Offer" (decision 47): the facts, not the words, are
     // stored; the page composes the two lines in the reader's language.
     { id: uid(8004), user_id: IDS.memberA, type: 'saved_search_match', is_read: false, created_at: ago(1),
-      message: 'New listing matches your saved search "Diesel · Sell Offer"\n' + listings[5].reference_number + ' \u00b7 ' + listings[5].commodity + ' \u00b7 3000 Metric tons \u00b7 CIF',
+      message: 'New listing matches your alert "EN590 Diesel · Sell Offer"\n' + listings[5].reference_number + ' \u00b7 ' + listings[5].commodity + ' \u00b7 3000 Metric tons \u00b7 CIF',
       related_id: listings[5].id,
-      payload: { search: { commodity: 'Diesel', listing_type: 'sell', region: null, listing_status: null },
+      payload: { search: { commodity: 'EN590 Diesel', listing_type: 'sell', region: null, listing_status: null },
                  listing: { reference_number: listings[5].reference_number, commodity: listings[5].commodity, quantity: 3000, unit: 'Metric tons', incoterm: 'CIF' } } },
     { id: uid(8003), user_id: IDS.memberA, type: 'registration_approved', is_read: true, created_at: ago(30),
       message: 'Your registration has been approved. You can now sign in.', related_id: IDS.memberA },
   ];
 
   const saved_searches = [
-    { id: uid(9001), user_id: IDS.memberA, commodity: 'Copper Cathodes — Grade A', listing_type: 'sell',
+    { id: uid(9001), user_id: IDS.memberA, commodity: 'Copper Cathodes — Grade A', listing_type: 'sell', email: true,
       region: null, listing_status: null, created_at: ago(7) },
-    { id: uid(9002), user_id: IDS.memberA, commodity: 'Diesel', listing_type: 'sell',
+    { id: uid(9002), user_id: IDS.memberA, commodity: 'EN590 Diesel', listing_type: 'sell', email: false,
       region: null, listing_status: null, created_at: ago(6) },
     // A search that keeps a side and an incoterm (decision 50): offers of aluminium, CIF.
     // (tests/demo/demo.spec.js expects "1 matching": SELL-26-005 is the only CIF aluminium offer in this seed.)
-    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7', listing_type: 'sell', incoterm: 'CIF',
+    { id: uid(9003), user_id: IDS.memberA, commodity: 'Aluminum Ingots \u2014 A7', listing_type: 'sell', incoterm: 'CIF', email: true,
       region: null, listing_status: null, created_at: ago(5) },
   ];
 

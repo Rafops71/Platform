@@ -1,13 +1,13 @@
-// A member is told when a new listing matches one of their saved searches (owner decision 47, 1 Dec 2026;
+// A member is told when a new listing matches one of their alerts (owner decision 47, 1 Dec 2026;
 // docs/AGREED-2026-11-30-listing-documents-lines.md items 26 and 47; sql/080).
 //
-//   Item115 A new listing that matches a saved search gives that member ONE notice on the bell's Notifications page, worded
-//           exactly: line 1 New listing matches your saved search "{name}", line 2 {ref} · {commodity} · {quantity} {unit} ·
+//   Item115 A new listing that matches an alert gives that member ONE notice on the bell's Notifications page, worded
+//           exactly: line 1 New listing matches your alert "{name}", line 2 {ref} · {commodity} · {quantity} {unit} ·
 //           {incoterm}; never the poster of the listing, never a member whose search does not match, never for a closed
 //           listing, and never twice for one member and one listing (MUST NOT)
 //
 // The listing is written straight into the database, as the app's own insert would write it: the notice comes from the trigger.
-// The commodity carries this run's tag, so no other spec's saved searches or listings can match it.
+// The commodity carries this run's tag, so no other spec's alerts or listings can match it.
 
 'use strict';
 
@@ -73,7 +73,7 @@ test.describe('match notification', () => {
     const row = page.locator('#notifications-list .list-row', { hasText: ref });
     await expect(row).toHaveCount(1, { timeout: 20_000 });
     // line 1 and line 2, exactly
-    await expect(row.locator('.list-row-title')).toHaveText(`● New listing matches your saved search "${COMMODITY} · Sell Offer"`);
+    await expect(row.locator('.list-row-title')).toHaveText(`● New listing matches your alert "${COMMODITY} · Sell Offer"`);
     await expect(row).toContainText(`${ref} · ${COMMODITY} · 120 Metric tons · CIF`);
 
     // the poster's own page lists nothing of the kind
