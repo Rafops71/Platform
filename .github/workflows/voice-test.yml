@@ -636,6 +636,53 @@ jobs:
           compression-level: 0
           retention-days: 7
 
+  final_gap:
+    if: ${{ inputs.only == 'final-gap' }}
+    permissions:
+      contents: read
+      actions: read
+    name: Final film, missing pictures, share ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    env:
+      S: /tmp/claude-0/s/689472387554/scratchpad
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libxfixes3 libgl1 libegl1 libxxf86vm1 fonts-liberation
+      - run: pip install -q bpy==5.3.1 scipy numpy pillow
+      - uses: actions/download-artifact@v6
+        with:
+          name: final-scene
+          run-id: 52050639154
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}
+      - timeout-minutes: 320
+        run: |
+          mkdir -p $S; tar -C $S -xf $RUNNER_TEMP/scene.tar; rm $RUNNER_TEMP/scene.tar; cd $S/mine; set -o pipefail
+          N=${{ matrix.n }}
+          cp $GITHUB_WORKSPACE/video/intro/final/seq.py seq_gap.py
+          export GAP=$GITHUB_WORKSPACE/video/intro/final/gap.json LIMIT_MIN=270
+          python3 -c "
+          import json,os
+          g=json.load(open(os.environ['GAP'])); L=[(s,f) for s in ('gclose','gopen') for f in g.get(s,[])][$N::18]
+          for s,f in L: print(s,f)" > todo.txt
+          while read s f; do d=op; [ $s = gclose ] && d=cl; python3 globe.py render ../globe/$d ../out/$s $f $f 1 1920 1080 48 2>&1 | grep -E 'done|Error|line' || true; done < todo.txt
+          python3 seq_gap.py $N 18 2>&1 | grep -E 'DONE|Error|line|TIME|dust'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: final-gap-${{ matrix.n }}
+          path: /tmp/claude-0/s/689472387554/scratchpad/out
+          compression-level: 0
+          retention-days: 7
+
   final_hand:
     if: ${{ inputs.only == 'final' }}
     name: Final film, handshake sharper ${{ matrix.n }}
