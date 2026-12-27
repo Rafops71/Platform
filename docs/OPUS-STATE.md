@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## 27 Dec 14:27 UTC, newest: he wrote BATCH GO for the films and the test repair
+- Films host LIVE: https://myplatform-films.pages.dev (Pages project + KV storage of the same name, published by films-host/publish.js; wrangler
+  cannot upload from here, the proxy replaces its short-lived key). 306 files compared equal. Teardown: publish.js down myplatform-films.
+- PR 274 (alert email test) and PR 275 (film on the demo start page) open; merge each when every check on its head is green, sha pinned.
+  Then check https://myplatform-demo.pages.dev in EN and ES. Not tested: real iPhone.
+
+
 ## FILMS IN SMALL PIECES, 27 Dec ~14:30 UTC (newest; replaces the "worker with 8 MiB pieces" plan below)
 - Owner: "yes, build the small pieces and test it". Built: HLS, H.264, four qualities (approved film bit for bit + 1080 light + 720 + 480).
   Branch claude/demo-films in /home/user/wt-alerts, LOCAL, not pushed; patch in docs/patches/demo-films.patch. No worker any more:

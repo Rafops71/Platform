@@ -1,7 +1,7 @@
 From 133160a4564ddb161606a0f6f0326b8f2d7f2708 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 13:23:03 +0000
-Subject: [PATCH 1/4] Demo start page shows the film, in the language of the
+Subject: [PATCH 1/5] Demo start page shows the film, in the language of the
  page
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -2525,7 +2525,7 @@ index 3b78727..2f8c2e6 100644
 From 25a36bb58d13fc5ec1c14106142c3c2de036bf52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 13:57:43 +0000
-Subject: [PATCH 2/4] Demo film in small pieces, several qualities: starts
+Subject: [PATCH 2/5] Demo film in small pieces, several qualities: starts
  fast, no stops on weak internet
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -6219,7 +6219,7 @@ index 0000000..957a99a
 From 720f8b41c0ad30abfce8a8d2d588ddcfe243c6c9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 14:07:27 +0000
-Subject: [PATCH 3/4] Demo film: judge a quality by the real weight of its
+Subject: [PATCH 3/5] Demo film: judge a quality by the real weight of its
  pieces
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -6250,7 +6250,7 @@ index 5d594b2..571951b 100644
 From adb693c854aef16e50c044e9c6ed0092af93280a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 14:09:33 +0000
-Subject: [PATCH 4/4] Client-name check: Uint8Array.from is JavaScript's own
+Subject: [PATCH 4/5] Client-name check: Uint8Array.from is JavaScript's own
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DzTmT94aB4BKjACoib9hmq
@@ -6273,6 +6273,199 @@ index b974589..bd9f3e7 100644
  
  function files(dir) {
    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+-- 
+2.43.0
+
+
+From 60d0af6af58a41e47311419352cb5b95a522e4cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 14:22:10 +0000
+Subject: [PATCH 5/5] Films host: pieces in Cloudflare KV, published and
+ removed with one command
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DzTmT94aB4BKjACoib9hmq
+---
+ films-host/README.md  | 14 ++++----
+ films-host/_headers   |  7 ----
+ films-host/_worker.js | 33 +++++++++++++++++++
+ films-host/pack.sh    |  1 -
+ films-host/publish.js | 75 +++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 116 insertions(+), 14 deletions(-)
+ delete mode 100644 films-host/_headers
+ create mode 100644 films-host/_worker.js
+ create mode 100644 films-host/publish.js
+
+diff --git a/films-host/README.md b/films-host/README.md
+index ac4d977..39eee65 100644
+--- a/films-host/README.md
++++ b/films-host/README.md
+@@ -8,13 +8,15 @@ The demo's start page shows one film: English on the English page, Spanish on th
+   (1920x1080), a lighter 1920x1080, 1280x720 and 854x480. The player takes the best one the viewer's internet can carry.
+   Apple's browsers play this themselves; the others use hls.js (`js/demo/hls.min.js`, Apache 2.0), fetched on the first press.
+ - **The films are never committed.** They contain a licensed music track, and this repository is public.
+-- **Why its own project:** the films must stay out of the repository, and the demo is built from the repository. Every piece is a small
+-  whole file, so the ordinary Pages file server is enough.
++- **Where the pieces are:** in Cloudflare KV (storage of the same name as the project). `_worker.js` hands them out and keeps a copy at
++  each Cloudflare location. Free plan (Cloudflare's documentation, 27 Dec 2026): 1 GB stored (the films take about 435 MB), 1,000 writes
++  a day (one publication takes about 310), 100,000 reads and 100,000 requests a day, shared with the account's other Workers. One full
++  viewing is roughly 60 requests.
+ 
+-Publish (by hand, only when a film changes):
++Publish (by hand, only when a film changes; CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN set):
+ 
+     films-host/pack.sh <folder with film-en.mp4 and film-es.mp4> <new output folder>
+-    npx wrangler pages deploy <output folder> --project-name=myplatform-films --branch=main
++    node films-host/publish.js up <output folder>
+ 
+-Teardown: `npx wrangler pages project delete myplatform-films --yes`. The demo page then shows a still picture that does not play;
+-take the film out of `js/demo/demo-ui.js` as well.
++Teardown (tried on a throwaway project on 27 Dec 2026): `node films-host/publish.js down myplatform-films`. The demo page then shows a
++still picture that does not play; take the film out of `js/demo/demo-ui.js` as well.
+diff --git a/films-host/_headers b/films-host/_headers
+deleted file mode 100644
+index 8d019ba..0000000
+--- a/films-host/_headers
++++ /dev/null
+@@ -1,7 +0,0 @@
+-/*
+-  Access-Control-Allow-Origin: *
+-  X-Robots-Tag: noindex
+-/*.m3u8
+-  Content-Type: application/vnd.apple.mpegurl
+-/*.m4s
+-  Content-Type: video/iso.segment
+diff --git a/films-host/_worker.js b/films-host/_worker.js
+new file mode 100644
+index 0000000..bb03bd7
+--- /dev/null
++++ b/films-host/_worker.js
+@@ -0,0 +1,33 @@
++// The films host (films-host/README.md): hands out the pieces of the demo's film from Cloudflare KV. Reading only.
++const TYPES = { m3u8: 'application/vnd.apple.mpegurl', m4s: 'video/iso.segment', mp4: 'video/mp4' };
++
++export default {
++  async fetch(request, env, ctx) {
++    const { origin, pathname } = new URL(request.url);
++    const type = TYPES[pathname.split('.').pop()];
++    if (request.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*' } });
++    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Not allowed', { status: 405 });
++    if (!type || !/^\/(en|es)\/[\w/]+\.\w+$/.test(pathname)) return new Response('Not found', { status: 404 });
++
++    // One copy per Cloudflare location, so most requests never reach KV (free plan: 100,000 reads a day).
++    const key = new Request(origin + pathname);
++    let answer = await caches.default.match(key);
++    if (!answer) {
++      const { value, metadata } = await env.FILMS.getWithMetadata(pathname.slice(1), { type: 'stream', cacheTtl: 86400 });
++      if (!value) return new Response('Not found', { status: 404 });
++      const headers = {
++        'Content-Type': type,
++        'Access-Control-Allow-Origin': '*',
++        'X-Robots-Tag': 'noindex',
++        // A piece may be kept a day; the lists an hour, so that a new film shows soon.
++        'Cache-Control': `public, max-age=${type === TYPES.m3u8 ? 3600 : 86400}`,
++      };
++      const size = metadata && metadata.size;
++      if (size) headers['Content-Length'] = String(size);
++      const body = size ? value.pipeThrough(new FixedLengthStream(size)) : value;
++      answer = new Response(body, { headers });
++      ctx.waitUntil(caches.default.put(key, answer.clone()));
++    }
++    return request.method === 'HEAD' ? new Response(null, answer) : answer;
++  },
++};
+diff --git a/films-host/pack.sh b/films-host/pack.sh
+index 0f5ac54..26f2e48 100755
+--- a/films-host/pack.sh
++++ b/films-host/pack.sh
+@@ -43,6 +43,5 @@ one() {
+ }
+ 
+ one en & a=$!; one es & b=$!; wait $a; wait $b
+-cp "$(dirname "$0")/_headers" "$out/_headers"
+ big=$(find "$out" -type f -size +24M); [ -z "$big" ] || { echo "too big for Cloudflare Pages (25 MiB a file): $big"; exit 1; }
+ du -sh "$out"/*/*/
+diff --git a/films-host/publish.js b/films-host/publish.js
+new file mode 100644
+index 0000000..8a9059d
+--- /dev/null
++++ b/films-host/publish.js
+@@ -0,0 +1,75 @@
++#!/usr/bin/env node
++'use strict';
++// node films-host/publish.js up <folder made by pack.sh> [project name]
++// node films-host/publish.js down <project name>        removes the project and its storage
++//
++// Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Pages and Workers KV, edit).
++// Why not "wrangler pages deploy": that uploads with a short-lived key of its own, which a cloud session's proxy replaces.
++const fs = require('fs');
++const path = require('path');
++
++const { CLOUDFLARE_ACCOUNT_ID: ACCOUNT, CLOUDFLARE_API_TOKEN: TOKEN } = process.env;
++const API = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}`;
++
++async function call(method, url, body, json = true) {
++  for (let turn = 1; ; turn++) {
++    let r = null;
++    let data = {};
++    try {
++      r = await fetch(API + url, { method, body: json && body ? JSON.stringify(body) : body, headers: { Authorization: `Bearer ${TOKEN}`, ...(json ? { 'Content-Type': 'application/json' } : {}) } });
++      data = await r.json();
++    } catch (e) { data = { errors: [{ message: e.message }] }; }
++    if (data.success) return data.result;
++    if (turn >= 4 || (r && r.status < 500 && r.status !== 429)) throw new Error(`${method} ${url}: ${r && r.status} ${JSON.stringify(data.errors)}`);
++    await new Promise((done) => setTimeout(done, turn * 3000));
++  }
++}
++
++const storage = async (title) => (await call('GET', '/storage/kv/namespaces?per_page=100')).find((n) => n.title === title);
++
++async function up(folder, project) {
++  const files = fs.readdirSync(folder, { recursive: true }).map(String).filter((f) => fs.statSync(path.join(folder, f)).isFile());
++  const space = (await storage(project)) || (await call('POST', '/storage/kv/namespaces', { title: project }));
++  let sent = 0;
++  // Pieces first, lists last: a list must never name a piece that is not there yet.
++  const send = async (list) => {
++    const queue = [...list];
++    await Promise.all(Array.from({ length: 8 }, async () => {
++      for (let f = queue.shift(); f; f = queue.shift()) {
++        const bytes = fs.readFileSync(path.join(folder, f));
++        const form = new FormData();
++        form.append('value', new Blob([bytes]));
++        form.append('metadata', JSON.stringify({ size: bytes.length }));
++        await call('PUT', `/storage/kv/namespaces/${space.id}/values/${encodeURIComponent(f.split(path.sep).join('/'))}`, form, false);
++        sent += 1;
++      }
++    }));
++  };
++  await send(files.filter((f) => !f.endsWith('.m3u8')));
++  await send(files.filter((f) => f.endsWith('.m3u8')));
++  console.log(`${sent} of ${files.length} files stored`);
++
++  const config = { compatibility_date: '2026-12-01', kv_namespaces: { FILMS: { namespace_id: space.id } } };
++  const settings = { production_branch: 'main', deployment_configs: { production: config, preview: config } };
++  const known = await call('GET', `/pages/projects/${project}`).catch(() => null);
++  if (known) await call('PATCH', `/pages/projects/${project}`, settings);
++  else await call('POST', '/pages/projects', { name: project, ...settings });
++  const form = new FormData();
++  form.append('manifest', '{}');
++  form.append('branch', 'main');
++  form.append('_worker.js', new Blob([fs.readFileSync(path.join(__dirname, '_worker.js'))], { type: 'application/javascript' }), '_worker.js');
++  const made = await call('POST', `/pages/projects/${project}/deployments`, form, false);
++  console.log(`published: https://${project}.pages.dev (${made.id})`);
++}
++
++async function down(project) {
++  await call('DELETE', `/pages/projects/${project}`);
++  const space = await storage(project);
++  if (space) await call('DELETE', `/storage/kv/namespaces/${space.id}`);
++  console.log(`removed: ${project} and its storage`);
++}
++
++const [what, a, b] = process.argv.slice(2);
++const job = what === 'up' && a ? up(a, b || 'myplatform-films') : what === 'down' && a ? down(a) : null;
++if (!job) { console.error('usage: publish.js up <folder> [project] | down <project>'); process.exit(2); }
++job.catch((e) => { console.error(`FAIL - ${e.message}`); process.exit(1); });
 -- 
 2.43.0
 
