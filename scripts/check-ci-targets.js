@@ -352,7 +352,7 @@ if (process.argv.includes('--self-test')) {
   }
   // the nightly file is broken instead
   const nightlyBreaks = {
-    'the crowd scan is dropped from the nightly': (g) => g.replace(/      - name: Forty members at once\n        run: node scripts\/crowd-scan\.js\n/, ''),
+    'the crowd scan is dropped from the nightly': (g) => g.replace(/      - name: Forty members at once\n(?:        if: [^\n]*\n)?        run: node scripts\/crowd-scan\.js\n/, ''),
     'the nightly loses its schedule': (g) => g.replace(/  schedule:\n    - cron: [^\n]*\n/, ''),
     'the nightly cannot be run by hand': (g) => g.replace('  workflow_dispatch: {}\n', ''),
     'the nightly runs on every pull request': (g) => g.replace('on:\n  schedule:', 'on:\n  pull_request:\n  schedule:'),

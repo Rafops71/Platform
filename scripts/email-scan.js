@@ -26,9 +26,10 @@ const ENGLISH_ONLY_KEYS = ['operator_new_message', 'new_listing'];
 // state: terms_changed fires only when a Terms version is published, and only
 // to approved non-test members; invitation_recommended is written when an
 // Operator invites from a member's recommendation (sql/054), which needs a real
-// candidate address. Their wording is still scanned: both languages present,
+// candidate address; held_notice, member_removed and member_restored (sql/096, 097) are written when an
+// Operator stops, removes or restores a member. Their wording is still scanned: both languages present,
 // same slots, nothing empty, links only to the platform.
-const TEMPLATE_ONLY_KEYS = ['terms_changed', 'invitation_recommended', 'member_new_message'];
+const TEMPLATE_ONLY_KEYS = ['terms_changed', 'invitation_recommended', 'member_new_message', 'held_notice', 'member_removed', 'member_restored'];
 // The address the invitation link points at: the platform's own (2026-10-29).
 const SITE = 'https://app.myplatform.trade/';
 const ALLOWED_URL = /^https:\/\/(rafops71\.github\.io\/Platform\/|([a-z0-9-]+\.)*myplatform\.trade(\/|$))/;

@@ -67,10 +67,13 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
 
+      # From here on every check runs even when an earlier one failed (`!cancelled()`): from 20 to 27 Dec 2026 one
+      # stale list in the email scan hid the four checks after it. The job is still red if any check fails.
       # Same staging world, a different question: is any member ever SENT
       # another member's name, email, phone, company or ids - through any
       # table, any function, or any error message?
       - name: Nobody is sent anybody else's identity
+        if: ${{ !cancelled() }}
         run: node scripts/identity-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
@@ -79,6 +82,7 @@ jobs:
       # forged tokens, Operator-only functions, the suspended acting active -
       # then the database is read past every policy to prove nothing moved.
       - name: Nobody rises above their station
+        if: ${{ !cancelled() }}
         run: node scripts/privilege-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
@@ -88,6 +92,7 @@ jobs:
       # deleted mid-session is shut out with the token they still hold, and
       # no token is ever stored where people read.
       - name: No code can be guessed, reused or kept
+        if: ${{ !cancelled() }}
         run: node scripts/token-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
@@ -95,6 +100,7 @@ jobs:
       # Collisions: the same action by two hands at the same instant, fired
       # truly in parallel, then the database read to see what stuck.
       - name: Nothing happens twice that should happen once
+        if: ${{ !cancelled() }}
         run: node scripts/collision-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
@@ -103,6 +109,7 @@ jobs:
       # matches its template in its reader's language, fully filled, linking
       # only to the platform, naming no poster.
       - name: Every email, both languages
+        if: ${{ !cancelled() }}
         run: node scripts/email-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
@@ -113,13 +120,16 @@ jobs:
       # critical accessibility fault (axe-core). Two engines: Chromium and
       # Firefox (Safari's engine already runs in ci.yml).
       - name: Install the browsers
+        if: ${{ !cancelled() }}
         run: npx playwright install --with-deps chromium firefox
       - name: Every page, every tab (Chromium)
+        if: ${{ !cancelled() }}
         run: node scripts/browser-crawl.js
         env:
           BROWSER: chromium
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       - name: Every page, every tab (Firefox)
+        if: ${{ !cancelled() }}
         run: node scripts/browser-crawl.js
         env:
           BROWSER: firefox
@@ -129,6 +139,7 @@ jobs:
       # download, localStorage, sessionStorage, cookies and the screen,
       # searched for another member's name, company, phone or email.
       - name: No member's browser gets another member's identity
+        if: ${{ !cancelled() }}
         run: node scripts/browser-leak-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
@@ -137,6 +148,7 @@ jobs:
       # token requests per 5 minutes): 40 members acting at the same instant
       # through the real API. Every one answered, quickly, and stored once.
       - name: Forty members at once
+        if: ${{ !cancelled() }}
         run: node scripts/crowd-scan.js
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
