@@ -1,0 +1,5 @@
+const {chromium,devices}=require('playwright');(async()=>{const fs=require('fs');const J='data:image/png;base64,'+fs.readFileSync(__dirname+'/f96.png').toString('base64');const b=await chromium.launch();
+const D=[['big',{viewport:{width:1920,height:970},deviceScaleFactor:1}],['ipad',devices['iPad Pro 11']],['ipadl',devices['iPad Pro 11 landscape']],['phone',devices['iPhone 14']]];
+for(const [n,o] of D){const {defaultBrowserType,...q}=o;const c=await b.newContext(q);const p=await c.newPage();await p.route('https://myplatform-films.pages.dev/**',r=>r.abort());await p.goto('http://127.0.0.1:8111/index.html');await p.waitForTimeout(500);
+const w=await p.evaluate(J=>{const c=document.querySelector('#demo-film');const v=c.querySelector('video');const r=v.getBoundingClientRect();const i=new Image();i.src=J;i.style.cssText='display:block;width:100%;border-radius:8px';const s=v.getAttribute('src');v.replaceWith(i);return i.decode().then(()=>[s,Math.round(r.width),Math.round(r.bottom),innerHeight,document.documentElement.scrollWidth])},J);console.log(n,w);await p.screenshot({path:__dirname+'/d-'+n+'.png'})}
+await b.close()})()

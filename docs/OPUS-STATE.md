@@ -30,6 +30,18 @@ Small app faults found in Spanish, for the fix list (need BATCH GO): app.html co
 
 **27 Dec 12:40 UTC: SPANISH FILM DONE AND SENT:** $S/es/MyPlatform-film-ES-1080p.mp4 (179.55 s, no flashes). NEVER commit it (music). NEXT: stress test A-Z (his order), three-list report.
 
+**PRE-COMPACT 27 Dec 13:42 UTC. READ THIS FIRST.**
+1. PR 273 MERGED (9eb85a2; first run red = staging out of computing power, the one re-run all green; second opinion: 5 points, none needed a change). RUNNING: main CI 52116906325, demo
+   publish 52116906279, full nightly check security-grid 52116912575 (dispatched). Reminder trig_01J9mEUdVn98SrLZpG11YCpF fires 14:15 UTC. Report the four checks hidden for 8 nights.
+2. WAITING ON HIM: "BATCH GO demo films" (question put to him; picture film-on-each-screen.png sent). Work is commit 3e7a209 on LOCAL branch claude/demo-films (also docs/patches/demo-films.patch).
+   Files ready in $S/web/films (132 / 136 MB approved films, 71 / 74 MB phone versions, all 1920x1080 H.264). He asked about quality: the 19 MB version was too soft (measured), dropped; AV1 is
+   about 40% smaller at the same quality but older iPhones may not play it, so H.264. After the go: rebase on main; prove teardown with a throwaway Pages project (saved token can list Pages projects;
+   create/delete not yet tried), then create myplatform-films; `node films-host/pieces.js $S/web/films <new folder>`; wrangler is in $S/wr; local worker test of the 8 MiB / 4-file version
+   still to do (the 4 MiB version passed all 16 part tests, tools/rt.py: adapt names); deploy; test; prepush; PR; merge; check the live demo page EN + ES. Real iPhone not tested: say so.
+3. THEN: three-list stress report. Add: iPhone parts problem on the live front page trailer and login walkthrough (measured 200 whole file for a Range request); staging stalls under 4 browser
+   machines (lasting fix to propose: fewer machines at once, or a paid server); fix list as below. Fixes need BATCH GO.
+4. Later, one at a time: test mail arrived?; council blocks 2 and 3 as pictures.
+
 **27 Dec ~14:00 UTC FILMS ON THE DEMO (his order).** Local branch claude/demo-films in /home/user/wt-alerts, NOT PUSHED: demo-ui.js film card under the button, films-host/ (worker that
 sends parts: Cloudflare Pages answers Range with the whole file, Safari needs parts), tests. Films: $S/web/films/film-{en,es}{,-phone}.mp4 (1920x1080; the phone file is lighter). Owner: superior quality,
 big screens/iPad/phones, tilt, full screen. Picture film-on-each-screen.png sent; WAITING FOR BATCH GO. After it: prove teardown with a throwaway Pages project, create myplatform-films, deploy,
