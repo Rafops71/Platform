@@ -54,6 +54,8 @@ test.describe.serial('my alerts', () => {
     await tick.uncheck();
     await expect.poll(async () => (await stored())[0].email, { timeout: 15_000 }).toBe(false);
     await page.reload();
+    // The bell is wired only once the page has finished starting; the member's name is filled in that same step (see signIn()).
+    await expect(page.locator('#user-name')).not.toBeEmpty({ timeout: 20_000 });
     await openAlerts(page);
     await expect(tick).not.toBeChecked({ timeout: 15_000 });
     await tick.check();
