@@ -26,7 +26,7 @@ STATE: folder $S/es; voice done (run 52100911585), Spanish screens captured, glo
 cl/ (336) pic1-7.mp4 locally (jobs file; rife.py skips existing). Then `python3 film_es.py join`, f11/scan.py, contact sheet, send.
 Small app faults found in Spanish, for the fix list (need BATCH GO): app.html contact window heading is fixed English "Contact"
 (contact.title exists but is not used); home.welcome "Tu escritorio" should be formal "Su escritorio". Demo: price remarks stay English.
-He also asked "Do you have to erase everything?" about the staging leftovers: NO permission yet; offered: keep the last 7 days.
+**Staging leftovers: owner said "Delete older leftovers" (27 Dec). DONE: 13,950 mails and the log lines older than 7 days, staging only.** Earlier: He also asked "Do you have to erase everything?" about the staging leftovers: NO permission yet; offered: keep the last 7 days.
 
 **27 Dec: OWNER APPROVED THE FINAL FILM ("Film approved"). Where to show it is still his choice + BATCH GO.**
 
