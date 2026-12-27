@@ -188,6 +188,93 @@ test.describe('demo build', () => {
     expect(fs.readdirSync(path.resolve(__dirname, '..', '..', 'films')).length).toBeGreaterThan(0);
   });
 
+  // A stand-in for the films host: a small test picture in the same shape (a list, two qualities, pieces). The real film is
+  // not in the repository.
+  const FILMS_HOST = 'https://myplatform-films.pages.dev/';
+  async function standInFilms(page, { broken = () => false } = {}) {
+    const asked = [];
+    const root = path.join(__dirname, 'fixtures', 'film');
+    await page.route(`${FILMS_HOST}**`, (r) => {
+      const name = r.request().url().slice(FILMS_HOST.length);
+      asked.push(name);
+      if (broken(name)) return r.abort();
+      const file = path.join(root, name.replace(/^(en|es)\//, '').replace(/^phone\.m3u8$/, 'film.m3u8'));
+      return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: name.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp4', body: fs.readFileSync(file) });
+    });
+    return asked;
+  }
+  const playing = (video) => expect.poll(() => video.evaluate((v) => !v.paused && v.currentTime), { message: 'the film is running' }).toBeGreaterThan(0.3);
+
+  test('the start page shows the film under the button: English on the English page, Spanish on the Spanish page, on press only (owner, 27 Dec 2026)', async ({ page }) => {
+    const asked = await standInFilms(page);
+    const player = [];
+    page.on('request', (r) => { if (/hls\.min\.js/.test(r.url())) player.push(r.url()); });
+    await page.goto('/index.html');
+    const video = page.locator('#demo-film video');
+    const play = page.locator('#demo-film-play');
+    await expect(page.locator('video'), 'one film on the page').toHaveCount(1);
+    await expect(video).toHaveAttribute('poster', /^js\/demo\/film-en-poster\.jpg$/);
+    await expect(play).toHaveAccessibleName('Play the film');
+    expect(await video.evaluate((v) => ({ auto: v.autoplay, preload: v.preload, inline: v.playsInline }))).toEqual({ auto: false, preload: 'none', inline: true });
+    const button = await page.getByRole('button', { name: ENTER, exact: true }).boundingBox();
+    const film = await video.boundingBox();
+    expect(film.y, 'the button stays above the film').toBeGreaterThan(button.y + button.height);
+    expect([...asked, ...player], 'neither film nor player is fetched before the press').toEqual([]);
+
+    await play.click();
+    await playing(video);
+    expect(asked[0], 'the English film').toBe('en/film.m3u8');
+    expect(asked.filter((n) => n.startsWith('es/')), 'nothing Spanish').toEqual([]);
+    await expect(play, 'the play button is out of the way').toBeHidden();
+    expect(await video.evaluate((v) => v.controls), 'pause, sound and full screen are there').toBe(true);
+
+    // Switching language stops the film and goes back to the still picture, now in Spanish.
+    await page.getByRole('button', { name: 'ES', exact: true }).click();
+    await expect(video).toHaveAttribute('poster', /^js\/demo\/film-es-poster\.jpg$/);
+    await expect(play).toBeVisible();
+    expect(await video.evaluate((v) => v.paused), 'the English film has stopped').toBe(true);
+    asked.length = 0;
+    await play.click();
+    await playing(video);
+    expect(asked[0], 'the Spanish film').toBe('es/film.m3u8');
+    expect(asked.filter((n) => n.startsWith('en/')), 'nothing English').toEqual([]);
+  });
+
+  test('the film can be moved forward and plays to its end', async ({ page }) => {
+    await standInFilms(page);
+    await page.goto('/index.html');
+    const video = page.locator('#demo-film video');
+    await page.locator('#demo-film-play').click();
+    await playing(video);
+    await video.evaluate((v) => { v.currentTime = 6.5; });
+    await expect.poll(() => video.evaluate((v) => v.ended)).toBe(true);
+  });
+
+  test('when the film cannot be fetched the play button comes back, and pressing it again works', async ({ page }) => {
+    let down = true;
+    await standInFilms(page, { broken: () => down });
+    await page.goto('/index.html');
+    const play = page.locator('#demo-film-play');
+    await play.click();
+    await expect(play).toBeHidden();
+    await expect(play, 'the play button is back').toBeVisible({ timeout: 30_000 });
+    down = false;
+    await play.click();
+    await playing(page.locator('#demo-film video'));
+  });
+
+  test('a phone gets the lighter list, and the page does not become wider than the screen', async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const asked = await standInFilms(page);
+    await page.goto('/index.html');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(390);
+    await page.locator('#demo-film-play').click();
+    await playing(page.locator('#demo-film video'));
+    expect(asked[0]).toBe('en/phone.m3u8');
+    await ctx.close();
+  });
+
   test('the Operator console is absent: its page is missing and there is no form to sign it in', async ({ page, baseURL }) => {
     // The page itself: a direct visit must not show the console.
     const response = await page.goto('/operator.html');
@@ -209,9 +296,9 @@ test.describe('demo build', () => {
     await expect(page.getByText(/forgotten/i), 'no forgotten-password words').toHaveCount(0);
     await expect(page.locator('#login-form, #login-btn'), 'no login form or Sign In button').toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Sign In$/ }), 'no Sign In button').toHaveCount(0);
-    await expect(page.locator('video'), 'no film on the start page').toHaveCount(0);
-    const buttons = await page.locator('main button').allInnerTexts();
-    expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only button besides the language switch is the enter button')
+    await expect(page.locator('#walkthrough-video'), 'the live sign-in page\'s walkthrough film is not here').toHaveCount(0);
+    const buttons = await page.locator('main button:not(#demo-film-play)').allInnerTexts();
+    expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only button besides the language switch and the film is the enter button')
       .toEqual(['Enter the demo']);
   });
 
