@@ -28,6 +28,8 @@ Small app faults found in Spanish, for the fix list (need BATCH GO): app.html co
 (contact.title exists but is not used); home.welcome "Tu escritorio" should be formal "Su escritorio". Demo: price remarks stay English.
 **Staging leftovers: owner said "Delete older leftovers" (27 Dec). DONE: 13,950 mails and the log lines older than 7 days, staging only.** Earlier: He also asked "Do you have to erase everything?" about the staging leftovers: NO permission yet; offered: keep the last 7 days.
 
+**27 Dec 12:40 UTC: SPANISH FILM DONE AND SENT:** $S/es/MyPlatform-film-ES-1080p.mp4 (179.55 s, no flashes). NEVER commit it (music). NEXT: stress test A-Z (his order), three-list report.
+
 **27 Dec: OWNER APPROVED THE FINAL FILM ("Film approved"). Where to show it is still his choice + BATCH GO.**
 
 **Update 10:35 UTC. FINAL FILM DONE AND SENT to the owner:** $S/f11/MyPlatform-film-1080p.mp4 (1920x1080, 179.55 s, 132 MB,
