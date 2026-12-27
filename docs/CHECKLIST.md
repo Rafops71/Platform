@@ -206,6 +206,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 176 | An alert is never sent a listing that is only near: another quality, a commodity that merely contains the word, or the other side | MUST NOT |
 | 177 | An alert email never says anything about the listing except its reference: no commodity, quality, quantity, price, place or poster | MUST NOT |
 | 178 | Nobody can change a message after it is sent, not a member and not an Operator account: its text, subject, sender, listing and time stay as they were sent, on the screens and through the database interface | MUST NOT |
+| 179 | An email to a test account, or about a listing a test account posted, never leaves, from the database timer or the backup sender; every other email does | MUST NOT |
 
 ## Open questions on this list
 

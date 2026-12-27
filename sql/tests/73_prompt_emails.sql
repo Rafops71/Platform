@@ -2,7 +2,7 @@
 --
 -- Proves sql/100 and its revert: the database empties the email queue itself, once a minute. pg_cron, pg_net and the vault are NOT in this
 -- server, so they are stood in for by the few objects sql/100 uses, shaped as Supabase documents them. Real ones: staging, 27 Dec 2026.
--- Ends with 100 applied and the stand-ins gone.
+-- Ends with 100 and 102 applied and the stand-ins gone.
 
 \set QUIET on
 \pset pager off
@@ -106,3 +106,5 @@ drop schema cron cascade; drop schema net cascade; drop schema vault cascade;
 delete from public.email_outbox where to_email like '%@t73.example' or to_email = 'robot@example.invalid';
 update public.email_outbox set failed_at = null, error = null where error = 't73 set aside';
 \i sql/100_prompt_emails.sql
+-- 100 brought back its own version of the timer; 102 is the one in force
+\i sql/102_no_test_mail.sql

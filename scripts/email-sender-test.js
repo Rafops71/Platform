@@ -66,21 +66,24 @@ async function main() {
   const fail = (m) => findings.push(m);
   const pg = await start({ quiet: true });
   const plan = {
-    'lost@example.invalid': ['lose-answer'],
-    'flaky@example.invalid': ['error'],
+    'lost@sender.example': ['lose-answer'],
+    'flaky@sender.example': ['error'],
   };
   const fake = await fakeResend(plan);
   try {
-    const people = ['ok1', 'ok2', 'ok3', 'lost', 'flaky', 'refused'].map((n) => `${n}@example.invalid`);
+    const people = ['ok1', 'ok2', 'ok3', 'lost', 'flaky', 'refused'].map((n) => `${n}@sender.example`);
     for (const to of people) {
       await pg.client.query(
         "insert into public.email_outbox (to_email, subject, body_text) values ($1, 'Test', 'Hello')", [to]);
     }
+    // Mail to a test account never leaves (sql/102). About a listing a test account posted: sql/tests/75_no_test_mail.sql.
+    const testMail = ['robot@example.invalid', 'myplatform-e2e-robot@sender.example'];
+    for (const to of testMail) await pg.client.query("insert into public.email_outbox (to_email, subject, body_text) values ($1, 'Test', 'Hello')", [to]);
     const { user, password, port, database } = pg.connection;
     const env = {
       SUPABASE_DB_URL: `postgres://${user}:${password}@localhost:${port}/${database}?sslmode=disable`,
       RESEND_API_KEY: 'test-key',
-      LISTING_EMAIL_FROM: 'test@example.invalid',
+      LISTING_EMAIL_FROM: 'test@sender.example',
       RESEND_API_URL: `http://127.0.0.1:${fake.port}/emails`,
     };
 
@@ -94,8 +97,9 @@ async function main() {
 
     const { rows } = await pg.client.query(
       'select id, to_email, sent_at, failed_at, attempts from public.email_outbox');
-    const row = (n) => rows.find((x) => x.to_email === `${n}@example.invalid`);
+    const row = (n) => rows.find((x) => x.to_email === `${n}@sender.example`);
 
+    if (fake.requests.some((q) => testMail.includes(q.to))) fail('mail to a test account left');
     if (fake.requests.some((q) => !q.key)) fail('a send went out without an Idempotency-Key');
     for (const r of rows) {
       const keys = new Set(fake.requests.filter((q) => q.to === r.to_email).map((q) => q.key));
@@ -118,10 +122,10 @@ async function main() {
     // The allowance runs out: the run stops at once, nothing loses a try, and the next day everything goes out.
     const seen = fake.requests.length;
     for (const n of ['rate', 'day1', 'day2', 'day3']) {
-      await pg.client.query("insert into public.email_outbox (to_email, subject, body_text, body_html) values ($1, 'Test', 'Hello', '<p>Hello</p>')", [`${n}@example.invalid`]);
+      await pg.client.query("insert into public.email_outbox (to_email, subject, body_text, body_html) values ($1, 'Test', 'Hello', '<p>Hello</p>')", [`${n}@sender.example`]);
     }
-    plan['rate@example.invalid'] = ['rate'];
-    plan['day1@example.invalid'] = ['quota'];
+    plan['rate@sender.example'] = ['rate'];
+    plan['day1@sender.example'] = ['quota'];
     let r = await runSender(env);
     if (r.code !== 0) fail(`the sender crashed on a used-up allowance: ${r.out.slice(0, 300)}`);
     const later = async () => (await pg.client.query("select split_part(to_email,'@',1) n, sent_at, failed_at, attempts from public.email_outbox where to_email ~ '^(rate|day)' order by 1")).rows;
