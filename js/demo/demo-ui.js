@@ -1,12 +1,13 @@
 // DEMO BUILD ONLY - added to every page by scripts/build-demo.js.
 //
-// Two things, both for the demo only:
+// Three things, all for the demo only:
 //   1. The fixed ribbon at the foot of every page, saying the data is example
 //      data and is not saved.
 //   2. On the start page, ONE button that enters the demo as the one seeded
 //      member (the Operator demo: one button as the Operator), with no
 //      password and no login form on the page (owner, 23 and 29 Nov 2026).
-//      No film in the panel.
+//   3. Member demo only: the film, under the enter button, English on the
+//      English page and Spanish on the Spanish page (owner, 27 Dec 2026).
 
 (function () {
   'use strict';
@@ -40,7 +41,7 @@
   if (!logoRow) return;
 
   // The Operator demo (window.DEMO_KIND set by scripts/build-demo.js) has its
-  // own single button; the member demo has one button too (no film in the panel).
+  // own single button; the member demo has one button too (the film is in its own card below).
   const OPERATOR_DEMO = window.DEMO_KIND === 'operator';
   // English only: the Operator demo has no language switch (owner's rule for the
   // Operator side). The member demo keeps its switch.
@@ -74,4 +75,38 @@
   panel.appendChild(note);
 
   logoRow.parentNode.insertBefore(panel, logoRow.nextSibling);
+
+  if (OPERATOR_DEMO) return;
+
+  // The film (owner, 27 Dec 2026). Plays on press only. It comes from the films host (films-host/README.md), always at
+  // 1920x1080, so it stays sharp full screen (owner: "it needs and must be of superior quality"): the full file for big
+  // screens and tablets, and the same picture in a lighter file for phones, which may be on mobile data. Nothing but the
+  // still picture is fetched before the press.
+  const FILMS = 'https://myplatform-films.pages.dev/';
+  const card = document.createElement('div');
+  card.id = 'demo-film';
+  card.className = 'card';
+  // As large as the screen comfortably allows: the whole film stays in view on a big screen, up to 1200px; a tablet or a
+  // phone uses its full width. Wider than the 420px column, and still centred under it.
+  card.style.cssText = 'box-sizing:border-box;padding:12px;width:min(1200px,calc(100vw - 32px),max(640px,calc((100vh - 310px) * 16 / 9)));position:relative;left:50%;transform:translateX(-50%);';
+  const video = document.createElement('video');
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = 'none';
+  video.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#dfeaf6;';
+  card.appendChild(video);
+  panel.parentNode.insertBefore(card, panel.nextSibling);
+
+  const phone = Math.min(window.screen.width, window.screen.height) < 600;
+  function chooseFilm() {
+    const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+    const src = `${FILMS}film-${lang}${phone ? '-phone' : ''}.mp4`;
+    if (video.getAttribute('src') === src) return;
+    video.pause();
+    video.poster = `js/demo/film-${lang}-poster.jpg`;   // from this site: nothing is asked of another host before the press
+    video.setAttribute('aria-label', lang === 'es' ? 'Película de MyPlatform' : 'MyPlatform film');
+    video.src = src;
+  }
+  chooseFilm();
+  new MutationObserver(chooseFilm).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();

@@ -188,6 +188,37 @@ test.describe('demo build', () => {
     expect(fs.readdirSync(path.resolve(__dirname, '..', '..', 'films')).length).toBeGreaterThan(0);
   });
 
+  test('the start page shows the film under the button: English on the English page, Spanish on the Spanish page, on press only (owner, 27 Dec 2026)', async ({ page }) => {
+    const films = [];
+    await page.route('https://myplatform-films.pages.dev/**', (r) => { films.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'image/jpeg', body: '' }); });
+    await page.goto('/index.html');
+    const video = page.locator('#demo-film video');
+    await expect(page.locator('video'), 'one film on the page').toHaveCount(1);
+    await expect(video).toHaveAttribute('src', /\/film-en\.mp4$/);
+    await expect(video).toHaveAttribute('poster', /^js\/demo\/film-en-poster\.jpg$/);
+    expect(await video.evaluate((v) => ({ auto: v.autoplay, controls: v.controls, preload: v.preload, inline: v.playsInline })))
+      .toEqual({ auto: false, controls: true, preload: 'none', inline: true });
+    const button = await page.getByRole('button', { name: ENTER, exact: true }).boundingBox();
+    const film = await video.boundingBox();
+    expect(film.y, 'the button stays above the film').toBeGreaterThan(button.y + button.height);
+    await page.getByRole('button', { name: 'ES', exact: true }).click();
+    await expect(video, 'Spanish after ES').toHaveAttribute('src', /\/film-es\.mp4$/);
+    await expect(video).toHaveAttribute('poster', /^js\/demo\/film-es-poster\.jpg$/);
+    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await expect(video, 'English again after EN').toHaveAttribute('src', /\/film-en\.mp4$/);
+    expect(films.filter((u) => /\.mp4/.test(u)), 'no film is fetched before the press').toEqual([]);
+  });
+
+  test('a phone gets the lighter film, and the page does not become wider than the screen', async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.route('https://myplatform-films.pages.dev/**', (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: '' }));
+    await page.goto('/index.html');
+    await expect(page.locator('#demo-film video')).toHaveAttribute('src', /\/film-en-phone\.mp4$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(390);
+    await ctx.close();
+  });
+
   test('the Operator console is absent: its page is missing and there is no form to sign it in', async ({ page, baseURL }) => {
     // The page itself: a direct visit must not show the console.
     const response = await page.goto('/operator.html');
@@ -209,7 +240,7 @@ test.describe('demo build', () => {
     await expect(page.getByText(/forgotten/i), 'no forgotten-password words').toHaveCount(0);
     await expect(page.locator('#login-form, #login-btn'), 'no login form or Sign In button').toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Sign In$/ }), 'no Sign In button').toHaveCount(0);
-    await expect(page.locator('video'), 'no film on the start page').toHaveCount(0);
+    await expect(page.locator('#walkthrough-video'), 'the live sign-in page\'s walkthrough film is not here').toHaveCount(0);
     const buttons = await page.locator('main button').allInnerTexts();
     expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only button besides the language switch is the enter button')
       .toEqual(['Enter the demo']);
