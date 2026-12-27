@@ -200,6 +200,9 @@ async function main() {
          -- nothing goes to a member on hold (sql/094), even a row queued before the hold
          -- except the one notice the stand-in's delete writes for the member (allow_to_held, sql/096)
          and (email_outbox.allow_to_held or not exists (select 1 from public.profiles p where p.status = 'removed' and lower(p.email) = lower(email_outbox.to_email)))
+         -- nothing a test account caused: not to one, not about a listing one posted (sql/102)
+         and not public.is_test_address(email_outbox.to_email)
+         and not exists (select 1 from public.listings l join public.profiles t on t.id = l.user_id where l.id = email_outbox.related_listing_id and public.is_test_address(t.email))
        -- What is addressed to one person (registration, invitation, a message waiting) goes before the emails about listings,
        -- so those cannot use up the day's allowance first.
        order by (related_listing_id is not null), created_at asc`,

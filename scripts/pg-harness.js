@@ -134,6 +134,7 @@ const SETUP = [
   'sql/099_alerts.sql',
   'sql/100_prompt_emails.sql',
   'sql/101_message_lock.sql',
+  'sql/102_no_test_mail.sql',
   'sql/seed_commodities.sql',
 ];
 
