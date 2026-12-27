@@ -59,7 +59,7 @@ def main():
             if audio.ndim > 1:
                 audio = audio.mean(axis=1)
             mono = audio if sr == 16000 else np.interp(np.linspace(0, len(audio), int(len(audio) * 16000 / sr), endpoint=False), np.arange(len(audio)), audio).astype(np.float32)
-            segs, _ = whisper.transcribe(mono, language='en', beam_size=5, word_timestamps=True,
+            segs, _ = whisper.transcribe(mono, language=spec.get('lang', 'en'), beam_size=5, word_timestamps=True,
                                          initial_prompt='Incoterm, Operator, MyPlatform, commodities.')
             heard = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
             score = wer(text, ' '.join(w for w, _, _ in heard))
