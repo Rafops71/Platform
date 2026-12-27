@@ -19,8 +19,10 @@
 - 25 Nov 22:35 overseer: #154 864af70 all green 22:25, unmerged; told supervisor to merge + watch live publish.
 ## Night of 27 Dec, state at 03:35 UTC (newest, trust this one)
 - Final film: big render = voice-test.yml with only=final, run 52050639154, branch claude/intro-films-2026-12-19 (14 shares; artifacts final-frames-N, final-hand-N, kept 7 days). Order of joining, in $S/f11: unpack frames to out/, comp.py for the globe (dumps globe/op + globe/cl) into copen/ and cclose/, shake11.mp4 from hand/, clouds11.py into lc/, then film11.py. Sound is copied untouched from draft 10. App scenes render locally in f11/feat9 and feat10. Never commit the mp4 (music).
-- Message lock (sql/101): live and checked. PR 270: staging answered 9-20 s late 03:22:50-03:25, three browser tests failed on that; re-run the failed jobs ONCE, then merge on head 4bdef9f when green.
-- Test-mail stop (sql/102): live and checked. Fast emails are back ON. One test email to the owner left 03:24:00 UTC, no error; ask him whether it arrived. PR for claude/no-test-mail opens after 270 is merged.
+- One truck picture takes about 16 minutes at full quality, so the first run may stop before closing/chess: extra run 52054169651 (only=final-more, artifacts final-more-N) makes only closing + chess; this computer makes frost backwards into $S/f11/outlocal. Missing frames after both: dispatch again for those only.
+- App scenes at 1080p: done and looked at. Globe layers (under/glow/text): done, 1080p.
+- Message lock (sql/101): live, PR 270 MERGED (ecf57dc).
+- Test-mail stop (sql/102): live, proven (13 test emails held, 0 left). PR 271 open, head f49a2bf; merge when green. Test email to the owner left 03:24 UTC; ask him whether it arrived.
 
 ## OVERSEER TARGET (owner, 25 Nov; every 2h check follows this)
 - DONE 25 Nov 22:35: live site published b2f9368 (Monday batch + documents question + test fixes); demos on b2f9368.
