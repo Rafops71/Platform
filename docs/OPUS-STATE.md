@@ -22,6 +22,10 @@
 **27 Dec, after approval: owner asked "Can you not make one in Spanish?" = Spanish version of the final film, IN PROGRESS.** Words
 video/intro/film-es-words.json (route-B checked), voice intro3-es.json via only=intro3-voice (Gemini Algieba). To do: Spanish app
 screens (feat scripts, EN->ES), Spanish captions and globe text, new timing, same pictures and music. Never ask him about Spanish.
+STATE: folder $S/es; voice done (run 52100911585), Spanish screens captured, globe title done, sound.wav done; rendering fr/ (137) ch/ (138)
+cl/ (336) pic1-7.mp4 locally (jobs file; rife.py skips existing). Then `python3 film_es.py join`, f11/scan.py, contact sheet, send.
+Small app faults found in Spanish, for the fix list (need BATCH GO): app.html contact window heading is fixed English "Contact"
+(contact.title exists but is not used); home.welcome "Tu escritorio" should be formal "Su escritorio". Demo: price remarks stay English.
 He also asked "Do you have to erase everything?" about the staging leftovers: NO permission yet; offered: keep the last 7 days.
 
 **27 Dec: OWNER APPROVED THE FINAL FILM ("Film approved"). Where to show it is still his choice + BATCH GO.**
