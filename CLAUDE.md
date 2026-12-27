@@ -1,5 +1,26 @@
 # Working on this project
 
+## Access: already set up (owner's instruction, 13 Dec 2026)
+
+You are the project manager. The owner must not have to click through dashboards or work out
+permissions. Do not ask him whether you have access. Try it first with one small read-only request.
+
+- **GitHub:** if a repository you need is not in this session, attach it yourself with `add_repo`
+  (use `access: "push"` when you need to write). Do not ask the owner to do it.
+- **Supabase:** already connected. Test: GET https://api.supabase.com/v1/projects
+- **Cloudflare:** already connected.
+  - First choice: the Cloudflare Developer Platform connector (tools named
+    `mcp__Cloudflare_Developer_Platform__*`). Verified working for Workers, KV and D1 on 13 Dec 2026.
+    Try `workers_list`.
+  - Second choice: the environment's saved token. Test: GET https://api.cloudflare.com/client/v4/user/tokens/verify
+    (it can edit Workers but cannot use Workers AI).
+  - If the connector says it needs authorizing, tell him in one line: "claude.ai, Settings,
+    Connectors, Cloudflare, Connect."
+  - R2 storage is not switched on in this Cloudflare account; tell him once if a project needs it.
+- If a request fails, say exactly which permission is missing and the single place to fix it.
+  One link, one step.
+
+
 ## Verification: the rule
 
 **The Playwright suite, the tick/cross table and the CI gate are the
@@ -157,6 +178,16 @@ the same commit.
   English only.
 - **Buttons stay where they are (his rule, 26 Dec 2026).** Never move or propose moving a menu item or button unless he asks.
 - **Words for members sound like business (his rule, 26 Dec 2026):** no childish or chatty sentences.
+- **More of his rules that used to live only in notes (gathered 27 Dec 2026).** Never ask him to type /compact. Never send
+  phone or demo pictures he did not ask for; when he must choose words or a screen, show an English picture first. Never
+  mention a lawyer reviewing the Terms. Never put the hidden copyright phrase in notes, pull requests or commits. He
+  dictates: guess garbled words from context. Both demos must work and be tested before anyone tries them. Pause the hourly
+  check when nothing runs. Use only free tools and services unless he says otherwise.
+- **Films, what he decided (Dec 2026).** Walk him through a scene in words first; rough drafts first, one full render last;
+  everything looks like real life, nothing cartoonish; no stock pictures; no black background; no single commodity, never
+  grains; readable writing; no brand names. Never say that the platform does or does not verify or vet anything, nor that
+  members answer for their own statements. Never "success fee".
+- **After a compact, read this file from origin/main, not from a notes branch,** and trust it over any summary.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every
@@ -216,6 +247,39 @@ the same commit.
   memory - the checks, the second opinion and the test suite supervise it.
 - **Latest information as of the day.** Re-check anything time-sensitive on
   the day it is asked, not from an earlier session.
+
+## How the three AI roles work (his decision, 2026-12-20)
+
+The three roles stay: Overseer (Opus), Supervisor (Sonnet), Builder (Sonnet,
+with Haiku helpers). Every security and testing safeguard stays as it is.
+
+- **A. Supervisor.** Checks that the Builder's work matches the decisions,
+  requirements and instructions the Overseer gave. Does not repeat CI checks,
+  tests or the second-opinion review that already passed. Does investigate
+  any failure or mismatch.
+- **B. Haiku.** The Builder gives clearly defined, simple jobs to Haiku: file
+  searches, log extraction, document summaries, straightforward research. Not
+  when handing over and checking would cost more than doing it on Sonnet.
+  Every report lists which jobs were delegated and which model did them.
+- **C. Overseer.** Relies on the Supervisor's checked findings instead of
+  repeating the whole review. Keeps the big decisions, unresolved risks and
+  final approval.
+- **D. Permanent rules.** Every important instruction or correction from the
+  owner goes into this file (or the right project file) at once. Show him the
+  file and line numbers. Never say something is saved without checking it.
+- **E. Before repeating a failed test, CI run or film run:** 1) find the
+  failure, 2) find its cause, 3) decide whether it is the app, the
+  environment, the test or the production script, 4) propose the fix,
+  5) check the fix. Never re-run a failure without knowing why it failed.
+- **Films.** Start from the owner's earlier, corrected film scripts and change
+  only what the platform now does differently. Every claim must be checked
+  against the app. Show him the text before spending anything on voice or
+  video. (Lesson of 2026-12-19: "grains" was invented.)
+- **Never archive or stop a helper session without asking him first.**
+- **Usage baseline (2026-12-20, list-price value from each session's own
+  record, not his bill):** Builder $322.56, Supervisor $230.36, Overseer
+  $143.36. Compare after the next 10 development tasks; log each task in
+  `docs/USAGE-LOG.md`.
 
 ## Audience
 
