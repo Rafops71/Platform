@@ -7,7 +7,7 @@ os.makedirs('caps',exist_ok=True); os.makedirs('seg',exist_ok=True)
 sq=lambda d,a:['-framerate','24','-start_number',a,'-i',f'{d}/%04d.png']; mv=lambda p:['-i',p]
 SEG=[('open',0,sq('copen',0),6.2,0),('truck',5.75,sq('out/belt',111),4.3,.35),('port',9.7,sq('out/port',101),3.42,.3),('back',12.7,sq('copen',305),17.33,.4),('frost',29.5,sq('out/frost',18),5.,.5),('chess',34.1,sq('out/chess',8),4.4,.35),
  ('post',38.5,mv('feat9/pic4.mp4'),20.2,0),('alert1',58.7,mv('feat9/pic5.mp4'),9.2,0),('alert2',67.5,mv('feat9/pic6.mp4'),8.2,.35),('alert3',75.3,mv('feat9/pic7.mp4'),4.,.35),('app1',78.9,mv('feat9/pic1.mp4'),30.2,.35),('app2',108.7,mv('feat10/pic2.mp4'),26.9,.35),('app3',135.2,mv('feat9/pic3.mp4'),21.,.35),
- ('shake',156.2,mv('shake11.mp4'),7.,0),('sign',163.2,sq('out/sign',109),5.08,0),('close',167.9,sq('lc',80),11.65,.35)]
+ ('shake',156.16,mv('shake11.mp4'),7.05,0),('sign',163.16,sq('out/sign',109),5.1,0),('close',167.9,sq('lc',80),11.65,.35)]
 F=ImageFont.truetype('../g3/400-normal.ttf',93)
 for i,(a,b,t) in enumerate(C):
     im=Image.new('RGBA',(W*2,H*2)); w=F.getlength(t); y=1925; assert w<3450,t; m=Image.new('L',im.size); ImageDraw.Draw(m).rounded_rectangle((W-w/2-75,y-82,W+w/2+75,y+82),82,fill=235); im.paste((246,250,254,255),(0,0),m); ImageDraw.Draw(im).text((W,y),t,font=F,fill=(16,32,68,255),anchor='mm'); im.resize((W,H),Image.LANCZOS).save(f'caps/{i:02d}.png')
