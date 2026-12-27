@@ -54,6 +54,8 @@ const EXPECTED = {
   email_outbox:        {},
   email_phrases:       {},
   email_templates:     {},
+  // Whether the email timer is pausing (sql/100). RLS on, no policy, no grant: only the timer itself reads and writes it.
+  email_timer_state:   {},
   invitations:         { operator: ['read', 'write'] },
   // The AI listing check's queue (sql/090, docs/AGREED-2026-12-08-ai-listing-check.md, Items 139-142). RLS on, no policy, all
   // privileges revoked from public, anon and authenticated: only the definer functions (listing_check_record, my_listing_checks and

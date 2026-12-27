@@ -20,4 +20,4 @@ Built in sql/099 (test: sql/tests/72_alerts.sql), js/app.js "MY ALERTS", scripts
 'New listing matches your alert "…"', and the line after the stop link, "Emails for this alert have been stopped. Notices will continue to
 appear on MyPlatform."; Add alert on the Trade Board needs a commodity and leaves the status filter out (a new listing is always Available).
 
-**Not part of this job:** a prompt timer. The queue is still emptied by send-emails.yml, whose runs were about 7 hours apart when measured.
+**Emails leave within minutes** (second pull request, sql/100): the database sends the queue itself every minute. Over the provider's free daily allowance the rest go after midnight UTC; none is lost. send-emails.yml stays as the backup.

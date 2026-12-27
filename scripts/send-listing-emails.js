@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Sends queued new-listing emails (sql/003_email_notifications.sql writes to
-// public.email_outbox; this script is the only thing that ever sends them).
+// public.email_outbox). The database itself sends them every minute (sql/100);
+// this script is the backup and the hand tool.
 //
 // Provider: Resend (https://resend.com) — chosen for a generous free tier
 // and a trivial REST API, but nothing here is Resend-specific beyond the
@@ -43,6 +44,9 @@ const RETRY_FAILED = process.argv.includes('--retry-failed');
 // How many times a *transient* failure is retried before the row is retired.
 // Permanent rejections ignore this and fail on the first attempt.
 const MAX_ATTEMPTS = 5;
+
+// How long a row must have waited before this script takes it. send-emails.yml sets it; 0 by hand.
+const BACKUP_AFTER_MINUTES = Number(process.env.BACKUP_AFTER_MINUTES || 0);
 
 // Overridable only so scripts/email-sender-test.js can point the sender at a
 // fake provider that fails on purpose. Production never sets it.
@@ -187,16 +191,19 @@ async function main() {
     }
 
     const { rows } = await client.query(
-      // to_jsonb(...) ->> : null, not an error, on a database that does not have sql/099 yet.
-      `select id, to_email, subject, body_text, to_jsonb(email_outbox) ->> 'body_html' as body_html, reply_to, attempts
+      `select id, to_email, subject, body_text, body_html, reply_to, attempts
        from public.email_outbox
        where sent_at is null and failed_at is null
+         -- The database sends every minute (sql/100). This script is the backup: it takes only what has waited BACKUP_AFTER_MINUTES, and
+         -- never a row the database has in hand (a repeat under one key within 24 hours could be refused).
+         and created_at <= now() - make_interval(mins => $1) and request_id is null and (claimed_at is null or claimed_at < now() - interval '24 hours')
          -- nothing goes to a member on hold (sql/094), even a row queued before the hold
          -- except the one notice the stand-in's delete writes for the member (allow_to_held, sql/096)
          and (email_outbox.allow_to_held or not exists (select 1 from public.profiles p where p.status = 'removed' and lower(p.email) = lower(email_outbox.to_email)))
        -- What is addressed to one person (registration, invitation, a message waiting) goes before the emails about listings,
        -- so those cannot use up the day's allowance first.
-       order by (related_listing_id is not null), created_at asc`
+       order by (related_listing_id is not null), created_at asc`,
+      [BACKUP_AFTER_MINUTES]
     );
 
     // Surface retired rows so a silent permanent failure is still visible.
@@ -214,17 +221,23 @@ async function main() {
 
     console.log(`${rows.length} queued email(s)${DRY_RUN ? ' (dry run — not sending)' : ''}:\n`);
 
-    let sent = 0, failed = 0;
+    let sent = 0, failed = 0, elsewhere = 0;
     for (const row of rows) {
       console.log(`-> ${row.to_email} — ${row.subject}`);
       if (DRY_RUN) continue;
+      // Taken in one step, so neither the database nor a second sender picks up the same row; given back below if it did not go out.
+      const taken = await client.query(
+        "update public.email_outbox set claimed_at = now() where id = $1 and sent_at is null and failed_at is null and request_id is null and (claimed_at is null or claimed_at < now() - interval '24 hours')",
+        [row.id]);
+      if (taken.rowCount === 0) { console.log('   already in hand elsewhere'); elsewhere++; continue; }
       let result = await sendOne(client, row);
       for (let i = 0; i < 5 && result.limited === 'second'; i += 1) {
         await new Promise((r) => setTimeout(r, 1000));
         result = await sendOne(client, row);
       }
+      if (!result.ok) await client.query('update public.email_outbox set claimed_at = null where id = $1', [row.id]);
       if (result.limited) {
-        console.log(`   STOPPED - ${result.note}\n   ${rows.length - sent - failed} email(s) stay in the queue for a later run.`);
+        console.log(`   STOPPED - ${result.note}\n   ${rows.length - sent - failed - elsewhere} email(s) stay in the queue for a later run.`);
         break;
       }
       if (result.ok) { sent++; } else { failed++; console.log(`   FAILED — ${result.note}`); }

@@ -1,5 +1,6 @@
 name: Listing Email Notifications
 
+# THE BACKUP. The database sends the queue itself, every minute (sql/100); this takes only what has waited half an hour.
 # Sends what the database has queued in public.email_outbox: registration and message emails, the alert emails members asked for
 # and the Operator's email about each new listing (sql/099: members no longer get one for every listing). This workflow
 # just runs scripts/send-listing-emails.js to flush that queue.
@@ -56,6 +57,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'yes'
         run: node scripts/send-listing-emails.js
         env:
+          BACKUP_AFTER_MINUTES: '30'
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           LISTING_EMAIL_FROM: ${{ secrets.LISTING_EMAIL_FROM }}
