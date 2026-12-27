@@ -1,31 +1,11 @@
 {
- "note": "The two passages that now say the price. Sentences APPROVED by the owner on 26 Dec 2026 (\"Approve all\"). The other app-scene passages keep their earlier recording.",
+ "note": "Draft 9, 27 Dec 2026 (owner: add the alert option with an explanation, not too long). Parts 0-3 are DRAFT words, his to approve. Part 4 is the Operator sentence he agreed on 26 Dec.",
  "parts": [
-  [
-   "This is the Trade Board: every offer and every request, in one list."
-  ],
-  [
-   "Choose a commodity, and you see only the listings that matter to you."
-  ],
-  [
-   "Open one, and read the details: the quantity, the price, the Incoterm, the origin, and the documents the seller has stated."
-  ],
-  [
-   "If the price and the terms suit you, you contact the seller with one click."
-  ],
-  [
-   "Members post buying and selling opportunities, with the key details: commodity, quantity, price, origin and Incoterm."
-  ]
+  ["You can also set an alert."],
+  ["Choose the commodity, and the quality if you wish, and add it."],
+  ["Whenever a matching listing is posted, you receive a notice and an email."],
+  ["The emails can be switched off at any time."],
+  ["Every message goes through the Operator, who reviews it before passing it on. Both sides stay anonymous until the introduction."]
  ],
- "requests": [
-  [
-   0,
-   1,
-   2,
-   3
-  ],
-  [
-   4
-  ]
- ]
+ "requests": [[0, 1, 2, 3], [4]]
 }
