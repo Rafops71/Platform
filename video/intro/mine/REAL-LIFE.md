@@ -10,3 +10,7 @@
 | Belt, truck loading | real plants load trucks from a bin with gates and a chute; no source found yet for a big mine truck straight under a belt | rock falls straight from the belt | look further; perhaps add a small bin with a gate at the belt end |
 
 Still to check: truck and belt sizes, phone and laptop sizes, city view, wake of a ship, signing a contract.
+
+## Done for the final (27 Dec 2026)
+- Port: hoisting now at most 1.4 m/s, trolley at most 3.3 m/s, passing ship 4.5 m/s (about 9 knots), all inside the sourced ranges.
+- Truck: film draft 10 uses only the drive-away part of the belt scene, so the loading is never seen and needs no change.

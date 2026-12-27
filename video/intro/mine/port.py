@@ -157,10 +157,10 @@ def build3():
         for x,dx in((x0+3,-20),(x0+5,14),(x1_-6,22),(x1_-10,-16)): y0=5.; b=V((round((x+dx-125)/10)*10+125,-.75,.55)); a=V((x,7. if x>x0+50 else 4.6,zz)); hose(None,WH,[tuple(a),tuple(a.lerp(b,.5)-V((0,0,1.3))),tuple(b)],.06)
     for dx in(0,):
         D=dupe(A,(0,0,0)); wake(D)
-        for f in(0,FN+2): key(D,f,location=(470+8.5*f/24,175,WZ))
+        for f in(0,FN+2): key(D,f,location=(493+4.5*f/24,175,WZ))
         linear(D)
     e=lambda a,b,x:ease(a,b,x)
-    crane(28,lambda t:-16+34*e(1.2,8.2,t),lambda t:21+9*e(0,2.6,t)-4*e(7.6,10.5,t),4); crane(68,lambda t:26-30*e(.5,8,t),lambda t:24+8*e(0,3,t),1); crane(104,lambda t:8+14*e(2,9,t),lambda t:33-8*e(5,10,t),3)
+    crane(28,lambda t:-3+15*e(1.2,8.2,t),lambda t:27+3*e(0,3.5,t)-2.5*e(7.6,10.5,t),4); crane(68,lambda t:14-15*e(.5,8,t),lambda t:28.5+3.5*e(0,4,t),1); crane(104,lambda t:8+14*e(2,9,t),lambda t:33-4.5*e(5,10,t),3)
     drive(0,-71,-12.6,9.5); drive(2,150,-17.,-7.); drive(1,-145,-12.4,8.5); drive(3,60,-12.4,7.); drive(5,235,-17.,-7.5)
     # yard
     for bk,(x0,nx) in enumerate(((-150,5),(-75,5),(0,5),(75,5),(150,4))):
