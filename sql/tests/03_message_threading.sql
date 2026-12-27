@@ -109,7 +109,9 @@ where reply.body='TH second turn';
 \echo '=========== THREADING GUARDS ==========='
 
 -- Rejected by messages_no_self_reply; the update must leave the row alone.
+alter table public.messages disable trigger trg_lock_message;   -- so that messages_no_self_reply itself is what refuses
 update public.messages set in_reply_to = id where body='TH enquiry';
+alter table public.messages enable trigger trg_lock_message;
 select case when in_reply_to is null then 'PASS' else 'FAIL' end
   as "M6 a message cannot be a reply to itself"
 from public.messages where body='TH enquiry';

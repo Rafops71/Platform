@@ -72,7 +72,8 @@ const EXPECTED = {
   // and delete only on one's OWN rows (user_id = the caller's profile); no update grant; no Operator policy; anon holds no grant. Nobody
   // may touch another member's rows, an Operator included. The world below makes one (B's), so every other caller has a foreign row to try.
   message_reads:       {},
-  messages:            { operator: ['read', 'change'] },
+  // sql/101: a sent message cannot be changed. The grid tries the sender column; the one column an Operator may change is status (sql/tests/74 T5).
+  messages:            { operator: ['read'] },
   notifications:       { operator: ['read', 'write'] },   // notifications_* policies: owner or Operator
   profiles:            { operator: ['read', 'change'] },
   reference_counters:  {},

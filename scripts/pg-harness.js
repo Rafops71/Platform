@@ -133,6 +133,7 @@ const SETUP = [
   'sql/098_split_commodities.sql',
   'sql/099_alerts.sql',
   'sql/100_prompt_emails.sql',
+  'sql/101_message_lock.sql',
   'sql/seed_commodities.sql',
 ];
 
