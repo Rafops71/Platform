@@ -19,6 +19,11 @@
 - 25 Nov 22:35 overseer: #154 864af70 all green 22:25, unmerged; told supervisor to merge + watch live publish.
 ## Night of 27 Dec, state at 03:35 UTC (newest, trust this one)
 
+**27 Dec, after approval: owner asked "Can you not make one in Spanish?" = Spanish version of the final film, IN PROGRESS.** Words
+video/intro/film-es-words.json (route-B checked), voice intro3-es.json via only=intro3-voice (Gemini Algieba). To do: Spanish app
+screens (feat scripts, EN->ES), Spanish captions and globe text, new timing, same pictures and music. Never ask him about Spanish.
+He also asked "Do you have to erase everything?" about the staging leftovers: NO permission yet; offered: keep the last 7 days.
+
 **27 Dec: OWNER APPROVED THE FINAL FILM ("Film approved"). Where to show it is still his choice + BATCH GO.**
 
 **Update 10:35 UTC. FINAL FILM DONE AND SENT to the owner:** $S/f11/MyPlatform-film-1080p.mp4 (1920x1080, 179.55 s, 132 MB,
