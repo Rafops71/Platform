@@ -62,7 +62,8 @@ select case when pg_temp.bells('SELL-AL-1','al-near') = 0 and pg_temp.mails('SEL
   as "T3 Item176 a near quality, a shorter commodity name or the other side never matches";
 select case when o.subject = 'New listing for your alert on MyPlatform' and o.body_text like 'A new listing matches one of your alerts: SELL-AL-1.%'
              and o.body_html like '%<strong>SELL-AL-1</strong>%' and o.body_html like '%Stop emails for this alert%'
-             and (o.subject || o.body_text || o.body_html) !~* 'gold|dor|90%|120|71234|peru|cif|kilogram|poster|\{\{'
+             -- the ids in the links are random and now and then hold "120" by chance: they are taken out before looking
+             and regexp_replace(o.subject || o.body_text || o.body_html, '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', '', 'g') !~* 'gold|dor|90%|120|71234|peru|cif|kilogram|poster|\{\{'
             then 'PASS' else 'FAIL ' || o.body_text end
   as "T4 Item177 the alert email names the reference and nothing else about the listing or its poster"
   from public.email_outbox o where o.to_email = 'al-exact@example.invalid' and o.related_listing_id = (select id from public.listings where reference_number = 'SELL-AL-1');
