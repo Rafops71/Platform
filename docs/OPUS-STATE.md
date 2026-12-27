@@ -7,6 +7,8 @@
 - Tested here in Chromium with real films: fast, home, mobile, slow, connection lost for 8 s: no stops, 1080 from the start on home internet.
   test:demo 45 passed. NOT tested: Safari/iPhone, the real Cloudflare host.
 - WAITING for his "BATCH GO". After it: prove create+delete with a throwaway Pages project, create myplatform-films, deploy, PR, merge when green.
+- FOUND: sql/tests/72_alerts.sql T4 (Item177) fails by chance about 1 run in 200 (random stop-link id holding "120"). Proven with a forced id;
+  fix ready, LOCAL branch claude/alert-test-random-ids (/home/user/wt-alerttest), patch docs/patches/alert-test-random-ids.patch. Own small PR, needs BATCH GO.
 - Nightly check run 52116912575 on 9eb85a2: all green, the four formerly hidden parts included. Reminder for 14:15 deleted.
 
 - Role: talk with the owner, relay decisions to Supervisor 2 (session_01DzTmTBVh5cxDtghc4bFwDF), spot-check with tools. Builder 2: session_01DzTmTCw9oBmzhRrv8WRjEn. Fable (reviews): session_01DzTmTB5ACK5kzBGiCF6w4M. "Videos" session = owner's private, never touch.
