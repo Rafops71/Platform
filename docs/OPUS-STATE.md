@@ -680,3 +680,6 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - **DECIDED 26 Dec: Mailbox STAYS where it is. Menu positions do not change; do not propose moving his buttons again.** Block 1 is complete: Post a Listing; My alerts; Add alert; email per match; exact match. Asked: build it in my workspace (no push)?
 
 - 27 Dec: BUILDING all six (he confirmed). Worktree /home/user/wt-alerts, branch claude/alerts-post-a-listing (local only, not pushed), migration 099. Spanish rule added to CLAUDE.md. Then: tests, English pictures to him, BATCH GO before any push.
+- 27 Dec: ALERTS BUILD DONE LOCALLY (all six), worktree /home/user/wt-alerts, branch claude/alerts-post-a-listing, one local commit, NOT pushed (waits for BATCH GO). sql/099 not applied live. Offline results: see chat; e2e specs changed but NOT RUN (CI only). Spanish cleared by route B. Order after BATCH GO: push, PR (Items 174-177), CI + second opinion, apply 099 live BEFORE the site deploys, merge, check live.
+- NEXT JOB after that: prompt email timer. Live has pg_cron 1.6.4 and vault, pg_net NOT installed (read 27 Dec). Idea: pg_cron + pg_net + edge function; prove teardown first; ask nothing technical of him.
+- To tell him when he looks: words I chose (list in docs/AGREED-2026-12-26-alerts.md on that branch).
