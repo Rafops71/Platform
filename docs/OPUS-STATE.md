@@ -17,6 +17,11 @@
 - 25 Nov 20:35 overseer: #154 (translate hour fix) red on history-panel test (also failed on #149 12:38) -> asked supervisor for root cause. Site still 8753dd6.
 - 25 Nov 21:56 overseer: #154 68bc256 red 20:52 on deal-read locator (same re-render race); told supervisor: fix all such specs in one push, prove with repeat runs first.
 - 25 Nov 22:35 overseer: #154 864af70 all green 22:25, unmerged; told supervisor to merge + watch live publish.
+## Night of 27 Dec, state at 03:35 UTC (newest, trust this one)
+- Final film: big render = voice-test.yml with only=final, run 52050639154, branch claude/intro-films-2026-12-19 (14 shares; artifacts final-frames-N, final-hand-N, kept 7 days). Order of joining, in $S/f11: unpack frames to out/, comp.py for the globe (dumps globe/op + globe/cl) into copen/ and cclose/, shake11.mp4 from hand/, clouds11.py into lc/, then film11.py. Sound is copied untouched from draft 10. App scenes render locally in f11/feat9 and feat10. Never commit the mp4 (music).
+- Message lock (sql/101): live and checked. PR 270: staging answered 9-20 s late 03:22:50-03:25, three browser tests failed on that; re-run the failed jobs ONCE, then merge on head 4bdef9f when green.
+- Test-mail stop (sql/102): live and checked. Fast emails are back ON. One test email to the owner left 03:24:00 UTC, no error; ask him whether it arrived. PR for claude/no-test-mail opens after 270 is merged.
+
 ## OVERSEER TARGET (owner, 25 Nov; every 2h check follows this)
 - DONE 25 Nov 22:35: live site published b2f9368 (Monday batch + documents question + test fixes); demos on b2f9368.
 - QUEUE, one PR at a time: #150 activity overview -> #152 Node 22 -> #151 guard -> job 9 CI step 5 (heavy suites nightly + live smoke; target ~10 min runs) -> switch off GitHub Pages copy (owner chose; FIRST prove the Operator reset link works from app.myplatform.trade).
