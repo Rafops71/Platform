@@ -1,4 +1,14 @@
 # Opus (owner-facing) state, 17 Nov 2026
+
+## FILMS IN SMALL PIECES, 27 Dec ~14:30 UTC (newest; replaces the "worker with 8 MiB pieces" plan below)
+- Owner: "yes, build the small pieces and test it". Built: HLS, H.264, four qualities (approved film bit for bit + 1080 light + 720 + 480).
+  Branch claude/demo-films in /home/user/wt-alerts, LOCAL, not pushed; patch in docs/patches/demo-films.patch. No worker any more:
+  films-host/pack.sh, _headers. Pieces ready: scratchpad hls/out (about 435 MB). Test tools: docs/patches/tools/real.js, serve.js.
+- Tested here in Chromium with real films: fast, home, mobile, slow, connection lost for 8 s: no stops, 1080 from the start on home internet.
+  test:demo 45 passed. NOT tested: Safari/iPhone, the real Cloudflare host.
+- WAITING for his "BATCH GO". After it: prove create+delete with a throwaway Pages project, create myplatform-films, deploy, PR, merge when green.
+- Nightly check run 52116912575 on 9eb85a2: all green, the four formerly hidden parts included. Reminder for 14:15 deleted.
+
 - Role: talk with the owner, relay decisions to Supervisor 2 (session_01DzTmTBVh5cxDtghc4bFwDF), spot-check with tools. Builder 2: session_01DzTmTCw9oBmzhRrv8WRjEn. Fable (reviews): session_01DzTmTB5ACK5kzBGiCF6w4M. "Videos" session = owner's private, never touch.
 - Supervisor files: docs/HANDOVER-SUPERVISOR.md, docs/HANDOVER-BUILDER.md. Owner decisions 12-16 Nov: docs/IDEAS-2026-11-12.md. Fable: docs/FABLE-REVIEW-2026-11-12.md, docs/FABLE-ORCHESTRATION-2026-11-16.md (branch fable-review).
 - Live 17 Nov: up to #116, #118, #119 (tooling, readiness ticks, Terms 3.8, staging repairs). 18 Nov: #120 staging tests, #121 Please reconcile button, #122 reconcile fix all merged.
