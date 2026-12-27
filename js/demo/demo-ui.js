@@ -151,7 +151,9 @@
         // Begin with a guess at the speed (what the browser reports, else 5 Mbit/s) instead of with the smallest
         // picture; a first piece that comes in too slowly is dropped for a lighter one.
         const reported = navigator.connection && navigator.connection.downlink;
-        hls = new Hls({ startPosition: from || -1, testBandwidth: false, abrEwmaDefaultEstimate: (reported || 5) * 1e6, abrEwmaDefaultEstimateMax: 1e7 });
+        hls = new Hls({ startPosition: from || -1, testBandwidth: false, abrEwmaDefaultEstimate: (reported || 5) * 1e6, abrEwmaDefaultEstimateMax: 1e7,
+          // Judge a quality by what its pieces really weigh, not by its single busiest one: over a minute is held ready ahead.
+          abrMaxWithRealBitrate: true, abrBandWidthUpFactor: 0.85 });
         let repairs = 0;
         hls.on(Hls.Events.ERROR, (event, data) => {
           if (!data.fatal || mine !== press) return;
