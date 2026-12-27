@@ -19,6 +19,8 @@
 - 25 Nov 22:35 overseer: #154 864af70 all green 22:25, unmerged; told supervisor to merge + watch live publish.
 ## Night of 27 Dec, state at 03:35 UTC (newest, trust this one)
 
+**27 Dec: OWNER APPROVED THE FINAL FILM ("Film approved"). Where to show it is still his choice + BATCH GO.**
+
 **Update 10:35 UTC. FINAL FILM DONE AND SENT to the owner:** $S/f11/MyPlatform-film-1080p.mp4 (1920x1080, 179.55 s, 132 MB,
 sound identical to draft 10; no flashes, no frozen parts). Main CI after PR 271 all green. NEVER commit the mp4 (music).
 For a website it must be made smaller (Cloudflare Pages 25 MiB per file). Next: his reaction to the film; ask whether the test
