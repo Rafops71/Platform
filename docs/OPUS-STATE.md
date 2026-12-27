@@ -30,6 +30,13 @@ Small app faults found in Spanish, for the fix list (need BATCH GO): app.html co
 
 **27 Dec 12:40 UTC: SPANISH FILM DONE AND SENT:** $S/es/MyPlatform-film-ES-1080p.mp4 (179.55 s, no flashes). NEVER commit it (music). NEXT: stress test A-Z (his order), three-list report.
 
+**27 Dec ~14:00 UTC FILMS ON THE DEMO (his order).** Local branch claude/demo-films in /home/user/wt-alerts, NOT PUSHED: demo-ui.js film card under the button, films-host/ (worker that
+sends parts: Cloudflare Pages answers Range with the whole file, Safari needs parts), tests. Films: $S/web/films/film-{en,es}{,-phone}.mp4 (1920x1080; the phone file is lighter). Owner: superior quality,
+big screens/iPad/phones, tilt, full screen. Picture film-on-each-screen.png sent; WAITING FOR BATCH GO. After it: prove teardown with a throwaway Pages project, create myplatform-films, deploy,
+run rt.py on it, PR, merge, check on the live demo. Also for the stress list: front page trailer + login walkthrough on the live sites have the same iPhone parts problem (measured: 200, whole file).
+PR 273 (nightly checks): BATCH GO given; browser machines 1-3 red 13:12-13:17 = staging out of computing power (fast first 2 min, then sign-in 20 s, few locks, 3x 5xx). One re-run of failed jobs
+allowed once the run ends. So the clean-up of old rows was NOT the full cure; other leftovers on staging: deals 2,796, deal_history 8,388, notifications 8,926, terms_acceptances 9,591 (no permission).
+
 **27 Dec ~12:50 UTC STRESS TEST PART 2.** Done: volume test on main ad374e5 (1000 members, 2000 offers, 48 at once) 19/19, 11 ms per offer (was 306); test:sql all passed;
 live read-only health OK (RLS on every table, cron jobs all succeeded, no failed mail, 12 of 60 connections). FOUND: nightly security-grid.yml RED 20-27 Dec: email-scan list lacked 3
 templates, so page crawl, browser leak scan and crowd scan never ran; pictures red = baseline not refreshed. FIX READY LOCALLY, NOT PUSHED: /home/user/wt-alerts branch
