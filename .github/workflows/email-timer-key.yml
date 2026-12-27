@@ -1,0 +1,40 @@
+name: Email timer key (manual)
+
+# Puts the email provider's key and the sender in the LIVE database's vault, so that the database can send its own queue every minute
+# (sql/100). "remove" takes them out again and the timer then sends nothing; "status" only looks. Starts only by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'status (read only), put, or remove'
+        required: true
+        default: status
+        type: choice
+        options: [status, put, remove]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-timer-key
+  cancel-in-progress: false
+
+jobs:
+  key:
+    name: Email timer key - ${{ inputs.action }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Do it
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          LISTING_EMAIL_FROM: ${{ secrets.LISTING_EMAIL_FROM }}
+          ACTION: ${{ inputs.action }}
+        run: node scripts/email-timer-key.js "$ACTION"

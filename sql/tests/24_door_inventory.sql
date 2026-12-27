@@ -24,7 +24,7 @@ with actual as (
    where n.nspname = 'public' and c.relkind in ('r', 'p')
 ), approved(name) as (values
   ('activity_log'), ('candidate_recommendations'), ('commodities'), ('deal_history'), ('deals'), ('document_checklist'),
-  ('document_requests'), ('email_outbox'), ('email_phrases'), ('email_templates'),
+  ('document_requests'), ('email_outbox'), ('email_phrases'), ('email_templates'), ('email_timer_state'),
   ('invitations'), ('listing_checks'), ('listing_translations'), ('listings'), ('matches'), ('member_translate_usage'),
   ('message_forward_log'), ('message_reads'), ('messages'),
   ('notifications'), ('profiles'), ('reference_counters'), ('saved_searches'),
