@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## 27 Dec 15:16 UTC, newest: FILMS ARE LIVE on https://myplatform-demo.pages.dev
+- PR 274 and PR 275 merged (main 5a19ca7). Played on the live demo page in Chromium: EN big screen 1080p, ES iPad size 1080p, EN phone size on
+  4 Mbit/s 720p with a dip to 480p for 7 s; no stops. NOT tested: real iPhone/iPad (asked him to press play).
+- Main CI on 5a19ca7 was still running. NEXT: the stress-test report in three lists; then council blocks 2 and 3 as pictures.
+
+
 ## 27 Dec 14:27 UTC, newest: he wrote BATCH GO for the films and the test repair
 - Films host LIVE: https://myplatform-films.pages.dev (Pages project + KV storage of the same name, published by films-host/publish.js; wrangler
   cannot upload from here, the proxy replaces its short-lived key). 306 files compared equal. Teardown: publish.js down myplatform-films.
