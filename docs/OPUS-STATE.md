@@ -18,6 +18,13 @@
 - 25 Nov 21:56 overseer: #154 68bc256 red 20:52 on deal-read locator (same re-render race); told supervisor: fix all such specs in one push, prove with repeat runs first.
 - 25 Nov 22:35 overseer: #154 864af70 all green 22:25, unmerged; told supervisor to merge + watch live publish.
 ## Night of 27 Dec, state at 03:35 UTC (newest, trust this one)
+
+**Update 08:50 UTC.** PR 271 (email fix) MERGED ad374e5, all checks green after one re-run; main CI run 52083244498 watched.
+Main film shares (run 52050639154) hit the 350-minute limit about 09:22 UTC and may lose pictures: the time limit in seq.py
+starts only after the globe part. Backup ready on the film branch: write the missing pictures as {scene:[frames]} in
+video/intro/final/gap.json (scenes gclose, gopen, sign, belt, port, frost, closing, chess), commit, push, dispatch
+voice-test.yml with only=final-gap (18 shares, artifacts final-gap-N). $S/f11/get.sh fetches (add final-gap to its filter
+and EXTRA=<run>), $S/f11/chk.py lists what is missing.
 - Final film: big render = voice-test.yml with only=final, run 52050639154, branch claude/intro-films-2026-12-19 (14 shares; artifacts final-frames-N, final-hand-N, kept 7 days). Order of joining, in $S/f11: unpack frames to out/, comp.py for the globe (dumps globe/op + globe/cl) into copen/ and cclose/, shake11.mp4 from hand/, clouds11.py into lc/, then film11.py. Sound is copied untouched from draft 10. App scenes render locally in f11/feat9 and feat10. Never commit the mp4 (music).
 - One truck picture takes about 16 minutes at full quality, so the first run may stop before closing/chess: extra run 52054169651 (only=final-more, artifacts final-more-N) makes only closing + chess; this computer makes frost backwards into $S/f11/outlocal. Missing frames after both: dispatch again for those only.
 - App scenes at 1080p: done and looked at. Globe layers (under/glow/text): done, 1080p.
