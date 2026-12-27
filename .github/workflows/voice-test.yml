@@ -524,3 +524,99 @@ jobs:
           name: mine-frames-${{ matrix.a }}
           path: video/intro/mine/fr
           retention-days: 7
+
+  final_prep:
+    # The final film, 27 Dec 2026 (owner: "Deliver me a very good high quality video"). Every 3D picture at 1920x1080 on free runners.
+    if: ${{ inputs.only == 'final' }}
+    name: Final film, build the scenes
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      S: /tmp/claude-0/s/689472387554/scratchpad
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libxfixes3 libgl1 libegl1 libxxf86vm1 fonts-liberation
+      - run: pip install -q bpy==5.3.1 scipy numpy pillow
+      - run: |
+          R=$PWD/video/intro; mkdir -p $S/mine/bsm2 $S/mine/winseq2 $S/app4 $S/globe/dl $S/out; cp $R/mine/*.py $R/final/seq.py $R/final/blend/*.blend $S/mine/; cp -r $R/final/dec $S/mine/; cp -r $R/final/app4/* $S/app4/; cp $R/globe-real/*.py $S/globe/
+          mkdir -p $S/globe/op $S/globe/cl; gunzip -c $R/final/open.json.gz > $S/globe/op/dump.json; gunzip -c $R/final/close.json.gz > $S/globe/cl/dump.json; cp $R/globe-real/clouds.png $S/globe/
+          python3 - <<'P'
+          import os; from PIL import Image
+          s=os.environ['S']+'/mine/winseq2/'; L=open('video/intro/final/win/order.txt').read().split()
+          for i,n in enumerate(L[:240],1): Image.open('video/intro/final/win/'+n[:-3]+'jpg').save(f'{s}{i:04d}.png',compress_level=1)
+          P
+          cd $S/globe/dl; B=https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/august; curl -sfL -A scene-fetch/1.0 -o w.jpg $B/world.topo.bathy.200408.3x21600x10800.jpg; for k in C1 D1 C2 D2; do curl -sfL -A scene-fetch/1.0 -o $k.jpg $B/world.topo.bathy.200408.3x21600x21600.$k.jpg & done; wait; cd ..; python3 -I tex.py dl; rm -rf dl; ls -la
+          cd $S/mine; python3 dl.py; (python3 belt.py build && python3 globe.py build) 2>&1 | grep -E 'Error|saved|moving'
+          for i in 0 1 2 3; do python3 dust_real.py $((108+i*27)) $((134+i*27)) > d$i.log 2>&1 & done; wait; ls bsm2 | wc -l; test -f belt.blend -a -f globe.blend -a -f bsm2/d_0213.vdb
+          tar -C $S -cf $RUNNER_TEMP/scene.tar mine globe app4 out; ls -la $RUNNER_TEMP
+      - uses: actions/upload-artifact@v6
+        with:
+          name: final-scene
+          path: ${{ runner.temp }}/scene.tar
+          compression-level: 1
+          retention-days: 5
+
+  final_render:
+    needs: final_prep
+    name: Final film, share ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    env:
+      S: /tmp/claude-0/s/689472387554/scratchpad
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libxfixes3 libgl1 libegl1 libxxf86vm1 fonts-liberation
+      - run: pip install -q bpy==5.3.1 scipy numpy pillow
+      - uses: actions/download-artifact@v6
+        with:
+          name: final-scene
+          path: ${{ runner.temp }}
+      - run: |
+          mkdir -p $S; tar -C $S -xf $RUNNER_TEMP/scene.tar; rm $RUNNER_TEMP/scene.tar; cd $S/mine; set -o pipefail
+          N=${{ matrix.n }}
+          python3 globe.py render ../globe/cl ../out/gclose $((N)) 150 14 1920 1080 48 2>&1 | grep -E 'done|Error|line'
+          python3 globe.py render ../globe/op ../out/gopen $((N)) 150 14 1920 1080 48 2>&1 | grep -E 'done|Error|line'
+          python3 globe.py render ../globe/op ../out/gopen $((300+N)) 722 14 1920 1080 48 2>&1 | grep -E 'done|Error|line'
+          python3 seq.py $N 14 2>&1 | grep -E 'DONE|Error|line|TIME|dust'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: final-frames-${{ matrix.n }}
+          path: /tmp/claude-0/s/689472387554/scratchpad/out
+          compression-level: 0
+          retention-days: 7
+
+  final_hand:
+    if: ${{ inputs.only == 'final' }}
+    name: Final film, handshake sharper ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy opencv-python-headless
+      - run: |
+          cd video/intro/gen; cp ../final/hand.py .; curl -sfL -o x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth; echo "$(stat -c %s x4plus.pth) bytes"; python3 hand.py ${{ matrix.n }} 3
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: final-hand-${{ matrix.n }}
+          path: video/intro/gen/hand
+          compression-level: 0
+          retention-days: 7
