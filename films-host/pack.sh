@@ -43,6 +43,5 @@ one() {
 }
 
 one en & a=$!; one es & b=$!; wait $a; wait $b
-cp "$(dirname "$0")/_headers" "$out/_headers"
 big=$(find "$out" -type f -size +24M); [ -z "$big" ] || { echo "too big for Cloudflare Pages (25 MiB a file): $big"; exit 1; }
 du -sh "$out"/*/*/
