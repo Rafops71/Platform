@@ -662,7 +662,7 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 
 - 26 Dec: he asked what other platforms call it. Real pages read (scratchpad/names): most common verb POST. Trade: RecycleInMe "Post an Offer to Sell / to Buy", MetalsPlace "Post a listing", TradeKey "Post RFQ", go4WorldBusiness "Post Buy Lead", IndiaMART/ExportersIndia "Post Your Requirement"; "Add a Listing" recycle.net. Recommendation after this: "Post a Listing" or "Add a Listing". Waiting.
 
-- **DECIDED 26 Dec (his words: "Use Post a Listing"): "New Listing" becomes "Post a Listing"** (menu, blue button, page title). Not built; Spanish still to propose; no BATCH GO.
+- **DECIDED 26 Dec (his words: "Use Post a Listing"): "New Listing" becomes "Post a Listing"** (menu, blue button, page title). Not built; Spanish by route B, never shown to him; no BATCH GO.
 
 - **DECIDED 26 Dec ("Alerts page is good")**: My alerts page under the bell as in $S/alerts-2.png: "My alerts"; "Choose a commodity. You get a notice when a new listing matches."; "Notify me about: New Sell Offers / New Buy Requests"; Commodity; "Quality" (90% or higher); "Add alert"; "Email me too" off until ticked; Remove; "Messages from the Operator: Always on". NEXT shown: the alert email picture (alert-email.png), at most one email a day. Then: seller quality direction, saved searches merge, menu order Mailbox, block 2, block 3.
 
@@ -678,3 +678,5 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - **DECIDED 26 Dec (his words: "If someone wants 80% or 88% and no one offers 88%, so be it. We are not going to start shipping around proposals because they are near the demand or the proposal.")**: alerts match EXACTLY, both sides. Quality list shows exact numbers ("90%"), NOT "or higher"/"or lower" - replaces "90% or higher" in alerts-2.png. No near matches ever. NEXT asked: menu order on the phone (Mailbox off-screen).
 
 - **DECIDED 26 Dec: Mailbox STAYS where it is. Menu positions do not change; do not propose moving his buttons again.** Block 1 is complete: Post a Listing; My alerts; Add alert; email per match; exact match. Asked: build it in my workspace (no push)?
+
+- 27 Dec: BUILDING all six (he confirmed). Worktree /home/user/wt-alerts, branch claude/alerts-post-a-listing (local only, not pushed), migration 099. Spanish rule added to CLAUDE.md. Then: tests, English pictures to him, BATCH GO before any push.
