@@ -30,6 +30,13 @@ Small app faults found in Spanish, for the fix list (need BATCH GO): app.html co
 
 **27 Dec 12:40 UTC: SPANISH FILM DONE AND SENT:** $S/es/MyPlatform-film-ES-1080p.mp4 (179.55 s, no flashes). NEVER commit it (music). NEXT: stress test A-Z (his order), three-list report.
 
+**27 Dec ~12:50 UTC STRESS TEST PART 2.** Done: volume test on main ad374e5 (1000 members, 2000 offers, 48 at once) 19/19, 11 ms per offer (was 306); test:sql all passed;
+live read-only health OK (RLS on every table, cron jobs all succeeded, no failed mail, 12 of 60 connections). FOUND: nightly security-grid.yml RED 20-27 Dec: email-scan list lacked 3
+templates, so page crawl, browser leak scan and crowd scan never ran; pictures red = baseline not refreshed. FIX READY LOCALLY, NOT PUSHED: /home/user/wt-alerts branch
+claude/nightly-checks-back (docs/AGREED-2026-12-27-nightly-checks.md), prepush clean. WAITING FOR BATCH GO. After it: PR, merge when green, then dispatch security-grid.yml on main and read
+the four checks. FIX LIST for the report: grade only enforced in the form (no DB check); Spanish "Contact" heading + "Tu escritorio"; 2 functions without fixed search_path; no index on
+profiles.appointed_by; leaked-password check off (advisor; availability on the free plan not checked); messages vanish with a deleted member; introduction possible without signed agreement.
+
 **27 Dec: OWNER APPROVED THE FINAL FILM ("Film approved"). Where to show it is still his choice + BATCH GO.**
 
 **Update 10:35 UTC. FINAL FILM DONE AND SENT to the owner:** $S/f11/MyPlatform-film-1080p.mp4 (1920x1080, 179.55 s, 132 MB,
