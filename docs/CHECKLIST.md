@@ -205,6 +205,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 175 | An alert whose email is off, by its tick or by the "Stop emails for this alert" link, sends no email and still gives the notice; the link works without signing in and changes nothing else | does |
 | 176 | An alert is never sent a listing that is only near: another quality, a commodity that merely contains the word, or the other side | MUST NOT |
 | 177 | An alert email never says anything about the listing except its reference: no commodity, quality, quantity, price, place or poster | MUST NOT |
+| 178 | Nobody can change a message after it is sent, not a member and not an Operator account: its text, subject, sender, listing and time stay as they were sent, on the screens and through the database interface | MUST NOT |
 
 ## Open questions on this list
 

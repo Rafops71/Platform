@@ -112,8 +112,10 @@ join public.profiles p on p.id = m.sender_id
 where p.email = 'rl-operator@example.invalid';
 
 -- Old messages fall out of the window, so a limit is a rate and not a cap.
+alter table public.messages disable trigger trg_lock_message;   -- set-up only: sql/101 refuses this line
 update public.messages set created_at = now() - interval '2 hours'
 where sender_id = (select id from public.profiles where email = 'rl-flooder@example.invalid');
+alter table public.messages enable trigger trg_lock_message;
 
 insert into public.messages (sender_id, body, status)
 values ((select id from public.profiles where email = 'rl-flooder@example.invalid'),
