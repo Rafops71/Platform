@@ -1,5 +1,7 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, evening: PR 283 OPEN (AI flags names and addresses), his BATCH GO given; head 278e6f6. Green: second opinion, merge, deploy check-listing from main, tell him.
+
 ## Note 28 Dec, evening: "Flag them too": names, own company and street addresses count as contact details
 
 - Branch claude/ai-names (worktree /home/user/wt-sign, on main), one commit, LOCAL: new instructions in check-listing, the AGREED file updated.
