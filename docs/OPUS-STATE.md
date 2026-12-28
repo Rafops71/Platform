@@ -879,3 +879,9 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - Owner said "Add the warning". Local branch claude/next-batch (wt-table), 4 commits up to f01c7f1, NOT pushed: Item 60 test fix; sql/109 (e-mail when a listing or changed text starts to wait, none at release, list shows it at once instead of after 5 minutes), red dot on All Listings, Item 189, sql/tests/82. Prepush 49 passed. Browser tests not run yet (need CI).
 - The Operator console has NO bell (I had promised one by mistake): the red dot replaces it; told the owner.
 - On BATCH GO: push, PR (Item 189, docs/AGREED-2026-12-28-listing-waiting.md), apply sql/109 live from the branch, read back, merge when green.
+
+## 28 Dec 2026, 12:55 UTC - waiting warning, BATCH GO given
+- Owner saw the picture and wrote BATCH GO. PR 278 (https://github.com/Rafops71/Platform/pull/278), branch claude/next-batch, head b09f18aa01c9160051fce73cc56b352a597f8e44. sql/109 is APPLIED LIVE and read back (the e-mail works already); the red dot goes live with the page publish.
+- First round: only Item145's afterAll failed, "deadlock detected" on staging: two test clean-ups deleting the same notifications. Fixed with one advisory lock in tests/e2e/helpers/fixtures.js (proved on a throwaway database). First second opinion: nothing acted on.
+- NEXT: when EVERY check on that head is green, merge with the sha pinned (standing permission), wait for main's CI, check live operator.html has id="listings-dot" and js/operator.js equals main, read the last second opinion, THEN TELL HIM THE RED DOT IS LIVE (he asked for this twice).
+- After that, one at a time: "Prepare the AI" stage 1 (opinion only, never decides; ask before switching on), group 2 (price/currency mix first), group 3 (own copy of the supabase script), owner's choices. Still ask him once to press play on his iPhone at www.myplatform.trade. His message of this morning was cut off at "And".
