@@ -1,5 +1,14 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, about 17:00 UTC: PR 281 red on machine 1, causes found, fix committed locally (wt-ai), not pushed yet
+
+- Item195: my test clicked before the page listened (test fault; fixed). Item181: staging holds 2,820 leftover deal files (all ownerless, none touched
+  by hand) that the daily security scans left; the Deals page draws 1,000 rows and freezes, the 4 second message is gone before the test reads it. The scans'
+  cleanup now removes their own. ASKED the owner: may I delete the 2,820 old ones on STAGING (not live; live has 0). After his yes: delete, push, watch.
+- Second opinion on PR 281 read: no point holds (the "endless recursion" one is wrong: the three-argument function calls the two-argument one).
+- Also open: his answer on keeping a half-written new listing; nightly pictures of index, reset, terms differ and need new approved pictures.
+- To look at later: the live Deals page draws every deal; it will be slow with many deals.
+
 ## Note 28 Dec, 16:40 UTC: signing page words chosen ("Use new words"), local only
 
 - Branch claude/signing-words, worktree /home/user/wt-sign, stacked on claude/ai-opinion; prepush 50 passed; Spanish read back. NOT pushed: next BATCH GO.
