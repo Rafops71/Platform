@@ -706,7 +706,7 @@ async function loadListingChecks() {
 // The fingerprint says which text was on this screen: the database refuses a decision about a text that has changed since (sql/108).
 async function decideListingCheck(listingId, approve, textHash) {
   const { error } = await myplatform.rpc('operator_decide_listing_check', { p_listing_id: listingId, p_approve: approve, p_text_hash: textHash });
-  if (error) { showError(errorMessage(error)); return; }
+  if (error) { showError(errorMessage(error)); loadListingChecks(); return; }   // the list is read again, so the text shown is the text now
   showSuccess(approve ? 'Listing approved.' : 'Listing refused.');
   loadListingChecks();
 }
