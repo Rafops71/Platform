@@ -28,7 +28,7 @@
   <div class="container">
     <button data-screen="overview" class="active">Overview</button>
     <button data-screen="approvals">Approvals<span id="approvals-dot" class="notification-dot hidden"></span></button>
-    <button data-screen="listings">All Listings</button>
+    <button data-screen="listings">All Listings<span id="listings-dot" class="notification-dot hidden"></span></button>
     <button data-screen="invitations">Invitations</button>
     <button data-screen="users">Users</button>
     <button data-screen="commodities">Commodities</button>
@@ -86,7 +86,7 @@
 
   <!-- ALL LISTINGS + SEARCH -->
   <section id="screen-listings" class="screen">
-    <!-- Listings to check (sql/090): the AI was in doubt, or gave no answer for five minutes. Only Operators see these. -->
+    <!-- Listings to check (sql/090): every listing or changed text that waits. Only Operators see these. -->
     <div class="card" id="listing-checks-card">
       <h2 class="mt-0">Listings to check</h2>
       <div style="overflow-x:auto;">

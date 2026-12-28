@@ -246,6 +246,7 @@ function wireOverview() {
 }
 
 async function loadOverview() {
+  refreshListingsDot();
   const fresh = renderToken('op:loadOverview');
   const results = await Promise.all(OVERVIEW_TILES.map(async (tile) => {
     const { count, error } = await tile.where(
@@ -678,7 +679,17 @@ async function loadListings() {
 }
 
 // ------------------------------------------------ LISTINGS TO CHECK ----
-// sql/090: a listing's text waits here when the AI was in doubt or gave no answer for five minutes. Approve publishes it
+/** The red dot on "All Listings": something waits under "Listings to check" (sql/109). An unread count leaves the dot as it was. */
+function showListingsDot(waiting) {
+  document.getElementById('listings-dot').classList.toggle('hidden', !waiting);
+}
+
+async function refreshListingsDot() {
+  const { data, error } = await myplatform.rpc('operator_checks_waiting');
+  if (!error) showListingsDot((data || []).length);
+}
+
+// sql/090, sql/109: every listing or changed text that waits is here at once. Approve publishes it
 // (or the edit); Refuse keeps it held, and the member sees the contact-details line, with no reason.
 async function loadListingChecks() {
   const fresh = renderToken('op:loadListingChecks');
@@ -687,6 +698,7 @@ async function loadListingChecks() {
   const { data, error } = await myplatform.rpc('operator_checks_waiting');
   if (!fresh()) return;
   if (error) { body.innerHTML = `<tr><td colspan="7">${escapeHtml(errorMessage(error))}</td></tr>`; return; }
+  showListingsDot(data.length);
   if (!data.length) { body.innerHTML = '<tr><td colspan="7" class="empty-state">Nothing to check.</td></tr>'; return; }
   body.innerHTML = data.map(c => `
     <tr data-check-ref="${escapeHtml(c.reference_number)}">

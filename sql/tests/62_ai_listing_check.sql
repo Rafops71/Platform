@@ -7,7 +7,7 @@
 --   * T4  a member's edit of the text of a published listing leaves the OLD text visible to everyone; the pending text is read by nobody; other fields change at once;
 --   * T5  "clear" on the edit shows the new text; "contact" on an edit keeps the old text and tells the member only "refused";
 --   * T6  "contact" on a new listing keeps it held forever, sets off nothing, and the member's list says only 'refused';
---   * T7  no answer from the AI (fail closed) keeps it held and unlisted; it reaches the Operator queue after five minutes; "doubtful" reaches it at once;
+--   * T7  no answer from the AI (fail closed) keeps it held and unlisted; it is in the Operator queue at once, as a "doubtful" one is (sql/109);
 --   * T8  the Operator queue and decision are Operator-only; Approve publishes, Refuse keeps it held and refused;
 --   * T9  the release and record functions cannot be called by a member or a visitor;
 --   * T10 an Operator's own listing is not held;
@@ -32,6 +32,7 @@ select public.test_sign_approved();
 insert into public.saved_searches (user_id, listing_type) select id, 'sell' from public.profiles where email = 'ai-reader@example.invalid';   -- sql/099: a member is mailed only for an alert of their own
 
 \i sql/090_ai_listing_check.sql
+\i sql/109_listing_waiting.sql
 
 create temp table t61 (name text, n int, txt text);
 grant all on t61 to authenticated, anon;
@@ -61,9 +62,10 @@ select case when (select count(*) from public.listings where reference_number li
             else 'FAIL' end
   as "T1a a member's new listing is held, with a check opened, and another member sees nothing of it in Browse or in its texts";
 select case when not exists (select 1 from public.notifications n join public.listings l on l.id = n.related_id where l.reference_number like 'SELL-AI-%')
-              and not exists (select 1 from public.email_outbox o join public.listings l on l.id = o.related_listing_id where l.reference_number like 'SELL-AI-%') then 'PASS'
+              and not exists (select 1 from public.email_outbox o join public.listings l on l.id = o.related_listing_id where l.reference_number like 'SELL-AI-%'
+                                and o.subject not like 'A listing is waiting for your approval%') then 'PASS'
             else 'FAIL' end
-  as "T1b a held listing sets off no Operator notice, no saved-search notice and no e-mail to other members";
+  as "T1b a held listing sets off no notice and no e-mail but the one that tells the Operator it waits (sql/109)";
 select case when (select n from t61 where name = 'p_own_visible') = 4 and (select n from t61 where name = 'p_texts') = 1 then 'PASS'
             else 'FAIL ' || (select string_agg(name || '=' || n, ',') from t61 where name like 'p_%') end
   as "T2 the owner still reads their own held listings, and their texts";
@@ -146,8 +148,9 @@ reset role; reset test.uid;
 select case when (select txt from t61 where name = 't6_state') = 'refused' and (select n from t61 where name = 'r_l2') = 0
               and (select held from public.listings where reference_number = 'SELL-AI-2')
               and not exists (select 1 from public.notifications n join public.listings l on l.id = n.related_id where l.reference_number = 'SELL-AI-2')
-              and not exists (select 1 from public.email_outbox o join public.listings l on l.id = o.related_listing_id where l.reference_number = 'SELL-AI-2') then 'PASS' else 'FAIL' end
-  as "T6 a listing refused by the check stays held, is never shown, and sets off no notice or e-mail";
+              and not exists (select 1 from public.email_outbox o join public.listings l on l.id = o.related_listing_id where l.reference_number = 'SELL-AI-2'
+                                and o.subject not like 'A listing is waiting for your approval%') then 'PASS' else 'FAIL' end
+  as "T6 a listing refused by the check stays held, is never shown, and sets off no notice or e-mail when it is refused";
 
 -- T7: listing 3 gets no answer (AI down); listing 4 is doubtful.
 insert into t61 select 't7_state', 0, public.listing_check_record((select id from public.listings where reference_number = 'SELL-AI-4'), 'doubtful');
@@ -160,9 +163,9 @@ update public.listing_checks set created_at = now() - interval '6 minutes' where
 set role authenticated; set test.uid = 'c6c6c6c6-0061-0061-0061-000000000003';
 insert into t61 select 'op_q_later', count(*), string_agg(reference_number, ',' order by reference_number) from public.operator_listings_to_check();
 reset role; reset test.uid;
-select case when (select txt from t61 where name = 'op_q_now') = 'SELL-AI-4' and (select txt from t61 where name = 'op_q_later') = 'SELL-AI-3,SELL-AI-4' then 'PASS'
+select case when (select txt from t61 where name = 'op_q_now') = 'SELL-AI-3,SELL-AI-4' and (select txt from t61 where name = 'op_q_later') = 'SELL-AI-3,SELL-AI-4' then 'PASS'
             else 'FAIL ' || (select string_agg(name || '=' || coalesce(txt, ''), ' ; ') from t61 where name like 'op_q%') end
-  as "T7b a doubtful listing reaches the Operator queue at once; one with no answer reaches it after five minutes";
+  as "T7b a doubtful listing and one with no answer are both in the Operator queue at once (sql/109)";
 
 -- T8: Operator only; approve and refuse.
 set role authenticated; set test.uid = 'c6c6c6c6-0061-0061-0061-000000000002';

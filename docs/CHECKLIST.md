@@ -169,7 +169,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 139 | A listing, or the new text of an edit, is never shown to another member before the AI check has passed it: not in the Trade Board, not through the database interface; the poster sees "Your listing is pending approval." while it waits, and after an edit the old approved text stays the one others see | MUST NOT |
 | 140 | When the AI check gives no answer (the AI is down or answers badly), the listing stays held and is never published | MUST NOT |
 | 141 | A listing the check refuses is never shown to other members, and its poster sees only "Contact details are not allowed. The Operator connects you." with no reason | MUST NOT |
-| 142 | A listing the AI is unsure about, or has not answered for five minutes, waits in the Operator's "Listings to check"; Approve publishes it, Refuse keeps it held with the same red line to its poster | does |
+| 142 | A listing the AI is unsure about, or has not answered yet, waits in the Operator's "Listings to check"; Approve publishes it, Refuse keeps it held with the same red line to its poster | does |
 | 143 | A member is never emailed about a message except when the Operator replies to them or forwards a message to them, and that email never carries a listing, a counterparty, a reference number or any message text; and the platform never emails a test account | MUST NOT |
 | 144 | When the Operator replies to a member or forwards a message to them, the member gets one email, in their own language, saying only "You have a new message on MyPlatform. Sign in to read it." | does |
 | 145 | In the Operator's "Listings to check", Refuse does nothing until the Operator answers Yes to "Refuse this listing?"; answering No leaves the listing waiting, and Approve needs no question | MUST NOT |
@@ -216,6 +216,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 186 | Contact details are refused in every text field of a listing, and anything a member writes that is not on the platform's own lists is checked before others see it | MUST NOT |
 | 187 | While a member is on hold, a stand-in finds no notification, forward, Terms acceptance, match or log line of theirs, and another member reads neither a forwarded text nor its translation | MUST NOT |
 | 188 | Deleting an Operator's account never removes the messages they forwarded from a member's Mailbox, nor the invitations they sent | MUST NOT |
+| 189 | When a listing, or a changed text of a published one, starts to wait for approval, every Operator is sent one e-mail with its reference and commodity and never the name of the member; it is on "Listings to check" at once, and All Listings shows a red dot while anything waits | does |
 
 ## Open questions on this list
 
