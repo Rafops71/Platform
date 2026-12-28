@@ -32,13 +32,18 @@ const spec = (title, status) => ({
   tests: [{ results: [{ status }] }],
 });
 
-function run(rows, browser, database) {
+function run(rows, browser, database, slowly = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'checklist-selftest-'));
   try {
     fs.mkdirSync(path.join(dir, 'docs'));
     fs.writeFileSync(path.join(dir, 'docs', 'CHECKLIST.md'), rows.map(([n, text]) => `| ${n} | ${text} | does |`).join('\n') + '\n');
     fs.writeFileSync(path.join(dir, 'checklist-results.json'), JSON.stringify({ suites: [{ specs: browser }] }));
     fs.writeFileSync(path.join(dir, 'checklist-sql.txt'), database.join('\n') + '\n');
+    if (slowly) {
+      const piped = spawnSync('sh', ['-c', '"$0" "$1" --dry 2>&1 | (sleep 1; cat)', process.execPath, REPORT],
+        { env: { ...process.env, CHECKLIST_ROOT: dir }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      return { status: piped.status, out: strip(piped.stdout || '') };
+    }
     const res = spawnSync(process.execPath, [REPORT, '--dry'], { env: { ...process.env, CHECKLIST_ROOT: dir }, encoding: 'utf8' });
     return { status: res.status, out: strip((res.stdout || '') + (res.stderr || '')) };
   } finally {
@@ -107,6 +112,12 @@ function selfTest() {
 
   const clean = run([rows[0], rows[1], rows[4]], [browser[0], browser[1]], database);
   expect(clean.status === 0, `with every row proven the report must exit 0, got ${clean.status}: ${clean.out.slice(-300)}`);
+
+  // A long table read slowly, as a CI log reads it: the last rows and the verdict must still arrive. On 28 Dec 2026 the table of PR 276 stopped
+  // at row 180 of 182, with no list of crosses: the report ended itself while part of its output was still waiting in the pipe.
+  const many = Array.from({ length: 400 }, (_, i) => [String(i + 100), `${'a long line '.repeat(40)}`]);
+  const long = run(many, [], [], true);
+  expect(line(long.out, '499').includes('✗') && /400 function\(s\) not proven/.test(long.out), `a long table must be printed to its end, got ${long.out.length} characters ending "${long.out.slice(-60)}"`);
 
   // Several machines (decision 48). Two shards each prove one item: the merged table ticks both, and exits 0.
   const two = [['07', 'two digits'], ['100', 'three digits']];

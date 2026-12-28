@@ -409,20 +409,24 @@ function main() {
   const ticked = [...verdicts.values()].filter((v) => v === 'pass').length;
   console.log(`\n${BOLD}${ticked} of ${items.size} functions proven.${OFF}`);
 
+  // From here on: set the exit code and return, never process.exit(). That call drops whatever is still waiting in the pipe, and the table is
+  // long enough by now for its last rows and the list of crosses to be cut off (28 Dec 2026, PR 276).
   if (broken.length) {
     // Deliberately fatal. A suite that did not run has proven nothing, and the
     // other suite's ticks must not be allowed to stand in for it.
     console.log(`\n${RED}${BOLD}INCOMPLETE${OFF} — a suite did not run, so this table cannot be trusted:\n`);
     for (const b of broken) console.log(`  ${RED}•${OFF} ${b}`);
     console.log(`\n${DIM}Fix the run, or use --db-only / --ui-only to state deliberately which half you are checking.${OFF}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   if (crosses.length) {
     console.log(`\n${RED}${BOLD}FAIL${OFF} — ${crosses.length} function(s) not proven:\n`);
     for (const c of crosses) console.log(`  ${RED}•${OFF} ${c}`);
     console.log(`\n${DIM}No build artifact should be produced from this state.${OFF}`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   // A failing test that carries no ItemNN is still a failing test. This block
@@ -441,12 +445,14 @@ function main() {
       `\n${DIM}Every function on the checklist is proven, but the suite is not green.${OFF}\n` +
       `${DIM}No build artifact should be produced from this state. Run npm run why.${OFF}`
     );
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   if (dbOnly || uiOnly) {
     console.log(`${YELLOW}${BOLD}PARTIAL${OFF} — only the ${dbOnly ? 'database' : 'browser'} half was checked.`);
-    process.exit(0);
+    process.exitCode = 0;
+    return;
   }
 
   console.log(`${GREEN}${BOLD}PASS${OFF} — every function on the checklist has a passing check.`);
