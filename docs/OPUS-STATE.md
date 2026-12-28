@@ -1,5 +1,7 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec: PR 282 LIVE (main 440170c), told him if the check below was green. Waiting for his yes to the AI trial on live.
+
 ## Note 28 Dec, about 19:00 UTC: AI trial: the practice copy has no Cloudflare key
 
 - He said "Try, then switch on". On staging check-listing deployed, refused a visitor, and was DELETED again (404 after): the off-switch is proven.
