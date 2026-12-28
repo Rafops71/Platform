@@ -223,6 +223,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 193 | An invitation that is sent again goes out in the language it was made in | does |
 | 194 | The 30-day reminder never asks about a listing its owner confirmed or changed in the last 30 days, and never makes a listing look confirmed | MUST NOT |
 | 195 | The AI's opinion on a waiting listing never publishes or refuses it: it stays waiting until the Operator decides, the Operator sees the opinion beside it, and its owner is told nothing of it | MUST NOT |
+| 196 | A half-written new listing is still there when its member comes back from another page, and is gone after it is posted, cancelled or signed out of | does |
 
 ## Open questions on this list
 
