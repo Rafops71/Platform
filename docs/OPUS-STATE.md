@@ -23,6 +23,9 @@
   ingots. He asked my opinion on BUYERS giving a range (iron ore 50% to 62%; gold dore 60 to 90%). My advice given: seller = one exact
   grade; buyer = may give a range; free text box already takes it; only gold dore's drop-down cannot -> buyer gets From / To. WAITING for his
   answer; member-facing, so an English picture FIRST, and ask whether the buyer's list goes below 70 (his list is 95 to 70).
+  BUYER RANGE: DECIDED 28 Dec "Leave it as it be. Buyers can put their preference in the comments box". No From/To. Nothing changes.
+  NEXT: FIX 4 (older videos on iPhone): proposal = front page trailer replaced by the new approved film (already in pieces, EN+ES); login
+  walkthrough cut in the same pieces, same film, same place.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
