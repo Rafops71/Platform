@@ -36,6 +36,10 @@
   **BATCH GO GIVEN 28 Dec** for all six fixes + words approved: register line "A short film about MyPlatform. Nothing is downloaded until you
   press play."; Terms s10.p7 "...and the audit trail of introductions made, including the messages forwarded through the Operator..." (new Terms
   version, starts after the 7 days' email). Safe includes the Operator's own messages; admin account only. Leaked-password check NOT included.
+  **PR 276 OPEN** (claude/stress-fixes, head 893b8b5, worktree /home/user/wt-fixes): all six fixes. sql/103-107 applied LIVE and read back
+  (run 52216286547); live has only the owner's own two accounts. NEXT: every check green on the exact head -> read second opinion -> merge
+  (sha pinned) -> watch main CI, demo, www -> open www/register/login live -> ask him to press play on his iPhone. Nightly pictures of index-*
+  (no film now), operator-deals-* and terms-* will differ: look at them, then commit the new ones.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
