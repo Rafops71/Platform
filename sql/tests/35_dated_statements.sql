@@ -30,15 +30,15 @@ select public.test_sign_approved();
 
 -- Listing 1: posted by member A with statements (the server stamps the date).
 set role authenticated; set test.uid='f5f5f5f5-0035-0035-0035-000000000001';
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                              poster_role, principal_kind, docs_seen, truth_confirmed)
-select id, 'sell', 'Dated Copper', 'FOB', 'Chile', 'SELL-DATED-1', 'principal', 'producer', 'held', true
+select id, 'sell', 'Dated Copper', 'FOB', 'as agreed', 'Chile', 'SELL-DATED-1', 'principal', 'producer', 'held', true
   from public.profiles where email = 'dated-a@example.invalid';
 reset role; reset test.uid;
 
 -- A legacy listing: no statements, no date.
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number)
-select id, 'sell', 'Dated Legacy', 'FOB', 'Chile', 'SELL-DATED-OLD'
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number)
+select id, 'sell', 'Dated Legacy', 'FOB', 'as agreed', 'Chile', 'SELL-DATED-OLD'
   from public.profiles where email = 'dated-a@example.invalid';
 
 -- Make the statements look 40 days old (the trigger is stepped aside for the set-up only).

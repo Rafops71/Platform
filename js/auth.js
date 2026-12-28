@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderLanguageToggle('lang-toggle');
 
   if (document.getElementById('login-form')) initLoginPage();
-  if (document.getElementById('walkthrough-video')) initWalkthrough();
   if (document.getElementById('register-form')) initRegisterPage();
 });
 
@@ -144,64 +143,16 @@ function renderRegisterTerms() {
   renderTermsSections(body);
 }
 
-/** The walkthrough film, in whichever language the page is set to.
- *
- *  Shown only once an invitation has been accepted as valid - it is revealed
- *  beside the registration form and never on the public sign-in page.
- *
- *  The source is set here rather than in the markup so that it follows the
- *  language toggle. Assigning .src (rather than swapping a <source> child)
- *  is what makes the element reload; a <source> swap needs an explicit
- *  load() and silently keeps playing the old file without it. */
+/** The film (owner, 28 Dec 2026), shown only once an invitation has been accepted as valid, beside the registration form. The player
+ *  (js/film/player.js) follows the page's language by itself and fetches nothing before the press. */
 function showIntroVideo() {
   const card = document.getElementById('intro-video-card');
-  const video = document.getElementById('intro-video');
-  if (!card || !video) return;
-
-  setIntroVideoSource();
+  if (!card) return;
+  const host = document.getElementById('intro-film');
+  if (!host.childElementCount) window.mountFilm(host);
   card.classList.remove('hidden');
-
-  // setLang() calls this after it has re-translated the page, so the film
-  // follows the EN/ES buttons like every other piece of text here.
-  // This replaces the handler above once the invitation is valid, so the Terms on the page must be re-rendered here too.
-  window.onLanguageChange = () => { renderRegisterTerms(); setIntroVideoSource(); };
-}
-
-/** The member walkthrough under the sign-in box (owner's decision 41): English
- *  or Spanish, swapped when the language changes. Set only when it changes, so
- *  switching again does not restart the film. Play on press; nothing autoplays.
- *  Chained onto the existing onLanguageChange so the page's own handler still runs. */
-function setWalkthroughSource() {
-  const video = document.getElementById('walkthrough-video');
-  if (!video) return;
-  const lang = typeof currentLang === 'function' && currentLang() === 'es' ? 'es' : 'en';
-  const next = `films/walkthrough-member-${lang}.mp4`;
-  if (video.getAttribute('src') !== next) {
-    video.setAttribute('poster', `films/walkthrough-member-${lang}-poster.jpg`);
-    video.setAttribute('src', next);
-  }
-}
-
-function initWalkthrough() {
-  setWalkthroughSource();
-  const previous = window.onLanguageChange;
-  window.onLanguageChange = function () {
-    if (typeof previous === 'function') previous();
-    setWalkthroughSource();
-  };
-}
-
-function setIntroVideoSource() {
-  const video = document.getElementById('intro-video');
-  if (!video) return;
-  const lang = typeof currentLang === 'function' ? currentLang() : 'en';
-  const next = `films/member-${lang === 'es' ? 'es' : 'en'}.mp4`;
-  // Only touch src when it actually changes: reassigning it restarts the
-  // film, and re-translating the page must not throw somebody back to the
-  // beginning of a three-minute video they are halfway through.
-  if (!video.getAttribute('src') || !video.getAttribute('src').endsWith(next)) {
-    video.setAttribute('src', next);
-  }
+  // setLang() calls this after it has re-translated the page, so the Terms on the page are re-rendered here too.
+  window.onLanguageChange = () => renderRegisterTerms();
 }
 
 async function initRegisterPage() {

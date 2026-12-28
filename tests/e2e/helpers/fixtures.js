@@ -373,6 +373,8 @@ async function cleanup(options = {}) {
     // Test seam, used by tests/e2e/outbox-race.spec.js and by nothing else: runs right after the outbox rows were deleted, to
     // reproduce the moment another worker's listing is posted. Not set, nothing happens.
     if (options.afterOutboxDelete) await options.afterOutboxDelete();
+    // sql/103: copies a member's delete DURING the test left behind. The accounts deleted below leave none: their forwards go first.
+    await client.query('delete from public.kept_messages where sender_id = any($1) or receiver_id = any($1)', [ids]);
     await client.query(
       `delete from public.message_forward_log
         where operator_id = any($1) or to_user_id = any($1)

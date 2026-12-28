@@ -197,6 +197,11 @@ test('forwarding a message opens a deal file once, and saving a deal file keeps 
   const card = page.locator('#screen-deals .list-row', { hasText: 'SELL-26-002' }).first();
   await card.locator('[data-deal-field="stage"]').selectOption('introduced');
   await card.locator('button', { hasText: 'Save' }).click();
+  // No introduction without the date the commission agreement was signed (owner, 28 Dec 2026; sql/104).
+  await expect(page.locator('.toast-error')).toContainText('Enter the date the commission agreement was signed');
+  await expect(page.locator('.toast-error')).toHaveCount(0, { timeout: 10_000 });
+  await card.locator('[data-deal-field="commission_signed_on"]').fill('2026-12-01');
+  await card.locator('button', { hasText: 'Save' }).click();
   await expect(page.locator('.toast-error')).toHaveCount(0);
   await page.locator('#screen-deals .list-row', { hasText: 'SELL-26-002' }).first().locator('button', { hasText: 'History' }).click();
   const history = page.locator('#screen-deals .list-row', { hasText: 'SELL-26-002' }).first().locator('[data-history-for]');

@@ -41,30 +41,30 @@ declare
   me uuid := (select id from public.profiles where email = 'doc-member@example.invalid');
 begin
   begin  -- a Buy request, no document answer at all
-    insert into public.listings (user_id, type, commodity, incoterm, destination, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, destination, reference_number,
                                  poster_role, truth_confirmed)
-    values (me, 'buy', 'Doc Copper', 'FOB', 'Chile', 'BUY-DOC-1', 'principal', true);
+    values (me, 'buy', 'Doc Copper', 'FOB', 'as agreed', 'Chile', 'BUY-DOC-1', 'principal', true);
     insert into t34 values ('buy no docs', 'ACCEPTED');
   exception when others then insert into t34 values ('buy no docs', sqlerrm); end;
 
   begin  -- a Sell offer with docs_seen only
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, docs_seen, truth_confirmed)
-    values (me, 'sell', 'Doc Copper', 'FOB', 'Chile', 'SELL-DOC-1', 'principal', 'producer', 'held', true);
+    values (me, 'sell', 'Doc Copper', 'FOB', 'as agreed', 'Chile', 'SELL-DOC-1', 'principal', 'producer', 'held', true);
     insert into t34 values ('sell seen only', 'ACCEPTED');
   exception when others then insert into t34 values ('sell seen only', sqlerrm); end;
 
   begin  -- a Sell offer with no docs_seen: still refused
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, truth_confirmed)
-    values (me, 'sell', 'Doc Copper', 'FOB', 'Chile', 'SELL-DOC-2', 'principal', 'producer', true);
+    values (me, 'sell', 'Doc Copper', 'FOB', 'as agreed', 'Chile', 'SELL-DOC-2', 'principal', 'producer', true);
     insert into t34 values ('sell no seen', 'ACCEPTED');
   exception when others then insert into t34 values ('sell no seen', sqlerrm); end;
 
   begin  -- an older-style Sell offer that still sends docs_showable: stored, not cleared
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Doc Copper', 'FOB', 'Chile', 'SELL-DOC-3', 'principal', 'producer', 'not_held', 'after_agreement', true);
+    values (me, 'sell', 'Doc Copper', 'FOB', 'as agreed', 'Chile', 'SELL-DOC-3', 'principal', 'producer', 'not_held', 'after_agreement', true);
     insert into t34 values ('sell old style', 'ACCEPTED');
   exception when others then insert into t34 values ('sell old style', sqlerrm); end;
 end $$;

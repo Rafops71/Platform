@@ -6,7 +6,7 @@ The demo's start page shows one film: English on the English page, Spanish on th
   (phones: `phone.m3u8`, the same without the heaviest quality).
 - **How:** the film is cut into pieces of a few seconds (HLS, H.264), each in four qualities: the approved film untouched
   (1920x1080), a lighter 1920x1080, 1280x720 and 854x480. The player takes the best one the viewer's internet can carry.
-  Apple's browsers play this themselves; the others use hls.js (`js/demo/hls.min.js`, Apache 2.0), fetched on the first press.
+  Apple's browsers play this themselves; the others use hls.js (`js/film/hls.min.js`, Apache 2.0), fetched on the first press.
 - **The films are never committed.** They contain a licensed music track, and this repository is public.
 - **Where the pieces are:** in Cloudflare KV (storage of the same name as the project). `_worker.js` hands them out and keeps a copy at
   each Cloudflare location. Free plan (Cloudflare's documentation, 27 Dec 2026): 1 GB stored (the films take about 435 MB), 1,000 writes

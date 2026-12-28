@@ -1718,7 +1718,7 @@ function wireContactModal() {
  *  from the browse screen. */
 function openContactModal(listingId, refLabel, inReplyTo = null) {
   CONTACT_TARGET = { listingId, referenceNumber: refLabel, inReplyTo };
-  document.getElementById('contact-ref').textContent = refLabel;
+  document.getElementById('contact-title').textContent = t('contact.title', { ref: refLabel });
   document.getElementById('contact-body').value = '';
   document.getElementById('contact-modal').classList.remove('hidden');
 }

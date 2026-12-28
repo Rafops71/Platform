@@ -57,6 +57,8 @@ const EXPECTED = {
   // Whether the email timer is pausing (sql/100). RLS on, no policy, no grant: only the timer itself reads and writes it.
   email_timer_state:   {},
   invitations:         { operator: ['read', 'write'] },
+  // Copies of a deleted member's forwarded messages (sql/103). Only the admin seat may read them; the grid's Operator has no seat.
+  kept_messages:       {},
   // The AI listing check's queue (sql/090, docs/AGREED-2026-12-08-ai-listing-check.md, Items 139-142). RLS on, no policy, all
   // privileges revoked from public, anon and authenticated: only the definer functions (listing_check_record, my_listing_checks and
   // the Operator's decision) touch it. Nobody may touch it directly, an Operator included.
@@ -209,7 +211,7 @@ async function buildWorld() {
   const ref = await must('reference', asUser(B, '/rest/v1/rpc/next_reference', { method: 'POST', body: { p_type: 'sell' } }));
   const [listing] = await must('listing', asUser(B, '/rest/v1/listings', {
     method: 'POST', prefer: 'return=representation',
-    body: { user_id: B.profileId, reference_number: ref, type: 'sell', commodity, incoterm: 'FOB',
+    body: { user_id: B.profileId, reference_number: ref, type: 'sell', commodity, specification: 'as agreed', incoterm: 'FOB',
             origin: 'Grid', poster_role: 'principal', principal_kind: 'producer', docs_seen: 'held',
             truth_confirmed: true, quantity: 100, unit: 'MT' },
   }));

@@ -122,6 +122,11 @@ const SUITES = [
   'sql/tests/73_prompt_emails.sql',
   'sql/tests/74_message_lock.sql',
   'sql/tests/75_no_test_mail.sql',
+  'sql/tests/76_kept_messages.sql',
+  'sql/tests/77_commission_signed.sql',
+  'sql/tests/78_listing_grade.sql',
+  'sql/tests/79_terms_3_9.sql',
+  'sql/tests/80_database_tidy.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

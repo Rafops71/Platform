@@ -67,9 +67,8 @@ update public.profiles set status = 'approved'
 select public.test_sign_approved();
 
 -- Something to look at, so "nothing visible" cannot pass for the wrong reason.
-insert into public.listings
-  (user_id, type, commodity, incoterm, origin, reference_number, quantity, unit, status)
-select p.id, 'sell', 'Browse Test Copper', 'FOB', 'Chile', 'SELL-BROWSE-001', 5000, 'Metric tons', 'available'
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number, quantity, unit, status)
+select p.id, 'sell', 'Browse Test Copper', 'FOB', 'as agreed', 'Chile', 'SELL-BROWSE-001', 5000, 'Metric tons', 'available'
   from public.profiles p where p.user_id = 'b0b0b0b0-0000-4000-8000-00000000001a'::uuid
 on conflict do nothing;
 
@@ -234,9 +233,8 @@ update public.profiles set status = 'suspended'
 set "test.uid" = 'b0b0b0b0-0000-4000-8000-00000000001b';
 
 -- A listing of their own to try to renew, created while they were still in.
-insert into public.listings
-  (user_id, type, commodity, incoterm, origin, reference_number, quantity, unit, status)
-select p.id, 'sell', 'Suspended Member Copper', 'FOB', 'Peru', 'SELL-SUSPENDED-001', 100, 'Metric tons', 'available'
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number, quantity, unit, status)
+select p.id, 'sell', 'Suspended Member Copper', 'FOB', 'as agreed', 'Peru', 'SELL-SUSPENDED-001', 100, 'Metric tons', 'available'
   from public.profiles p where p.user_id = 'b0b0b0b0-0000-4000-8000-00000000001b'::uuid
 on conflict do nothing;
 

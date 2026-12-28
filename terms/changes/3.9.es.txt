@@ -1,0 +1,3 @@
+Qué ha cambiado en los Términos 3.9:
+- El apartado 10 dice ahora que los registros que se conservan como prueba tras finalizar la condición de miembro o eliminarse una cuenta incluyen los mensajes transmitidos a través del Operador.
+No ha cambiado nada más.

@@ -145,7 +145,7 @@ test.describe('trade board', () => {
     // The button starts a conversation about THIS listing.
     await request.locator('[data-contact]').click();
     await expect(page.locator('#contact-modal')).toBeVisible();
-    await expect(page.locator('#contact-ref')).toContainText(ref.buyCif);
+    await expect(page.locator('#contact-title')).toContainText(ref.buyCif);
     await expect(page.locator('#listing-modal'), 'the listing window is closed when the message window opens').toBeHidden();
   });
 });

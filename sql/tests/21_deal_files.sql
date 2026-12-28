@@ -107,7 +107,7 @@ select case when agreed_at > now() - interval '5 minutes' and introduced_at is n
 from public.deals where listing_ref = 'SELL-DEAL-1';
 
 set role authenticated; set test.uid='d1d1d1d1-0001-0001-0001-000000000001';
-update public.deals set stage = 'introduced', docs_match = 'never_arrived', note = 'B/L promised, not sent'
+update public.deals set stage = 'introduced', commission_signed_on = current_date, docs_match = 'never_arrived', note = 'B/L promised, not sent'
  where listing_ref = 'SELL-DEAL-1';
 update public.deals set docs_match = 'matched' where listing_ref = 'SELL-DEAL-1';
 reset role; reset test.uid;

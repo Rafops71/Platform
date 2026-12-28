@@ -67,6 +67,31 @@ test('Item70 a forwarded negotiation appears as a deal file the Operator can mov
   await expect(history).toContainText('offer_real — → did_not_happen');
 });
 
+test('Item181 the deal file refuses "Introduced" without the date the commission agreement was signed, and takes it with the date', async ({ page }) => {
+  // A file of its own, so what Item74 and Item75 count is not touched.
+  const { rows: [own] } = await query(
+    `insert into public.deals (listing_ref, counterparty_id) values ($1, $2) returning id`, [`${listingRef}-SIGN`, buyer.profileId]);
+  const stored = async () => (await query('select stage, commission_signed_on::text as signed from public.deals where id = $1', [own.id])).rows[0];
+  try {
+    await signIn(page, operator, 'operator.html');
+    await openScreen(page, 'deals');
+    await waitForListSettled(page, '#deals-list');
+    const row = page.locator(`[data-deal-row="${own.id}"]`);
+    await row.locator('select[data-deal-field="stage"]').selectOption('introduced');
+    await row.locator('[data-save-deal]').click();
+    await expect(page.locator('.toast-error')).toContainText('Enter the date the commission agreement was signed before recording the introduction.', { timeout: 15_000 });
+    expect(await stored(), 'nothing was saved').toEqual({ stage: 'negotiating', signed: null });
+
+    await row.locator('input[data-deal-field="commission_signed_on"]').fill('2026-12-01');
+    await row.locator('[data-save-deal]').click();
+    await expect.poll(stored, { timeout: 20_000 }).toEqual({ stage: 'introduced', signed: '2026-12-01' });
+    await expect(page.locator(`[data-deal-stage="${own.id}"]`)).toHaveText('Introduced', { timeout: 15_000 });
+    await expect(page.locator('input[data-deal-field="commission_signed_on"]').and(page.locator(`[data-deal="${own.id}"]`))).toHaveValue('2026-12-01');
+  } finally {
+    await query('delete from public.deals where id = $1', [own.id]);
+  }
+});
+
 test('Item74 the scorecard shows the counts recorded in the deal file, by side', async ({ page }) => {
   await signIn(page, operator, 'operator.html');
   await openScreen(page, 'scorecard');

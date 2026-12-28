@@ -184,8 +184,6 @@ test.describe('demo build', () => {
     await page.waitForTimeout(500);
     await expect(page.locator('#demo-enter video')).toHaveCount(0);
     expect(requested, 'no trailer file was requested, in either language').toEqual([]);
-    // The film FILES stay (the walkthrough under the sign-in form still uses its own).
-    expect(fs.readdirSync(path.resolve(__dirname, '..', '..', 'films')).length).toBeGreaterThan(0);
   });
 
   // A stand-in for the films host: a small test picture in the same shape (a list, two qualities, pieces). The real film is
@@ -211,9 +209,9 @@ test.describe('demo build', () => {
     page.on('request', (r) => { if (/hls\.min\.js/.test(r.url())) player.push(r.url()); });
     await page.goto('/index.html');
     const video = page.locator('#demo-film video');
-    const play = page.locator('#demo-film-play');
+    const play = page.locator('#film-play');
     await expect(page.locator('video'), 'one film on the page').toHaveCount(1);
-    await expect(video).toHaveAttribute('poster', /^js\/demo\/film-en-poster\.jpg$/);
+    await expect(video).toHaveAttribute('poster', /\/js\/film\/film-en-poster\.jpg$/);
     await expect(play).toHaveAccessibleName('Play the film');
     expect(await video.evaluate((v) => ({ auto: v.autoplay, preload: v.preload, inline: v.playsInline }))).toEqual({ auto: false, preload: 'none', inline: true });
     const button = await page.getByRole('button', { name: ENTER, exact: true }).boundingBox();
@@ -230,7 +228,7 @@ test.describe('demo build', () => {
 
     // Switching language stops the film and goes back to the still picture, now in Spanish.
     await page.getByRole('button', { name: 'ES', exact: true }).click();
-    await expect(video).toHaveAttribute('poster', /^js\/demo\/film-es-poster\.jpg$/);
+    await expect(video).toHaveAttribute('poster', /\/js\/film\/film-es-poster\.jpg$/);
     await expect(play).toBeVisible();
     expect(await video.evaluate((v) => v.paused), 'the English film has stopped').toBe(true);
     asked.length = 0;
@@ -244,7 +242,7 @@ test.describe('demo build', () => {
     await standInFilms(page);
     await page.goto('/index.html');
     const video = page.locator('#demo-film video');
-    await page.locator('#demo-film-play').click();
+    await page.locator('#film-play').click();
     await playing(video);
     await video.evaluate((v) => { v.currentTime = 6.5; });
     await expect.poll(() => video.evaluate((v) => v.ended)).toBe(true);
@@ -254,7 +252,7 @@ test.describe('demo build', () => {
     let down = true;
     await standInFilms(page, { broken: () => down });
     await page.goto('/index.html');
-    const play = page.locator('#demo-film-play');
+    const play = page.locator('#film-play');
     await play.click();
     await expect(play).toBeHidden();
     await expect(play, 'the play button is back').toBeVisible({ timeout: 30_000 });
@@ -269,7 +267,7 @@ test.describe('demo build', () => {
     const asked = await standInFilms(page);
     await page.goto('/index.html');
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(390);
-    await page.locator('#demo-film-play').click();
+    await page.locator('#film-play').click();
     await playing(page.locator('#demo-film video'));
     expect(asked[0]).toBe('en/phone.m3u8');
     await ctx.close();
@@ -297,7 +295,7 @@ test.describe('demo build', () => {
     await expect(page.locator('#login-form, #login-btn'), 'no login form or Sign In button').toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Sign In$/ }), 'no Sign In button').toHaveCount(0);
     await expect(page.locator('#walkthrough-video'), 'the live sign-in page\'s walkthrough film is not here').toHaveCount(0);
-    const buttons = await page.locator('main button:not(#demo-film-play)').allInnerTexts();
+    const buttons = await page.locator('main button:not(#film-play)').allInnerTexts();
     expect(buttons.filter((b) => !/^(EN|ES)$/.test(b.trim())), 'the only button besides the language switch and the film is the enter button')
       .toEqual(['Enter the demo']);
   });

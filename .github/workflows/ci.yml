@@ -344,6 +344,10 @@ jobs:
     # scripts/check-ci-targets.js fails the build if they differ. fail-fast is off so one machine's red never cancels the others: every report is wanted.
     strategy:
       fail-fast: false
+      # TWO machines at a time. With all four at once the staging database ran out of computing power: three of the last five pull requests, and
+      # both rounds of PR 276 (28 Dec 2026), had trivial reads and sign-ins taking 10 to 28 s and tests failing on their time limit. Every
+      # test still runs, with the same time limits; a round takes some minutes longer and does not have to be repeated.
+      max-parallel: 2
       matrix:
         shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1,2,3,4]' || '[1]') }}
     # WHICH DATABASE THE BROWSER SUITES USE (docs/AGREED-2026-11-16-tooling.md, item 4). One rule: a

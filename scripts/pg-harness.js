@@ -135,6 +135,11 @@ const SETUP = [
   'sql/100_prompt_emails.sql',
   'sql/101_message_lock.sql',
   'sql/102_no_test_mail.sql',
+  'sql/103_kept_messages.sql',
+  'sql/104_commission_signed.sql',
+  'sql/105_listing_grade.sql',
+  'sql/106_terms_3_9.sql',
+  'sql/107_database_tidy.sql',
   'sql/seed_commodities.sql',
 ];
 

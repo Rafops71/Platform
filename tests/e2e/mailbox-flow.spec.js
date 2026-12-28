@@ -135,7 +135,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     await (await openTradeRow(page, listingRef)).locator('[data-contact]').click();
 
     await expect(page.locator('#contact-modal')).toBeVisible();
-    await expect(page.locator('#contact-ref')).toContainText(listingRef);
+    await expect(page.locator('#contact-title')).toContainText(listingRef);
     await page.fill('#contact-body', ENQUIRY);
     await page.click('#contact-send-btn');
 

@@ -37,24 +37,24 @@ create temp table t37_ref (label text, id uuid); grant all on t37_ref to authent
 
 -- A: a producer who ticks both producer ticks and one trader tick (the trader tick must be dropped).
 set role authenticated; set test.uid='f6f6f6f6-0037-0037-0037-000000000001';
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                              poster_role, principal_kind, docs_seen, truth_confirmed, readiness)
-select id, 'sell', 'Tick Copper', 'FOB', 'Chile', 'SELL-TICK-P', 'principal', 'producer', 'held', true,
+select id, 'sell', 'Tick Copper', 'FOB', 'as agreed', 'Chile', 'SELL-TICK-P', 'principal', 'producer', 'held', true,
        array['own_available','own_scheduled','ex_stock']
   from public.profiles where email = 'tick-a@example.invalid';
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                              poster_role, principal_kind, docs_seen, truth_confirmed, readiness)
-select id, 'sell', 'Tick Zinc', 'FOB', 'Chile', 'SELL-TICK-T', 'principal', 'trader', 'held', true,
+select id, 'sell', 'Tick Zinc', 'FOB', 'as agreed', 'Chile', 'SELL-TICK-T', 'principal', 'trader', 'held', true,
        array['ex_stock','back_to_back','own_available']
   from public.profiles where email = 'tick-a@example.invalid';
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                              poster_role, docs_seen, truth_confirmed, readiness, broker_via)
-select id, 'sell', 'Tick Lead', 'FOB', 'Chile', 'SELL-TICK-B', 'broker', 'yes', true,
+select id, 'sell', 'Tick Lead', 'FOB', 'as agreed', 'Chile', 'SELL-TICK-B', 'broker', 'yes', true,
        array['ex_stock'], 'principal'
   from public.profiles where email = 'tick-a@example.invalid';
-insert into public.listings (user_id, type, commodity, incoterm, destination, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, destination, reference_number,
                              poster_role, truth_confirmed, readiness)
-select id, 'buy', 'Tick Nickel', 'CIF', 'Chile', 'BUY-TICK-1', 'principal', true,
+select id, 'buy', 'Tick Nickel', 'CIF', 'as agreed', 'Chile', 'BUY-TICK-1', 'principal', true,
        array['buy_ready','own_available']
   from public.profiles where email = 'tick-a@example.invalid';
 reset role; reset test.uid;

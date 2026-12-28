@@ -207,8 +207,8 @@ select case when (select count(*) from t61 where name like 'g_%' and txt = '4250
 
 -- T10: an Operator's own listing is not held.
 set role authenticated; set test.uid = 'c6c6c6c6-0061-0061-0061-000000000003';
-insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, reference_number, poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
-select id, 'sell', 'Copper', 5, 'Metric tons', 'FOB', 'Chile', 'SELL-AI-OP', 'principal', 'producer', 'held', 'on_request', true from public.profiles where email = 'ai-op@example.invalid';
+insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, specification, origin, reference_number, poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
+select id, 'sell', 'Copper', 5, 'Metric tons', 'FOB', 'as agreed', 'Chile', 'SELL-AI-OP', 'principal', 'producer', 'held', 'on_request', true from public.profiles where email = 'ai-op@example.invalid';
 reset role; reset test.uid;
 select case when (select not held from public.listings where reference_number = 'SELL-AI-OP') then 'PASS' else 'FAIL' end
   as "T10 an Operator's own listing is published at once";
@@ -220,8 +220,8 @@ select case when not exists (select 1 from information_schema.columns where tabl
   as "T11a the revert removes the check and deletes no listing";
 \i sql/090_ai_listing_check.sql
 set role authenticated; set test.uid = 'c6c6c6c6-0061-0061-0061-000000000001';
-insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, reference_number, poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
-select id, 'sell', 'Copper', 5, 'Metric tons', 'FOB', 'Chile', 'SELL-AI-AGAIN', 'principal', 'producer', 'held', 'on_request', true from public.profiles where email = 'ai-poster@example.invalid';
+insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, specification, origin, reference_number, poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
+select id, 'sell', 'Copper', 5, 'Metric tons', 'FOB', 'as agreed', 'Chile', 'SELL-AI-AGAIN', 'principal', 'producer', 'held', 'on_request', true from public.profiles where email = 'ai-poster@example.invalid';
 reset role; reset test.uid;
 select case when (select held from public.listings where reference_number = 'SELL-AI-AGAIN') then 'PASS' else 'FAIL' end
   as "T11b applying 090 again holds a member's new listing again";

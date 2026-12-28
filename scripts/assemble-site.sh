@@ -14,8 +14,7 @@
 # publication contains.
 #
 # The old packaging step copied css/, js/ and the pages - and NOT films/,
-# which register.html loads at runtime (js/auth.js builds the path
-# `films/member-${lang}.mp4`). Deployed as it was, it would have removed the
+# which register.html loaded at runtime then. Deployed as it was, it would have removed the
 # registration film from the live site, and nothing would have failed: no test
 # loads the deployed copy. So the check at the end is the point of the file,
 # not decoration.
@@ -33,10 +32,9 @@ OUT="${1:-dist}"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
-cp -r css js films "$OUT/"
-# The Operator's walkthrough is for the Operator console only and is NOT on
-# the public site (owner's decision 41). Never publish it, even if it is in films/.
-rm -f "$OUT"/films/walkthrough-operator-*
+# films/ holds the older films (owner, 28 Dec 2026: replaced by the new one, kept in the repository only). The new film is on the films
+# host (films-host/README.md); its player is js/film/.
+cp -r css js "$OUT/"
 cp ./*.html "$OUT/"
 echo "${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}" > "$OUT/REVISION"
 
@@ -57,13 +55,8 @@ refs="$(grep -ohE '(src|href|poster)="[^"#?]+' "$OUT"/*.html \
   | sed -E 's#^\./##' | sort -u)"
 for ref in $refs; do check "$ref"; done
 
-# The films the registration page builds a path to at runtime, which no
-# src= attribute names, so the loop above cannot see them.
-for lang in en es; do check "films/member-$lang.mp4"; done
-# The member walkthrough under the app sign-in box (owner's decision 41). The
-# English one is named in index.html; the Spanish one is built at runtime by
-# js/auth.js, so the loop above cannot see it.
-for lang in en es; do check "films/walkthrough-member-$lang.mp4"; check "films/walkthrough-member-$lang-poster.jpg"; done
+# What js/film/player.js fetches at runtime from its own folder, which no src= attribute names.
+for f in hls.min.js film-en-poster.jpg film-es-poster.jpg; do check "js/film/$f"; done
 
 # The pages themselves.
 for p in index.html register.html app.html operator.html reset.html terms.html; do

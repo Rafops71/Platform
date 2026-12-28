@@ -28,7 +28,7 @@ if (!declared) {
 }
 
 // Receivers that are not the client but share a method name. Add here, with a reason.
-// Array.from( and Uint8Array.from( are JavaScript's own, not database calls (the second is in js/demo/hls.min.js, the demo's film player).
+// Array.from( and Uint8Array.from( are JavaScript's own, not database calls (the second is in js/film/hls.min.js, the film player).
 const ALLOWED = new Set(['Array', 'Uint8Array']);
 
 function files(dir) {
