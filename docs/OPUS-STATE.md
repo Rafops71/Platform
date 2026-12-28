@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, after 14:20 UTC: PR 279 MERGED (06368cc), main is publishing; the AI opinion is ready locally
+
+- PR 279 merged with every check green incl. Safari. Main run watched (watch.sh 06368cc). When green: scratchpad g1/livecheck.sh compares
+  app.myplatform.trade with main (before the publish js/app.js, signing.js, operator.js differ); then TELL HIM the batch is live. Not told yet.
+- AI opinion (Item 195): branch claude/ai-opinion rebased on main, 2 commits, head 7886f3c, LOCAL ONLY. prepush 50 passed 0 failed, demos 12 and 45 passed.
+  Browser test Item195 not yet run; real model not yet tried. Next: his BATCH GO, then apply sql/112 live, push, PR. Deploying the two functions
+  (operator-translate, check-listing) is a separate yes. This replaces the "still to do" list in the note below or above this one.
+
 ## Note 28 Dec 14:15 UTC: PR 279 nearly through its checks; the AI opinion half built (local only)
 
 - PR 279 (head 2141378): every check that has finished is green; "Safari on an iPhone" was still running when this was written. Second opinion read
