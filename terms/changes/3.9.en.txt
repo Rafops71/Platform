@@ -1,0 +1,3 @@
+What changed in Terms 3.9:
+- Section 10 now says that the records kept as evidence after a membership ends or an account is deleted include the messages forwarded through the Operator.
+Nothing else has changed.

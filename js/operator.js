@@ -1947,6 +1947,7 @@ function dealSelect(id, field, current) {
 
 async function loadDeals() {
   const fresh = renderToken('op:loadDeals');
+  loadKeptMessages();
   const container = document.getElementById('deals-list');
   container.innerHTML = '<p class="empty-state">Loading…</p>';
   const { data, error } = await myplatform.from('deals').select('*').order('opened_at', { ascending: false });
@@ -1981,6 +1982,8 @@ async function loadDeals() {
       <div class="row" style="margin-top:6px; flex-wrap:wrap; gap:8px;">
         <label>Stage <select data-deal-field="stage" data-deal="${d.id}">${Object.entries(DEAL_STAGES).map(([v, l]) =>
           `<option value="${v}" ${v === d.stage ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>Commission agreement signed on
+          <input type="date" data-deal-field="commission_signed_on" data-deal="${d.id}" value="${escapeHtml(d.commission_signed_on || '')}"></label>
         ${Object.keys(DEAL_ANSWERS).map(f => dealSelect(d.id, f, d[f])).join('')}
       </div>
       <label style="display:block; margin-top:6px;">Note
@@ -2010,6 +2013,28 @@ async function loadDeals() {
     b.addEventListener('click', () => withButtonBusy(b, 'Saving…', () => saveDeal(b.dataset.saveDeal))));
   container.querySelectorAll('[data-deal-history]').forEach(b =>
     b.addEventListener('click', () => showDealHistory(b.dataset.dealHistory)));
+}
+
+/** sql/103: the forwarded messages of members who were deleted. Only the admin seat may read them; with none to show the card stays away. */
+async function loadKeptMessages() {
+  const fresh = renderToken('op:loadKeptMessages');
+  const card = document.getElementById('kept-messages-card');
+  const { data, error } = await myplatform.from('kept_messages').select('*').order('forwarded_at', { ascending: false });
+  if (!fresh()) return;
+  if (error) console.error('[myplatform] kept messages', error.message);
+  card.classList.toggle('hidden', !error && !(data || []).length);
+  const who = (name, company) => name + (company ? ` (${company})` : '');
+  document.getElementById('kept-messages-list').innerHTML = error
+    ? `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`
+    : data.map(k => `
+      <div class="list-row" data-kept="${k.forward_id}">
+        <div class="list-row-top"><span class="list-row-title">${escapeHtml(k.listing_ref || 'No listing')}${k.commodity ? ` · ${escapeHtml(k.commodity)}` : ''}</span></div>
+        <div class="list-row-meta">${escapeHtml(who(k.sender_name, k.sender_company))} → ${escapeHtml(who(k.receiver_name, k.receiver_company))}</div>
+        <div class="list-row-meta">written ${escapeHtml(formatDateTime(k.written_at))} · forwarded ${escapeHtml(formatDateTime(k.forwarded_at))}</div>
+        ${k.subject ? `<p><strong>${escapeHtml(k.subject)}</strong></p>` : ''}
+        <p style="white-space:pre-wrap;">${escapeHtml(k.body)}</p>
+        ${k.translation ? `<div class="list-row-meta">Translation sent with it:</div><p style="white-space:pre-wrap;">${escapeHtml(k.translation)}</p>` : ''}
+      </div>`).join('');
 }
 
 async function saveDeal(id) {

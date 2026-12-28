@@ -138,6 +138,8 @@ const SETUP = [
   'sql/103_kept_messages.sql',
   'sql/104_commission_signed.sql',
   'sql/105_listing_grade.sql',
+  'sql/106_terms_3_9.sql',
+  'sql/107_database_tidy.sql',
   'sql/seed_commodities.sql',
 ];
 

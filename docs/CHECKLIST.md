@@ -107,7 +107,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 77 | A new member sees the welcome page once, at their first sign-in, in their own language; it never comes back | does |
 | 78 | The Operator cannot edit a message; a message with contact details is shown with them in red, cannot be forwarded, and the member is asked to rewrite it; the original is never delivered and stays in the Operator-only log | does |
 | 79 | Every approved Operator is emailed when a member sends a message, and the email carries none of the message | does |
-| 80 | The member walkthrough film sits below the sign-in box, in English or Spanish to match the page, and plays only when pressed | does |
+| 80 | The film is on the registration page, shown only with a valid invitation, in English or Spanish to match the page; nothing of it is fetched before it is pressed; the sign-in page has no film | does |
 | 81 | A member who signs the Terms gets one receipt email, in their own language, and re-saving a signed acceptance sends no second one | does |
 | 82 | A member can recommend a candidate, and only the Operator sees it | does |
 | 83 | A member can never have more than 5 open recommendations | MUST NOT |
@@ -207,6 +207,9 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 177 | An alert email never says anything about the listing except its reference: no commodity, quality, quantity, price, place or poster | MUST NOT |
 | 178 | Nobody can change a message after it is sent, not a member and not an Operator account: its text, subject, sender, listing and time stay as they were sent, on the screens and through the database interface | MUST NOT |
 | 179 | An email to a test account, or about a listing a test account posted, never leaves, from the database timer or the backup sender; every other email does | MUST NOT |
+| 180 | When a member is deleted, every message that was forwarded to or from them is kept, with names, companies, dates and listing; if it cannot be kept the member is not deleted; only the admin account can read what is kept and nobody can change it | does |
+| 181 | A deal cannot be marked introduced, or closed as done, without the date the commission agreement was signed, and that date cannot be in the future | MUST NOT |
+| 182 | A member cannot post or change a listing without a Specification / Grade by going around the form; only Aluminum A7 and A8 may leave it empty | MUST NOT |
 
 ## Open questions on this list
 

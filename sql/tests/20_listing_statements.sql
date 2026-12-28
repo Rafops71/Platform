@@ -31,60 +31,60 @@ declare
 
 begin
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-1', 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-1', 'yes', 'on_request', true);
     insert into t20 values ('no role', 'ACCEPTED');
   exception when others then insert into t20 values ('no role', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, broker_via, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-2', 'broker', 'further', 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-2', 'broker', 'further', 'yes', 'on_request', true);
     insert into t20 values ('too far', 'ACCEPTED');
   exception when others then insert into t20 values ('too far', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-3', 'broker', 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-3', 'broker', 'yes', 'on_request', true);
     insert into t20 values ('broker no chain', 'ACCEPTED');
   exception when others then insert into t20 values ('broker no chain', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, has_mandate, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-4', 'mandated', false, 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-4', 'mandated', false, 'yes', 'on_request', true);
     insert into t20 values ('no mandate', 'ACCEPTED');
   exception when others then insert into t20 values ('no mandate', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-5', 'principal', 'producer', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-5', 'principal', 'producer', 'on_request', true);
     insert into t20 values ('one docs answer', 'ACCEPTED');
   exception when others then insert into t20 values ('one docs answer', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, docs_seen, docs_showable)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-6', 'principal', 'producer', 'held', 'on_request');
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-6', 'principal', 'producer', 'held', 'on_request');
     insert into t20 values ('no tick', 'ACCEPTED');
   exception when others then insert into t20 values ('no tick', sqlerrm); end;
 end $$;
 
 -- The valid ones. A browser-supplied time and stray chain details are sent
 -- on purpose: both must be overwritten.
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                              poster_role, principal_kind, broker_via, has_mandate, docs_seen, docs_showable,
                              truth_confirmed, truth_confirmed_at)
-select id, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-OK', 'principal', 'trader', 'one_broker', true,
+select id, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-OK', 'principal', 'trader', 'one_broker', true,
        'not_held', 'after_agreement', true, '2001-01-01'
   from public.profiles where email = 'stmt-member@example.invalid';
 
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                              poster_role, has_mandate, mandate_date, docs_seen, docs_showable, truth_confirmed)
-select id, 'sell', 'Stmt Cobalt', 'FOB', 'Chile', 'SELL-STMT-MAND', 'mandated', true, '2026-09-01',
+select id, 'sell', 'Stmt Cobalt', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-MAND', 'mandated', true, '2026-09-01',
        'yes', 'on_request', true
   from public.profiles where email = 'stmt-member@example.invalid';
 reset role; reset test.uid;
@@ -174,8 +174,8 @@ reset role; reset test.uid;
 
 -- A row written by the server, as every listing before 033 was: blank, and
 -- shown as "Not stated", never filled in by a guess.
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number)
-select id, 'sell', 'Stmt Legacy', 'FOB', 'Chile', 'SELL-STMT-OLD'
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number)
+select id, 'sell', 'Stmt Legacy', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-OLD'
   from public.profiles where email = 'stmt-member@example.invalid';
 
 select case when poster_role is null and docs_seen is null and truth_confirmed_at is null
@@ -195,37 +195,37 @@ declare
   me uuid := (select id from public.profiles where email = 'stmt-member@example.invalid');
 begin
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-K1', 'principal', 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-K1', 'principal', 'yes', 'on_request', true);
     insert into t20k values ('sell no kind', 'ACCEPTED');
   exception when others then insert into t20k values ('sell no kind', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-K2', 'principal', 'dealer', 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-K2', 'principal', 'dealer', 'yes', 'on_request', true);
     insert into t20k values ('sell bad kind', 'ACCEPTED');
   exception when others then insert into t20k values ('sell bad kind', 'refused'); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, destination, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, destination, reference_number,
                                  poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'buy', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-K3', 'principal', 'trader', 'held', 'on_request', true);
+    values (me, 'buy', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-K3', 'principal', 'trader', 'held', 'on_request', true);
     insert into t20k values ('buy kind', 'ACCEPTED');
   exception when others then insert into t20k values ('buy kind', sqlerrm); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, broker_via, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-K4', 'broker', 'trader', 'one_broker', 'yes', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-K4', 'broker', 'trader', 'one_broker', 'yes', 'on_request', true);
     insert into t20k values ('broker kind', 'ACCEPTED');
   exception when others then insert into t20k values ('broker kind', 'refused'); end;
 
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number,
                                  poster_role, principal_kind, docs_seen, docs_showable, truth_confirmed)
-    values (me, 'sell', 'Stmt Copper', 'FOB', 'Chile', 'SELL-STMT-K5', 'principal', 'trader', 'held', 'on_request', true);
+    values (me, 'sell', 'Stmt Copper', 'FOB', 'as agreed', 'Chile', 'SELL-STMT-K5', 'principal', 'trader', 'held', 'on_request', true);
     insert into t20k values ('sell trader', 'ACCEPTED');
   exception when others then insert into t20k values ('sell trader', sqlerrm); end;
 end $$;

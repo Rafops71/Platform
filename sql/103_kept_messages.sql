@@ -33,9 +33,14 @@ create table if not exists public.kept_messages (
 alter table public.kept_messages enable row level security;
 revoke all on public.kept_messages from public, anon, authenticated;
 grant select on public.kept_messages to authenticated;
+create or replace function public.may_read_kept_messages() returns boolean
+language sql stable security definer set search_path = ''
+as $$ select public.caller_operator_rank() = 3 $$;
+revoke all on function public.may_read_kept_messages() from public, anon;
+grant execute on function public.may_read_kept_messages() to authenticated;
 drop policy if exists kept_messages_select on public.kept_messages;
 create policy kept_messages_select on public.kept_messages for select
-  using ((select public.caller_operator_rank()) = 3);
+  using ((select public.may_read_kept_messages()));
 
 create or replace function public.keep_forwarded_messages()
 returns trigger

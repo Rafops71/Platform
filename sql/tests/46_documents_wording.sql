@@ -34,9 +34,9 @@ create or replace function pg_temp.try_post(p_label text, p_role text, p_type te
 language plpgsql as $$
 begin
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, destination, reference_number,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, destination, reference_number,
                                  poster_role, principal_kind, broker_via, has_mandate, mandate_date, docs_seen, truth_confirmed)
-    select id, p_type, 'Word Copper ' || p_label, 'FOB', 'Chile', 'Chile', 'SELL-DW-' || p_label,
+    select id, p_type, 'Word Copper ' || p_label, 'FOB', 'as agreed', 'Chile', 'Chile', 'SELL-DW-' || p_label,
            p_role, case when p_role = 'principal' and p_type = 'sell' then 'producer' end,
            case when p_role = 'broker' then 'principal' end,
            case when p_role = 'mandated' then true end, case when p_role = 'mandated' then current_date - 1 end,
@@ -135,8 +135,8 @@ create temp table t46_rev (msg text); grant all on t46_rev to authenticated;
 set role authenticated; set test.uid = '46464646-0046-0046-0046-000000000001';
 do $$ begin
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number, poster_role, principal_kind, docs_seen, truth_confirmed)
-    select id, 'sell', 'Word Copper R', 'FOB', 'Chile', 'SELL-DW-R', 'principal', 'producer', 'yes', true
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number, poster_role, principal_kind, docs_seen, truth_confirmed)
+    select id, 'sell', 'Word Copper R', 'FOB', 'as agreed', 'Chile', 'SELL-DW-R', 'principal', 'producer', 'yes', true
       from public.profiles where email = 'dw-a@example.invalid';
     insert into t46_rev values ('ACCEPTED');
   exception when others then insert into t46_rev values (sqlerrm); end;
@@ -155,8 +155,8 @@ create temp table t46_again (msg text); grant all on t46_again to authenticated;
 set role authenticated; set test.uid = '46464646-0046-0046-0046-000000000001';
 do $$ begin
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number, poster_role, principal_kind, docs_seen, truth_confirmed)
-    select id, 'sell', 'Word Copper S', 'FOB', 'Chile', 'SELL-DW-S', 'principal', 'producer', 'yes', true
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number, poster_role, principal_kind, docs_seen, truth_confirmed)
+    select id, 'sell', 'Word Copper S', 'FOB', 'as agreed', 'Chile', 'SELL-DW-S', 'principal', 'producer', 'yes', true
       from public.profiles where email = 'dw-a@example.invalid';
     insert into t46_again values ('ACCEPTED');
   exception when others then insert into t46_again values (sqlerrm); end;

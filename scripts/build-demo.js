@@ -53,7 +53,7 @@ const NO_LOGIN_PAGES = ['terms.html', 'register.html', 'reset.html'];
 const SUPABASE_CDN_TAG = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]*"><\/script>\r?\n?/g;
 const REAL_CONFIG_TAG = /<script src="js\/supabase-config\.js"><\/script>/g;
 const DEMO_CLIENT_TAGS = '<script src="js/demo/seed.js"></script>\n<script src="js/demo/mock-supabase.js"></script>';
-const DEMO_UI_TAG = '<script src="js/demo/demo-ui.js"></script>';
+const DEMO_UI_TAG = '<script src="js/film/player.js"></script>\n<script src="js/demo/demo-ui.js"></script>';
 
 // The demo is for members only. The Operator console is not part of it at all:
 // not its page, not its script, and no way into it from the demo's sign-in.
@@ -92,15 +92,14 @@ function cutBetween(text, from, to, what) {
 }
 
 /** The demo's start page: no email box, no password box, no "forgotten password" link or panel, no notice area, no
- *  walkthrough film under the sign-in box, no "access is by invitation only" line. What stays: the logo row, the language
+ *  "access is by invitation only" line. What stays: the logo row, the language
  *  switch (member demo) and, added by js/demo/demo-ui.js, the one enter button. */
 function startPage(html) {
   let out = html;
   // The tagline says "Sign in to continue", which is not true of a demo with no sign-in: out too.
   out = cutBetween(out, '<p data-i18n="login.tagline">', '</div>\n\n  <div id="notice"', 'the sign-in tagline'); 
   out = cutBetween(out, '<div id="notice" class="card hidden"></div>', '<div class="card">\n    <form id="login-form">', 'the notice area');
-  out = cutBetween(out, '<div class="card">\n    <form id="login-form">', '<!-- The member walkthrough', 'the sign-in form card');
-  out = cutBetween(out, '<!-- The member walkthrough', '</main>', 'the walkthrough film and the invitation line');
+  out = cutBetween(out, '<div class="card">\n    <form id="login-form">', '</main>', 'the sign-in form card and the invitation line');
   return out;
 }
 
@@ -232,7 +231,7 @@ function check(pages) {
   const start = fs.existsSync(path.join(OUT, 'index.html')) ? fs.readFileSync(path.join(OUT, 'index.html'), 'utf8') : '';
   for (const [re, what] of [
     [/type="password"/i, 'a password box'], [/type="email"/i, 'an email box'], [/id="login-form"/, 'the login form'],
-    [/forgot/i, 'the forgotten-password link or panel'], [/walkthrough-video/, 'the walkthrough film'],
+    [/forgot/i, 'the forgotten-password link or panel'],
     [/id="login-btn"/, 'the Sign In button'],
   ]) {
     if (re.test(start)) problems.push(`the demo's start page still has ${what}`);

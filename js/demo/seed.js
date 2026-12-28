@@ -194,14 +194,14 @@
     { id: uid(4001), listing_id: listings[0].id, listing_ref: listings[0].reference_number,
       owner_id: IDS.memberA, counterparty_id: IDS.memberB, stage: 'agreed',
       opened_at: ago(6), agreed_at: ago(2), introduced_at: null, closed_at: null,
-      docs_match: 'matched', docs_genuine: 'genuine', offer_real: 'real', deal_result: 'open',
+      docs_match: 'matched', docs_genuine: 'genuine', offer_real: 'real', deal_result: 'open', commission_signed_on: null,
       note: 'Assay report received and matched. Waiting for both parties to confirm the loading window.',
       updated_at: ago(2) },
     { id: uid(4002), listing_id: listings[8].id, listing_ref: listings[8].reference_number,
       owner_id: IDS.memberB, counterparty_id: IDS.memberA, stage: 'closed',
       opened_at: ago(40), agreed_at: ago(33), introduced_at: ago(31), closed_at: ago(12),
       docs_match: 'matched', docs_genuine: 'genuine', offer_real: 'real', deal_result: 'closed',
-      note: null, updated_at: ago(12) },
+      commission_signed_on: ago(33).slice(0, 10), note: null, updated_at: ago(12) },
   ];
   const deal_history = [
     { id: uid(4101), deal_id: uid(4001), field: 'stage', old_value: 'negotiating', new_value: 'agreed',
@@ -342,7 +342,7 @@
     enterAs,
     translations,
     tables: {
-      profiles, listings, document_checklist, messages, message_forward_log, message_reads,
+      profiles, listings, document_checklist, messages, message_forward_log, message_reads, kept_messages: [],
       activity_log, matches, notifications, invitations, candidate_recommendations, commodities, reference_counters,
       saved_searches, deals, deal_history, terms_versions, email_outbox: [], listing_translations,
     },

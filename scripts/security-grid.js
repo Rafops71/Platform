@@ -211,7 +211,7 @@ async function buildWorld() {
   const ref = await must('reference', asUser(B, '/rest/v1/rpc/next_reference', { method: 'POST', body: { p_type: 'sell' } }));
   const [listing] = await must('listing', asUser(B, '/rest/v1/listings', {
     method: 'POST', prefer: 'return=representation',
-    body: { user_id: B.profileId, reference_number: ref, type: 'sell', commodity, incoterm: 'FOB',
+    body: { user_id: B.profileId, reference_number: ref, type: 'sell', commodity, specification: 'as agreed', incoterm: 'FOB',
             origin: 'Grid', poster_role: 'principal', principal_kind: 'producer', docs_seen: 'held',
             truth_confirmed: true, quantity: 100, unit: 'MT' },
   }));

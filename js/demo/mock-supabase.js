@@ -370,6 +370,12 @@ const myplatform = (function () {
           if (refused) return { data: null, error: refused };
         }
       }
+      if (this._table === 'deals') {
+        for (const r of rows) {
+          const refused = dealRefusal(r, { ...r, ...this._payload });
+          if (refused) return { data: null, error: refused };
+        }
+      }
       rows.forEach((r) => {
         const before = this._table === 'deals' ? { ...r } : null;
         Object.assign(r, this._payload);
@@ -427,7 +433,7 @@ const myplatform = (function () {
     if (db.deals.some((d) => d.listing_id === listing.id && d.counterparty_id === other)) return;
     db.deals.push({ id: uuid(), listing_id: listing.id, listing_ref: listing.reference_number, owner_id: listing.user_id,
       counterparty_id: other, stage: 'negotiating', opened_at: nowIso(), agreed_at: null, introduced_at: null, closed_at: null,
-      docs_match: null, docs_genuine: null, offer_real: null, deal_result: null, note: null, updated_at: nowIso() });
+      docs_match: null, docs_genuine: null, offer_real: null, deal_result: null, note: null, commission_signed_on: null, updated_at: nowIso() });
   }
 
   // A listing saved with the truth tick (sql/033): the time is the demo's clock, not the form's, and the one-shot signal is cleared.
@@ -435,6 +441,19 @@ const myplatform = (function () {
   function stampTruth(row) {
     if (row.truth_confirmed === true) row.truth_confirmed_at = nowIso();
     row.truth_confirmed = false;
+  }
+
+  // sql/104: no introduction, and no deal done, without the date the commission agreement was signed.
+  function dealRefusal(old, row) {
+    if (!row.commission_signed_on && (row.stage === 'introduced' || row.deal_result === 'closed')
+        && (old.commission_signed_on || !(old.introduced_at || old.deal_result === 'closed'))) {
+      return err('Enter the date the commission agreement was signed before recording the introduction.', '22023');
+    }
+    if (row.commission_signed_on && row.commission_signed_on !== old.commission_signed_on
+        && row.commission_signed_on > new Date(Date.now() + DAY).toISOString().slice(0, 10)) {
+      return err('The date the commission agreement was signed cannot be in the future.', '22023');
+    }
+    return null;
   }
 
   // Before a deal file is saved: its identity and times cannot be rewritten, the stage stamps its own time once, and every changed
@@ -451,7 +470,7 @@ const myplatform = (function () {
     if (row.stage === 'closed' && !row.closed_at) row.closed_at = now;
     row.updated_at = now;
     const by = me();
-    ['stage', 'docs_match', 'docs_genuine', 'offer_real', 'deal_result', 'note', 'listing_id', 'owner_id', 'counterparty_id'].forEach((f) => {
+    ['stage', 'docs_match', 'docs_genuine', 'offer_real', 'deal_result', 'note', 'commission_signed_on', 'listing_id', 'owner_id', 'counterparty_id'].forEach((f) => {
       const o = old[f] == null ? null : String(old[f]);
       const n = row[f] == null ? null : String(row[f]);
       if (o !== n) db.deal_history.push({ id: uuid(), deal_id: old.id, field: f, old_value: o, new_value: n, changed_by: by ? by.id : null, changed_at: now });

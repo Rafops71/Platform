@@ -45,7 +45,7 @@ const PROVIDED = new Set([
   'parseInt', 'parseFloat', 'isNaN', 'isFinite', 'String', 'Number',
   'Boolean', 'Array', 'Object', 'Date', 'Error', 'Promise', 'Map', 'Set',
   'JSON', 'Math', 'RegExp', 'Symbol', 'BigInt', 'URL', 'URLSearchParams',
-  'FormData', 'Blob', 'File', 'Intl', 'structuredClone', 'btoa', 'atob',
+  'FormData', 'Blob', 'File', 'Intl', 'structuredClone', 'btoa', 'atob', 'MutationObserver',
   'escape', 'unescape', 'eval', 'require', 'super', 'import', 'crypto',
   // control-flow keywords that look like calls in plain text
   'if', 'for', 'while', 'switch', 'catch', 'return', 'typeof', 'await',
@@ -121,8 +121,8 @@ function definitionsIn(src) {
       if (/^[A-Za-z_$][\w$]*$/.test(name)) names.add(name);
     }
   }
-  // Arrow-function parameters, in both shapes: (a, b) => and  a =>
-  const arrows = /(?:\(([^)]*)\)|([A-Za-z_$][\w$]*))\s*=>/g;
+  // Arrow-function parameters, in both shapes: (a, b) => and  a =>  (also inside a call: new Promise((resolve) => ...)
+  const arrows = /(?:\(([^()]*)\)|([A-Za-z_$][\w$]*))\s*=>/g;
   while ((m = arrows.exec(src))) {
     for (const part of (m[1] ?? m[2] ?? '').split(',')) {
       const name = part.trim().split(/[\s=]/)[0].replace(/^\.\.\./, '');

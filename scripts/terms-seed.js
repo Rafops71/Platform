@@ -22,7 +22,7 @@ const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 
-const SEED_FILE_NUMBERS = { '3.0': '032', '3.1': '036', '3.2': '039', '3.3': '040', '3.4': '042', '3.5': '045', '3.6': '049', '3.7': '058', '3.8': '065' };
+const SEED_FILE_NUMBERS = { '3.0': '032', '3.1': '036', '3.2': '039', '3.3': '040', '3.4': '042', '3.5': '045', '3.6': '049', '3.7': '058', '3.8': '065', '3.9': '106' };
 
 function load() {
   const stub = { classList: { add() {}, remove() {}, toggle() {} } };
@@ -90,6 +90,8 @@ function build() {
     '-- Publishing a version is what turns on the sign-in gate: from this row on,',
     '-- has_accepted_current_terms() is false for anyone who has not signed it.',
     '-- Rows are never updated. A changed text is a new version.',
+    // From 3.9 on; the files of older versions are live and never regenerated.
+    `-- applied-probe: select exists (select 1 from public.terms_versions where version = '${TERMS_VERSION}')`,
     '',
     'begin;',
     ...rows.map((r) => [

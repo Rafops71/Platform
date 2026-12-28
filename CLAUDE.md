@@ -183,6 +183,11 @@ the same commit.
   mention a lawyer reviewing the Terms. Never put the hidden copyright phrase in notes, pull requests or commits. He
   dictates: guess garbled words from context. Both demos must work and be tested before anyone tries them. Pause the hourly
   check when nothing runs. Use only free tools and services unless he says otherwise.
+- **Paid services when members come (his words, 28 Dec 2026):** "if we have this many members, I will switch to paying services for
+  sure. So the free version won't be an issue." Do not present free-plan limits as problems for a busy platform; name the paid step once.
+  Until then: free tools only, as above.
+- **Operator side: no pictures needed (his words, 28 Dec 2026):** "I don't need to see a picture. I trust you this is on the operator
+  side, much less important." Explain Operator changes in words only; pictures first stay the rule for what members see.
 - **Films, what he decided (Dec 2026).** Walk him through a scene in words first; rough drafts first, one full render last;
   everything looks like real life, nothing cartoonish; no stock pictures; no black background; no single commodity, never
   grains; readable writing; no brand names. Never say that the platform does or does not verify or vet anything, nor that

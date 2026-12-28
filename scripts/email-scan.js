@@ -115,7 +115,7 @@ async function main() {
       const ref = await must('reference', asUser(poster, '/rest/v1/rpc/next_reference', { method: 'POST', body: { p_type: type } }));
       const [posted] = await must(`${type} listing`, asUser(poster, '/rest/v1/listings', {
         method: 'POST', prefer: 'return=representation',
-        body: { user_id: poster.profileId, reference_number: ref, type, commodity: commodity.name, incoterm: 'CIF',
+        body: { user_id: poster.profileId, reference_number: ref, type, commodity: commodity.name, specification: 'as agreed', incoterm: 'CIF',
                 ...(type === 'sell' ? { origin: 'Mailport' } : { destination: 'Mailport' }),
                 quantity: 250, unit: 'Metric tons', price_conditions: '13850', currency: 'USD',
                 poster_role: 'principal', ...(type === 'sell' ? { principal_kind: 'producer', docs_seen: 'not_held' } : {}), truth_confirmed: true },   // sql/075: a principal's Sell offer answers held / not_held; a Buy request none

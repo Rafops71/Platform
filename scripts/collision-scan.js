@@ -66,7 +66,7 @@ async function main() {
     const posts = await together(30, (i) => asUser(flooder, '/rest/v1/listings', {
       method: 'POST', prefer: 'return=minimal',
       body: { user_id: flooder.profileId, reference_number: `RACE-${crypto.randomBytes(5).toString('hex')}-${i}`,
-              type: 'buy', commodity, incoterm: 'CIF', destination: 'Race', poster_role: 'principal',
+              type: 'buy', commodity, specification: 'as agreed', incoterm: 'CIF', destination: 'Race', poster_role: 'principal',
               truth_confirmed: true },   // a Buy request carries no documents answer (sql/075)
     }));
     const accepted = posts.filter((r) => r.ok).length;

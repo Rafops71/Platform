@@ -38,11 +38,11 @@ create or replace function pg_temp.try_price(p_label text, p_type text, p_ref te
 language plpgsql as $$
 begin
   begin
-    insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number, quantity, unit,
+    insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number, quantity, unit,
                                  poster_role, principal_kind, docs_seen, truth_confirmed,
                                  price_type, price_reference, price_direction, price_adjust_kind, price_adjust,
                                  price_conditions, currency, price_unit)
-    select id, 'sell', 'Priced Copper ' || p_label, 'FOB', 'Chile', 'SELL-RP-' || p_label, 100, 'Metric tons',
+    select id, 'sell', 'Priced Copper ' || p_label, 'FOB', 'as agreed', 'Chile', 'SELL-RP-' || p_label, 100, 'Metric tons',
            'principal', 'producer', 'held', true,
            p_type, p_ref, p_dir, p_kind, p_adj, p_cond, p_cur, p_unit
       from public.profiles where email = 'rp-a@example.invalid';
@@ -85,8 +85,8 @@ select case when (select price_type from public.listings where reference_number 
   as "T3 Item107 a fixed price carries none of the reference pieces";
 
 -- a listing inserted the way every older client inserted it reads as fixed
-insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number, price_conditions, currency, price_unit)
-select id, 'sell', 'Old Style Copper', 'FOB', 'Chile', 'SELL-RP-OLD', 'LME cash settlement plus premium', 'USD', 'Metric tons'
+insert into public.listings (user_id, type, commodity, incoterm, specification, origin, reference_number, price_conditions, currency, price_unit)
+select id, 'sell', 'Old Style Copper', 'FOB', 'as agreed', 'Chile', 'SELL-RP-OLD', 'LME cash settlement plus premium', 'USD', 'Metric tons'
   from public.profiles where email = 'rp-a@example.invalid';
 select case when (select price_type from public.listings where reference_number = 'SELL-RP-OLD') = 'fixed'
             then 'PASS' else 'FAIL' end

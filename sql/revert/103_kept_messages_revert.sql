@@ -8,6 +8,9 @@ declare v_any boolean;
 begin
   if to_regclass('public.kept_messages') is null then return; end if;
   execute 'select exists (select 1 from public.kept_messages)' into v_any;
-  if not v_any then execute 'drop table public.kept_messages'; end if;
+  if not v_any then
+    execute 'drop table public.kept_messages';
+    execute 'drop function if exists public.may_read_kept_messages()';
+  end if;
 end $$;
 commit;
