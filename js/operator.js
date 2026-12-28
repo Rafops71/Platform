@@ -689,6 +689,22 @@ async function refreshListingsDot() {
   if (!error) showListingsDot((data || []).length);
 }
 
+/** What an edit changes, one line per field: "Quantity: 100 → 50" (sql/110: the whole edit waits, so the whole edit is shown). The three texts
+ *  and the price have their own columns. */
+const CHECK_FIELDS = [['type', 'Type'], ['commodity', 'Commodity'], ['quantity', 'Quantity'], ['unit', 'Unit'], ['incoterm', 'Incoterm'],
+  ['origin', 'Origin'], ['destination', 'Destination'], ['poster_role', 'Role'], ['principal_kind', 'Producer or trader'], ['has_mandate', 'Signed mandate'],
+  ['mandate_date', 'Mandate date'], ['broker_via', 'Broker via'], ['docs_seen', 'Documents answer'], ['readiness', 'Readiness']];
+function checkChangesHtml(c) {
+  if (c.kind !== 'edit') return '';
+  const word = (v) => (v === null || v === undefined || v === '' ? 'nothing' : v === true ? 'yes' : v === false ? 'no' : Array.isArray(v) ? v.join(', ') : String(v));
+  const lines = CHECK_FIELDS.map(([key, label]) => [label, word(c.live_offer[key]), word(c.new_offer[key])]);
+  lines.push(['Price', operatorPriceLine(c.live_offer) || 'nothing', operatorPriceLine(c.new_offer) || 'nothing']);
+  Object.entries(c.new_documents || {}).forEach(([doc, ticked]) =>
+    lines.push([doc, (c.live_documents || {})[doc] ? 'ticked' : 'not ticked', ticked ? 'ticked' : 'not ticked']));
+  return lines.filter(([, was, is]) => was !== is)
+    .map(([label, was, is]) => `<div class="list-row-meta" data-check-change>${escapeHtml(`${label}: ${was} → ${is}`)}</div>`).join('');
+}
+
 // sql/090, sql/109: every listing or changed text that waits is here at once. Approve publishes it
 // (or the edit); Refuse keeps it held, and the member sees the contact-details line, with no reason.
 async function loadListingChecks() {
@@ -704,9 +720,9 @@ async function loadListingChecks() {
     <tr data-check-ref="${escapeHtml(c.reference_number)}">
       <td data-label="Reference">${escapeHtml(c.reference_number)}</td>
       <td data-label="Commodity">${escapeHtml(c.commodity)}</td>
-      <td data-label="Kind">${escapeHtml(c.kind === 'edit' ? 'Edit' : 'New')}</td>
+      <td data-label="Kind">${escapeHtml(c.kind === 'edit' ? 'Edit' : 'New')}${checkChangesHtml(c)}</td>
       <td data-label="Specification">${escapeHtml(c.specification || '')}</td>
-      <td data-label="Price and conditions">${escapeHtml(c.price_conditions || '')}</td>
+      <td data-label="Price and conditions">${escapeHtml(operatorPriceLine(c.new_offer))}</td>
       <td data-label="Notes">${escapeHtml(c.notes || '')}${c.other_text ? `${c.notes ? '<br>' : ''}Written by the member: ${escapeHtml(c.other_text)}` : ''}</td>
       <td><div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-small" data-check-decide="approve" data-check-id="${escapeHtml(c.listing_id)}" data-check-hash="${escapeHtml(c.text_hash)}">Approve</button>
@@ -986,7 +1002,7 @@ function wireInvitationActions(container, invitations) {
     b.addEventListener('click', async () => {
       const inv = byId[b.dataset.invResend];
       if (!inv.email) { showError('No email address on this invitation — add one with Edit first.'); return; }
-      if (await emailInvitation(inv.email, inv.token)) {
+      if (await emailInvitation(inv.email, inv.token, inv.language)) {
         await logOpActivity('invitation_resent', { invitation_id: inv.id, email: inv.email });
         showSuccess(`Invitation email queued to ${inv.email}.`);
       }

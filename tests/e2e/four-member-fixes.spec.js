@@ -1,0 +1,107 @@
+// Items 191 to 194 (owner, 28 Dec 2026; docs/AGREED-2026-12-28-four-member-fixes.md).
+
+'use strict';
+
+const { test, expect } = require('@playwright/test');
+const { createAccount, cleanup, assertConfigured, RUN_PREFIX } = require('./helpers/fixtures');
+const { signIn, openScreen, pagePattern } = require('./helpers/session');
+const { query, connect } = require('../../scripts/db');
+
+let member, unsigned, operator, listingId;
+
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  assertConfigured();
+  await cleanup();
+  member = await createAccount({ label: 'fourmember', role: 'participant', status: 'approved' });
+  unsigned = await createAccount({ label: 'fourunsigned', role: 'participant', status: 'approved' });
+  operator = await createAccount({ label: 'fourop', role: 'operator', status: 'approved' });
+  await query('delete from public.terms_acceptances where profile_id = $1', [unsigned.profileId]);
+  const { rows } = await query(
+    `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, specification, status, reference_number)
+     values ($1, 'sell', 'Copper', 100, 'Metric tons', 'FOB', 'Chile', 'Grade A', 'available', public.next_reference('sell')) returning id`, [member.profileId]);
+  listingId = rows[0].id;
+});
+test.afterAll(async () => { await cleanup(); });
+
+test('Item191 Post a Listing after a half-way edit opens an empty form, not the listing that was being edited', async ({ page }) => {
+  await signIn(page, member, 'app.html');
+  const openEdit = async () => {
+    await openScreen(page, 'my-listings');
+    await page.locator('.my-row .row-menu-btn').first().click();
+    await page.locator('[data-edit]').first().click();
+    await expect(page.locator('#specification')).toHaveValue('Grade A');   // CONTROL: the form does hold the listing
+  };
+  for (const button of ['nav.tabs button[data-screen="new-listing"]', '#screen-my-listings [data-goto="new-listing"]']) {
+    await openEdit();
+    if (button.startsWith('nav')) await openScreen(page, 'home'); else await openScreen(page, 'my-listings');
+    await page.click(button);
+    await expect(page.locator('#listing-form-title')).toHaveText('Post a Listing');
+    await expect(page.locator('#specification')).toHaveValue('');
+    await expect(page.locator('#quantity')).toHaveValue('');
+    expect(await page.evaluate(() => EDITING_LISTING_ID)).toBeNull();   // what decides between a new row and an overwrite
+  }
+  const { rows } = await query('select quantity::int q, specification s from public.listings where id = $1', [listingId]);
+  expect(rows[0]).toEqual({ q: 100, s: 'Grade A' });
+});
+
+test('Item192 the signing page lets a member switch language and sign out', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.fill('#email', unsigned.email);
+  await page.fill('#password', unsigned.password);
+  await page.click('#login-btn');
+  await page.waitForURL(pagePattern('app.html'));
+  await expect(page.locator('#terms-gate')).toBeVisible({ timeout: 20_000 });
+  const title = page.locator('#terms-gate h2');
+  const english = await title.innerText();
+  await page.selectOption('#gate-country', 'Spain');
+  await page.click('#lang-toggle .lang-btn >> nth=1');
+  await expect(title).not.toHaveText(english);
+  await expect(page.locator('#gate-country')).toHaveValue('Spain');
+  await expect(page.locator('#gate-country option[value="Spain"]')).toHaveText('España');
+  expect((await page.evaluate(() => latestPublishedTerms())).language).toBe('es');
+  await page.click('#lang-toggle .lang-btn >> nth=0');
+  await expect(title).toHaveText(english);
+  await page.click('#logout-link');
+  await page.waitForURL(pagePattern('index.html', { after: 'any' }));
+});
+
+test('Item193 an invitation sent again keeps its language', async ({ page }) => {
+  const invited = `${RUN_PREFIX}again-es-${Date.now()}@example.invalid`;
+  const subjects = async () => (await query('select subject from public.email_outbox where to_email = $1', [invited])).rows.map((r) => r.subject);
+  await signIn(page, operator, 'operator.html');
+  await openScreen(page, 'invitations');
+  await page.fill('#invite-email', invited);
+  await page.selectOption('#invite-language', 'es');
+  await page.click('#create-invite-btn');
+  await expect.poll(subjects, { timeout: 20_000 }).toHaveLength(1);
+  const row = page.locator('#invitations-list .list-row', { hasText: invited });
+  await row.locator('[data-inv-resend]').click();
+  await expect.poll(subjects, { timeout: 20_000 }).toHaveLength(2);
+  const [first, second] = await subjects();
+  expect(first).toBe('Le han invitado a MyPlatform');
+  expect(second).toBe(first);
+});
+
+test('Item194 the 30-day reminder leaves a renewed listing alone and does not make a quiet one look confirmed', async () => {
+  // In a transaction that is rolled back: the job looks at every listing there is, other tests' too.
+  const client = await connect();
+  try {
+    await client.query('begin');
+    const add = async (days) => (await client.query(
+      `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number, created_at, updated_at)
+       values ($1, 'sell', 'Copper', 1, 'Metric tons', 'FOB', 'Chile', 'available', $2, now() - interval '90 days', now() - make_interval(days => $3)) returning id`,
+      [member.profileId, `SELL-REMIND-${Date.now()}-${days}`, days])).rows[0].id;
+    const renewed = await add(1);
+    const quiet = await add(45);
+    await client.query('select public.send_listing_reminders()');
+    const asked = async (id) => (await client.query(`select count(*)::int n from public.notifications where related_id = $1 and type = 'listing_reminder'`, [id])).rows[0].n;
+    expect(await asked(renewed)).toBe(0);
+    expect(await asked(quiet)).toBe(1);
+    const { rows } = await client.query(`select updated_at < now() - interval '44 days' as still_quiet from public.listings where id = $1`, [quiet]);
+    expect(rows[0].still_quiet).toBe(true);
+  } finally {
+    await client.query('rollback').catch(() => {});
+    await client.end();
+  }
+});

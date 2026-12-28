@@ -217,6 +217,11 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 187 | While a member is on hold, a stand-in finds no notification, forward, Terms acceptance, match or log line of theirs, and another member reads neither a forwarded text nor its translation | MUST NOT |
 | 188 | Deleting an Operator's account never removes the messages they forwarded from a member's Mailbox, nor the invitations they sent | MUST NOT |
 | 189 | When a listing, or a changed text of a published one, starts to wait for approval, every Operator is sent one e-mail with its reference and commodity and never the name of the member; it is on "Listings to check" at once, and All Listings shows a red dot while anything waits | does |
+| 190 | An edit of a published listing that has to be read waits as a whole: until the decision everybody else sees the complete old offer (price, currency, unit, quantity, documents), an approval shows the complete new one at once, a refusal leaves the old one; the form opens with the waiting edit | does |
+| 191 | A button that says "Post a Listing" always opens an empty form: an edit that was left half way is never overwritten by a new listing | MUST NOT |
+| 192 | A member who is asked to sign the Terms can sign out and switch language on that page, and signs the text of the language shown | does |
+| 193 | An invitation that is sent again goes out in the language it was made in | does |
+| 194 | The 30-day reminder never asks about a listing its owner confirmed or changed in the last 30 days, and never makes a listing look confirmed | MUST NOT |
 
 ## Open questions on this list
 
