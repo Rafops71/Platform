@@ -100,8 +100,8 @@ test.describe.serial('the AI listing check', () => {
     await query(`select public.listing_opinion_record($1::uuid, 'clear', $2)`, [row.id, taken[0].text_hash]);
     expect((await heldRow(SPEC1)).held).toBe(true);
     expect(await readerSees(SPEC1)).toBe(0);
-    await page.reload();
-    await page.click('nav.tabs button[data-screen="listings"]');
+    await openScreen(page, 'overview');   // away and back draws the list again; a reload would take the click before the page listens
+    await openScreen(page, 'listings');
     await expect(queued.locator('[data-ai-opinion]')).toHaveText('AI opinion: no contact details seen', { timeout: 15_000 });
     const own = await (await browser.newContext()).newPage();
     await signIn(own, poster, 'app.html');
