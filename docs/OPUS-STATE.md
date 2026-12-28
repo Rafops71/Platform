@@ -867,3 +867,10 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - Branch claude/closing-gaps (worktree /home/user/wt-table), sql/108, Items 183-188, docs/AGREED-2026-12-28-closing-gaps.md. Local: SQL suite all passed, prepush 49/0, demos 45 and 12, stress 19. Pushed. Apply-live run 52226163351 queued behind main CI (7a1dd32). NEXT: read 108 back live, open PR, merge when green.
 - CORRECTION given to the owner: check-listing (the AI) is NOT deployed live (it never was; 9 Dec choice A = the Operator approves each listing). Do not deploy without his yes. My earlier words "the AI guard" were wrong.
 - operator-recovery-link live is the OLD version: the new one must be deployed before any stand-in is appointed (his yes needed).
+
+## 28 Dec 2026, 07:10 UTC - group 1 LIVE
+- PR 277 merged (8a66aa2). Main run 52234368923: attempt 1 failed only on Item 60 (test read "Loading..." too early; app right, seen in the failure picture); attempt 2 all green, published. Live js/app, reset, operator, supabase-config equal main; reset page without a link shows no password box. 2 profiles, 1 listing intact.
+- Local, NOT pushed (waits for BATCH GO): /home/user/wt-table branch claude/next-batch, b87e9de = Item 60 test waits up to 15 s for "Loading" to end. Not yet run.
+- One of my first loads of the live sign-in page missed the outside supabase script (createClient undefined); 4 of 4 later loads fine. Idea for group 3 (finding 24): serve that script from our own site.
+- OPEN QUESTION to owner: email + bell message when a listing or changed text waits (his message was cut off at "And"). His "Prepare the AI" = stage 1, opinion only; estimate about 6 units a listing of 10,000 free a day (calculated, not measured); nothing switched on.
+- Next after that: group 2, one point at a time.
