@@ -30,6 +30,9 @@
   104 commission_signed, 105 listing_grade reserved. Safe readable by the admin seat only. Push/PR/live only after BATCH GO.
   FIX 4 DECIDED 28 Dec, his words: "replace the new movie with the older movies [= new film replaces the older ones] and discard the
   walkthrough. No more walkthroughs because the intro has a walkthrough as well in there."
+  FIX 4 complete: new film on front page AND register page; login page NO film (his "Yes"). He asked "Can I batch go now?": answered yes, with
+  the English words to approve (register line, Terms s10.p7 sentence) and fixes 5 (Spanish slips) + 6 (technical) included in one go.
+  Local WIP commit in wt-fixes: 103/104/105 + reverts written, NOT tested; tests 76/77/78 still to write; then operator.js/html, demo, film pages.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
