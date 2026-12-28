@@ -167,11 +167,12 @@ async function showTermsGate() {
   });
 }
 
-async function submitTermsGate(terms) {
+async function submitTermsGate(shown) {
   const read = readSignature('gate-');
   if (read.errorKey) { showError(t(read.errorKey)); return; }
   const v = read.values;
   await withButtonBusy('gate-btn', t('sign.signing'), async () => {
+    const terms = (await latestPublishedTerms()) || shown;   // asked now: the language may have been switched since the page opened
     const { error } = await myplatform.rpc('accept_terms', {
       p_version: terms.version, p_language: terms.language,
       p_signed_name: v.signed_name, p_capacity: v.signing_capacity,

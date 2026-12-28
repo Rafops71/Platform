@@ -16,14 +16,20 @@ let CONTACT_TARGET = null; // { listingId, referenceNumber, inReplyTo }
 document.addEventListener('DOMContentLoaded', async () => {
   CURRENT_PROFILE = await requireAuth('participant');
   if (!CURRENT_PROFILE) return; // requireAuth already redirected
-  // A member who has not signed the newest Terms signs before anything else.
-  if (!(await checkTermsGate())) return;
+  // Before anything can stop on the way: whatever the page shows, the member can leave it (Item192).
+  document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); logout(); });
+  // A member who has not signed the Terms signs before anything else. The rest of the page is never set up then, so the language is, here.
+  if (!(await checkTermsGate())) {
+    adoptProfileLanguage();
+    applyTranslations();
+    renderLanguageToggle('lang-toggle');
+    return;
+  }
   // Shown once, at a first sign-in (sql/044). Resolves when the member has
   // pressed "I understand - continue"; the dashboard stays hidden until then.
   await showWelcomeOnce();
 
   document.getElementById('user-name').textContent = personName(CURRENT_PROFILE);
-  document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); logout(); });
 
   wireTabs();
   wireListingForm();
@@ -173,6 +179,13 @@ window.onLanguageChange = function (lang) {
     populateSelect('p_country', COUNTRIES, false, countryLabel);
     countrySelect.value = chosen;
   }
+  const gateCountry = document.getElementById('gate-country');   // the signing page's own list, when it shows
+  if (gateCountry) {
+    const chosen = gateCountry.value;
+    gateCountry.innerHTML = `<option value="">${escapeHtml(t('register.countryPlaceholder'))}</option>`;
+    populateSelect('gate-country', COUNTRIES, false, countryLabel);
+    gateCountry.value = chosen;
+  }
   // The header toggle and the Profile select are two views of one setting;
   // whichever was used, both end up showing the same thing.
   const langSelect = document.getElementById('p_language');
@@ -210,13 +223,20 @@ window.onLanguageChange = function (lang) {
 };
 
 // ------------------------------------------------------------- TAB NAV ----
+/** A button that says "Post a Listing" always means a new one. An edit left half way would otherwise still be in the form, and saving would
+ *  overwrite that listing (Item191). Edit itself opens the form through editListing(). */
+function openFromButton(screen) {
+  if (screen === 'new-listing') EDITING_LISTING_ID = null;
+  showScreen(screen);
+}
+
 function wireTabs() {
   // The menu bar's buttons, and the bell and the member's name in the header (they carry data-screen too, but are not in the bar).
   document.querySelectorAll('nav.tabs button, header.site-header button[data-screen]').forEach(btn => {
-    btn.addEventListener('click', () => showScreen(btn.dataset.screen));
+    btn.addEventListener('click', () => openFromButton(btn.dataset.screen));
   });
   document.querySelectorAll('[data-goto]').forEach(btn => {
-    btn.addEventListener('click', () => showScreen(btn.dataset.goto));
+    btn.addEventListener('click', () => openFromButton(btn.dataset.goto));
   });
 }
 

@@ -1002,7 +1002,7 @@ function wireInvitationActions(container, invitations) {
     b.addEventListener('click', async () => {
       const inv = byId[b.dataset.invResend];
       if (!inv.email) { showError('No email address on this invitation — add one with Edit first.'); return; }
-      if (await emailInvitation(inv.email, inv.token)) {
+      if (await emailInvitation(inv.email, inv.token, inv.language)) {
         await logOpActivity('invitation_resent', { invitation_id: inv.id, email: inv.email });
         showSuccess(`Invitation email queued to ${inv.email}.`);
       }
