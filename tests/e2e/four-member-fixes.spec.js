@@ -1,4 +1,4 @@
-// Items 191 to 194 (owner, 28 Dec 2026; docs/AGREED-2026-12-28-four-member-fixes.md).
+// Items 191 to 194 (owner, 28 Dec 2026; docs/AGREED-2026-12-28-four-member-fixes.md) and 196 (docs/AGREED-2026-12-28-keep-half-written-listing.md).
 
 'use strict';
 
@@ -43,6 +43,36 @@ test('Item191 Post a Listing after a half-way edit opens an empty form, not the 
   }
   const { rows } = await query('select quantity::int q, specification s from public.listings where id = $1', [listingId]);
   expect(rows[0]).toEqual({ q: 100, s: 'Grade A' });
+});
+
+test('Item196 a half-written new listing is still there after a look at another page, and gone after Cancel or signing out', async ({ page }) => {
+  await signIn(page, member, 'app.html');
+  const form = async () => ({ kind: await page.locator('input[name="type"]:checked').inputValue().catch(() => null), quantity: await page.inputValue('#quantity'), unit: await page.inputValue('#unit'),
+    country: await page.inputValue('#location'), notes: await page.inputValue('#notes') });
+  const fillHalf = async () => {
+    await page.check('input[name="type"][value="buy"]');
+    await page.fill('#quantity', '120');
+    await page.selectOption('#unit', 'Metric tons');
+    await page.selectOption('#location', 'Chile');
+    await page.fill('#notes', 'Ready in March');
+  };
+  const half = { kind: 'buy', quantity: '120', unit: 'Metric tons', country: 'Chile', notes: 'Ready in March' };
+  await openScreen(page, 'new-listing');
+  const empty = await form();
+  expect(empty.quantity + empty.notes).toBe('');   // CONTROL: it opens empty
+  await fillHalf();
+  await openScreen(page, 'browse');
+  await openScreen(page, 'new-listing');
+  expect(await form()).toEqual(half);
+  await page.click('#listing-cancel-btn');
+  await openScreen(page, 'new-listing');
+  expect(await form()).toEqual(empty);
+  await fillHalf();
+  await page.click('#logout-link');
+  await page.waitForURL(pagePattern('index.html', { after: 'any' }));
+  await signIn(page, member, 'app.html');
+  await openScreen(page, 'new-listing');
+  expect(await form()).toEqual(empty);
 });
 
 test('Item192 the signing page lets a member switch language and sign out', async ({ page }) => {

@@ -5,6 +5,7 @@
 let CURRENT_PROFILE = null;
 let COMMODITIES = [];
 let EDITING_LISTING_ID = null;
+let LISTING_FORM_READY = false;   // the new-listing form has been set up once since the page loaded
 let CONTACT_TARGET = null; // { listingId, referenceNumber, inReplyTo }
 
 // Both dashboard lists clear their container and then await before filling it,
@@ -166,6 +167,8 @@ window.onLanguageChange = function (lang) {
   populateSelect('unit', UNITS, true, unitLabel);
   populateSelect('price_unit', UNITS, true, unitLabel);
   populateSelect('location', COUNTRIES, true, countryLabel);
+  const kind = document.querySelector('input[name="type"]:checked');
+  document.getElementById('location-label').textContent = kind && kind.value === 'buy' ? t('form.destination') : t('form.origin');
   showRoleQuestions();  // the buyer's Principal wording and the ticks' intro follow the language
   // The Profile country dropdown carries translated labels over canonical
   // English values, so it repopulates like the others - and its own selection
@@ -224,9 +227,10 @@ window.onLanguageChange = function (lang) {
 
 // ------------------------------------------------------------- TAB NAV ----
 /** A button that says "Post a Listing" always means a new one. An edit left half way would otherwise still be in the form, and saving would
- *  overwrite that listing (Item191). Edit itself opens the form through editListing(). */
+ *  overwrite that listing (Item191), so the form is emptied then. A new listing left half way is kept (Item196). Edit itself opens the
+ *  form through editListing(). */
 function openFromButton(screen) {
-  if (screen === 'new-listing') EDITING_LISTING_ID = null;
+  if (screen === 'new-listing' && EDITING_LISTING_ID) resetListingForm();
   showScreen(screen);
 }
 
@@ -256,7 +260,8 @@ function showScreen(name) {
   if (name === 'enquiries') loadEnquiries();
   if (name === 'notifications') { loadAlerts(); loadNotifications(); }
   if (name === 'profile') loadMyActivity();
-  if (name === 'new-listing' && !EDITING_LISTING_ID) resetListingForm();
+  // Set up the first time only: what a member has typed is still there when they come back from another page (Item196).
+  if (name === 'new-listing' && !EDITING_LISTING_ID && !LISTING_FORM_READY) resetListingForm();
 }
 
 // populateSelect() now lives in utils.js (shared with register's country dropdown).
@@ -777,6 +782,7 @@ function readListingStatements() {
 
 function resetListingForm() {
   EDITING_LISTING_ID = null;
+  LISTING_FORM_READY = true;
   document.getElementById('listing-form-title').textContent = t('form.newListing');
   document.getElementById('listing-form').reset();
   document.getElementById('commodity-other').classList.add('hidden');
