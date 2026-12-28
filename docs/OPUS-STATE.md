@@ -45,6 +45,10 @@
   Second opinion read: nothing to act on (RLS claim, "SQL unfinished", "grants" all wrong against the code).
   FOUND: the printed checklist table is cut off in the CI log at about 80 kB (items 181, 182 and the summary missing): process.exit() in
   scripts/checklist-report.js drops unflushed output on a pipe. Exit code is right. Small follow-up PR: set process.exitCode / flush first.
+  Second round also red (staging too small for 4 machines). PR 276 head now 99aa807: ci.yml max-parallel 2 + checklist table printed whole.
+- COUNCIL OF 3 CODERS (his order, 28 Dec: "create a council of 3 separate coders ... independently verify all the code"): running as three
+  separate agents on /home/user/council-1 (database, security), -2 (app, screens, demos), -3 (business rules, tests, publishing), read-only,
+  local tests only. THEN: check every finding against the code myself, give him the result in plain words, one block at a time. Fixes need BATCH GO.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
