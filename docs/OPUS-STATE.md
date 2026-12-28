@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 15:15 UTC: THE BATCH IS LIVE (PR 279, main 06368cc)
+
+- Main run all green, live files at app.myplatform.trade equal main (7 compared). Owner told. Waiting for his BATCH GO on the AI opinion.
+- Next for him, one at a time: signing page wording; half-written new listing lost; then group 3.
+
 ## Note 28 Dec, after 14:20 UTC: PR 279 MERGED (06368cc), main is publishing; the AI opinion is ready locally
 
 - PR 279 merged with every check green incl. Safari. Main run watched (watch.sh 06368cc). When green: scratchpad g1/livecheck.sh compares
