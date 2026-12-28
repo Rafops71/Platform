@@ -141,6 +141,7 @@ const DEFAULT_ORDER = [
   '109_listing_waiting.sql',
   '110_whole_edit_waits.sql',
   '111_honest_reminders.sql',
+  '112_ai_opinion.sql',
   'seed_commodities.sql',
 ];
 

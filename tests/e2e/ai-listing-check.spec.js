@@ -87,6 +87,31 @@ test.describe.serial('the AI listing check', () => {
     await expect(page.locator('#listing-checks-body tr', { hasText: SPEC1 })).toBeVisible({ timeout: 20_000 });
   });
 
+  test('Item195 the opinion of the AI decides nothing: the listing goes on waiting, the Operator reads it, its owner does not', async ({ page, browser }) => {
+    const row = await heldRow(SPEC1);
+    const { rows: taken } = await query(
+      `select t.text_hash from public.profiles p, public.listing_opinion_take($1::uuid, p.user_id, 1000000) t where p.id = $2`, [row.id, poster.profileId]);
+    expect(taken).toHaveLength(1);
+    await signIn(page, operator, 'operator.html');
+    await page.click('nav.tabs button[data-screen="listings"]');
+    const queued = page.locator('#listing-checks-body tr', { hasText: SPEC1 });
+    await expect(queued).toHaveCount(1, { timeout: 15_000 });
+    await expect(queued.locator('[data-ai-opinion]')).toHaveCount(0);   // CONTROL: no opinion, no line
+    await query(`select public.listing_opinion_record($1::uuid, 'clear', $2)`, [row.id, taken[0].text_hash]);
+    expect((await heldRow(SPEC1)).held).toBe(true);
+    expect(await readerSees(SPEC1)).toBe(0);
+    await openScreen(page, 'overview');   // away and back draws the list again; a reload would take the click before the page listens
+    await openScreen(page, 'listings');
+    await expect(queued.locator('[data-ai-opinion]')).toHaveText('AI opinion: no contact details seen', { timeout: 15_000 });
+    const own = await (await browser.newContext()).newPage();
+    await signIn(own, poster, 'app.html');
+    await noAnswer(own);
+    await openScreen(own, 'my-listings');
+    await expect(own.locator('#my-listings-list [data-check-state="checking"]')).toHaveText(WAIT_LINE, { timeout: 15_000 });
+    expect(await own.locator('body').innerText()).not.toContain('AI opinion');
+    await own.context().close();
+  });
+
   test('Item142 a doubtful listing reaches the Operator; Approve publishes it', async ({ page }) => {
     const row = await heldRow(SPEC1);
     await query(`select public.listing_check_record($1::uuid, 'doubtful')`, [row.id]);

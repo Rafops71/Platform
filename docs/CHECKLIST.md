@@ -222,6 +222,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 192 | A member who is asked to sign the Terms can sign out and switch language on that page, and signs the text of the language shown | does |
 | 193 | An invitation that is sent again goes out in the language it was made in | does |
 | 194 | The 30-day reminder never asks about a listing its owner confirmed or changed in the last 30 days, and never makes a listing look confirmed | MUST NOT |
+| 195 | The AI's opinion on a waiting listing never publishes or refuses it: it stays waiting until the Operator decides, the Operator sees the opinion beside it, and its owner is told nothing of it | MUST NOT |
 
 ## Open questions on this list
 

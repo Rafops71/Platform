@@ -52,6 +52,8 @@ const EXPECTED = {
   document_checklist:  { operator: ['read', 'write'] },   // moderation
   document_requests:   { operator: ['read', 'add', 'change'] },
   email_outbox:        {},
+  // What the AI said beside what the Operator decided (sql/112): counts only. RLS on, no policy, no grant.
+  ai_opinion_results:  {},
   email_phrases:       {},
   email_templates:     {},
   // Whether the email timer is pausing (sql/100). RLS on, no policy, no grant: only the timer itself reads and writes it.
@@ -343,6 +345,14 @@ async function probe(table, roleName, who, failures, results) {
 
 async function cleanup() {
   for (const [table, filter] of made.rows) await http(`/rest/v1/${table}?${filter}`, { method: 'DELETE' });
+  // A deal file outlives its members on purpose (sql/035, SET NULL), so it goes first, while it still names them. Until 28 Dec 2026 it did
+  // not: every scan left its files on staging, 2,820 of them, and the console's Deals page froze under a browser test (Item181).
+  for (const id of made.users) {
+    const p = ((await http(`/rest/v1/profiles?select=id&user_id=eq.${id}`)).json || [])[0];
+    if (!p) continue;
+    const r = await http(`/rest/v1/deals?or=(owner_id.eq.${p.id},counterparty_id.eq.${p.id})`, { method: 'DELETE', prefer: 'return=minimal' });
+    if (!r.ok) console.error(`cleanup: the deal files of a test account were not removed (HTTP ${r.status})`);
+  }
   // Deleting the auth users removes their profiles and, through the
   // cascades in sql/018, what they owned. Invitations carry the tag.
   for (const id of made.users) await http(`/auth/v1/admin/users/${id}`, { method: 'DELETE' });

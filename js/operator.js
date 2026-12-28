@@ -705,6 +705,9 @@ function checkChangesHtml(c) {
     .map(([label, was, is]) => `<div class="list-row-meta" data-check-change>${escapeHtml(`${label}: ${was} → ${is}`)}</div>`).join('');
 }
 
+// The AI's opinion (sql/112): advice beside the text. It decides nothing.
+const AI_OPINIONS = { clear: 'no contact details seen', contact: 'contact details seen', doubtful: 'not sure' };
+
 // sql/090, sql/109: every listing or changed text that waits is here at once. Approve publishes it
 // (or the edit); Refuse keeps it held, and the member sees the contact-details line, with no reason.
 async function loadListingChecks() {
@@ -720,7 +723,7 @@ async function loadListingChecks() {
     <tr data-check-ref="${escapeHtml(c.reference_number)}">
       <td data-label="Reference">${escapeHtml(c.reference_number)}</td>
       <td data-label="Commodity">${escapeHtml(c.commodity)}</td>
-      <td data-label="Kind">${escapeHtml(c.kind === 'edit' ? 'Edit' : 'New')}${checkChangesHtml(c)}</td>
+      <td data-label="Kind">${escapeHtml(c.kind === 'edit' ? 'Edit' : 'New')}${checkChangesHtml(c)}${AI_OPINIONS[c.ai_opinion] ? `<div class="list-row-meta" data-ai-opinion>AI opinion: ${AI_OPINIONS[c.ai_opinion]}</div>` : ''}</td>
       <td data-label="Specification">${escapeHtml(c.specification || '')}</td>
       <td data-label="Price and conditions">${escapeHtml(operatorPriceLine(c.new_offer))}</td>
       <td data-label="Notes">${escapeHtml(c.notes || '')}${c.other_text ? `${c.notes ? '<br>' : ''}Written by the member: ${escapeHtml(c.other_text)}` : ''}</td>

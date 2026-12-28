@@ -28,7 +28,7 @@ with actual as (
   ('invitations'), ('listing_checks'), ('listing_translations'), ('listings'), ('matches'), ('member_translate_usage'),
   ('message_forward_log'), ('message_reads'), ('messages'),
   ('notifications'), ('profiles'), ('reference_counters'), ('saved_searches'),
-  ('terms_acceptances'), ('terms_change_emails'), ('terms_versions'), ('translate_daily_budget')
+  ('terms_acceptances'), ('terms_change_emails'), ('terms_versions'), ('translate_daily_budget'), ('ai_opinion_results')
 ), diff as (
   (select '+' || name d from actual except select '+' || name from approved)
   union all
