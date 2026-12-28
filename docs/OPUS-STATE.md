@@ -1,5 +1,20 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 14:15 UTC: PR 279 nearly through its checks; the AI opinion half built (local only)
+
+- PR 279 (head 2141378): every check that has finished is green; "Safari on an iPhone" was still running when this was written. Second opinion read
+  and checked: NO point acted on (say so to the owner). Next: when Safari is green, merge sha pinned, watch main, compare live files at
+  app.myplatform.trade with main, then TELL HIM the batch is live.
+- AI opinion, stage 1 (Item 195): branch `claude/ai-opinion`, worktree /home/user/wt-ai, stacked on PR 279. COMMITTED LOCALLY, NOT PUSHED (no BATCH GO
+  for it), nothing deployed, nothing applied. Written: sql/112 + revert, check-listing rewritten (stores an opinion only), console line
+  "AI opinion: ...", Operator translation share 4,000 to 3,500 and 500 for the AI, docs/AGREED-2026-12-28-ai-opinion.md, browser test Item195 (not run),
+  scripts/test-check-listing.js (ran: all passed).
+- STILL TO DO there: write sql/tests/85_ai_opinion.sql (already registered in run-sql-tests.js); add test:check-listing to prepush.js and ci.yml; sql/112
+  itself has NOT been run yet; update docs/AGREED-2026-11-19-translate.md line 28 (4,000) and the header of AGREED-2026-12-08; demo mock ai_opinion;
+  prepush; both demos; rebase onto main after PR 279 is merged. Then explain it to him plainly and ask his BATCH GO, and separately his yes to deploy.
+- Cloudflare facts read 28 Dec: model on the Free plan, 9,091 / 27,273 units per million tokens in / out, 10,000 free units a day, thinking ON by default
+  (now switched off in the function). Not yet run against the live model.
+
 ## Latest, 28 Dec 2026 13:55 UTC (read this first; it replaces the older "next steps" below)
 - RED DOT LIVE: PR 278 merged as e71d77a, main run green, live console equals main. sql/109 live.
 - PR 279 OPEN (branch claude/whole-edit-waits, head 2141378, worktree /home/user/wt-price), his BATCH GO given: sql/110 (a waiting edit stays whole,
