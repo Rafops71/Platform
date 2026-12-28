@@ -40,6 +40,11 @@
   (run 52216286547); live has only the owner's own two accounts. NEXT: every check green on the exact head -> read second opinion -> merge
   (sha pinned) -> watch main CI, demo, www -> open www/register/login live -> ask him to press play on his iPhone. Nightly pictures of index-*
   (no film now), operator-deals-* and terms-* will differ: look at them, then commit the new ones.
+  PR 276 first run 03:24-03:32: 8 browser tests red on machines 1-3 = staging out of computing power again (answers 10-23 s, 5x 5xx, statement
+  timeouts; kept_messages trigger is cheap, indexed). ONE re-run of failed jobs asked for 03:40 (attempt 2 of run 52216445588): no second one.
+  Second opinion read: nothing to act on (RLS claim, "SQL unfinished", "grants" all wrong against the code).
+  FOUND: the printed checklist table is cut off in the CI log at about 80 kB (items 181, 182 and the summary missing): process.exit() in
+  scripts/checklist-report.js drops unflushed output on a pipe. Exit code is right. Small follow-up PR: set process.exitCode / flush first.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
