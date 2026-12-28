@@ -41,6 +41,7 @@ let PORT = DEFAULT_PORT;   // settled by the harness before anything starts
 // does read email_outbox, so it filters by its own addresses rather than
 // counting rows globally.
 const SUITES = [
+  'sql/tests/00_fixture_references.sql',
   'sql/tests/01_security_suite.sql',
   'sql/tests/02_email_language.sql',
   'sql/tests/03_message_threading.sql',
@@ -127,6 +128,7 @@ const SUITES = [
   'sql/tests/78_listing_grade.sql',
   'sql/tests/79_terms_3_9.sql',
   'sql/tests/80_database_tidy.sql',
+  'sql/tests/81_closing_gaps.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

@@ -48,6 +48,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initReset();
 });
 
+/** The session token the recovery link itself carried, or null when the page was not opened by one. A session that was already open in this
+ *  browser is NOT a recovery: a signed-in member changes the password under My Profile, which asks for the current one (Item 13). */
+function recoveryToken() {
+  const link = new URLSearchParams((typeof OPENED_WITH === 'string' ? OPENED_WITH : window.location.hash).replace(/^#/, ''));
+  return link.get('type') === 'recovery' ? link.get('access_token') : null;
+}
+
 /** True once a recovery session exists and the form may be shown. */
 let RECOVERY_READY = false;
 
@@ -88,16 +95,17 @@ async function checkLinkAndWireForm() {
   // Give the client a moment to consume the fragment, then ask it directly.
   // Polling rather than a fixed sleep: a fast machine should not wait, and a
   // slow one should not fail.
-  const deadline = Date.now() + 8000;
+  const token = recoveryToken();
+  const deadline = Date.now() + (token ? 8000 : 0);
   while (Date.now() < deadline && !RECOVERY_READY) {
     const { data } = await myplatform.auth.getSession();
-    if (data && data.session) { showForm(); break; }
+    if (data && data.session && data.session.access_token === token) { showForm(); break; }
     await new Promise(r => setTimeout(r, 150));
   }
 
   if (!RECOVERY_READY) {
-    // No session. Either the link is old, already used, or somebody opened
-    // this page directly. All three get the same honest sentence and a way
+    // No recovery session. Either the link is old, already used, or somebody
+    // opened this page directly, signed in or not. All of them get the same honest sentence and a way
     // to ask for a new link.
     status.textContent = t('reset.linkInvalid');
     status.classList.remove('hidden');

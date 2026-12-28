@@ -51,7 +51,7 @@ function run(label, cmd, args, opts = {}) {
 }
 
 // ---- 2. offline checks ----------------------------------------------------
-for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double', 'errors', 'filters', 'language', 'terms', 'deploy', 'front-page', 'item133', 'film-words']) {
+for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double', 'errors', 'filters', 'language', 'terms', 'deploy', 'front-page', 'listing-values', 'item133', 'film-words']) {
   run(`npm run check:${name}`, 'npm', ['run', '-s', `check:${name}`]);
 }
 run('film words: self-test', 'node', ['scripts/check-film-words.js', '--self-test']);

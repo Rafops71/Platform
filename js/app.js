@@ -1288,6 +1288,19 @@ const ACTIVITY_PAGE = 50;
 let MY_ACTIVITY = [];
 let MY_ACTIVITY_SHOWN = 0;
 
+/** What a row says besides its title. A message sent, and one whose sender is on hold, read here exactly as in the Mailbox (sql/108). */
+function activityWords(r) {
+  if (r.category === 'message_sent') return { detail: r.detail, status: t(r.status === 'replied' ? 'enquiries.replied' : 'enquiries.sent') };
+  if (r.status === 'unavailable') return { detail: t('mailbox.heldPlaceholder'), status: '' };
+  return { detail: r.detail, status: r.status ? statusLabel(r.status) : '' };
+}
+
+function activityLine(r) {
+  const words = activityWords(r);
+  const line = [words.detail, words.status].filter(Boolean).map(escapeHtml).join(' · ');
+  return line ? `<div class="list-row-meta">${line}</div>` : '';
+}
+
 function renderMyActivity() {
   const list = document.getElementById('activity-list');
   const more = document.getElementById('activity-more-btn');
@@ -1298,7 +1311,7 @@ function renderMyActivity() {
         <span class="list-row-title">${escapeHtml(t(`export.cat.${r.category}`))}${r.reference ? ` · ${escapeHtml(r.reference)}` : ''}</span>
         <span class="list-row-meta">${escapeHtml(formatDateTime(r.occurred_at))}</span>
       </div>
-      ${r.detail ? `<div class="list-row-meta">${escapeHtml(r.detail)}${r.status ? ` · ${escapeHtml(statusLabel(r.status))}` : ''}</div>` : (r.status ? `<div class="list-row-meta">${escapeHtml(statusLabel(r.status))}</div>` : '')}
+      ${activityLine(r)}
     </div>`).join('');
   more.classList.toggle('hidden', MY_ACTIVITY_SHOWN >= MY_ACTIVITY.length);
 }

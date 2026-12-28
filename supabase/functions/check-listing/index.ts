@@ -3,9 +3,11 @@
 //
 // WHAT IT TAKES: {listing_id} and nothing else. Never text.
 // WHO MAY CALL IT: the signed-in member who owns the listing. Anyone else gets 403.
-// WHAT IT DOES: reads the text waiting for a check (listing_check_input, service role), asks the Cloudflare model for ONE word
-//   (clear / contact / doubtful) and records it (listing_check_record). The database does the rest: clear publishes, contact keeps
-//   it held and refused (no reason is ever given), doubtful waits for the Operator.
+// WHAT IT DOES: reads the text waiting for a check and its fingerprint (listing_check_texts, service role), asks the Cloudflare model for
+//   ONE word (clear / contact / doubtful) and records it with that fingerprint (listing_check_record). The database does the rest: clear
+//   publishes, contact keeps it held and refused (no reason is ever given), doubtful waits for the Operator. If the text was changed while
+//   the model was reading, nothing is recorded: the answer was about another text (sql/108).
+// LONG TEXT: a field longer than the model is given is never "clear": the Operator reads it.
 // FAILS CLOSED: no Cloudflare secret, any Cloudflare error, a status other than 200, an answer that is not exactly one of the three
 //   words, or any unexpected error = nothing is recorded and the listing STAYS HELD (503). The text of a listing is never logged.
 
@@ -47,6 +49,13 @@ export function parseVerdict(raw: unknown): string | null {
         && typeof o.verdict === 'string' && VERDICTS.includes(o.verdict)) return o.verdict;
   } catch { /* not JSON */ }
   return null;
+}
+
+// The text as the model gets it, and whether any of it was left out. A <text> tag inside the text cannot close the one around it.
+export function textForModel(texts: unknown[]): { text: string; cut: boolean } {
+  const parts = texts.filter((s): s is string => typeof s === 'string' && s.trim() !== '')
+    .map((s) => s.replace(/<\s*\/?\s*text\s*>/gi, ' '));
+  return { text: parts.map((s) => s.slice(0, MAX_CHARS)).join('\n---\n'), cut: parts.some((s) => s.length > MAX_CHARS) };
 }
 
 async function askModel(text: string, account: string, token: string): Promise<string | null> {
@@ -108,7 +117,7 @@ async function handle(req: Request): Promise<Response> {
   const listingId = String(body.listing_id ?? '');
   if (!UUID.test(listingId)) return reply(400, { error: 'Bad request.' });
 
-  const { data: rows, error: inputError } = await admin.rpc('listing_check_input', { p_listing_id: listingId });
+  const { data: rows, error: inputError } = await admin.rpc('listing_check_texts', { p_listing_id: listingId });
   if (inputError) return reply(503, { error: 'unavailable' });
   const row = Array.isArray(rows) ? rows[0] : rows;
   // Nothing waiting (already decided, or no such listing): the same answer, and nothing about the listing is revealed.
@@ -119,15 +128,16 @@ async function handle(req: Request): Promise<Response> {
   const cfToken = Deno.env.get('CF_AI_TOKEN');
   if (!account || !cfToken) return reply(503, { error: 'unavailable' });
 
-  const text = [row.specification, row.price_conditions, row.notes]
-    .filter((s: unknown) => typeof s === 'string' && s.trim() !== '')
-    .map((s: string) => s.slice(0, MAX_CHARS))
-    .join('\n---\n');
+  if (!Array.isArray(row.texts) || typeof row.text_hash !== 'string') return reply(503, { error: 'unavailable' });
+  const { text, cut } = textForModel(row.texts);
   // Nothing to read: there can be no contact details in it.
-  const verdict = text === '' ? 'clear' : await askModel(text, account, cfToken);
+  let verdict = text === '' ? 'clear' : await askModel(text, account, cfToken);
   if (verdict === null) return reply(503, { error: 'unavailable' });   // fail closed: stays held
+  if (cut && verdict === 'clear') verdict = 'doubtful';                // part of it was not read: the Operator reads it
 
-  const { data: state, error: recordError } = await admin.rpc('listing_check_record', { p_listing_id: listingId, p_verdict: verdict });
+  const { data: state, error: recordError } = await admin.rpc('listing_check_record', {
+    p_listing_id: listingId, p_verdict: verdict, p_text_hash: row.text_hash,
+  });
   if (recordError) return reply(503, { error: 'unavailable' });
   // The page is told only whether it is live, still checking, or refused: never why.
   return reply(200, { state });

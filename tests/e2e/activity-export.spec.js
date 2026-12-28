@@ -91,6 +91,9 @@ test.describe.serial('activity overview', () => {
     expect(text).toContain('Listing posted');
     expect(text).toContain('E2E export enquiry of mine');
     expect(text).toContain('Message sent');
+    // As in the Mailbox (Item 138): that it was sent, never what the Operator did with it.
+    expect(text).toContain('Sent to the Operator');
+    expect(text).not.toContain('Pending Review');
     // Forwarded to them by an Operator: theirs to see, though not a row they own, which is the case a
     // "where sender_id = me" list would drop.
     expect(text).toContain('E2E export enquiry of theirs');
