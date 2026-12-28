@@ -1,5 +1,14 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 21:55 UTC: AI PROVEN END TO END ON LIVE (main 9b822eb all green)
+
+- Live logs 20:55 to 21:54 UTC: four test listings posted through the page went listing_opinion_take, the model, listing_opinion_record, all HTTP 200.
+  The display of the note is proven by Item195. Live afterwards: 1 listing, 2 profiles, nothing waiting.
+- SMALL FAULT OF MINE, to fix in the next batch: each main run's Item195 test adds a row to ai_opinion_results on live (3 so far: 17:53, 18:42, 21:09 UTC,
+  all "clear, approved"), so the AI-versus-Operator count would include tests. Fix: sql/113, skip owners at example.invalid; then delete those test rows.
+- ASKED him: start group 3 (safety net)? Order: 19 email sender gives up for good on a key error; 20 reminders and heartbeat jobs hide errors; 21 morning
+  report misses jobs that never ran; 22 restore steps incomplete; 23, 24, 25.
+
 ## Note 28 Dec 21:10 UTC: PR 283 MERGED (9b822eb), improved AI LIVE (check-listing v2, hash c3d118c0f9b2)
 
 - Main run watched. It posts test listings on live, so afterwards see whether check_units went past 8.727 plus 4.36 per Item195 run (28 Dec UTC day; a new
