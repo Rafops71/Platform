@@ -1,5 +1,15 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Latest, 28 Dec 2026 13:55 UTC (read this first; it replaces the older "next steps" below)
+- RED DOT LIVE: PR 278 merged as e71d77a, main run green, live console equals main. sql/109 live.
+- PR 279 OPEN (branch claude/whole-edit-waits, head 2141378, worktree /home/user/wt-price), his BATCH GO given: sql/110 (a waiting edit stays whole,
+  Item 190, his choice "The whole old offer") and sql/111 (reminders, Item 194) are APPLIED LIVE and read back; Items 191 (Post a Listing opens empty),
+  192 (sign out and language on the signing page), 193 (resend keeps the language). Next: all green, merge with the sha pinned, watch main, check
+  app.myplatform.trade (the app is there, not on www), read the second opinion, tell him.
+- To bring him afterwards, one at a time: the signing page says "The Terms have changed" but only members who never signed see it (English proposal);
+  the half-written new listing is lost when another page is opened (not confirmed).
+- Then: Prepare the AI stage 1 (ask before switching on), group 3 (safety net), owner's choices.
+
 ## PRE-COMPACT 28 Dec ~02:05 UTC. READ THIS FIRST.
 - FILMS DONE: live on https://myplatform-demo.pages.dev, owner: "Plays well" (his own device). PRs 274, 275 merged; main 5a19ca7, CI all green.
   Films host: Cloudflare Pages project + KV `myplatform-films`; publish/teardown: films-host/README.md on main. Nothing running, nothing unpushed.
