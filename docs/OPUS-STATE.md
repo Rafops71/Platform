@@ -49,6 +49,17 @@
 - COUNCIL OF 3 CODERS (his order, 28 Dec: "create a council of 3 separate coders ... independently verify all the code"): running as three
   separate agents on /home/user/council-1 (database, security), -2 (app, screens, demos), -3 (business rules, tests, publishing), read-only,
   local tests only. THEN: check every finding against the code myself, give him the result in plain words, one block at a time. Fixes need BATCH GO.
+  **PR 276 MERGED** 28 Dec 04:18 after every check on 99aa807 was green (machines two at a time: first clean round). Watch main CI + deploys,
+  then open www, register, sign-in and demos live.
+  COUNCIL coder 1 (database) REPORTED, all holes were live before PR 276, live has 2 accounts and no stand-ins. Confirmed by me in final code or live schema:
+  (1) an Operator may change profiles.email, no unique index, authorize_recovery_link picks by email -> a junior could reach the admin login;
+  (2) listings.held not protected by protect_listing_columns; (10) message_forward_log.operator_id and invitations.created_by CASCADE.
+  Reported by coder 1 as proven locally, to be re-checked by me: (3) check approves swapped text; (4) reference_number chosen by the member,
+  unescaped in alert email; (5) contact details in origin/other fields; (6) created_at supplied by the member beats hourly limits;
+  (7) stand-in can tell a member is on hold (activity log etc.); (8) my_activity_export shows raw denied status + held member's text;
+  (9) removed_* and appointed_by editable. Minor: suspended member's listing stays on Browse; message inserted as ignored/replied;
+  undone pending edit still published; restore-member retry; check-listing no call limit; Terms PLACEHOLDER lines + lawyer line (owner's choice).
+  Probe scripts: scratchpad/council1/probes. Fixes need his yes (BATCH GO); additive ones fall under his standing permission but tell him first.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
