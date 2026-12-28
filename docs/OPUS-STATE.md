@@ -14,6 +14,11 @@
   listing reference/commodity into a locked, Operator-read-only table (no edit, no delete from the platform); never-forwarded messages go as today;
   if the copy fails the delete stops. Live message tables and member pages untouched. Show him FIRST: picture of the Operator's page, and the
   Terms words (s10.p7 names only "the audit trail of introductions made", add messages). Live has 0 messages, 2 profiles.
+  He asked whether to say BATCH GO now: told him not yet, one BATCH GO after all six fixes. No picture for fix 1's Operator page (new rule).
+  FIX 2 PROPOSED, waiting for his yes: "Commission agreement signed on" date on the deal file; the database refuses stage "introduced" (or a
+  deal closed as done) without it; fell-through can still close without; date not in the future; deals already introduced are not blocked;
+  Operator page + Operator demo + deal tests change with it. Refusal text: "Enter the date the commission agreement was signed before
+  recording the introduction."
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
