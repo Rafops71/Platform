@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, about 17:20 UTC: old staging deal files deleted (his yes), PR 281 re-running, two member changes ready locally
+
+- 2,820 staging deals deleted, 0 left. PR 281 head dac16a0, checks running. Then merge, watch main, tell him, ask to switch the AI on.
+- Branch claude/signing-words (/home/user/wt-sign, on top of claude/ai-opinion): signing page words ("Use new words") and Item 196, the half-written
+  listing is kept (he chose A). Tried on the demo. NOT pushed: needs BATCH GO. Rebase onto main after PR 281.
+
 ## Note 28 Dec, about 17:00 UTC: PR 281 red on machine 1, causes found, fix committed locally (wt-ai), not pushed yet
 
 - Item195: my test clicked before the page listened (test fault; fixed). Item181: staging holds 2,820 leftover deal files (all ownerless, none touched
