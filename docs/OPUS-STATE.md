@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 21:10 UTC: PR 283 MERGED (9b822eb), improved AI LIVE (check-listing v2, hash c3d118c0f9b2)
+
+- Main run watched. It posts test listings on live, so afterwards see whether check_units went past 8.727 plus 4.36 per Item195 run (28 Dec UTC day; a new
+  day starts at 0): that is the proof of the whole path. Then tell him, and propose group 3 (safety net), one point at a time.
+
 ## Note 28 Dec, evening: PR 283 OPEN (AI flags names and addresses), his BATCH GO given; head 278e6f6. Green: second opinion, merge, deploy check-listing from main, tell him.
 
 ## Note 28 Dec, evening: "Flag them too": names, own company and street addresses count as contact details
