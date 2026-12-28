@@ -33,6 +33,9 @@
   FIX 4 complete: new film on front page AND register page; login page NO film (his "Yes"). He asked "Can I batch go now?": answered yes, with
   the English words to approve (register line, Terms s10.p7 sentence) and fixes 5 (Spanish slips) + 6 (technical) included in one go.
   Local WIP commit in wt-fixes: 103/104/105 + reverts written, NOT tested; tests 76/77/78 still to write; then operator.js/html, demo, film pages.
+  **BATCH GO GIVEN 28 Dec** for all six fixes + words approved: register line "A short film about MyPlatform. Nothing is downloaded until you
+  press play."; Terms s10.p7 "...and the audit trail of introductions made, including the messages forwarded through the Operator..." (new Terms
+  version, starts after the 7 days' email). Safe includes the Operator's own messages; admin account only. Leaked-password check NOT included.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
