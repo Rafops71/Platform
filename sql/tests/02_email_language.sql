@@ -177,7 +177,7 @@ from public.email_outbox where to_email='legacy@example.com';
 \echo '=========== NEW LISTING ==========='
 
 -- sql/099: a member is mailed only when a listing matches an alert of theirs, with a short email that names the reference only; the
--- full new-listing email goes to the Operator, always in English. E20-E22 read the Spanish full email, which no member gets any more.
+-- Operator is mailed that it waits (sql/109), always in English. E20-E22 read the Spanish full email, which no member gets any more.
 -- Sofia posts. Edward (en), Nadia (en by default, but rejected so excluded)
 -- and Omar (operator, profile says es) are the candidate recipients.
 \set QUIET on
@@ -202,9 +202,8 @@ from public.email_outbox
 where to_email='edward@example.com' and related_listing_id is not null;
 
 -- The operator prefers Spanish in the UI and must still get English mail.
-select case when subject like 'New Sell Offer — Antimony (%'
-                 and position('Commodity: Antimony' in body_text) > 0
-                 and position('Materia prima' in body_text) = 0
+select case when subject like 'A listing is waiting for your approval: SELL-%, Antimony'
+                 and position('Sign in to the Operator console' in body_text) > 0
             then 'PASS' else 'FAIL ('||coalesce(subject,'no row')||')' end
   as "E18 an operator gets English even with language=es on their profile"
 from public.email_outbox
@@ -235,8 +234,8 @@ from public.email_outbox
 where to_email='edward@example.com' and related_listing_id is not null;
 
 -- And the operator still got English for this one as well.
-select case when position('Destination: Spain' in body_text) > 0
-                 and position('Destino' in body_text) = 0
+select case when subject like 'A listing is waiting for your approval: BUY-%'
+                 and position('Sign in to the Operator console' in body_text) > 0
             then 'PASS' else 'FAIL' end
   as "E24 the operator's copy of the same listing is still English"
 from public.email_outbox
@@ -270,8 +269,8 @@ select case when count(*)=0 then 'PASS' else 'FAIL ('||string_agg(template_key,'
   as "E28 every template has both an en and an es row"
 from (
   select template_key from public.email_templates
-  -- operator_new_message is English only: the Operator side is English only.
-  where template_key <> 'operator_new_message'
+  -- These two are English only: the Operator side is English only.
+  where template_key not in ('operator_new_message', 'listing_waiting')
   group by template_key having count(distinct lang) <> 2
 ) missing;
 

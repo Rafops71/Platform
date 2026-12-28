@@ -138,6 +138,7 @@ const DEFAULT_ORDER = [
   '106_terms_3_9.sql',
   '107_database_tidy.sql',
   '108_closing_gaps.sql',
+  '109_listing_waiting.sql',
   'seed_commodities.sql',
 ];
 

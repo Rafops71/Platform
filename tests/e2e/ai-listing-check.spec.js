@@ -67,6 +67,26 @@ test.describe.serial('the AI listing check', () => {
     expect(await readerSees(SPEC1)).toBe(0);
   });
 
+  test('Item189 the Operator is mailed once that it waits, sees the red dot, and finds it on the list at once', async ({ page }) => {
+    const { rows } = await query(`select o.subject, o.body_text, l.reference_number from public.email_outbox o
+        join public.listings l on l.id = o.related_listing_id where l.specification = $1 and o.to_email = $2`, [SPEC1, operator.email]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].subject).toBe(`A listing is waiting for your approval: ${rows[0].reference_number}, ${OFFER.commodity}`);
+    expect(`${rows[0].subject} ${rows[0].body_text}`).not.toContain(poster.email);
+
+    // CONTROL: with nothing waiting the dot is off.
+    await page.route('**/rest/v1/rpc/operator_checks_waiting', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    const asked = page.waitForResponse('**/rest/v1/rpc/operator_checks_waiting');
+    await signIn(page, operator, 'operator.html');
+    await asked;
+    await expect(page.locator('#listings-dot')).toBeHidden();
+    await page.unroute('**/rest/v1/rpc/operator_checks_waiting');
+    await page.reload();
+    await expect(page.locator('#listings-dot')).toBeVisible({ timeout: 20_000 });
+    await page.click('nav.tabs button[data-screen="listings"]');
+    await expect(page.locator('#listing-checks-body tr', { hasText: SPEC1 })).toBeVisible({ timeout: 20_000 });
+  });
+
   test('Item142 a doubtful listing reaches the Operator; Approve publishes it', async ({ page }) => {
     const row = await heldRow(SPEC1);
     await query(`select public.listing_check_record($1::uuid, 'doubtful')`, [row.id]);

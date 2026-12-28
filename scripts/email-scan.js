@@ -21,7 +21,7 @@ const { TAG, buildWorld, account, cleanup, http, asUser, must, releaseListing, g
 const KEYS = ['invitation', 'registration_submitted', 'registration_approved', 'registration_rejected', 'alert_match', 'terms_receipt'];
 // English only: the Operator side is English only (owner's rule).
 // new_listing goes only to the Operator since sql/099; its Spanish template is unused.
-const ENGLISH_ONLY_KEYS = ['operator_new_message', 'new_listing'];
+const ENGLISH_ONLY_KEYS = ['operator_new_message', 'new_listing', 'listing_waiting'];
 // Templates whose email cannot be made to happen here without touching real
 // state: terms_changed fires only when a Terms version is published, and only
 // to approved non-test members; invitation_recommended is written when an
@@ -129,7 +129,7 @@ async function main() {
     const sent = new Set();
     for (const m of mails) {
       const reader = lang.get(m.to_email) || 'en';
-      const key = m.related_listing_id ? (m.to_email === w.operator.email ? 'new_listing' : 'alert_match')
+      const key = m.related_listing_id ? (m.to_email === w.operator.email ? 'listing_waiting' : 'alert_match')
         : KEYS.find((k) => [tpl[`${k}/en`], tpl[`${k}/es`]].some((t) => t && pattern(t.subject).test(m.subject)));
       const where = `${key || 'unknown'} email to ${m.to_email.replace(`${TAG}-`, '')}`;
       if (!key) { fail(`${where}: "${m.subject}" matches no template`); continue; }
@@ -152,7 +152,7 @@ async function main() {
         if (!ALLOWED_URL.test(url)) fail(`${where}: links outside the platform - ${url}`);
       }
       if (key === 'alert_match' && all.includes(commodity.name)) fail(`${where}: names the commodity`);
-      if (key === 'new_listing' || key === 'alert_match') {
+      if (key === 'listing_waiting' || key === 'alert_match') {
         for (const v of Object.values(poster.identity)) {
           if (v && all.includes(v)) fail(`${where}: names the member who posted it ("${v}")`);
         }
