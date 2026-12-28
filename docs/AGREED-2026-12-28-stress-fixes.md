@@ -17,6 +17,12 @@ The owner ordered a stress test "from A to Z" on 26 Dec, went through the fixes 
 5. **Two slips on the Spanish pages** corrected: the message window's heading and the title of the member's home page.
 6. **Database tidy**, invisible: two functions get a fixed search_path, one foreign key an index. `sql/107`.
 
+Found while testing this batch, and repaired with it (the owner's standing rule: find the cause before running a failed test again):
+
+- The browser tests of a pull request run on two machines at a time instead of four (`ci.yml`, max-parallel). The staging database could not
+  serve four. Every test still runs.
+- The printed checklist table was cut off near its end in the CI log; it is printed whole now (`scripts/checklist-report.js`).
+
 Not included: the leaked-password check (not known whether the current plan offers it).
 
 Also said on 28 Dec, and in `CLAUDE.md`: many members means paid services, so free-plan limits are not a problem to report; no pictures are
