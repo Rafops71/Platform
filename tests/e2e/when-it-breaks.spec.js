@@ -60,6 +60,10 @@ test.describe('when the platform cannot be reached', () => {
 
     await openScreen(page, 'browse');
 
+    // The refused call takes a moment to come back. Reading once, straight after the click, sometimes read "Loading..." a split second before
+    // the message was drawn (main's run 52234368923). "Loading" must END, within a limit.
+    await expect(page.locator('#browse-list'), 'the member is still being told it is loading, with no end to it')
+      .not.toHaveText(/^\s*(loading|cargando)/i, { timeout: 15_000 });
     const text = await page.locator('#browse-list').innerText();
 
     expect(text, 'the screen said nothing at all about the failure')
@@ -87,6 +91,8 @@ test.describe('when the platform cannot be reached', () => {
     await page.route('**/*.supabase.co/**', route => route.abort('connectionfailed'));
     await openScreen(page, 'browse');
 
+    await expect(page.locator('#browse-list'), 'the member is still being told it is loading, with no end to it')
+      .not.toHaveText(/^\s*(loading|cargando)/i, { timeout: 15_000 });
     const text = (await page.locator('#browse-list').innerText()).toLowerCase();
     expect(text, 'the failure message is English on a Spanish screen')
       .toMatch(/no se puede contactar|conexión|plataforma/i);
