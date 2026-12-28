@@ -1,5 +1,18 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 23:40 UTC: SAFETY NET, first part, READY LOCALLY (his "Start safety net"); no BATCH GO yet
+
+- Branch claude/safety-net (worktree /home/user/wt-safe), one commit, prepush 53 passed 0 failed (log g1/ppsafe.log). Findings 19, 20, 21, 22 and the AI count.
+  docs/AGREED-2026-12-28-safety-net.md. sql/113 NOT applied anywhere yet: apply live from the branch BEFORE the PR (additive, revert proven by sql/tests/86),
+  then delete the test rows in live ai_opinion_results (4 so far or more, all from our own tests; told him).
+- Still to do of group 3: 23 (check-deploy-gate can be fooled), 24 (page protections, own copy of the supabase script), 25 (tests of delete/restore functions).
+- FOUND, NOT IN THE REVIEW: "Forgotten your password?" CANNOT REACH MEMBERS. Live sign-in service: smtp_host None, no email hook, rate 2 an hour, and no reset
+  email ever sent (recovery_sent_at empty for all). Supabase's guide (auth-smtp, read today): without own SMTP it only sends to the project's team. Same for the
+  confirmation of a changed email address. Item 54 passes because the test does not go through a real mailbox.
+  Fix: SMTP smtp.resend.com, port 465, user resend, password = our Resend key (Resend's guide, read today); PATCH config/auth. Way back: the same fields to null.
+  Not stated in their guides: whether a sending-only key works and whether it counts in the same daily allowance. ASKED HIM. Email text now is Supabase's
+  English standard text with no platform name: wording is his choice, ask after the yes.
+
 ## Note 28 Dec 21:55 UTC: AI PROVEN END TO END ON LIVE (main 9b822eb all green)
 
 - Live logs 20:55 to 21:54 UTC: four test listings posted through the page went listing_opinion_take, the model, listing_opinion_record, all HTTP 200.
