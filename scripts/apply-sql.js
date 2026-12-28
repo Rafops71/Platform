@@ -132,6 +132,9 @@ const DEFAULT_ORDER = [
   '100_prompt_emails.sql',
   '101_message_lock.sql',
   '102_no_test_mail.sql',
+  '103_kept_messages.sql',
+  '104_commission_signed.sql',
+  '105_listing_grade.sql',
   'seed_commodities.sql',
 ];
 
