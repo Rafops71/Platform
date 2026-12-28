@@ -114,6 +114,63 @@ test.describe.serial('the AI listing check', () => {
     expect(await readerSees(SPEC1)).toBe(1);
   });
 
+  test('Item190 the whole edit waits: others see the old price, the form opens with the new one, and one approval shows all of it', async ({ page, browser }) => {
+    const { id } = await heldRow(SPEC1);
+    const live = async () => (await query(
+      `select price_conditions || ' ' || currency || ' ' || quantity as line from public.get_public_listings() where id = $1`, [id])).rows[0].line;
+    const openEdit = async () => {
+      await openScreen(page, 'my-listings');
+      await page.locator('.my-row', { hasText: 'Iron Ore' }).first().locator('.row-menu-btn').click();
+      await page.locator('[data-edit]').first().click();
+      await expect(page.locator('#screen-new-listing')).toBeVisible();
+    };
+    const save = async () => {
+      await page.check('#truth-confirm');
+      await page.click('#listing-submit-btn');
+      await expect(page.locator('#screen-my-listings')).toBeVisible();
+    };
+    // the offer everybody sees: 9500 USD per metric ton, 310 of them
+    await query(`update public.listings set price_conditions = '9500', currency = 'USD', price_unit = 'Metric tons' where id = $1`, [id]);
+    await query(`delete from public.listing_checks where listing_id = $1`, [id]);
+
+    await signIn(page, poster, 'app.html');
+    await noAnswer(page);
+    await openEdit();
+    await page.fill('#price_conditions', '8700');
+    await page.selectOption('#currency', 'EUR');
+    await page.fill('#quantity', '50');
+    await save();
+    await expect(page.locator('#my-listings-list [data-check-state="checking"]')).toHaveText(WAIT_LINE, { timeout: 15_000 });
+    expect(await live()).toBe('9500 USD 310');
+    await openEdit();
+    await expect(page.locator('#price_conditions')).toHaveValue('8700');
+    await expect(page.locator('#currency')).toHaveValue('EUR');
+    await expect(page.locator('#quantity')).toHaveValue('50');
+    await page.fill('#specification', SPEC2);
+    await save();
+    await expect.poll(async () => (await query(`select pending_specification s from public.listing_checks where listing_id = $1`, [id])).rows[0].s).toBe(SPEC2);
+
+    const other = await browser.newContext();
+    const desk = await other.newPage();
+    await signIn(desk, operator, 'operator.html');
+    await desk.click('nav.tabs button[data-screen="listings"]');
+    const queued = desk.locator('#listing-checks-body tr', { hasText: SPEC2 });
+    await expect(queued.locator('td[data-label="Price and conditions"]')).toHaveText('8,700 EUR per metric ton', { timeout: 20_000 });
+    await expect(queued.locator('[data-check-change]', { hasText: 'Quantity' })).toHaveText('Quantity: 310 → 50');
+    await expect(queued.locator('[data-check-change]', { hasText: 'Price' })).toHaveText('Price: 9,500 USD per metric ton → 8,700 EUR per metric ton');
+    expect(await live()).toBe('9500 USD 310');
+    await queued.locator('[data-check-decide="approve"]').click();
+    await expect(queued).toHaveCount(0, { timeout: 15_000 });
+    await other.close();
+    expect(await live()).toBe('8700 EUR 50');
+    expect(await readerSees(SPEC2)).toBe(1);
+
+    // the next test refuses an edit of its own
+    await query(`update public.listings set specification = $2 where id = $1`, [id, SPEC1]);
+    await query(`insert into public.listing_checks (listing_id, kind, pending_specification) values ($1, 'edit', $2)
+                   on conflict (listing_id) do update set kind = 'edit', pending_specification = excluded.pending_specification, verdict = null, decided_at = null`, [id, SPEC2]);
+  });
+
   test('Item141 a refused edit is never shown to others, and its poster sees the red line without a reason', async ({ page }) => {
     const row = await heldRow(SPEC1);
     await query(`select public.listing_check_record($1::uuid, 'contact')`, [row.id]);

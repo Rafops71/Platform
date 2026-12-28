@@ -828,12 +828,18 @@ function priceReferenceValues() {
 }
 
 async function editListing(id) {
-  const { data: listing, error } = await myplatform.from('listings').select('*').eq('id', id).maybeSingle();
-  if (error || !listing) { showError(t('listings.loadFailed')); return; }
+  const { data: published, error } = await myplatform.from('listings').select('*').eq('id', id).maybeSingle();
+  if (error || !published) { showError(t('listings.loadFailed')); return; }
+  // An edit that still waits for approval is what the form opens with, not the offer it will replace (sql/110). Without that answer the form
+  // stays shut: saving the published offer would take the waiting edit back.
+  const { data: waiting, error: waitingError } = await myplatform.rpc('my_pending_edit', { p_listing_id: id });
+  if (waitingError) { showError(t('listings.loadFailed')); return; }
+  const listing = { ...published, ...(waiting ? waiting.offer : {}) };
 
   const { data: checklist } = await myplatform.from('document_checklist').select('*').eq('listing_id', id);
   const selected = {};
   (checklist || []).forEach(c => { if (c.indicated) selected[c.doc_type] = true; });
+  Object.entries(waiting ? waiting.documents : {}).forEach(([doc, ticked]) => { selected[doc] = ticked; });
 
   EDITING_LISTING_ID = id;
   document.getElementById('listing-form-title').textContent = t('form.editListing', { ref: listing.reference_number });

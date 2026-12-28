@@ -142,6 +142,7 @@ const SETUP = [
   'sql/107_database_tidy.sql',
   'sql/108_closing_gaps.sql',
   'sql/109_listing_waiting.sql',
+  'sql/110_whole_edit_waits.sql',
   'sql/seed_commodities.sql',
 ];
 
