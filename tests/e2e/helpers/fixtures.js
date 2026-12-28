@@ -261,6 +261,24 @@ async function createAccount({ label, role = 'participant', status = 'approved',
   }
 }
 
+// Two tear-downs on two machines can want to delete the same notices (a listing that is gone is in reach of both), and met them in a different
+// order: "deadlock detected", staging, 28 Dec 2026, Item145's afterAll. Whoever deletes notices takes this one lock first, inside its
+// transaction, so they go one after the other.
+const NOTICE_LOCK = `select pg_advisory_xact_lock(hashtext('e2e-teardown-notifications'))`;
+
+/** One delete on public.notifications, in a transaction of its own that holds NOTICE_LOCK. */
+async function deleteNotices(client, sql, params) {
+  await client.query('begin');
+  try {
+    await client.query(NOTICE_LOCK);
+    await client.query(sql, params);
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  }
+}
+
 /** Remove everything this suite created, in dependency order.
  *
  *  Scoped to E2E_PREFIX throughout. Deletes are keyed on the test profiles
@@ -321,7 +339,7 @@ async function cleanup(options = {}) {
     // feed held 4,776 entries of which six were real, 1,390 of them from a
     // single day's runs. Exactly the shape the activity log had, in a table
     // nobody had looked at.
-    await client.query(
+    await deleteNotices(client,
       `delete from public.notifications
         where user_id = any($1)
            or related_id in (${listings})
@@ -356,7 +374,7 @@ async function cleanup(options = {}) {
     const { rows: [firstOwn] } = await client.query(
       'select min(created_at) as since from public.profiles where email like any($1)', [likes]);
     if (firstOwn && firstOwn.since) {
-      await client.query(
+      await deleteNotices(client,
         `delete from public.notifications n
           where n.created_at >= $1::timestamptz - interval '5 minutes'
             and n.related_id is not null
@@ -530,6 +548,7 @@ async function removeTestListing(id) {
   const client = await connect();
   try {
     await client.query('begin');
+    await client.query(NOTICE_LOCK);
     // The listing's messages first, with what names them: a notification to an Operator about a message, the forward log, the message.
     const messages = 'select id from public.messages where listing_id = $1';
     await client.query(
@@ -562,6 +581,7 @@ async function forgetRemovedListing(id) {
     const { rows } = await client.query('select 1 from public.listings where id = $1', [id]);
     if (rows.length) throw new Error('forgetRemovedListing: the listing still exists; remove it first');
     await client.query('begin');
+    await client.query(NOTICE_LOCK);
     await client.query(
       `delete from public.activity_log where jsonb_exists(details, 'listing_id') and details->>'listing_id' = $1::text`, [id]);
     await client.query('delete from public.notifications where related_id = $1', [id]);
