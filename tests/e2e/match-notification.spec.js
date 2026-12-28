@@ -12,12 +12,12 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
+const { createAccount, cleanup, assertConfigured, RUN_WORD } = require('./helpers/fixtures');
 const { signIn } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let poster, matcher, bystander;
-const COMMODITY = `Matchmetal ${RUN_TAG}`;
+const COMMODITY = `Matchmetal ${RUN_WORD}`;
 let ref;
 
 test.describe('match notification', () => {

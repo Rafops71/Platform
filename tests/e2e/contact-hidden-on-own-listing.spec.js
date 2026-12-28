@@ -7,12 +7,12 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
+const { createAccount, cleanup, assertConfigured, RUN_WORD } = require('./helpers/fixtures');
 const { signIn, signOut, openScreen, waitForListSettled, tradeRow, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let poster, reader, listing;
-const COMMODITY = `Owncontact ${RUN_TAG}`;
+const COMMODITY = `Owncontact ${RUN_WORD}`;
 
 test.describe('contact hidden on own listing', () => {
   test.describe.configure({ mode: 'serial' });
