@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 18:35 UTC: AI PART LIVE, SWITCHED OFF (main ac8d863 all green, 7 live files equal main)
+
+- Owner told; ASKED: switch it on? After his yes: 1) staging: deploy operator-translate + check-listing, try with made-up texts, prove the
+  function can be deleted; 2) live: the same two, verbatim from main, verify_jwt true; 3) check one real answer. PR 282 checks still running.
+
 ## Note 28 Dec, evening: PR 282 OPEN (signing words, Item 196), his BATCH GO given
 
 - Head 82f9359, no database change. When green AND the main run of ac8d863 is done: read the second opinion, merge sha pinned, watch main, livecheck, tell him.
