@@ -146,9 +146,8 @@ test.describe.serial('notification emails follow the recipient language', () => 
 
     const mail = await listingMail(operator.email);
     expect(mail, 'no email was queued for the operator').toBeTruthy();
-    expect(mail.subject).toMatch(/^New Sell Offer — Antimony \(/);
-    expect(mail.body_text).toContain('Commodity: Antimony');
-    expect(mail.body_text).not.toContain('Materia prima');
+    expect(mail.subject).toBe(`A listing is waiting for your approval: ${listingRef}, Antimony`);   // sql/109: sent when it starts to wait
+    expect(mail.body_text).toContain('Sign in to the Operator console');
   });
 
   test('the poster is not emailed about their own listing', async () => {
