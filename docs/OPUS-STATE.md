@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, evening: PR 281 OPEN (AI opinion, Item 195), his BATCH GO given
+
+- sql/112 applied live and read back. PR 281 head 7886f3c, checks running. Next: green incl. Item195 browser test, second opinion, merge sha pinned,
+  watch main, livecheck.sh, tell him it is in (switched off). THEN ask his separate yes to deploy operator-translate and check-listing.
+
 ## Note 28 Dec 15:15 UTC: THE BATCH IS LIVE (PR 279, main 06368cc)
 
 - Main run all green, live files at app.myplatform.trade equal main (7 compared). Owner told. Waiting for his BATCH GO on the AI opinion.
