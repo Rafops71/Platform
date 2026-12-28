@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, 16:40 UTC: signing page words chosen ("Use new words"), local only
+
+- Branch claude/signing-words, worktree /home/user/wt-sign, stacked on claude/ai-opinion; prepush 50 passed; Spanish read back. NOT pushed: next BATCH GO.
+- Next question to him: the half-written new listing that is lost when another page is opened.
+
 ## Note 28 Dec, evening: PR 281 OPEN (AI opinion, Item 195), his BATCH GO given
 
 - sql/112 applied live and read back. PR 281 head 7886f3c, checks running. Next: green incl. Item195 browser test, second opinion, merge sha pinned,
