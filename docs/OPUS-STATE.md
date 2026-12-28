@@ -9,6 +9,11 @@
   Exact facts: listings.specification is nullable and no rule requires it; messages.sender_id and message_forward_log cascade when a profile is
   deleted (deals stay, names blanked); guard_deal_update stamps "agreed" by itself when a deal goes straight to "introduced";
   trailer 21.6 MB and walkthrough 10.9 MB answer 200 to a part request.
+- LIST 3 running. FIX 1 AGREED by owner 28 Dec ("Agree. Add the fix."), in the next batch, NOT built, needs BATCH GO: "the safe".
+  Before a profile is deleted a trigger copies the member's FORWARDED messages (both directions), dates, sender and receiver name + company,
+  listing reference/commodity into a locked, Operator-read-only table (no edit, no delete from the platform); never-forwarded messages go as today;
+  if the copy fails the delete stops. Live message tables and member pages untouched. Show him FIRST: picture of the Operator's page, and the
+  Terms words (s10.p7 names only "the audit trail of introductions made", add messages). Live has 0 messages, 2 profiles.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
