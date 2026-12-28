@@ -19,6 +19,10 @@
   deal closed as done) without it; fell-through can still close without; date not in the future; deals already introduced are not blocked;
   Operator page + Operator demo + deal tests change with it. Refusal text: "Enter the date the commission agreement was signed before
   recording the introduction."
+  FIX 3 AGREED 28 Dec ("For the moment, I'm agreeing with the fix"): database refuses new/changed listing text without a grade, except A7/A8
+  ingots. He asked my opinion on BUYERS giving a range (iron ore 50% to 62%; gold dore 60 to 90%). My advice given: seller = one exact
+  grade; buyer = may give a range; free text box already takes it; only gold dore's drop-down cannot -> buyer gets From / To. WAITING for his
+  answer; member-facing, so an English picture FIRST, and ask whether the buyer's list goes below 70 (his list is 95 to 70).
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
