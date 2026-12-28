@@ -1,5 +1,7 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 18:42 UTC: PR 282 MERGED, every check green, second opinion: no point holds; main publishing. Then livecheck and tell him.
+
 ## Note 28 Dec 18:35 UTC: AI PART LIVE, SWITCHED OFF (main ac8d863 all green, 7 live files equal main)
 
 - Owner told; ASKED: switch it on? After his yes: 1) staging: deploy operator-translate + check-listing, try with made-up texts, prove the
