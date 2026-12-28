@@ -26,6 +26,10 @@
   BUYER RANGE: DECIDED 28 Dec "Leave it as it be. Buyers can put their preference in the comments box". No From/To. Nothing changes.
   NEXT: FIX 4 (older videos on iPhone): proposal = front page trailer replaced by the new approved film (already in pieces, EN+ES); login
   walkthrough cut in the same pieces, same film, same place.
+  FIXES 1,2,3 being BUILT LOCALLY in /home/user/wt-fixes (branch claude/stress-fixes, not pushed), migrations 103 kept_messages,
+  104 commission_signed, 105 listing_grade reserved. Safe readable by the admin seat only. Push/PR/live only after BATCH GO.
+  FIX 4 DECIDED 28 Dec, his words: "replace the new movie with the older movies [= new film replaces the older ones] and discard the
+  walkthrough. No more walkthroughs because the intro has a walkthrough as well in there."
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
