@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, evening: "Flag them too": names, own company and street addresses count as contact details
+
+- Branch claude/ai-names (worktree /home/user/wt-sign, on main), one commit, LOCAL: new instructions in check-listing, the AGREED file updated.
+  Trial on live with 46 made-up texts: 46 right (trial function removed). prepush green. ASKED his BATCH GO. After the merge: g1/deploy.sh
+  coarclhafggkakmpggfh check-listing (from main), check the hash, tell him. Until then the live AI does not flag names and addresses.
+
 ## Note 28 Dec, evening: THE AI OPINION IS SWITCHED ON, LIVE (his "Try, then switch on" and "Run trial on live")
 
 - Trial on live with 28 made-up texts (temporary function ai-trial, removed): 26 of 26 clear cases right (12 clean, 14 with contact details, English and
