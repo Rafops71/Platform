@@ -13,12 +13,12 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
+const { createAccount, cleanup, assertConfigured, RUN_WORD } = require('./helpers/fixtures');
 const { signIn, openScreen, openMailboxMessage } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let member, sender, operator;
-const TAG = `home ${RUN_TAG}`;
+const TAG = `home ${RUN_WORD}`;
 const PREVIOUS = '2026-01-10T09:30:00Z';
 
 test.describe('home', () => {
