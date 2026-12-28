@@ -1,5 +1,7 @@
 # AGREED 2026-12-08 - the AI listing check (owner's decisions, relayed by the Overseer)
 
+**Since 28 Dec 2026 the AI only gives an opinion and the Operator decides every listing: see `docs/AGREED-2026-12-28-ai-opinion.md`.**
+
 Serves checklist Items 139, 140, 141 and 142 (`docs/CHECKLIST.md`). Local commit only until BATCH GO.
 
 ## What the owner decided

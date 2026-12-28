@@ -62,6 +62,7 @@ run('applied-probe: self-test', 'node', ['scripts/check-applied-live.js', '--sel
 run('no test asserts on a hidden element', 'node', ['scripts/check-test-hidden.js']);
 run('CI database targets (PR=staging, push=live, staging takes turns)', 'node', ['scripts/check-ci-targets.js']);
 run('CI database targets: self-test', 'node', ['scripts/check-ci-targets.js', '--self-test']);
+run('the AI listing check stores an opinion and nothing else', 'node', ['scripts/test-check-listing.js']);
 run('hidden-element lint: self-test', 'node', ['scripts/check-test-hidden.js', '--self-test']);
 run('no spec deletes a listing straight from the table (it leaves audit rows behind)', 'node', ['scripts/check-test-deletes.js']);
 run('listing-delete lint: self-test', 'node', ['scripts/check-test-deletes.js', '--self-test']);
