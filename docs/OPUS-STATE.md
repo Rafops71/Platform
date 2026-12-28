@@ -874,3 +874,8 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - One of my first loads of the live sign-in page missed the outside supabase script (createClient undefined); 4 of 4 later loads fine. Idea for group 3 (finding 24): serve that script from our own site.
 - OPEN QUESTION to owner: email + bell message when a listing or changed text waits (his message was cut off at "And"). His "Prepare the AI" = stage 1, opinion only; estimate about 6 units a listing of 10,000 free a day (calculated, not measured); nothing switched on.
 - Next after that: group 2, one point at a time.
+
+## 28 Dec 2026 - waiting warning BUILT, waits for BATCH GO
+- Owner said "Add the warning". Local branch claude/next-batch (wt-table), 4 commits up to f01c7f1, NOT pushed: Item 60 test fix; sql/109 (e-mail when a listing or changed text starts to wait, none at release, list shows it at once instead of after 5 minutes), red dot on All Listings, Item 189, sql/tests/82. Prepush 49 passed. Browser tests not run yet (need CI).
+- The Operator console has NO bell (I had promised one by mistake): the red dot replaces it; told the owner.
+- On BATCH GO: push, PR (Item 189, docs/AGREED-2026-12-28-listing-waiting.md), apply sql/109 live from the branch, read back, merge when green.
