@@ -94,6 +94,7 @@ function loadEnv() {
 // request cannot change that answer, so these are terminal on the first try.
 // 408 (timeout) and 429 (rate limited) are the two 4xx codes that *are* worth
 // retrying. Everything else — 5xx, network errors — is treated as transient.
+// 401, 403 and 429 never get here: sendOne() answers them first.
 function isPermanent(status) {
   if (status === 408 || status === 429) return false;
   return status >= 400 && status < 500;
@@ -162,6 +163,15 @@ async function sendOne(client, row) {
   // 429 says nothing about THIS email: too many a second, or the day's or month's allowance is used up (resend.com/docs, Errors,
   // read 2026-12-27: the daily one resets at midnight UTC). The row keeps its tries and goes out on a later run, so none is lost.
   if (res.status === 429) return { ok: false, limited: /rate_limit/.test(detail) ? 'second' : 'quota', note: `HTTP 429: ${detail.slice(0, 200)}` };
+  // 401 and 403 say the key is refused or suspended, or the sender's domain is not confirmed (resend.com/docs, Errors, read 2026-12-28). That is
+  // about the account, never about this email: the run stops, the email keeps its tries, and the run ends RED so that somebody looks.
+  if (res.status === 401 || res.status === 403) return { ok: false, limited: 'refused', note: `HTTP ${res.status}: ${detail.slice(0, 200)}` };
+  // The two 409s, read as the database timer reads them (sql/100): the provider already took an email under this row's key, or is taking it now.
+  if (res.status === 409 && detail.includes('invalid_idempotent_request')) {
+    await client.query('update public.email_outbox set sent_at = now(), attempts = attempts + 1, error = null where id = $1', [row.id]);
+    return { ok: true };
+  }
+  if (res.status === 409 && detail.includes('concurrent_idempotent_requests')) return { ok: false, later: true, note: 'being sent already; a later run looks again' };
   const note = await recordFailure(
     client,
     row,
@@ -241,9 +251,13 @@ async function main() {
       if (!result.ok) await client.query('update public.email_outbox set claimed_at = null where id = $1', [row.id]);
       if (result.limited) {
         console.log(`   STOPPED - ${result.note}\n   ${rows.length - sent - failed - elsewhere} email(s) stay in the queue for a later run.`);
+        if (result.limited === 'refused') {
+          console.error('::error::The email provider refuses the key or the sender. Nothing is lost: every email waits. Put the key right in the repository secrets and with email-timer-key.yml.');
+          process.exitCode = 1;
+        }
         break;
       }
-      if (result.ok) { sent++; } else { failed++; console.log(`   FAILED — ${result.note}`); }
+      if (result.ok) { sent++; } else if (result.later) { elsewhere++; console.log(`   ${result.note}`); } else { failed++; console.log(`   FAILED — ${result.note}`); }
     }
 
     if (!DRY_RUN) {

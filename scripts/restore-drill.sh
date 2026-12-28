@@ -88,8 +88,8 @@ echo "     lines that say the dump itself is damaged or cut off: $damaged"
 [ "${damaged:-0}" = "0" ] || fail "pg_restore says the stored dump is damaged or cut off ($damaged line(s)): the stored backup is NOT usable even if some tables came back."
 
 echo "6/6  Checking what came back."
-# The same fourteen tables as scripts/verify-restore.sql (scripts/check-restore-drill.js fails the build if the two lists differ).
-CORE_TABLES="profiles listings messages message_forward_log activity_log invitations matches notifications document_checklist document_requests saved_searches terms_acceptances reference_counters email_outbox"
+# The same eighteen tables as scripts/verify-restore.sql (scripts/check-restore-drill.js fails the build if the two lists differ).
+CORE_TABLES="profiles listings messages message_forward_log activity_log invitations matches notifications document_checklist document_requests saved_searches terms_acceptances reference_counters email_outbox deals deal_history terms_versions commodities"
 count_of() {   # count_of <sql that returns one count>; prints a number or the word unreadable, never anything else
   local n
   n="$("${PSQL[@]}" -tA -v ON_ERROR_STOP=1 -c "$1" 2>>"$DRILL_DIR/psql-errors.log" || true)"

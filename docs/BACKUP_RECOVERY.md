@@ -3,32 +3,19 @@
 What exists in more than one place, what exists in only one, and what to do
 when something is lost.
 
-The short version: **the code is safe, the schema is safe, the data is only as
-safe as your Supabase plan, and `.env` exists nowhere but this laptop.**
+The short version: **the code is on GitHub, the data is in our own encrypted nightly backup in a private repository, and two
+things exist nowhere else: `.env` on the laptop and the backup passphrase, which only the owner holds. Without the passphrase the
+backups cannot be read by anybody.**
 
 ---
 
-## 1. What Supabase backs up
+## 1. What is backed up
 
-The database lives in Supabase project `coarclhafggkakmpggfh`. Supabase takes
-its own backups, but **how far back you can go depends on the plan**, and the
-plan is the thing to check before trusting any of this:
+The live database is Supabase project `coarclhafggkakmpggfh`, on the free plan, which has **no backups of its own** (docs/BACKUPS.md,
+read 21 Oct 2026). Our own run every night (`.github/workflows/database-backup.yml`): the public tables and the sign-in accounts,
+encrypted, restored once in the same run as proof, kept 30 days in the private repository `Rafops71/platform-backups`.
 
-| Plan | What you get |
-| --- | --- |
-| Free | Daily backups, short retention, no point-in-time recovery. On some free projects backups are not restorable by self-service at all. |
-| Pro | Daily backups with longer retention, plus optional Point-in-Time Recovery (PITR) as a paid add-on. |
-
-> **Verify this before you need it.** Dashboard → Project Settings → Database →
-> Backups. If that page shows no restorable backup, everything in section 5 that
-> depends on Supabase restoring for you does not apply, and the recovery you
-> actually have is "re-create the schema and lose the data".
-
-A Supabase backup covers the whole Postgres instance, which importantly
-includes the **`auth` schema** — the actual user accounts. That matters because
-nothing in this repository can recreate a user account.
-
-What Supabase does **not** back up: your `.env`, your GitHub repo, or anything
+What is **not** in it: your `.env`, your GitHub repo, or anything
 on this laptop.
 
 ## 2. What is stored in GitHub
@@ -38,7 +25,7 @@ Remote: `https://github.com/Rafops71/Platform.git`, branch `main`.
 Everything that defines the platform is committed:
 
 - **Schema and migrations** — `sql/schema.sql`, `sql/rls_policies.sql`, and
-  `sql/002_*` … `sql/015_*`, plus `sql/seed_commodities.sql`.
+  the numbered files (the order is in `scripts/apply-sql.js`), plus `sql/seed_commodities.sql`.
 - **The whole front end** — `*.html`, `css/`, `js/`.
 - **Scripts** — `scripts/` (apply-sql, verify-live, q, send-listing-emails,
   bootstrap-operator).
@@ -91,42 +78,48 @@ need a backup — the repo is the source of truth for structure.
 
 ```bash
 node scripts/verify-live.js            # what is actually there now
-node scripts/apply-sql.js              # re-apply everything, in order
+node scripts/apply-sql.js 112_ai_opinion.sql   # only the file whose object is missing
 node scripts/verify-live.js            # confirm
 ```
 
-`apply-sql.js` applies `schema.sql`, `rls_policies.sql`, `002` … `015`, then
-`seed_commodities.sql`, in that order. **Every statement in those files is
-guarded** (`create or replace`, `drop … if exists`, `add column if not
-exists`), so re-running the whole set against a working database is safe and
-idempotent. Each file is sent as one multi-statement query, so a file that
-fails partway rolls itself back rather than leaving half a migration applied.
-
-To apply just one file:
-
-```bash
-node scripts/apply-sql.js 015_operator_analytics.sql
-```
+**Never run `apply-sql.js` without a file name on a database that already holds the platform.** The whole list is for an empty
+project. On a filled one it stops at `rls_policies.sql` ("cannot change return type of existing function", seen 27 Oct 2026), and an
+old file run again would put an old version of a function back. Apply the newest file that defines the object. A file that fails
+rolls itself back.
 
 ### 4b. The data is gone
 
-Rows deleted, tables truncated, project damaged. **The repo cannot help you
-here** — it recreates empty structure, not content, and it cannot recreate a
-single user account. You need Supabase's own backup.
+Rows deleted, project damaged or closed. The repository rebuilds the structure; the **data comes from our own nightly
+backup** (docs/BACKUPS.md). The way is always a **new, empty Supabase project**: never write over the old one, look at
+the new one first, then switch to it. Rehearsed from end to end with made-up data by `npm run test:restore-new-project`
+(28 Dec 2026). **Not yet rehearsed with a real backup in a real new project**: the free plan has no room for a third one.
 
-1. Dashboard → Project Settings → Database → Backups.
-2. Restore the most recent backup from **before** the damage. Read the
-   timestamp carefully; restoring the wrong one silently overwrites good data
-   with older data.
-3. If PITR is enabled, prefer it — pick the moment just before the damage
-   rather than losing a whole day.
-4. After the restore, run `node scripts/apply-sql.js` to bring the schema up to
-   the current migration level, in case the backup predates recent migrations.
-5. Work through section 6.
+What the backup holds: every public table, and the sign-in accounts with their passwords. What it does **not** hold: the
+privileges, the timers, the email key, the sign-in settings, the functions and their secrets. Steps 2 and 5 to 9 put those back.
 
-If there is no restorable backup, the honest position is that the data is lost
-and the platform restarts empty: apply the SQL, bootstrap an operator with
-`scripts/bootstrap-operator.sh`, and re-invite everyone.
+1. **New project** in Supabase, same region as the old one (`eu-west-3`). Switch on the extensions `pg_cron` and `pg_net`.
+2. **Structure:** `SUPABASE_DB_URL="<the new project's connection string>" node scripts/apply-sql.js`. On an empty project the
+   whole list runs in order. (On a database that already holds the platform it does **not**: see 4a.)
+3. **Backup file:** the newest `db-YYYY-MM-DD.dump.enc` from **before** the damage, from the private repository
+   `Rafops71/platform-backups`. At most one day of work is lost.
+4. **Data:** `BACKUP_PASSPHRASE='...' ./scripts/restore-to-new-project.sh <file> "<the same connection string>"`. It refuses the live
+   project and any database with members in it, loads everything or nothing, and checks the data, the protection, the
+   privileges and the timers.
+5. **Look at the waiting emails before any can leave** (section 6, item 5). None leaves until step 8.
+6. **Functions:** deploy `translate-listing`, `operator-translate`, `check-listing` and `operator-recovery-link` (and
+   `delete-member`, `restore-member` if they were live) from `supabase/functions/`, each with the login check on. Their secrets:
+   `CF_ACCOUNT_ID`, `CF_AI_TOKEN`, `SITE_RESET_URL`.
+7. **Sign-in settings:** Site URL `https://app.myplatform.trade/`; allowed redirect `https://app.myplatform.trade/reset.html`; no
+   confirmation email (registration is by invitation). If the old project still answers, copy the rest from
+   `GET https://api.supabase.com/v1/projects/<old ref>/config/auth`.
+8. **Keys on GitHub** (repository secrets): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`. Then run
+   *email-timer-key.yml* with `put`: it puts the email key in the new database, and the emails start.
+9. **The site:** the new project's address and public key in `js/supabase-config.js`, and the old project's reference wherever
+   `git grep coarclhafggkakmpggfh` finds it; then the normal route (pull request, green checks, publish).
+10. Work through section 6. Everybody signs in again, with the password they had.
+
+Supabase's own backups exist only on its paid plans (read 21 Oct 2026, docs/BACKUPS.md). If the platform is on one by then,
+their restore is the quicker way for a damaged project.
 
 ## 5. How to restore the repo if the laptop fails
 
@@ -162,14 +155,10 @@ failures after it.
    `RLS on`, every security function `present | definer`, all ten triggers
    present, and both bug-fix checks reading `FIXED`. RLS showing as off on any
    table is an emergency: it means anonymity is not being enforced.
-2. **Migration level** — confirm the newest migration's objects exist. Today
-   that is `sql/015`: `operator_analytics()` and `reviewed_at` on both
-   `messages` and `matches`.
-   ```bash
-   node scripts/q.js "select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname='operator_analytics'"
-   ```
+2. **Migration level** — the newest file in `sql/` carries a line `-- applied-probe: select ...`; that query must answer `true`
+   (`node scripts/q.js "<the query>"`).
 3. **Policy counts** — `verify-live.js` prints policies per table. A table that
-   lost its policies still answers queries; it just answers them for everyone.
+   lost its policies answers nobody: members see empty screens.
 4. **Accounts** — at least one approved operator must exist, or nobody can
    administer anything:
    ```bash
@@ -202,9 +191,8 @@ failures after it.
 
 Recorded honestly rather than left to be discovered during an incident.
 
-- **No verified restore.** Nobody has actually performed a Supabase restore on
-  this project. An untested backup is a hypothesis. The first restore should be
-  a drill, not an emergency.
+- **No restore with real data into a real new project yet.** Rehearsed only with made-up data on a local server (section 4b).
+  The nightly job and the drill prove that the real file can be read and holds the platform.
 - **`.env` has no off-machine copy** unless you have made one. See section 3.
 - **GitHub Actions secrets are write-only.** They cannot be exported. If the
   repo is recreated, they are re-entered from the Supabase and Resend

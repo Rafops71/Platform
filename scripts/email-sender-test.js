@@ -9,6 +9,8 @@
 //   - a provider error (500): retried later, not lost;
 //   - a refusal (422): given up at once, not retried forever;
 //   - the day's allowance used up (429): the run stops, no email loses a try, and all go out on a later run;
+//   - the key or the sender refused (401, 403): the run stops and ends red, no email is given up, and all go out once it is put right;
+//   - a repeat the provider already took (409): counted as sent, not given up;
 //   - too many a second (429): the same run waits and sends it;
 //   - two senders started at the same moment on the same queue: every
 //     email still goes out once.
@@ -41,6 +43,10 @@ function fakeResend(plan) {
       if (step === 'refuse') { res.writeHead(422); return res.end('{"message":"invalid to"}'); }
       if (step === 'quota') { res.writeHead(429); return res.end('{"name":"daily_quota_exceeded"}'); }
       if (step === 'rate') { res.writeHead(429); return res.end('{"name":"rate_limit_exceeded"}'); }
+      if (step === 'badkey') { res.writeHead(401); return res.end('{"name":"validation_error","message":"API key is invalid"}'); }
+      if (step === 'baddomain') { res.writeHead(403); return res.end('{"name":"validation_error","message":"The domain is not verified."}'); }
+      if (step === 'taken') { res.writeHead(409); return res.end('{"name":"invalid_idempotent_request"}'); }
+      if (step === 'busy') { res.writeHead(409); return res.end('{"name":"concurrent_idempotent_requests"}'); }
       if (step === 'error') { res.writeHead(500); return res.end('{"message":"boom"}'); }
       if (!key) { res.writeHead(400); return res.end('no key'); }
       if (!deliveries.has(key)) deliveries.set(key, mail.to);
@@ -137,6 +143,25 @@ async function main() {
     q = await later();
     if (q.some((x) => !x.sent_at)) fail('an email that waited for the next day was not sent');
     if (!fake.requests.slice(seen).every((x) => x.html === '<p>Hello</p>')) fail('the formatted body was not sent');
+
+    // The key or the sender is refused, more often than an email has tries: red every time, nothing given up, then all of it leaves.
+    for (const n of ['key1', 'key2']) await pg.client.query("insert into public.email_outbox (to_email, subject, body_text) values ($1, 'Test', 'Hello')", [`${n}@sender.example`]);
+    const keys = async () => (await pg.client.query("select sent_at, failed_at, attempts from public.email_outbox where to_email like 'key%'")).rows;
+    for (const step of ['badkey', 'baddomain', 'badkey', 'baddomain', 'badkey', 'baddomain', 'badkey']) {
+      const before = fake.requests.length;
+      plan['key1@sender.example'] = [step]; plan['key2@sender.example'] = [step];
+      r = await runSender(env);
+      if (r.code !== 1) fail(`${step}: the run ended with ${r.code}, expected 1 (red)`);
+      if (fake.requests.length !== before + 1) fail(`${step}: the run went on after the refusal`);
+    }
+    q = await keys();
+    if (q.length !== 2 || q.some((x) => x.sent_at || x.failed_at || x.attempts)) fail('a refused key or sender cost an email a try, or gave it up');
+    plan['key1@sender.example'] = ['taken']; plan['key2@sender.example'] = ['busy'];
+    r = await runSender(env);
+    q = await keys();
+    if (r.code !== 0 || q.filter((x) => x.sent_at).length !== 1 || q.some((x) => x.failed_at)) fail('a repeat the provider already took was not counted as sent, or one under way was given up');
+    await runSender(env);
+    if ((await keys()).some((x) => !x.sent_at)) fail('an email that waited for the key to be put right was not sent');
   } finally {
     fake.server.close();
     await pg.stop();
@@ -146,7 +171,7 @@ async function main() {
     for (const f of findings) console.log(`  - ${f}`);
     process.exit(1);
   }
-  console.log('PASS - lost answers, provider errors, refusals, a used-up allowance and two senders at once: every email went out once, or was given up.');
+  console.log('PASS - lost answers, provider errors, refusals, a used-up allowance, a refused key and two senders at once: every email went out once, or was given up.');
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

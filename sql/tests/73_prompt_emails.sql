@@ -108,3 +108,4 @@ update public.email_outbox set failed_at = null, error = null where error = 't73
 \i sql/100_prompt_emails.sql
 -- 100 brought back its own version of the timer; 102 is the one in force
 \i sql/102_no_test_mail.sql
+\i sql/113_email_config_waits.sql

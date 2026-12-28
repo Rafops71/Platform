@@ -19,7 +19,8 @@ jobs:
     steps:
       - name: Call send_listing_reminders()
         run: |
-          curl -sS -X POST \
+          # --fail-with-body: an error answer must turn this run red (28 Dec 2026). Without it curl calls any answer a success.
+          curl -sS --fail-with-body --max-time 60 -X POST \
             "${SUPABASE_URL}/rest/v1/rpc/send_listing_reminders" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
