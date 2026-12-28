@@ -1,8 +1,27 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
-## 28 Dec 02:00 UTC, newest: owner: the film "Plays well" on his iPhone/iPad. Main CI on 5a19ca7 all green.
-- Giving him the stress-test report one list at a time: 1 what happened, 2 what can happen, 3 what to fix (fixes need BATCH GO).
-
+## PRE-COMPACT 28 Dec ~02:05 UTC. READ THIS FIRST.
+- FILMS DONE: live on https://myplatform-demo.pages.dev, owner: "Plays well" (his own device). PRs 274, 275 merged; main 5a19ca7, CI all green.
+  Films host: Cloudflare Pages project + KV `myplatform-films`; publish/teardown: films-host/README.md on main. Nothing running, nothing unpushed.
+- OWNER DECISION 28 Dec: with many members he switches to paid services "for sure"; free-plan limits are NOT an issue to list (CLAUDE.md here;
+  the copy on main gets it with the next batch).
+- NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
+  LIST 2, what can happen (still open):
+  1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
+  2. iPhone: the front-page trailer and the login walkthrough are sent as whole files (measured: 200 for a part request); Safari may not
+     play them. NOT tested on a real iPhone. The demo film does not have this problem.
+  3. Messages of a deleted member vanish.
+  4. An introduction can be made without a signed commission agreement being on record.
+  5. Two Spanish slips: message window heading "Contact" is hard-coded English; home.welcome. (Tell him plainly, NEVER show or ask Spanish.)
+  6. Small technical: 2 functions without fixed search_path (held_notice_reply_to, clean_notice_reason); no index on profiles.appointed_by;
+     leaked-password protection off (plan availability not checked).
+  7. Test server stalls when 4 browser machines run at once: slows our checks, not members. Old staging leftovers: deals 2,796,
+     deal_history 8,388, notifications 8,926, terms_acceptances 9,591 (no permission to delete).
+  8. Busy platform: server computing power, emails, film traffic -> solved by the paid step he already decided; one line only.
+  Lost translation request: harmless, the original text is shown (js/app.js callTranslateListing).
+  LIST 3 = proposed fix per item with its side effects (butterfly effect); re-check each item against main and live before proposing.
+- AFTER THE REPORT, one at a time: council blocks 2 and 3 as pictures; did the "MyPlatform test email" arrive; film on login/public page or not.
+- Waiting on him: operator@myplatform.trade mailbox; when to deploy delete-member, restore-member, operator-recovery-link ("not yet").
 
 ## 27 Dec 15:16 UTC, newest: FILMS ARE LIVE on https://myplatform-demo.pages.dev
 - PR 274 and PR 275 merged (main 5a19ca7). Played on the live demo page in Chromium: EN big screen 1080p, ES iPad size 1080p, EN phone size on
