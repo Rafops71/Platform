@@ -1,5 +1,16 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, evening: THE AI OPINION IS SWITCHED ON, LIVE (his "Try, then switch on" and "Run trial on live")
+
+- Trial on live with 28 made-up texts (temporary function ai-trial, removed): 26 of 26 clear cases right (12 clean, 14 with contact details, English and
+  Spanish, hidden numbers, two attempts to trick it); 61 units. A person's name and an office address were answered "clear": it does not flag those (the
+  instructions do not name them). Told the owner; asked whether names and addresses should count.
+- Live: operator-translate v4 (share 3,500), check-listing v1 (hash f9158a79677b, the same as the staging build). Both refuse a visitor (401).
+- NOT yet proven: a real listing going all the way through. After the next real or test listing on live look at translate_daily_budget.check_units
+  (baseline today 8.727, from the test run) and listing_checks.ai_opinion.
+- Off-switch: DELETE https://api.supabase.com/v1/projects/coarclhafggkakmpggfh/functions/check-listing (proven on staging).
+- Repo to do with the next pull request: docs/AGREED-2026-12-28-ai-opinion.md still says "not yet run against the live model" and "switching on needs his yes".
+
 ## Note 28 Dec: PR 282 LIVE (main 440170c), told him if the check below was green. Waiting for his yes to the AI trial on live.
 
 ## Note 28 Dec, about 19:00 UTC: AI trial: the practice copy has no Cloudflare key
