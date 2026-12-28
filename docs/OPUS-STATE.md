@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, about 19:00 UTC: AI trial: the practice copy has no Cloudflare key
+
+- He said "Try, then switch on". On staging check-listing deployed, refused a visitor, and was DELETED again (404 after): the off-switch is proven.
+  Deploy with scratchpad g1/deploy.sh <ref> <function> (Management API, file from origin/main).
+- Staging lacks CF_ACCOUNT_ID and CF_AI_TOKEN; this environment's own Cloudflare token gets 401 on Workers AI (do not go round it). So the real model
+  could not be tried. ASKED him: a temporary trial function on LIVE, fixed made-up texts only, no database, service key only, removed after.
+- Live still has only translate-listing, operator-translate (old share 4,000), operator-recovery-link. PR 282's main run still going.
+
 ## Note 28 Dec 18:42 UTC: PR 282 MERGED, every check green, second opinion: no point holds; main publishing. Then livecheck and tell him.
 
 ## Note 28 Dec 18:35 UTC: AI PART LIVE, SWITCHED OFF (main ac8d863 all green, 7 live files equal main)
