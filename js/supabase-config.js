@@ -14,4 +14,8 @@
 const SUPABASE_URL = 'https://coarclhafggkakmpggfh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_gDvKmt06iRiRYmDSYXv7Mg_XARxm2o0';
 
+// What the page was opened with. The client reads a sign-in or recovery link out of the address and then clears it, so it is kept here, before
+// the client exists. js/reset.js needs it to know a recovery link from a session that was already open.
+const OPENED_WITH = window.location.hash;
+
 const myplatform = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);

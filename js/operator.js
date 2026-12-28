@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const approve = b.dataset.checkDecide === 'approve';
     // Refuse asks first (owner, 9 Dec 2026, option B); Approve stays one tap. Answering No changes nothing.
     if (!approve && !confirm('Refuse this listing?')) return;
-    decideListingCheck(b.dataset.checkId, approve);
+    decideListingCheck(b.dataset.checkId, approve, b.dataset.checkHash);
   });
   wireCommodities();
   wireForwardModal();
@@ -684,7 +684,7 @@ async function loadListingChecks() {
   const fresh = renderToken('op:loadListingChecks');
   const body = document.getElementById('listing-checks-body');
   body.innerHTML = '<tr><td colspan="7">Loading…</td></tr>';
-  const { data, error } = await myplatform.rpc('operator_listings_to_check');
+  const { data, error } = await myplatform.rpc('operator_checks_waiting');
   if (!fresh()) return;
   if (error) { body.innerHTML = `<tr><td colspan="7">${escapeHtml(errorMessage(error))}</td></tr>`; return; }
   if (!data.length) { body.innerHTML = '<tr><td colspan="7" class="empty-state">Nothing to check.</td></tr>'; return; }
@@ -695,17 +695,18 @@ async function loadListingChecks() {
       <td data-label="Kind">${escapeHtml(c.kind === 'edit' ? 'Edit' : 'New')}</td>
       <td data-label="Specification">${escapeHtml(c.specification || '')}</td>
       <td data-label="Price and conditions">${escapeHtml(c.price_conditions || '')}</td>
-      <td data-label="Notes">${escapeHtml(c.notes || '')}</td>
+      <td data-label="Notes">${escapeHtml(c.notes || '')}${c.other_text ? `${c.notes ? '<br>' : ''}Written by the member: ${escapeHtml(c.other_text)}` : ''}</td>
       <td><div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-secondary btn-small" data-check-decide="approve" data-check-id="${escapeHtml(c.listing_id)}">Approve</button>
-        <button class="btn btn-secondary btn-small" data-check-decide="refuse" data-check-id="${escapeHtml(c.listing_id)}">Refuse</button>
+        <button class="btn btn-secondary btn-small" data-check-decide="approve" data-check-id="${escapeHtml(c.listing_id)}" data-check-hash="${escapeHtml(c.text_hash)}">Approve</button>
+        <button class="btn btn-secondary btn-small" data-check-decide="refuse" data-check-id="${escapeHtml(c.listing_id)}" data-check-hash="${escapeHtml(c.text_hash)}">Refuse</button>
       </div></td>
     </tr>`).join('');
 }
 
-async function decideListingCheck(listingId, approve) {
-  const { error } = await myplatform.rpc('operator_decide_listing_check', { p_listing_id: listingId, p_approve: approve });
-  if (error) { showError(errorMessage(error)); return; }
+// The fingerprint says which text was on this screen: the database refuses a decision about a text that has changed since (sql/108).
+async function decideListingCheck(listingId, approve, textHash) {
+  const { error } = await myplatform.rpc('operator_decide_listing_check', { p_listing_id: listingId, p_approve: approve, p_text_hash: textHash });
+  if (error) { showError(errorMessage(error)); loadListingChecks(); return; }   // the list is read again, so the text shown is the text now
   showSuccess(approve ? 'Listing approved.' : 'Listing refused.');
   loadListingChecks();
 }
@@ -1962,7 +1963,7 @@ async function loadDeals() {
     if (!fresh()) return;
     (ps || []).forEach(p => names.set(p.id, personName(p) + (p.company ? ` (${p.company})` : '')));
   }
-  const nameOf = (id) => (id ? names.get(id) || 'Unknown' : 'Deleted member');
+  const nameOf = (id) => ((id && names.get(id)) || 'Deleted member');
 
   container.innerHTML = '';
   for (const d of data) {
@@ -2086,7 +2087,7 @@ async function loadScorecard() {
   }
   tbody.innerHTML = data.map(r => `
     <tr data-scorecard-for="${r.profile_id}">
-      <td data-label="Member">${escapeHtml(names.get(r.profile_id) || 'Unknown')}</td>
+      <td data-label="Member">${escapeHtml(names.get(r.profile_id) || 'Deleted member')}</td>
       <td data-label="Deals">${r.deals_as_poster} / ${r.deals_as_other}</td>
       <td data-label="Introduced">${r.introduced}</td>
       <td data-label="Closed / fell through">${r.closed_done} / ${r.fell_through}</td>

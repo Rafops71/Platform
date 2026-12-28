@@ -33,7 +33,7 @@
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures');
 const { query } = require('../../scripts/db');
-const { pagePattern } = require('./helpers/session');
+const { pagePattern, signIn } = require('./helpers/session');
 
 const NEW_PASSWORD = 'Reset-Me-9f2kd-New';
 
@@ -263,6 +263,19 @@ test.describe.serial('forgetting a password', () => {
             { timeout: 25_000, message: 'the page never settled on a verdict about the link' })
       .toMatch(/expired|used|not valid|no es válido|caducado/);
     await expect(page.locator('#reset-form')).toBeHidden();
+  });
+
+  test('Item13 a browser that is already signed in gets no new-password form without a recovery link', async ({ page }) => {
+    // Changing the password of an open session asks for the current one (My Profile). This page must not be the way round it.
+    await signIn(page, { email: member.email, password: member.password });
+    for (const address of ['/reset.html', '/reset.html#type=recovery', '/reset.html#type=recovery&access_token=made-up']) {
+      await page.goto('about:blank');
+      await page.goto(address);
+      await expect
+        .poll(async () => (await page.locator('#reset-status').innerText()).toLowerCase(), { timeout: 25_000 })
+        .toMatch(/expired|used|not valid/);
+      await expect(page.locator('#reset-form'), `${address} opened the form`).toBeHidden();
+    }
   });
 
   test('Item54 a real link sets a new password, and the old one stops working', async ({ page, baseURL }) => {

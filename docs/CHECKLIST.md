@@ -210,6 +210,12 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 180 | When a member is deleted, every message that was forwarded to or from them is kept, with names, companies, dates and listing; if it cannot be kept the member is not deleted; only the admin account can read what is kept and nobody can change it | does |
 | 181 | A deal cannot be marked introduced, or closed as done, without the date the commission agreement was signed, and that date cannot be in the future | MUST NOT |
 | 182 | A member cannot post or change a listing without a Specification / Grade by going around the form; only Aluminum A7 and A8 may leave it empty | MUST NOT |
+| 183 | The e-mail address and the sign-in account of a profile, a hold and an appointment are written by the platform only: no Operator and no member can change them by a direct write, one address belongs to one profile, and a recovery link is judged by the account that signs in with the address | MUST NOT |
+| 184 | A member cannot take the "waiting" mark off a listing, choose its reference or its date, or send a message that skips the Operator's queue; a false date does not get round the hourly limits | MUST NOT |
+| 185 | An answer of the AI check, or an Operator's approval, about a text that has been changed since never publishes the new text | MUST NOT |
+| 186 | Contact details are refused in every text field of a listing, and anything a member writes that is not on the platform's own lists is checked before others see it | MUST NOT |
+| 187 | While a member is on hold, a stand-in finds no notification, forward, Terms acceptance, match or log line of theirs, and another member reads neither a forwarded text nor its translation | MUST NOT |
+| 188 | Deleting an Operator's account never removes the messages they forwarded from a member's Mailbox, nor the invitations they sent | MUST NOT |
 
 ## Open questions on this list
 

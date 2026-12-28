@@ -158,6 +158,11 @@ jobs:
       # Item 133's negative-control switch must never be set by a workflow or package script, and row 133 must stay the owner's exact wording.
       - name: Item 133 guards (control switch off, row wording)
         run: npm run check:item133
+
+      # The lists on the listing form and the same lists in the database (sql/108): a value on one and not on the other would make a live
+      # listing wait for a check, or let a member's own word through unread.
+      - name: The listing form and the database hold the same lists
+        run: npm run check:listing-values
       # The member walkthrough film says the owner's approved words and no others (docs/AGREED-2026-12-07-member-film.md).
       - name: The member film says exactly the approved words
         run: npm run check:film-words

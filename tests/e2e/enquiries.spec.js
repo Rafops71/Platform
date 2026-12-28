@@ -10,11 +10,11 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
+const { createAccount, cleanup, assertConfigured, RUN_WORD } = require('./helpers/fixtures');
 const { signIn } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
-const COMMODITY = `Enqmetal ${RUN_TAG}`;
+const COMMODITY = `Enqmetal ${RUN_WORD}`;
 const STATUSES = ['pending_review', 'forwarded', 'ignored', 'denied', 'on_hold', 'replied'];
 let poster, member, other;
 const refs = {};

@@ -10,12 +10,12 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, assertConfigured, RUN_TAG } = require('./helpers/fixtures');
+const { createAccount, cleanup, assertConfigured, RUN_WORD } = require('./helpers/fixtures');
 const { signIn } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
 let poster, member;
-const COMMODITY = `Tapmetal ${RUN_TAG}`;
+const COMMODITY = `Tapmetal ${RUN_WORD}`;
 let open, closed, archived;
 
 test.describe('notification opens its listing', () => {

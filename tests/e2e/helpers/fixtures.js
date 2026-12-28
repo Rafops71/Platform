@@ -65,6 +65,10 @@ const RUN_TAG =
 
 const RUN_PREFIX = `${E2E_PREFIX}${RUN_TAG}-`;
 
+// The same tag in letters only, for a word that goes into a LISTING (its commodity). The run's number is eleven digits long, which the platform
+// rightly takes for a telephone number and refuses in every text field of a listing (sql/108, Item 186).
+const RUN_WORD = RUN_TAG.replace(/\d/g, (d) => 'abcdefghij'[d]);
+
 // A run killed mid-test (a cancelled CI job, a closed laptop) leaves its
 // accounts behind, and nothing else will ever claim them. Teardown sweeps
 // those too, but only once they are old enough that no live run could still
@@ -571,6 +575,6 @@ async function forgetRemovedListing(id) {
 }
 
 module.exports = {
-  E2E_PREFIX, RUN_PREFIX, RUN_TAG,
+  E2E_PREFIX, RUN_PREFIX, RUN_TAG, RUN_WORD,
   testEmail, testPassword, createAccount, cleanup, removeTestListing, forgetRemovedListing, assertConfigured, fillSignature, latestTermsVersion,
 };

@@ -680,6 +680,7 @@ const myplatform = (function () {
     // Mirrors sql/090: nothing in the demo is held, so no listing is under check or refused; the Operator's queue is empty.
     my_listing_checks() { return []; },
     operator_listings_to_check() { return []; },
+    operator_checks_waiting() { return []; },
     // Mirrors sql/088: the caller's own sent messages, denied ones left out, with only 'sent' or 'replied'.
     my_sent_messages() {
       const p = me();
