@@ -1,5 +1,9 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec, evening: PR 282 OPEN (signing words, Item 196), his BATCH GO given
+
+- Head 82f9359, no database change. When green AND the main run of ac8d863 is done: read the second opinion, merge sha pinned, watch main, livecheck, tell him.
+
 ## Note 28 Dec 17:52 UTC: PR 281 MERGED (ac8d863), main publishing
 
 - When main is green: g1/livecheck.sh, tell him the AI part is in, still switched off; ask his yes to deploy operator-translate then check-listing.
