@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 28 Dec 17:52 UTC: PR 281 MERGED (ac8d863), main publishing
+
+- When main is green: g1/livecheck.sh, tell him the AI part is in, still switched off; ask his yes to deploy operator-translate then check-listing.
+- claude/signing-words rebased on main (head 82f9359, local): waits for his BATCH GO (asked).
+
 ## Note 28 Dec, about 17:20 UTC: old staging deal files deleted (his yes), PR 281 re-running, two member changes ready locally
 
 - 2,820 staging deals deleted, 0 left. PR 281 head dac16a0, checks running. Then merge, watch main, tell him, ask to switch the AI on.
