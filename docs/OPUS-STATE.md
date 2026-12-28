@@ -1,5 +1,9 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## 28 Dec 02:00 UTC, newest: owner: the film "Plays well" on his iPhone/iPad. Main CI on 5a19ca7 all green.
+- Giving him the stress-test report one list at a time: 1 what happened, 2 what can happen, 3 what to fix (fixes need BATCH GO).
+
+
 ## 27 Dec 15:16 UTC, newest: FILMS ARE LIVE on https://myplatform-demo.pages.dev
 - PR 274 and PR 275 merged (main 5a19ca7). Played on the live demo page in Chromium: EN big screen 1080p, ES iPad size 1080p, EN phone size on
   4 Mbit/s 720p with a dip to 480p for 7 s; no stops. NOT tested: real iPhone/iPad (asked him to press play).
