@@ -1,15 +1,14 @@
-// Check ONE listing's free text for contact details before other members may see it (owner, 8 Dec 2026,
-// docs/AGREED-2026-12-08-ai-listing-check.md).
+// Read ONE waiting listing and write the AI's OPINION for the Operator (owner, 28 Dec 2026, docs/AGREED-2026-12-28-ai-opinion.md).
 //
+// STAGE 1: THE AI DECIDES NOTHING. It publishes nothing and refuses nothing; the Operator reads and decides every listing, as before.
 // WHAT IT TAKES: {listing_id} and nothing else. Never text.
-// WHO MAY CALL IT: the signed-in member who owns the listing. Anyone else gets 403.
-// WHAT IT DOES: reads the text waiting for a check and its fingerprint (listing_check_texts, service role), asks the Cloudflare model for
-//   ONE word (clear / contact / doubtful) and records it with that fingerprint (listing_check_record). The database does the rest: clear
-//   publishes, contact keeps it held and refused (no reason is ever given), doubtful waits for the Operator. If the text was changed while
-//   the model was reading, nothing is recorded: the answer was about another text (sql/108).
-// LONG TEXT: a field longer than the model is given is never "clear": the Operator reads it.
-// FAILS CLOSED: no Cloudflare secret, any Cloudflare error, a status other than 200, an answer that is not exactly one of the three
-//   words, or any unexpected error = nothing is recorded and the listing STAYS HELD (503). The text of a listing is never logged.
+// WHO MAY CALL IT: the signed-in member who owns the listing (the page asks by itself after a save).
+// WHAT IT DOES: takes the waiting text and its fingerprint (listing_opinion_take: once per text, within the AI's own daily units), asks the
+//   Cloudflare model for ONE word (clear / contact / doubtful) and stores it with that fingerprint (listing_opinion_record). If the text was
+//   changed while the model was reading, nothing is stored.
+// WHAT THE MEMBER LEARNS: nothing. Every answer to a signed-in caller is the same {state:'held'}: opinion or none, theirs or not.
+// LONG TEXT: a field longer than the model is given is never "clear".
+// NO ANSWER from the model, or an answer that is not exactly one of the three words = no opinion. The text of a listing is never logged.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -25,6 +24,7 @@ function reply(status: number, body: unknown) {
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const MAX_CHARS = 2000;
 const MAX_BODY_BYTES = 1024;
+const CHECK_DAILY_UNITS = 500;   // of Cloudflare's 10,000 free units a day; the translations keep the rest
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VERDICTS = ['clear', 'contact', 'doubtful'];
 
@@ -65,8 +65,9 @@ async function askModel(text: string, account: string, token: string): Promise<s
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: `<text>${text}</text>` }],
-        max_tokens: 40,
+        max_completion_tokens: 40,
         temperature: 0,
+        chat_template_kwargs: { enable_thinking: false },   // on by default: it would use up the 40 before the answer
       }),
     });
     if (!res.ok) { console.error('check upstream status', res.status); return null; }
@@ -117,28 +118,26 @@ async function handle(req: Request): Promise<Response> {
   const listingId = String(body.listing_id ?? '');
   if (!UUID.test(listingId)) return reply(400, { error: 'Bad request.' });
 
-  const { data: rows, error: inputError } = await admin.rpc('listing_check_texts', { p_listing_id: listingId });
-  if (inputError) return reply(503, { error: 'unavailable' });
-  const row = Array.isArray(rows) ? rows[0] : rows;
-  // Nothing waiting (already decided, or no such listing): the same answer, and nothing about the listing is revealed.
-  if (!row) return reply(404, { error: 'Nothing to check.' });
-  if (row.owner_user_id !== caller.user.id) return reply(403, { error: 'Not allowed.' });
-
   const account = Deno.env.get('CF_ACCOUNT_ID');
   const cfToken = Deno.env.get('CF_AI_TOKEN');
   if (!account || !cfToken) return reply(503, { error: 'unavailable' });
 
-  if (!Array.isArray(row.texts) || typeof row.text_hash !== 'string') return reply(503, { error: 'unavailable' });
-  const { text, cut } = textForModel(row.texts);
-  // Nothing to read: there can be no contact details in it.
-  let verdict = text === '' ? 'clear' : await askModel(text, account, cfToken);
-  if (verdict === null) return reply(503, { error: 'unavailable' });   // fail closed: stays held
-  if (cut && verdict === 'clear') verdict = 'doubtful';                // part of it was not read: the Operator reads it
-
-  const { data: state, error: recordError } = await admin.rpc('listing_check_record', {
-    p_listing_id: listingId, p_verdict: verdict, p_text_hash: row.text_hash,
+  const held = reply(200, { state: 'held' });
+  const { data: rows, error: takeError } = await admin.rpc('listing_opinion_take', {
+    p_listing_id: listingId, p_user_id: caller.user.id, p_cap: CHECK_DAILY_UNITS,
   });
-  if (recordError) return reply(503, { error: 'unavailable' });
-  // The page is told only whether it is live, still checking, or refused: never why.
-  return reply(200, { state });
+  const row = Array.isArray(rows) ? rows[0] : rows;
+  // Nothing to read (not theirs, decided, read already, or the day's units are spent).
+  if (takeError || !row || !Array.isArray(row.texts) || typeof row.text_hash !== 'string') return held;
+
+  const { text, cut } = textForModel(row.texts);
+  // No text at all: there can be no contact details in it.
+  let opinion = text === '' ? 'clear' : await askModel(text, account, cfToken);
+  if (opinion === null) return held;
+  if (cut && opinion === 'clear') opinion = 'doubtful';   // part of it was not read
+  const { error: recordError } = await admin.rpc('listing_opinion_record', {
+    p_listing_id: listingId, p_opinion: opinion, p_text_hash: row.text_hash,
+  });
+  if (recordError) console.error('check-listing: the opinion was not stored');
+  return held;
 }

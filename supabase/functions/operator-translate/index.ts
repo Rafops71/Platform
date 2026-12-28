@@ -8,7 +8,7 @@
 // WHAT IT TAKES: the text and two language codes. No name, no profile id, no message id. It reads only the
 // caller's own profile (to check the role) and no listing or message table.
 // WHAT IT KEEPS: nothing. The translation is returned to the Operator's page and exists nowhere else. The only
-// state is a count of daily units (the Operator's share is what members do not use: 4,000 of 10,000).
+// state is a count of daily units (the Operator's share is what members do not use: 3,500 of 10,000).
 // NO TEXT IS LOGGED: nothing here prints the text or its translation, only a status number.
 // FAILS CLOSED: no Cloudflare secret, a spent allowance or any Cloudflare error = 503 {error:'unavailable'}.
 
@@ -28,7 +28,7 @@ function reply(status: number, body: unknown) {
 }
 
 const MAX_CHARS = 3000;
-const OPERATOR_DAILY_UNITS = 4000;   // 10,000 free units a day, 6,000 of them reserved for members (owner)
+const OPERATOR_DAILY_UNITS = 3500;   // 10,000 free units a day: 6,000 for members (owner), 500 for check-listing
 const LANGS = ['en', 'es'];
 const MODEL = '@cf/meta/m2m100-1.2b';
 

@@ -52,6 +52,8 @@ const EXPECTED = {
   document_checklist:  { operator: ['read', 'write'] },   // moderation
   document_requests:   { operator: ['read', 'add', 'change'] },
   email_outbox:        {},
+  // What the AI said beside what the Operator decided (sql/112): counts only. RLS on, no policy, no grant.
+  ai_opinion_results:  {},
   email_phrases:       {},
   email_templates:     {},
   // Whether the email timer is pausing (sql/100). RLS on, no policy, no grant: only the timer itself reads and writes it.

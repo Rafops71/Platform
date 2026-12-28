@@ -144,6 +144,7 @@ const SETUP = [
   'sql/109_listing_waiting.sql',
   'sql/110_whole_edit_waits.sql',
   'sql/111_honest_reminders.sql',
+  'sql/112_ai_opinion.sql',
   'sql/seed_commodities.sql',
 ];
 
