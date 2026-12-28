@@ -5,6 +5,10 @@
   Films host: Cloudflare Pages project + KV `myplatform-films`; publish/teardown: films-host/README.md on main. Nothing running, nothing unpushed.
 - OWNER DECISION 28 Dec: with many members he switches to paid services "for sure"; free-plan limits are NOT an issue to list (CLAUDE.md here;
   the copy on main gets it with the next batch).
+- 28 Dec, after the compact: LIST 2 GIVEN (every item re-checked on live and main; all still open). NEXT: LIST 3, one fix at a time.
+  Exact facts: listings.specification is nullable and no rule requires it; messages.sender_id and message_forward_log cascade when a profile is
+  deleted (deals stay, names blanked); guard_deal_update stamps "agreed" by itself when a deal goes straight to "introduced";
+  trailer 21.6 MB and walkthrough 10.9 MB answer 200 to a part request.
 - NOW: STRESS REPORT, one list at a time, plain words. LIST 1 (what happened) GIVEN. NEXT: LIST 2, then LIST 3. Fixes need BATCH GO.
   LIST 2, what can happen (still open):
   1. The grade is required only by the form; someone technical with an account could post without it (not enforced in the database).
