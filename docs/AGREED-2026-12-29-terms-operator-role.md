@@ -61,3 +61,8 @@ The two SELL texts above and the way they work: APPROVED by the owner, 29 Dec 20
 BUY texts put to him 29 Dec, waiting:
 - Principal: "I declare that this request is genuine and that everything I state in it is true and accurate. I understand that false requests or statements lead to suspension or removal, are recorded, and may be reported."
 - Mandated intermediary / broker: "I confirm that this request is genuine to the best of my knowledge, based on the information given to me by my source, and that I have not altered any information I received. I understand that knowingly false requests lead to suspension or removal, are recorded, and may be reported."
+The two BUY texts: APPROVED by the owner, 29 Dec 2026 ("Agree buyer texts").
+
+## Section 5, same split: put to him 29 Dec, waiting
+- "You are responsible for the accuracy of what you state on the Platform, and you warrant ..." -> "You are responsible for what you state on the Platform, as set out at the end of this section, and you warrant ..."
+- New last paragraph: "Where you act as principal, you warrant that every statement you make in a listing is true and accurate. Where you act as a mandated intermediary or broker, you warrant that you have passed on the information given to you by your source without altering it, and that you do not know it to be false. A mandated intermediary or broker does not breach these Terms by passing on, in good faith, a statement of their source that proves to be false."
