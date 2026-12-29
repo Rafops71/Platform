@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PAGE PROTECTIONS built ("Build protections"), local only: /home/user/wt-prot, branch claude/page-protections (on top of claude/help-answers)
+
+- supabase-js 2.112.4 kept in js/vendor, _headers (CSP + no framing), www/_headers, guard check:protections, Item 198, serve.js sends the same headers to every e2e test.
+- Proven here: all pages, film really plays, 13 Operator screens on staging, Operator demo 12, nothing refused. Member screens and Safari only in CI. Needs its own BATCH GO.
+- After PR 287 merges: git rebase --onto origin/main claude/help-answers claude/page-protections (not pushed yet, so allowed).
+- After it is live: curl -I must show the two headers on app., www.; check sign-in page and film once more.
+
 ## Note 29 Dec: TERMS EMPTY LINES: his choice "B" = leave them open until the company exists. Do not raise it again before that.
 
 - When the company exists, one Terms round: section 16 and 10 details, hosting region, transfer safeguard, authority, name Cloudflare in section 10, take the "not complete" notice out.
