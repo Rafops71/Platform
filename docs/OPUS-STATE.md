@@ -1,6 +1,6 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
-## Note 29 Dec: READY FOR BATCH GO: branch claude/help-answers, /home/user/wt-help, head a8a34e9 (3 commits), nothing pushed
+## Note 29 Dec: BATCH GO GIVEN: claude/help-answers pushed, head a8a34e9, PR open; then green, second opinion, merge, main run, livecheck
 
 - Help answers 6 and 7 (both decided), the 2027 repair of our tests, docs/AGREED-2026-12-29-help-answers.md. prepush 54 passed; member demo in 2027 45 passed. No database change.
 - Must be on main before 1 January. Next open point after it: the Terms lines still to be filled in.
