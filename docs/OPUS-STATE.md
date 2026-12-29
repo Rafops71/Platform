@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: TERMS, respectful communication: version 3 put to him (ChatGPT's text + 3 small additions), waiting. Nothing changed yet
+
+- His words: members do not know who the other is before the introduction, so nobody can accuse from the past; he does not judge what happened outside the platform. No legal-claims sentence (nothing is signed at that stage).
+- Additions: "including calling another Participant dishonest", "to anyone, including the Operator", "appears to breach ... ask to rewrite". Needs a fixed rewrite reply for insults (today only for contact details).
+- Found, raise LATER on its own: s8 says that after an introduction the Operator REMAINS part of the communication (only documents go direct); s10.p4 says "so that you can deal directly".
+  The two disagree, and he / ChatGPT describe direct contact + keeping the platform informed. He must decide which.
+
 ## Note 29 Dec: TERMS, his rule: every change to the Terms is shown and agreed ONE BY ONE before anything is changed. Threats and intimidation FIRST (wording 1 put to him, waiting)
 
 - He chose in substance B: threats are screened too ("the most important thing"). Checked on legislation.gov.uk: Malicious Communications Act 1988 s1 threat part REPEALED 31 Jan 2024 (ChatGPT was out of date);
