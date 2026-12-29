@@ -1,5 +1,14 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: TERMS, respectful communication: version 4 put to him, waiting for "Agree"
+
+"Participants must communicate in a professional and businesslike manner. They may disagree, reject proposed conditions, express reservations and negotiate the sequence and procedures of a transaction. Personal insults
+and derogatory personal accusations, including calling another Participant a liar, abusive language, threats or intimidation directed at any person, including the Operator, are prohibited.
+The Operator may withhold a message which the Operator, acting in good faith, considers to breach this rule, and invite the sender to submit a replacement. In serious cases, the Operator may suspend or remove the
+Participant and, where appropriate or legally required, refer the matter to the competent authorities."
+- Difference from ChatGPT's final: "acting in good faith, considers" instead of "in the Operator's reasonable opinion". Read in Braganza [2015] UKSC 17 (National Archives), para 22: with entirely objective reasonableness "the decision-maker becomes
+  the court itself"; with good faith/rationality the decision stays with the decision-maker. Defamation Act 2013 s1 checked too.
+
 ## Note 29 Dec: TERMS, respectful communication: version 3 put to him (ChatGPT's text + 3 small additions), waiting. Nothing changed yet
 
 - His words: members do not know who the other is before the introduction, so nobody can accuse from the past; he does not judge what happened outside the platform. No legal-claims sentence (nothing is signed at that stage).
