@@ -37,7 +37,7 @@
     "terms:seed": "node scripts/terms-seed.js --write",
     "check:terms": "node scripts/terms-seed.js",
     "check:purpose": "node scripts/check-pr-purpose.js",
-    "check:deploy": "node scripts/check-deploy-gate.js",
+    "check:deploy": "node scripts/check-deploy-gate.js && node scripts/test-deploy-gate.js",
     "test:backup-repo": "node scripts/test-backup-repo.js",
     "check:backup-workflow": "node scripts/check-backup-workflow.js",
     "check:restore-drill": "node scripts/check-restore-drill.js",

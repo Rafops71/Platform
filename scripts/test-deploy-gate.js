@@ -67,6 +67,29 @@ const cases = [
     const t = fs.readFileSync(p, 'utf8').replace('--project-name=myplatform-operator-demo', '--project-name=myplatform-demo');
     fs.writeFileSync(p, t);
   }, false],
+  // A check that may fail (docs/AGREED-2026-12-29-publish-guard.md).
+  ['the database tests may fail (the whole job)', edit('ci.yml', '    name: Database tests\n', '    name: Database tests\n    continue-on-error: true\n'), false],
+  ['the Safari step may fail', edit('ci.yml', "      - name: The member's journey on Safari\n", "      - name: The member's journey on Safari\n        continue-on-error: true\n"), false],
+  ['the Safari step may fail, written with an expression', edit('ci.yml', "      - name: The member's journey on Safari\n", "      - name: The member's journey on Safari\n        \"continue-on-error\": ${{ true }}\n"), false],
+  ['a browser machine may fail', edit('ci.yml', '    needs: [changes, staging_sql]\n', '    needs: [changes, staging_sql]\n    continue-on-error: true\n'), false],
+  ['the Safari command ends in || true', edit('ci.yml', 'run: npx playwright test --project=safari', 'run: npx playwright test --project=safari || true'), false],
+  ['the Safari command is followed by exit 0', edit('ci.yml', 'run: npx playwright test --project=safari', 'run: npx playwright test --project=safari; exit 0'), false],
+  ['a check switches off "stop at the first error"', edit('ci.yml', 'run: npm run check:guards', 'run: set +e; npm run check:guards; true'), false],
+  ['a check brings its own shell', edit('ci.yml', 'run: npm run check:guards', 'shell: bash {0}\n        run: npm run check:guards'), false],
+  ['the tick/cross table ends in || true', edit('ci.yml', 'run: npm run checklist -- --merge', 'run: true || npm run checklist || true -- --merge'), false],
+  ['Safari no longer waits for the checklist', edit('ci.yml', '    needs: checklist\n', '    needs: changes\n'), false],
+  ['the checklist job forgets a failed machine', edit('ci.yml', "          exit 1\n\n\n  package:", "          echo passed\n\n\n  package:"), false],
+  ['the checklist job always runs', edit('ci.yml', "always() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}\n    runs-on: ubuntu-latest\n    env:", "always() }}\n    runs-on: ubuntu-latest\n    env:"), false],
+  // A second way to publish.
+  ['a new file publishes with a plain command', (d) => fs.writeFileSync(path.join(d, '.github', 'workflows', 'quick.yml'),
+    'name: Quick\non: push\njobs:\n  go:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npx wrangler pages deploy dist --project-name=platform\n'), false],
+  ['a new file hands the publishing key to a script', (d) => fs.writeFileSync(path.join(d, '.github', 'workflows', 'quick.yaml'),
+    'name: Quick\non: push\njobs:\n  go:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./scripts/go.sh\n        env:\n          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n'), false],
+  ['a new file takes every secret at once', (d) => fs.writeFileSync(path.join(d, '.github', 'workflows', 'quick.yml'),
+    'name: Quick\non: push\njobs:\n  go:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./scripts/go.sh\n        env:\n          ALL: ${{ toJSON(secrets) }}\n'), false],
+  ['the publishing key is given to a whole workflow', edit('purpose.yml', '\njobs:', '\nenv:\n  T: ${{ secrets.CLOUDFLARE_API_TOKEN }}\njobs:'), false],
+  ['a check job in ci.yml is handed the publishing key', edit('ci.yml', '    name: Database tests\n', '    name: Database tests\n    env:\n      T: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n'), false],
+  ['the publishing job publishes twice', edit('ci.yml', '          command: pages deploy dist ', '          command: pages deploy dist --project-name=other\n          command: pages deploy dist '), false],
 ];
 
 let failed = 0;

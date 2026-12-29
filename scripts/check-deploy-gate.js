@@ -138,6 +138,103 @@ function checkOnePublisher({ file, job, project, dir }) {
 }
 checkDemoPublisher();
 
+// A CHECK THAT MAY FAIL, AND A SECOND WAY TO PUBLISH (owner, 29 Dec 2026; docs/AGREED-2026-12-29-publish-guard.md).
+//
+// Waiting for a check is worth nothing when the check reports success whatever happens, and the lists above are worth nothing when the
+// site can be published by a step they do not look for. Everything here is an exact list of what is allowed today: a new exception has
+// to be written down here, on purpose, in the same change.
+
+/** Every job of a workflow, by name, without comment lines. */
+function jobsOf(body) {
+  const jobs = {};
+  let name = null, inJobs = false;
+  for (const l of body.split('\n')) {
+    if (/^\S/.test(l) && !/^#/.test(l)) { inJobs = /^["']?jobs["']?\s*:/.test(l); name = null; }
+    if (!inJobs || /^\s*#/.test(l)) continue;
+    const m = l.match(/^  ["']?([A-Za-z0-9_-]+)["']?\s*:/);
+    if (m) { name = m[1]; jobs[name] = []; }
+    if (name) jobs[name].push(l);
+  }
+  return Object.fromEntries(Object.entries(jobs).map(([k, v]) => [k, v.join('\n')]));
+}
+
+// The checks, and the jobs those checks stand on. `needs` and `if` exactly as they must read; no `if` listed means none is allowed.
+const GATE_JOBS = {
+  changes: {},
+  database: {},
+  staging_sql: { needs: 'changes', if: "${{ needs.changes.outputs.browser == 'true' }}" },
+  checklist_shard: { needs: '[changes, staging_sql]', if: "${{ needs.changes.outputs.browser == 'true' }}" },
+  checklist_exclusive: { needs: '[changes, staging_sql, checklist_shard]',
+    if: "${{ !cancelled() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}" },
+  checklist: { needs: '[changes, staging_sql, checklist_shard, checklist_exclusive]',
+    if: "${{ always() && needs.changes.outputs.browser == 'true' && needs.staging_sql.result == 'success' }}" },
+  safari: { needs: 'checklist' },
+  package: { needs: '[database, checklist]' },
+};
+// The one step that may fail: it removes a pull request's own test accounts and tests nothing.
+const MAY_FAIL_STEP = "Remove this run's test accounts (also when the run was cancelled)";
+// The only lines that may swallow an error: two reports about a run whose verdict is already given, and the "documents only" question.
+const MAY_SWALLOW = ['run: npm run timings || true', 'run: npm run why || true', 'exit 0'];
+const SWALLOWS = /\|\|\s*(true|:|echo|printf|exit\s+0)(?=\s|;|"|'|$)|\bset\s+\+[a-z]*e|\bset\s+\+o\s+errexit|\bexit\s+0\b|;\s*true\s*$/;
+
+const ciJobs = jobsOf(text);
+for (const [job, want] of Object.entries(GATE_JOBS)) {
+  const block = ciJobs[job];
+  if (!block) { problems.push(`ci.yml has no \`${job}\` job, and the gate stands on it.`); continue; }
+  for (const key of ['needs', 'if']) {
+    const have = (block.match(new RegExp(`^ {4}["']?${key}["']?\\s*:\\s*(.*)$`, 'm')) || [])[1];
+    if ((have === undefined ? undefined : have.trim()) !== want[key]) {
+      problems.push(`the ${job} job's \`${key}:\` is ${have === undefined ? 'missing' : `"${have.trim()}"`}; the gate expects ${want[key] ? `"${want[key]}"` : 'none'}.`);
+    }
+  }
+  const steps = block.split(/^(?= {6}- )/m);
+  steps.forEach((step, i) => {
+    if (/continue-on-error/.test(step) && !(i > 0 && step.startsWith(`      - name: ${MAY_FAIL_STEP}\n`))) {
+      problems.push(`the ${job} job has a \`continue-on-error\` ${i ? `in "${step.split('\n')[0].trim()}"` : 'on the whole job'}, so it reports success when it failed.`);
+    }
+  });
+  for (const l of block.split('\n').map((x) => x.trim())) {
+    if (!SWALLOWS.test(l)) continue;
+    if (MAY_SWALLOW.includes(l) && (l !== 'exit 0' || job === 'changes')) continue;
+    problems.push(`the ${job} job has a line that hides a failure: ${l}`);
+  }
+  if (/\bshell\s*["']?\s*:/.test(block)) problems.push(`the ${job} job sets its own \`shell:\`; GitHub's own stops at the first error, another may not.`);
+}
+if (/^["']?defaults["']?\s*:/m.test(text)) problems.push('ci.yml has a `defaults:` block, which can change how every check runs.');
+const verdict = (ciJobs.checklist || '').split(/^(?= {6}- )/m).find((st) => st.startsWith('      - name: Every browser machine passed\n')) || '';
+if (!verdict.includes("if: ${{ always() && (needs.checklist_shard.result != 'success' || needs.checklist_exclusive.result != 'success') }}") || !/^\s+exit 1$/m.test(verdict)) {
+  problems.push('the checklist job no longer fails when a browser machine failed ("Every browser machine passed").');
+}
+
+// Publishing needs the Cloudflare key, whatever the step is called. So the key may be handed to these jobs and no other.
+const KEY_JOBS = {
+  'ci.yml': ['deploy-cloudflare', 'deploy-www'],
+  'demo-pages.yml': ['publish-demo'],
+  'operator-demo-pages.yml': ['publish-operator-demo'],
+  'demo-cloudflare-setup.yml': ['setup'],            // makes the empty demo project; run by hand
+  'operator-demo-cloudflare-setup.yml': ['setup'],   // the same for the Operator demo
+};
+const KEY = /cloudflare_[a-z_]*|\bCF_API_TOKEN\b|\bCF_ACCOUNT_ID\b/i;
+const ALL_SECRETS = /secrets\s*:\s*["']?inherit|toJSON\s*\(\s*secrets|\$\{\{[^}]*\bsecrets\s*\[/i;
+const PUBLISH_COMMAND = /\bwrangler\b|\bpages\s+(deploy|publish)\b|api\.cloudflare\.com/i;
+for (const f of fs.readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
+  const body = fs.readFileSync(path.join(wfDir, f), 'utf8');
+  const allowed = KEY_JOBS[f] || [];
+  const blocks = jobsOf(body);
+  let rest = body.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  for (const block of Object.values(blocks)) rest = rest.replace(block, () => '');
+  for (const [job, block] of [...Object.entries(blocks), ['(outside every job)', rest]]) {
+    if (ALL_SECRETS.test(block)) problems.push(`${f}, ${job}: takes a secret without naming it, so this check cannot see whether it is the publishing key.`);
+    if (allowed.includes(job)) continue;
+    if (KEY.test(block)) problems.push(`${f}, ${job}: is handed the Cloudflare publishing key; only ${Object.entries(KEY_JOBS).map(([a, b]) => `${a} (${b.join(', ')})`).join(', ')} may hold it.`);
+    if (PUBLISH_COMMAND.test(block)) problems.push(`${f}, ${job}: holds a Cloudflare publishing command outside the publishing jobs.`);
+  }
+}
+for (const job of KEY_JOBS['ci.yml']) {
+  const n = ((ciJobs[job] || '').match(/^\s+command:\s*pages deploy /gm) || []).length;
+  if (n !== 1) problems.push(`the ${job} job must publish once (found ${n}).`);
+}
+
 if (problems.length) {
   console.error('Deploy gate: FAIL\n' + problems.map(p => '  - ' + p).join('\n'));
   process.exit(1);
