@@ -1,5 +1,17 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: FINISHING THE PASSWORD EMAILS (his "Finish password emails"). Worktree /home/user/wt-mail, branch claude/finish-password-emails, draft commit, local only
+
+- ASKED HIM: the change-of-address picture (scratchpad change-address.png: email to the new address, page confirm-email.html, notice to the old address). Wait for his yes.
+- TESTED ON STAGING: today a change of address mails BOTH addresses and ONE click in EITHER mailbox applies it (a typo + a click in the old mailbox = locked out).
+  With mailer_secure_email_change_enabled=false only the new address is mailed and its link works (verifyOtp token_hash, type email_change). Staging setting put back.
+  Then switch on mailer_notifications_email_changed_enabled for the notice to the old address (texts: *_email_changed_notification, variables .OldEmail/.Email).
+- Password link plan: the email links to reset.html#token_hash=...&type=recovery; the page shows the form at once, the token is spent only on Save, so a scanner cannot use it
+  up and no new words or button are needed. The Operator's own links (old kind) keep working. reset.html now has the look of the sign-up page (its layout names never existed in the css).
+- STILL TO BUILD after his yes: js/reset.js token_hash, tests (Item 54, Item 12), our tests sending no real mail on live, a daily check of the mail connection and settings,
+  never-run timer in verify-live.js, NO_LOGIN_PAGES in build-demo.js + the page lists (check-query-filters, browser-crawl, check-test-hidden), AGREED file, Spanish reader, Spanish proof.
+  ORDER LIVE: publish the pages first, then change the email texts and settings.
+
 ## Note 29 Dec: SAFETY NET LIVE (main 1d053c8, every check green, livecheck same, AI count 0 after the tests, nothing waiting)
 
 - MEASURED: one main run now sends 3 real emails: 1 reset to @example.invalid (cannot arrive), 2 "Confirm your new email address" to @resend.dev (delivered).
