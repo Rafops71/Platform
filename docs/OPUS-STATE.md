@@ -4,7 +4,9 @@
 
 - PR 290 merged, main run all green, 7 live files same, live Terms page shows 4.0, sign-in reaches the server. The "running" lines below are done.
 - Next BATCH GO: claude/restore-wrong-passphrase; new approved pictures of index, reset, terms (EN/ES, desktop/phone; index and reset differences looked at: both on purpose).
-- Asked him next: "Ignore" button against section 7 (see below), WAITING.
+- BATCH GO given 29 Dec for: PR 291 (Ignore asks for a reason, Item 201, sql/116 already applied live) and the PR of claude/restore-wrong-passphrase (backup message + pictures of index and reset). Merge each when green, watch main, livecheck, tell him.
+- Terms pictures (EN/ES, desktop/phone): take them from tonight's Security grid artifact "pictures" (local ones differ from the runner's), next batch.
+- DONE, was: Asked him next: "Ignore" button against section 7 (see below), WAITING.
 
 ## START HERE (29 Dec 2026, night): Terms round LAUNCHED after BATCH GO
 
