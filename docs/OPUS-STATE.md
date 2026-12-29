@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: BATCH GO given for the four repairs; PR 284 open (head 335bac6). He also said "Can you start on the password issue"
+
+- sql/113 applied live from the branch and read back; the 3 AI rows of our own tests deleted. Next: merge when every check is green, second opinion, main run, livecheck.
+- Password emails: picture of the English text shown to him (scratchpad pwmail.html). After his yes to the text: connect smtp.resend.com on the live sign-in service,
+  template in both languages (sign-up stores `language` in the user's data; check in the docs that the template can choose by it), raise the hourly limit,
+  one test to his own address. Way back: the smtp fields to null and the old template texts. Nothing changed yet.
+
 ## Note 29 Dec: BEFORE THE COMPACT. Agreed order: 1) four repairs, wait for BATCH GO (asked, not given); 2) password emails, separate yes
 
 - The repairs are committed locally only (worktree wt-safe, claude/safety-net). Do not push them before the BATCH GO.
