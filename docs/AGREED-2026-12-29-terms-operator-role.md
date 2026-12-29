@@ -97,3 +97,16 @@ he asked the council whether "Documents sighted / not sighted" is the right lang
 Council on "sighted" (29 Dec, all three the same): correct business English but many will not know it (and it sounds like "cited"); the real fault is that nobody is named, so it can read as if the platform saw the papers.
 Put to him, waiting, after "Supporting documentation status:": "Seen by the broker" / "Not seen by the broker" / "Not seen by the broker; source states they are available" (for a mandate holder: "by the mandated intermediary", the word the screen already uses).
 The form's question and answers follow: "Have you seen the supporting documentation for this offer?" Producer/trader lines stay.
+Owner 29 Dec: "seen / not seen" is coarse, not businesslike enough. He asks ChatGPT; my own alternative: "Viewed by the broker" / "Not viewed by the broker" / "Not viewed by the broker; reported available by source". Waiting for ChatGPT's answer.
+
+## WHERE WE STAND (29 Dec, before a compact)
+APPROVED: part 1 respectful communication; part 2 never edits; part 3 contact details; two older sentences (s1, s10); privacy line "reports a serious threat"; remove "Please reconcile" button; tick box texts for producer/trader (sell), and for buyers (principal, broker).
+NOT SHOWN to buyers: the declaration (his decision).
+OPEN, in this order, one at a time:
+1. The word for "sighted" (ChatGPT's answer).
+2. The broker's / mandate holder's SELL tick box text: his "Agree both texts" was overtaken by his wish to push brokers to check their source. Versions: "reasonable enquiries" text; council text by document answer. He said the declaration "must be said in a different way".
+3. Date question for brokers: "when did your source last confirm this offer?" (council).
+4. Section 5, split principal / broker, to match point 2; and that the Operator does not check declarations.
+5. The fixed reply asking for a replacement after an insult or threat.
+6. Heading of the documents list by answer (held / viewed / advised by source): he wants the screen as it is; raise only with point 1.
+Then: English picture of the form, Spanish by us, build, one new Terms version (email + 7 days), BATCH GO.

@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## START HERE after a compact (29 Dec 2026, evening)
+
+- LIVE: up to PR 287 (Help answers, 2027 tests). PR 288 (page protections) MERGED, main baf4aa1; its main run is watched by $S/pw/prot-live.sh (background): all green? live files same? headers on app. and www.? no jsdelivr? Then tell him.
+  $S = /tmp/claude-0/s/689472387554/scratchpad.
+- Terms round: everything approved and open is at the end of docs/AGREED-2026-12-29-terms-operator-role.md ("WHERE WE STAND"). Nothing built yet; needs its own BATCH GO.
+- He is waiting to paste ChatGPT's answer about "sighted / seen / viewed".
+
 ## Note 29 Dec: PR 288 (page protections) MERGED (main baf4aa1), main run watched; practice database REPAIRED
 
 - vacuum full on STAGING activity_log 16 MB -> 0.8 MB, email_outbox 9.8 -> 0.5 MB, no row removed; the same search 224 ms -> 2 ms. If CI gets slow again: look at the size of these tables first.
