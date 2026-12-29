@@ -36,6 +36,7 @@ const { query } = require('../../scripts/db');
 const { pagePattern, signIn } = require('./helpers/session');
 
 const NEW_PASSWORD = 'Reset-Me-9f2kd-New';
+const LIVE_PROJECT = (process.env.SUPABASE_URL || '').includes('coarclhafggkakmpggfh');
 
 /** Ask the Operator-only edge function for a recovery link, as whoever this
  *  access token belongs to. Called directly rather than through the button,
@@ -140,8 +141,8 @@ let member;
  *  generate_link does everything the "send a reset email" path does except
  *  put it in an envelope, so the token, its expiry and its one-use nature are
  *  all genuine. Using it here is the difference between testing the flow and
- *  testing a mock of it. */
-async function recoveryLinkFor(email, redirectTo) {
+ *  testing a mock of it. kind 'emailed' gives the link as the email carries it (scripts/auth-mail.js): to our own page, nothing spent yet. */
+async function recoveryLinkFor(email, redirectTo, kind = 'operator') {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const res = await fetch(`${url}/auth/v1/admin/generate_link`, {
@@ -150,6 +151,7 @@ async function recoveryLinkFor(email, redirectTo) {
     body: JSON.stringify({ type: 'recovery', email, redirect_to: redirectTo }),
   });
   const body = await res.json();
+  if (kind === 'emailed' && res.ok && body.hashed_token) return `/reset.html#token_hash=${body.hashed_token}&type=recovery`;
   if (!res.ok || !body.action_link) {
     throw new Error(`could not generate a recovery link: ${res.status} ${JSON.stringify(body).slice(0, 200)}`);
   }
@@ -192,11 +194,13 @@ const SUPABASE_PUBLISHABLE_KEY_FOR_TEST = process.env.SUPABASE_PUBLISHABLE_KEY |
   .readFileSync(require('path').join(__dirname, '../../js/supabase-config.js'), 'utf8')
   .match(/SUPABASE_PUBLISHABLE_KEY\s*=\s*'([^']+)'/)[1];
 
+// The live system really sends the email Item55 asks for (since 29 Dec 2026). resend.dev is the provider's own test domain: it takes the email
+// and nobody reads it. An .invalid address would bounce, and bounces cost the sender its good name.
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   assertConfigured();
   await cleanup();
-  member = await createAccount({ label: 'reset', role: 'participant', status: 'approved', meta: MEMBER });
+  member = await createAccount({ label: 'reset', role: 'participant', status: 'approved', meta: MEMBER, domain: 'resend.dev' });
 });
 
 test.afterAll(async () => { await cleanup(); });
@@ -244,6 +248,13 @@ test.describe.serial('forgetting a password', () => {
     expect(unknown, 'the reply differs for a known and an unknown address, which leaks who is a member')
       .toBe(known);
     expect(known.length, 'the confirmation says nothing at all').toBeGreaterThan(10);
+
+    // On the live system the mail service must have TAKEN the email: Supabase writes this moment only when the sending succeeded, and the page
+    // says the same either way. Until 29 Dec 2026 no reset email had ever been sent, and nothing noticed. Staging has no mail service.
+    if (LIVE_PROJECT) {
+      await expect.poll(async () => (await query('select recovery_sent_at is not null as sent from auth.users where lower(email) = lower($1)', [member.email])).rows[0].sent,
+        { timeout: 15_000, message: 'the sign-in service did not get the reset email accepted by the mail service' }).toBe(true);
+    }
   });
 
   test('Item54 a bad link is refused, and says so instead of showing a form', async ({ page }) => {
@@ -314,6 +325,52 @@ test.describe.serial('forgetting a password', () => {
     expect(await canSignIn(member.email, member.password),
       'the OLD password still works after a reset')
       .toBe(false);
+  });
+
+  test('Item54 the emailed link: opening it spends nothing, saving a password does, and it works once', async ({ page }) => {
+    test.setTimeout(120_000);
+    const link = await recoveryLinkFor(member.email, LIVE_RESET_URL, 'emailed');
+    const before = NEW_PASSWORD;
+    const after = NEW_PASSWORD + '-Emailed';
+
+    // A company's mail scanner opens every link first, in a browser of its own.
+    const scanner = await page.context().browser().newContext();
+    const scanned = await scanner.newPage();
+    await scanned.goto(new URL(link, test.info().project.use.baseURL).href);
+    await expect(scanned.locator('#reset-form')).toBeVisible({ timeout: 15_000 });
+    await scanner.close();
+
+    const save = async (pw) => { await page.fill('#new-password', pw); await page.fill('#confirm-password', pw); await page.click('#reset-btn'); };
+    await page.goto(link);
+    await expect(page.locator('#reset-form'), 'the member could not use the link after the scanner').toBeVisible({ timeout: 15_000 });
+    expect(page.url(), 'the token stayed in the address bar').not.toContain('token_hash');
+    await save(after);
+    await expect(page).toHaveURL(pagePattern('index.html', { query: '?reset=1' }), { timeout: 25_000 });
+    expect(await canSignIn(member.email, after)).toBe(true);
+    expect(await canSignIn(member.email, before), 'the old password still works').toBe(false);
+
+    // The same link again: told at Save, and nothing is changed.
+    await page.goto('about:blank');
+    await page.goto(link);
+    await save('Should-Never-Work-1');
+    await expect(page.locator('#reset-status')).toContainText(/expired|used|not valid/, { timeout: 15_000 });
+    await expect(page.locator('#reset-form')).toBeHidden();
+    expect(await canSignIn(member.email, 'Should-Never-Work-1')).toBe(false);
+    expect(await canSignIn(member.email, after)).toBe(true);
+    // Back to the password the tests below start from.
+    member.password = after;
+  });
+
+  test('Item13 a made-up emailed link changes no password, not even for a browser that is signed in', async ({ page }) => {
+    await signIn(page, { email: member.email, password: member.password });
+    await page.goto('about:blank');
+    await page.goto(`/reset.html#token_hash=${'0'.repeat(56)}&type=recovery`);
+    await page.fill('#new-password', 'Stolen-Session-1');
+    await page.fill('#confirm-password', 'Stolen-Session-1');
+    await page.click('#reset-btn');
+    await expect(page.locator('#reset-status')).toContainText(/expired|used|not valid/, { timeout: 15_000 });
+    expect(await canSignIn(member.email, 'Stolen-Session-1')).toBe(false);
+    expect(await canSignIn(member.email, member.password)).toBe(true);
   });
 
   test('Item54 the same link cannot be used twice', async ({ page, baseURL }) => {

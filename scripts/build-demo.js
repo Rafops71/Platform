@@ -48,7 +48,7 @@ const OUT = path.join(ROOT, KIND === 'operator' ? 'dist-demo-operator' : 'dist-d
 // The Operator demo carries only these pages. Nothing member-only is copied.
 const OPERATOR_PAGES = ['index.html', 'operator.html'];
 // Pages that belong to the real login, sign-up and password flows. NEITHER demo carries them (owner, 29 Nov 2026).
-const NO_LOGIN_PAGES = ['terms.html', 'register.html', 'reset.html'];
+const NO_LOGIN_PAGES = ['terms.html', 'register.html', 'reset.html', 'confirm-email.html'];
 
 const SUPABASE_CDN_TAG = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]*"><\/script>\r?\n?/g;
 const REAL_CONFIG_TAG = /<script src="js\/supabase-config\.js"><\/script>/g;
@@ -207,7 +207,7 @@ function check(pages) {
     if (/data-i18n="login\.noAccount"/.test(fs.readFileSync(path.join(OUT, 'index.html'), 'utf8'))) problems.push('index.html (member demo) still has the invitation-only line');
   } else {
     // The Operator demo has no member pages, and no member film on its pages.
-    for (const page of ['app.html', 'register.html', 'reset.html']) {
+    for (const page of ['app.html', 'register.html', 'reset.html', 'confirm-email.html']) {
       if (fs.existsSync(path.join(OUT, page))) problems.push(`${page} was copied into the Operator demo`);
     }
     for (const page of pages) {

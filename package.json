@@ -31,6 +31,7 @@
     "timings": "node scripts/timings.js",
     "stress": "node scripts/stress-test.js",
     "test:sender": "node scripts/email-sender-test.js",
+    "check:auth-mail": "node scripts/auth-mail.js --self-test",
     "check:safety-net": "node scripts/check-safety-net.js",
     "terms:seed": "node scripts/terms-seed.js --write",
     "check:terms": "node scripts/terms-seed.js",

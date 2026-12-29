@@ -13,12 +13,17 @@
 // system that is broken, or the first time anybody needs it is the time it
 // cannot help.
 //
-// The link goes to Supabase, which verifies the token and then redirects here
+// The email's link opens this page with a one-time token after the # (#token_hash=...&type=recovery). Nothing is spent by opening it: a mail
+// scanner opens every link before the member does. The form shows at once, and the token is spent when the new password is SAVED; a used or
+// expired one is told then, and nothing is changed (docs/AGREED-2026-12-29-password-emails.md).
+//
+// The Operator's own link (operator-recovery-link) is the older kind, and still works:
+// it goes to Supabase, which verifies the token and then redirects here
 // with a session in the URL fragment. The supabase-js client reads that
 // fragment on load and raises PASSWORD_RECOVERY. That session can change the
 // password and nothing else useful - it is a one-use key to one door.
 //
-// WHY THE FORM IS HIDDEN UNTIL THE LINK IS ACCEPTED
+// WHY THE FORM IS HIDDEN UNTIL THE LINK IS ACCEPTED (the older kind of link)
 //
 // A page that shows the form first and fails afterwards invites somebody to
 // type a new password into something that was never going to save it. So the
@@ -51,11 +56,14 @@ document.addEventListener('DOMContentLoaded', () => {
 /** The session token the recovery link itself carried, or null when the page was not opened by one. A session that was already open in this
  *  browser is NOT a recovery: a signed-in member changes the password under My Profile, which asks for the current one (Item 13). */
 function recoveryToken() {
-  const link = new URLSearchParams((typeof OPENED_WITH === 'string' ? OPENED_WITH : window.location.hash).replace(/^#/, ''));
+  const link = openedWithLink();
   return link.get('type') === 'recovery' ? link.get('access_token') : null;
 }
 
-/** True once a recovery session exists and the form may be shown. */
+/** The one-time token of the emailed link, until it is spent on Save; null for any other way of opening the page. */
+let EMAILED_TOKEN = openedWithLink().get('type') === 'recovery' ? openedWithLink().get('token_hash') : null;
+
+/** True once the form may be shown: a recovery session exists, or the page was opened with an emailed token. */
 let RECOVERY_READY = false;
 
 async function initReset() {
@@ -79,6 +87,14 @@ async function initReset() {
 async function checkLinkAndWireForm() {
   const form = document.getElementById('reset-form');
   const status = document.getElementById('reset-status');
+
+  if (EMAILED_TOKEN) {
+    // Off the screen, the history and any copied address; the page keeps it in memory.
+    history.replaceState(null, '', window.location.pathname);
+    form.addEventListener('submit', saveNewPassword);
+    showForm();
+    return;
+  }
 
   // Written here rather than carried on a data-i18n attribute, because this
   // line changes and an attribute would let the translation pass overwrite
@@ -137,6 +153,22 @@ async function saveNewPassword(e) {
 
   btn.disabled = true;
   btn.textContent = t('reset.saving');
+
+  if (EMAILED_TOKEN) {
+    const { error: refused } = await myplatform.auth.verifyOtp({ token_hash: EMAILED_TOKEN, type: 'recovery' });
+    if (refused) {
+      btn.disabled = false;
+      btn.textContent = t('reset.save');
+      // Only the server's own "no longer good" ends it. No connection, or too many tries, may work a moment later.
+      if (refused.code !== 'otp_expired') { showError(errorMessage(refused)); return; }
+      document.getElementById('reset-form').classList.add('hidden');
+      const status = document.getElementById('reset-status');
+      status.textContent = t('reset.linkInvalid');
+      status.classList.remove('hidden');
+      return;
+    }
+    EMAILED_TOKEN = null;   // spent; a second try at saving uses the session it opened
+  }
 
   const { error } = await myplatform.auth.updateUser({ password: pw });
   if (error) {

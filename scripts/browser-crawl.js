@@ -148,7 +148,7 @@ async function main() {
 
     // A stranger: every public page.
     const stranger = await newPage(browser, 'stranger');
-    for (const file of ['index.html', 'register.html', 'reset.html', 'terms.html']) {
+    for (const file of ['index.html', 'register.html', 'reset.html', 'confirm-email.html', 'terms.html']) {
       await stranger.goto(`${BASE}/${file}`);
       await stranger.waitForLoadState('networkidle');
       await noStuckLoading(stranger, `stranger ${file}`);

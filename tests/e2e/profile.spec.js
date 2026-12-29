@@ -20,9 +20,8 @@ const { query } = require('../../scripts/db');
 // an email change, and rejects any domain without real MX records - which the
 // suite's usual .invalid addresses do not have, so an account created with one
 // cannot change its address at all. resend.dev is the sending domain's own test
-// domain: it resolves, it accepts nothing for delivery, and no mail is sent
-// here in any case (email confirmations are off, and the outbox is only ever
-// flushed by a script this suite does not run).
+// domain: it resolves, it takes the one email this file really causes on the live
+// system (the confirmation of the new address), and nobody reads it.
 const EMAIL_DOMAIN = 'resend.dev';
 
 let account;          // { email, password, profileId, userId }
@@ -218,21 +217,29 @@ test.describe.serial('participant profile', () => {
     expect(await canSignIn(currentEmail, currentPassword)).toBe(true);
   });
 
-  test('when the change is confirmed, the profile and the log follow', async () => {
+  test('when the change is confirmed from the link, the profile and the log follow', async ({ page }) => {
     const { rows: pending } = await query(
       'select email_change from auth.users where id = $1', [account.userId]);
     const newEmail = pending[0].email_change;
     expect(newEmail).toBeTruthy();
 
-    // Standing in for the participant following the link in their inbox, which
-    // no test can click: confirmation is Auth writing the pending address onto
-    // the account. What is under test here is what this project does *after*
-    // that - the mirror onto public.profiles and the audit entry, neither of
-    // which the browser is trusted to write.
-    await query(
-      `update auth.users set email = email_change, email_change = '',
-                             email_change_confirm_status = 0
-        where id = $1`, [account.userId]);
+    // The link as the email to the new address carries it (scripts/auth-mail.js). Opening it changes nothing, because a mail scanner opens
+    // every link; the member's own press of the button does.
+    const { rows: [held] } = await query('select email_change_token_new as token from auth.users where id = $1', [account.userId]);
+    const link = `/confirm-email.html#token_hash=${held.token}&type=email_change`;
+    await page.goto(link);
+    await expect(page.locator('#confirm-btn')).toBeVisible({ timeout: 15_000 });
+    expect(await authEmail(), 'opening the link was enough to change the address').toBe(currentEmail);
+    await page.click('#confirm-btn');
+    await expect(page.locator('#confirm-status')).toContainText('has been changed', { timeout: 15_000 });
+    await expect(page.locator('#confirm-btn')).toBeHidden();
+
+    // Used once, and it left nobody signed in.
+    await page.goto('about:blank');
+    await page.goto(link);
+    await page.click('#confirm-btn');
+    await expect(page.locator('#confirm-status')).toContainText(/expired|used|not valid/, { timeout: 15_000 });
+    expect(await page.evaluate(async () => (await myplatform.auth.getSession()).data.session), 'the link in an inbox was a way in').toBeNull();
 
     await expect.poll(async () => (await profileRow()).email, { timeout: 15_000 }).toBe(newEmail);
 
