@@ -1,5 +1,9 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: HELP ANSWER 6 decided ("Use new words"), committed locally in /home/user/wt-help, branch claude/help-answers; answer 7 asked now
+
+- Left: answer 7, then a separate Spanish reader for both, docs/AGREED file, prepush, his BATCH GO.
+
 ## Note 29 Dec (morning): PR 286 LIVE, everything green, livecheck same, auth-mail check "As in this file"
 
 - The night's BATCH GO is used up. Asked him now: new words for Help answer 6 (A), then answer 7 next. Nothing built for it yet.
