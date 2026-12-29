@@ -224,6 +224,7 @@ select case when exists (select 1 from public.listings where reference_number = 
 \i sql/090_ai_listing_check.sql
 -- 093 re-defines get_listing_texts() again (a member on hold); applied in order, as in production
 \i sql/093_stand_in_operators.sql
+\i sql/114_suspended_listings_hidden.sql
 select case when pg_get_functiondef('public.get_listing_texts(uuid)'::regprocedure) = (select g from t40_before)
              and pg_get_functiondef('public.translate_take_member_slot(uuid,integer)'::regprocedure) = (select t from t40_before)
              and pg_get_functiondef('public.translate_reserve_budget(text,numeric,numeric)'::regprocedure) = (select r from t40_before)
@@ -232,6 +233,7 @@ select case when pg_get_functiondef('public.get_listing_texts(uuid)'::regprocedu
 \i sql/069_translate.sql
 \i sql/090_ai_listing_check.sql
 \i sql/093_stand_in_operators.sql
+\i sql/114_suspended_listings_hidden.sql
 select case when to_regclass('public.listing_translations') is not null
              and pg_get_functiondef('public.get_listing_texts(uuid)'::regprocedure) = (select g from t40_before)
             then 'PASS' else 'FAIL' end
