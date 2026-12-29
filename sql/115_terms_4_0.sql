@@ -143,14 +143,14 @@ A Participant who suggests a candidate gives only their honest opinion, formed t
 $terms$,
   '0e22341ba2e37eb82cf3a4bcff50e388544225075bc290e34f58d27c75c671b4',
   $terms$What changed in Terms 4.0:
-- Sections 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
 - Section 1 now says that the Operator screens what Participants send in order to protect anonymity.
+- Section 4 now says that any statement about documents is made by the Participant alone.
+- Section 5 now says what a principal, and what a mandated intermediary or broker, is responsible for when publishing a listing.
+- Sections 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
 - Section 7 now sets out which contact details must not be sent, offered or requested before an introduction is made, and when the Operator may withhold a message.
 - Section 7 now contains a rule on respectful communication. Insults, threats and intimidation are prohibited.
 - Section 7 no longer says that false offers or documents may be reported to the relevant authorities.
 - Section 10 now says that the Operator may report a serious threat to the competent authorities.
-- Section 5 now says what a principal, and what a mandated intermediary or broker, is responsible for when publishing a listing.
-- Section 4 now says that any statement about documents is made by the Participant alone.
 Nothing else has changed.$terms$
 ) on conflict (version, language) do nothing;
 
@@ -293,14 +293,14 @@ Un Participante que propone a un candidato solo aporta su opinión sincera, form
 $terms$,
   '222ec799cd1b57ac6b5b5437d426b4e9643edf0aba9ebb397862327cad4e48be',
   $terms$Qué ha cambiado en los Términos 4.0:
-- Las secciones 7 y 10 indican ahora que el Operador nunca edita un mensaje: cada mensaje se transmite exactamente como fue enviado o no se transmite.
 - La sección 1 indica ahora que el Operador controla lo que los Participantes envían con el fin de proteger el anonimato.
+- La sección 4 indica ahora que toda declaración sobre documentos la realiza únicamente el Participante.
+- La sección 5 indica ahora de qué responde un principal, y de qué responde un intermediario con mandato o un corredor, al publicar una oferta o solicitud.
+- Las secciones 7 y 10 indican ahora que el Operador nunca edita un mensaje: cada mensaje se transmite exactamente como fue enviado o no se transmite.
 - La sección 7 establece ahora qué datos de contacto no deben enviarse, ofrecerse ni solicitarse antes de que se realice una presentación, y cuándo puede el Operador retener un mensaje.
 - La sección 7 contiene ahora una norma de comunicación respetuosa. Quedan prohibidos los insultos, las amenazas y la intimidación.
 - La sección 7 ya no indica que las ofertas o los documentos falsos puedan comunicarse a las autoridades competentes.
 - La sección 10 indica ahora que el Operador puede poner una amenaza grave en conocimiento de las autoridades competentes.
-- La sección 5 indica ahora de qué responde un principal, y de qué responde un intermediario con mandato o un corredor, al publicar una oferta o solicitud.
-- La sección 4 indica ahora que toda declaración sobre documentos la realiza únicamente el Participante.
 No ha cambiado nada más.$terms$
 ) on conflict (version, language) do nothing;
 
