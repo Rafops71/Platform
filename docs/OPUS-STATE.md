@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PR 288 (page protections) MERGED (main baf4aa1), main run watched; practice database REPAIRED
+
+- vacuum full on STAGING activity_log 16 MB -> 0.8 MB, email_outbox 9.8 -> 0.5 MB, no row removed; the same search 224 ms -> 2 ms. If CI gets slow again: look at the size of these tables first.
+- After the main run: headers on app. and www., no jsdelivr, sign-in page and film.
+- Terms: waiting on the broker declaration after the council (docs/AGREED-2026-12-29-terms-operator-role.md).
+
 ## Note 29 Dec: PR 288 first run red on ONE test (item78 forward-edit: one PATCH took 12.5 s on staging at 11:51), nothing refused by the new rules; failed part re-run ONCE
 
 - Second opinion on 288 checked: no inline scripts exist, both _headers belong to two different sites, the mail service is not called by the browser, the library is byte for byte the published one: nothing acted on.

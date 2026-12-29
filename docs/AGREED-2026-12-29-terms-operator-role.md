@@ -74,3 +74,15 @@ Broker / mandate holder text for SELL put to him again, waiting (replaces the on
 "I confirm that I have made reasonable enquiries with my source about this offer, that it is true to the best of my knowledge, and that I have not altered any information or document I received. I understand that offers posted without
 such enquiries, knowingly false offers or altered documents lead to suspension or removal, are recorded, and may be reported."
 After his yes: the same words in the broker's BUY text and in section 5.
+
+## Council on brokers (his ask, 29 Dec; three AI roles: active broker, former broker, supervising officer)
+All three: the declaration must follow the document answer; offers with documents not sighted stay allowed but clearly labelled (a ban teaches people to lie); a broker answers for what HE did and saw, not for the source's truth.
+Two of three: drop "reasonable enquiries" (vague), ask a DATE instead: "when did your source last confirm this offer?". Supervisor: "may lead to suspension", and the Terms must say the Operator does not check declarations.
+Other ideas, later: shorter life for unsighted offers (today: after 30 days we ask whether it is still available), at most three unsighted offers per broker, no document checklist when "not sighted", source agreed to the posting.
+Put to him, waiting (broker and mandate holder, SELL): common text + one line by document answer:
+"I confirm that I have asked my source about this offer, that I have no reason to doubt what I am posting, and that I have not altered any information or document I received."
+- sighted: "I have personally seen the documents I ticked and saw no sign that they were false or altered. I do not guarantee that they are genuine."
+- not sighted: "I have not seen any documents for this offer, and I do not claim that they exist."
+- advised by source: "I have not seen the documents. My source told me that they are available, and I am passing on that statement as my source's, not mine."
+end: "I understand that false statements are recorded and may lead to suspension or removal."
+NEXT question after this: the date question.
