@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: SAFETY NET LIVE (main 1d053c8, every check green, livecheck same, AI count 0 after the tests, nothing waiting)
+
+- MEASURED: one main run now sends 3 real emails: 1 reset to @example.invalid (cannot arrive), 2 "Confirm your new email address" to @resend.dev (delivered).
+- ASKED HIM: may I finish the password emails (our tests stop mailing made-up addresses; a button page so that a company's mail scanner cannot use up the link; the text
+  of the changed-address email, English picture first). Also in that batch: a daily check of the mail connection, the never-run timer, proof of the Spanish version.
+- Then group 3 rest: 23, 24, 25. Then the owner's choices, one at a time.
+
 ## Note 29 Dec: PR 284 (safety net) MERGED on green; main run going
 
 - Second opinion read: no point acted on (the "endless loop" calls the two-argument function, not itself; the others are not so in the code). One small true gap for the
