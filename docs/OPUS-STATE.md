@@ -2,7 +2,7 @@
 
 ## START HERE after a compact (29 Dec 2026, evening)
 
-- LIVE: up to PR 287 (Help answers, 2027 tests). PR 288 (page protections) MERGED, main baf4aa1; its main run is watched by $S/pw/prot-live.sh (background): all green? live files same? headers on app. and www.? no jsdelivr? Then tell him.
+- LIVE and checked 29 Dec: PR 288 (page protections), main baf4aa1: main run green, live files same, headers present, sign-in reaches the server, front page film plays, no console errors. Told him.
   $S = /tmp/claude-0/s/689472387554/scratchpad.
 - Terms round: everything approved and open is at the end of docs/AGREED-2026-12-29-terms-operator-role.md ("WHERE WE STAND"). Nothing built yet; needs its own BATCH GO.
 - He is waiting to paste ChatGPT's answer about "sighted / seen / viewed".
