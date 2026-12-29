@@ -35,7 +35,14 @@ Checked true on 29 Dec: the message box in the console is read-only; the live da
 - Before it can go live: the "Please reconcile" button puts a message on hold for another reason; he decides (remove, or name it).
 
 ## Still to decide, one at a time
-1. "Please reconcile" button (asked 29 Dec): A keep it, but the message is no longer put on hold (recommended); B remove it; C name it in the Terms as a third reason.
+1. "Please reconcile" button: DECIDED by the owner, 29 Dec 2026, "Remove the button". Until something is signed a member may change or clarify an offer. Remove the button, its box, the hold and item 78's
+   reconcile tests/checklist line; build together with the new Terms. All other buttons stay where they are.
 2. Older sentences that say something else: section 1 ("reads ... decide what is passed on", "This review"), section 10 "Who can see it" ("who decides what is passed on").
 3. Privacy, section 10: allow referral to the authorities (part 1).
 4. The fixed reply that asks for a replacement after an insult or threat; "Ignore" on a member's message tells the sender nothing.
+
+Put to him 29 Dec for point 2 (parts 1-3 go into section 7, so no section number changes):
+- section 1: "It reads what Participants send in order to protect anonymity and decide what is passed on, and it introduces counterparties to one another. This review is not a check of ..." ->
+  "It screens what Participants send in order to protect anonymity, as set out in section 7, and it introduces counterparties to one another. This screening is not a check of ..."
+- section 10: "every message between Participants passes through the Operator, who decides what is passed on" ->
+  "every message between Participants passes through the Operator, who forwards it unchanged or withholds it, as set out in section 7"
