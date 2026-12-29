@@ -1,5 +1,8 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## JOB NOW: his yes "Build the test" (coders' list 25)
+A real end-to-end test of delete-member and restore-member on STAGING only (deploy both functions to staging pqxlfgvjoowawzgoszna; live stays off, "not yet"). Not started building when this was written.
+
 ## START HERE (29 Dec 2026, last): PR 291 and PR 292 LIVE, main 4156b59ff77b37c88541905c3ad95e27b2e7b7b4, run all green
 
 - "Add both checks" (coders' list 23): MERGED as PR 293, main aa5ed983eec990e7e81577790620b45bd627e61c, run finished; was: branch claude/stronger-publish-guard (docs/AGREED-2026-12-29-publish-guard.md; prepush 55/0; 31 self-test cases). Waits for the next BATCH GO, with the Terms pictures. Next to ask: 25 (no test calls the real delete-member / restore-member).
