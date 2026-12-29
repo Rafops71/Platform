@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: SUSPENDED LISTINGS (his "A, hide the listings") READY LOCALLY; BATCH GO not asked yet (he likes to gather points first)
+
+- /home/user/wt-susp, branch claude/suspended-listings, one local commit, prepush 54 passed. sql/114, tests/87, Item 197, docs/AGREED-2026-12-29-suspended-listings.md.
+  Hides from other members: the board, get_listing_texts, alerts. Operators still see them. NOT applied anywhere. After BATCH GO: apply from the branch, read back, then the PR.
+- Not changed: with an old open window a member can still send a question about such a listing (it reaches the Operator); a suspended member with an old session can
+  still edit their own hidden listing (edits wait for the Operator as always).
+- PR 285's main run still going; after it: scripts/auth-mail.js apply (see the note below).
+
 ## Note 29 Dec: PASSWORD EMAILS FINISHED LOCALLY (his "Use these texts"); BATCH GO GIVEN, PR 285 MERGED on green, main run going (second opinion: nothing to act on)
 
 - /home/user/wt-mail, branch claude/finish-password-emails, local commits only; prepush 54 passed. Proven in a real browser on staging (scratchpad pw/staging4.py).
