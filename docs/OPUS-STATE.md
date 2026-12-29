@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PR 284 (safety net) MERGED on green; main run going
+
+- Second opinion read: no point acted on (the "endless loop" calls the two-argument function, not itself; the others are not so in the code). One small true gap for the
+  next batch: verify-live.js does not call a database timer silent when it has never run at all.
+- After the main run: livecheck, look in Resend's list how many emails our own tests sent (password-reset, profile), tell him it is live.
+
 ## Note 29 Dec 00:55 UTC: PASSWORD EMAILS CONNECTED ON LIVE (his "Use text and connect")
 
 - Live sign-in service now sends through smtp.resend.com:465, user resend, from noreply@mail.myplatform.trade, 30 an hour. Text in English, or Spanish when the
