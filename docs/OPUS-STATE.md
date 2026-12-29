@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PR 288 first run red on ONE test (item78 forward-edit: one PATCH took 12.5 s on staging at 11:51), nothing refused by the new rules; failed part re-run ONCE
+
+- Second opinion on 288 checked: no inline scripts exist, both _headers belong to two different sites, the mail service is not called by the browser, the library is byte for byte the published one: nothing acted on.
+- LASTING REPAIR FOUND for the practice database: activity_log holds 0.5 MB of rows in a 16 MB table (empty space left by the tests), email_outbox the same, and every teardown reads the whole table
+  (380 ms x 9,346 calls). Do on STAGING ONLY, when NO CI run is active: `vacuum full public.activity_log, public.email_outbox;` (removes no row), measure the scan before and after.
+- Waiting on him: the two tick box texts by role (docs/AGREED-2026-12-29-terms-operator-role.md).
+
 ## Note 29 Dec: PR 287 LIVE (main efa5992, all green, live files the same). Page protections PR opened from claude/page-protections (b0da6a2)
 
 - When green: read the second opinion, merge with sha pinned, main run, livecheck, then check on live: the headers on app. and www., no jsdelivr, sign-in page and film.
