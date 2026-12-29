@@ -41,8 +41,11 @@ Checked true on 29 Dec: the message box in the console is read-only; the live da
 3. Privacy, section 10: allow referral to the authorities (part 1).
 4. The fixed reply that asks for a replacement after an insult or threat; "Ignore" on a member's message tells the sender nothing.
 
-Put to him 29 Dec for point 2 (parts 1-3 go into section 7, so no section number changes):
+Point 2 APPROVED by the owner, 29 Dec 2026 ("Approve both sentences") (parts 1-3 go into section 7, so no section number changes):
 - section 1: "It reads what Participants send in order to protect anonymity and decide what is passed on, and it introduces counterparties to one another. This review is not a check of ..." ->
   "It screens what Participants send in order to protect anonymity, as set out in section 7, and it introduces counterparties to one another. This screening is not a check of ..."
 - section 10: "every message between Participants passes through the Operator, who decides what is passed on" ->
   "every message between Participants passes through the Operator, who forwards it unchanged or withholds it, as set out in section 7"
+
+Put to him 29 Dec for point 3, section 10, last part of "Your data is not sold ...":
+"... and where the Operator is required to disclose it by law, needs to do so to establish, exercise, or defend a legal claim, or reports a serious matter to the competent authorities as set out in section 7."
