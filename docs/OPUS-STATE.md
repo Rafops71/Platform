@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## START HERE (29 Dec 2026, late): Terms round LIVE, main abfed391a176ab528778d066bed994e18ac8bf3c
+
+- PR 290 merged, main run all green, 7 live files same, live Terms page shows 4.0, sign-in reaches the server. The "running" lines below are done.
+- Next BATCH GO: claude/restore-wrong-passphrase; new approved pictures of index, reset, terms (EN/ES, desktop/phone; index and reset differences looked at: both on purpose).
+- Asked him next: "Ignore" button against section 7 (see below), WAITING.
+
 ## START HERE (29 Dec 2026, night): Terms round LAUNCHED after BATCH GO
 
 - Terms 4.0 PUBLISHED live (sql/115, 14:10 UTC, takes effect 5 Jan 2027), one member e-mailed. PR 290 (branch claude/terms-operator-role, head 886bc02, worktree /home/user/wt-terms): checks running. All green -> read the second opinion, merge with the sha pinned, watch main, livecheck, look at the form and the Terms page live, tell him.
