@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## START HERE (29 Dec 2026, night): Terms round LAUNCHED after BATCH GO
+
+- Terms 4.0 PUBLISHED live (sql/115, 14:10 UTC, takes effect 5 Jan 2027), one member e-mailed. PR 290 (branch claude/terms-operator-role, head 886bc02, worktree /home/user/wt-terms): checks running. All green -> read the second opinion, merge with the sha pinned, watch main, livecheck, look at the form and the Terms page live, tell him.
+- After it, one at a time: "Ignore" withholds a message without telling the sender; coders' list 23 and 25; owner's choices (see below).
+
 ## START HERE after a compact (29 Dec 2026, evening)
 
 - LIVE and checked 29 Dec: PR 288 (page protections), main baf4aa1: main run green, live files same, headers present, sign-in reaches the server, front page film plays, no console errors. Told him.
