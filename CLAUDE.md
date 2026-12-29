@@ -193,6 +193,9 @@ the same commit.
   grains; readable writing; no brand names. Never say that the platform does or does not verify or vet anything, nor that
   members answer for their own statements. Never "success fee".
 - **After a compact, read this file from origin/main, not from a notes branch,** and trust it over any summary.
+- **Explain before asking (his words, 29 Dec 2026):** "when you explain to me, I get and understand everything and I agree with
+  everything." Before starting or asking: say where the job comes from (did he ask for it, or did Claude find it), what it is with an
+  everyday comparison, and what is live and what is not. One subject per message. Something Claude found itself waits its turn.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every
