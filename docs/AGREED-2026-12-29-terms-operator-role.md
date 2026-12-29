@@ -118,3 +118,4 @@ When building: older listings that carry the old "no" answer must still show som
 ASKED next, waiting: must a broker's or mandate holder's sell offer have at least one document ticked?
 DECIDED 29 Dec: ticking a document stays OPTIONAL for brokers ("It's not fair of me to push any broker for anything").
 He asked to see the screen when a broker has no documents. Today: "Supporting documentation status: Documents not sighted", no list. Put to him, WAITING: with nothing ticked the viewed/advised question is not asked and the buyer reads "No supporting documentation stated" (a sentence the app already has).
+He asked: can a broker say he is not aware of any document? Today no such answer exists (only free text in Notes). Put to him, WAITING (replaces the picture 2 question): a clear answer the broker can choose, form "I am not aware of any documents at this time", buyer reads "No documents known to the broker at this time".
