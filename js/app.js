@@ -540,6 +540,7 @@ function renderDocChecklist(selected = {}) {
       container.appendChild(row);
     });
   });
+  showDocsQuestion();   // the ticks were just redrawn, and the documents question follows them
 }
 
 async function loadCommodities() {
@@ -645,7 +646,7 @@ function wireListingForm() {
   document.querySelectorAll('input[name="type"]').forEach(r =>
     r.addEventListener('change', () => {
       document.getElementById('location-label').textContent = r.value === 'sell' ? t('form.origin') : t('form.destination');
-      showRoleQuestions();
+      roleOrTypeChanged();
     }));
 
   document.getElementById('commodity-select').addEventListener('change', (e) => {
@@ -670,7 +671,8 @@ function wireListingForm() {
     showScreen('my-listings');
   });
 
-  document.getElementById('poster_role').addEventListener('change', showRoleQuestions);
+  document.getElementById('poster_role').addEventListener('change', roleOrTypeChanged);
+  document.getElementById('doc-checklist').addEventListener('change', showDocsQuestion);
   document.getElementById('principal_kind').addEventListener('change', showRoleQuestions);
   document.querySelectorAll('input[name="price_type"], input[name="price_adjust_kind"]').forEach(r =>
     r.addEventListener('change', showPriceFields));
@@ -687,12 +689,14 @@ function statementsLine(l) {
   // A Buy request is never asked about documents, so it shows no documents part.
   if (l.type === 'buy') return `${t('stmt.browse.role')}: ${role}`;
   // The documentation part depends on the role (owner, 23 Nov 2026): a principal states whether it HOLDS the supporting
-  // documentation, a broker or mandated intermediary whether it has SIGHTED it. An answer that does not belong to the
+  // documentation, a broker or mandated intermediary whether it has VIEWED it. An answer that does not belong to the
   // role's question (a principal's older yes / no) is not shown: nothing is mapped, nothing is guessed.
   const fitsRole = listingHasDocsClaim(l);
   if (!fitsRole) return `${t('stmt.browse.role')}: ${role}`;
   const label = t(l.poster_role === 'principal' ? 'stmt.browse.docsPrincipal' : 'stmt.browse.docs');
-  return `${t('stmt.browse.role')}: ${role} · ${label}: ${t(`stmt.browse.docs.${l.docs_seen}`)}`;
+  // "Viewed by" names who viewed them, so it depends on the role.
+  const answer = l.docs_seen === 'yes' ? `yes.${l.poster_role}` : l.docs_seen;
+  return `${t('stmt.browse.role')}: ${role} · ${label}: ${t(`stmt.browse.docs.${answer}`)}`;
 }
 
 /** The poster's one statements date under Browse's statements line (sql/064). Older than 30 days
@@ -715,13 +719,35 @@ function showRoleQuestions() {
   showReadinessTicks(role, isSell);
   document.getElementById('mandate-row').classList.toggle('hidden', role !== 'mandated');
   document.getElementById('broker-row').classList.toggle('hidden', role !== 'broker');
-  // The documents question is for a Sell offer only, and which question it is depends on the role: a principal is asked
-  // whether it holds the supporting documentation, a broker or mandated intermediary whether it has sighted it.
+  showDocsQuestion();
+  // The tick box says what this role answers for (owner, 29 Dec 2026): a principal for its own statements, a broker or
+  // mandated intermediary for what its source told it. No role chosen: no text yet, so no box.
+  document.getElementById('truth-row').classList.toggle('hidden', !role);
+  document.getElementById('truth-text').textContent = role
+    ? t(`stmt.truth.${isSell ? 'sell' : 'buy'}.${role === 'principal' ? 'principal' : 'source'}`) : '';
+}
+
+/** The documents question is for a Sell offer only, and which question it is depends on the role: a principal is asked whether
+ *  it holds the supporting documentation; a broker or mandated intermediary whether it has viewed the documents it ticked.
+ *  Ticking is optional for them, and with nothing ticked there is nothing to ask (owner, 29 Dec 2026). */
+function showDocsQuestion() {
+  const role = document.getElementById('poster_role').value;
+  const isSell = document.querySelector('input[name="type"]:checked')?.value === 'sell';
   const principal = role === 'principal';
-  const sighted = role === 'broker' || role === 'mandated';
-  document.getElementById('docs-seen-row').classList.toggle('hidden', !(isSell && (principal || sighted)));
+  const viewed = (role === 'broker' || role === 'mandated') && anyDocumentTicked();
+  document.getElementById('docs-seen-row').classList.toggle('hidden', !(isSell && (principal || viewed)));
   document.getElementById('docs-held-block').classList.toggle('hidden', !principal);
-  document.getElementById('docs-sighted-block').classList.toggle('hidden', !sighted);
+  document.getElementById('docs-viewed-block').classList.toggle('hidden', !viewed);
+}
+
+function anyDocumentTicked() {
+  return !!document.querySelector('#doc-checklist input:checked');
+}
+
+/** A tick given to one text is not a tick for another: a new role or Sell / Buy clears it. */
+function roleOrTypeChanged() {
+  document.getElementById('truth-confirm').checked = false;
+  showRoleQuestions();
 }
 
 /** Readiness ticks (sql/066): optional, Principal only, for the Operator's eyes only. A seller sees
@@ -754,7 +780,9 @@ function readListingStatements() {
   const mandateDate = document.getElementById('mandate_date').value;
   const via = document.getElementById('broker_via').value;
   // The answer of the question this role was asked (both are stored in docs_seen).
-  const docsSeen = document.getElementById(role === 'principal' ? 'docs_held' : 'docs_seen').value;
+  // A broker or mandated intermediary who ticked no document is not asked: 'no' is stored, "No supporting documentation stated".
+  const docsSeen = role === 'principal' ? document.getElementById('docs_held').value
+    : (anyDocumentTicked() ? document.getElementById('docs_seen').value : 'no');
   const isSell = document.querySelector('input[name="type"]:checked')?.value === 'sell';
   if (!role) return { errorKey: 'stmt.err.role' };
   if (kindShown && !kind) return { errorKey: 'stmt.err.kind' };
@@ -906,7 +934,7 @@ async function editListing(id) {
   document.getElementById('mandate_date').value = listing.mandate_date ?? '';
   document.getElementById('broker_via').value = listing.broker_via ?? '';
   // A principal's older yes / no has no option in the new question, so the select stays empty and it is asked again.
-  document.getElementById('docs_seen').value = ['yes', 'source_says', 'no'].includes(listing.docs_seen) ? listing.docs_seen : '';
+  document.getElementById('docs_seen').value = ['yes', 'source_says'].includes(listing.docs_seen) ? listing.docs_seen : '';
   document.getElementById('docs_held').value = ['held', 'not_held'].includes(listing.docs_seen) ? listing.docs_seen : '';
   document.getElementById('truth-confirm').checked = false;
   showRoleQuestions();
@@ -1261,11 +1289,11 @@ function openListingDetail(l, returnFocusTo) {
       ${hasPriceToShow(l) ? `<div class="list-row-meta" data-text-field="price_conditions">${escapeHtml(t('browse.price', { value: priceLine(l) }))}</div>` : ''}
       ${l.notes ? `<div class="list-row-meta" data-text-field="notes">${escapeHtml(t('browse.notes', { value: l.notes }))}</div>` : ''}
       <div class="row" style="margin-top:2px;" aria-live="polite"><button type="button" class="btn-link" data-original-toggle hidden></button></div>
-      <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}</div>
+      <div class="list-row-meta" data-statements>${escapeHtml(statementsLine(l))}${listingShowsNoClaimLine(l) ? ` · <strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong>` : ''}</div>
       ${documentsLine(l) ? `<div class="list-row-meta" data-documents-line>${escapeHtml(documentsLine(l))}</div>` : ''}
       ${statementsDateLine(l) ? `<div class="list-row-meta" data-statements-date>${escapeHtml(statementsDateLine(l))}</div>` : ''}
       <div class="list-row-meta">
-        ${listingShowsNoClaimLine(l) ? `<strong>${escapeHtml(t('listings.noDocsIndicated'))}</strong> · ` : ''}${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
+        ${escapeHtml(t('listings.posted', { date: formatDate(l.created_at) }))}
       </div>
       <div class="row" style="margin-top:4px;justify-content:space-between;">
         <button class="btn btn-primary btn-small hidden" data-contact="${l.id}" data-ref="${escapeHtml(l.reference_number)}">${escapeHtml(t(l.type === 'sell' ? 'browse.contactSeller' : 'browse.contactBuyer'))}</button>

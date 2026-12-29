@@ -994,6 +994,7 @@ test('an offer or a request cannot be posted without its Specification / Grade, 
   for (const type of ['buy', 'sell']) {
     await page.check(`input[name="type"][value="${type}"]`);
     if (type === 'sell') { await page.selectOption('#principal_kind', 'producer'); await page.selectOption('#docs_held', 'held'); }
+    await page.check('#truth-confirm');   // Sell or Buy changes the words of the tick box, so it starts empty again (Item199)
     for (const empty of ['', '   ']) {
       await box.fill(empty);
       await page.click('#listing-submit-btn');

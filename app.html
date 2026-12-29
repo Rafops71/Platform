@@ -251,15 +251,14 @@
              "Can documents be shown during due diligence?" question is gone, and so is the fixed
              "Document exchange" line under a listing (owner, 30 Nov 2026). -->
         <!-- The question depends on the role (js/app.js showRoleQuestions): a broker or a mandated intermediary says whether
-             it has SIGHTED supporting documentation; a principal says whether it HOLDS it. Both answers go into docs_seen. -->
+             it has VIEWED the documents it ticked, or its source advised it (no document ticked: not asked, owner 29 Dec 2026); a principal says whether it HOLDS it. Both answers go into docs_seen. -->
         <div id="docs-seen-row" class="hidden">
-        <div id="docs-sighted-block" class="hidden">
-        <label for="docs_seen"><span data-i18n="stmt.docsSeen.q">Have you sighted supporting documentation for this offer?</span> *</label>
+        <div id="docs-viewed-block" class="hidden">
+        <label for="docs_seen"><span data-i18n="stmt.docsSeen.q">Have you viewed the supporting documentation for this offer?</span> *</label>
         <select id="docs_seen">
           <option value="" data-i18n="stmt.choose">Choose…</option>
-          <option value="yes" data-i18n="stmt.docsSeen.yes">Documents sighted</option>
-          <option value="no" data-i18n="stmt.docsSeen.no">Documents not sighted</option>
-          <option value="source_says" data-i18n="stmt.docsSeen.source_says">Documents not sighted; availability advised by source</option>
+          <option value="yes" data-i18n="stmt.docsSeen.yes">Yes, I have viewed it</option>
+          <option value="source_says" data-i18n="stmt.docsSeen.source_says">No, my source advised me of it</option>
         </select>
         </div>
         <div id="docs-held-block" class="hidden">
@@ -272,10 +271,11 @@
         </div>
         </div>
 
-        <div class="terms-accept">
+        <!-- One tick box; its words follow the role and Sell / Buy (owner, 29 Dec 2026). Hidden until a role is chosen. -->
+        <div class="terms-accept hidden" id="truth-row">
           <label for="truth-confirm" class="checkbox-row">
             <input type="checkbox" id="truth-confirm">
-            <span data-i18n="stmt.truth">I confirm this offer is true to the best of my knowledge, and that any documents I or my source provide are genuine and unaltered. I understand that false offers or documents lead to suspension or removal, are recorded, and may be reported.</span>
+            <span id="truth-text"></span>
           </label>
         </div>
 

@@ -241,7 +241,7 @@ async function answerListingStatements(page) {
   if (await page.locator('#kind-row:not(.hidden)').count() && !(await page.inputValue('#principal_kind'))) await page.selectOption('#principal_kind', 'producer');
   // The question is asked on a Sell offer only (a Buy request skips it).
   // Which question depends on the role (sql/075): a principal says whether it holds the supporting documentation, a broker
-  // or mandated intermediary whether it has sighted it.
+  // or mandated intermediary whether it has viewed it (asked only once a document is ticked, Item200).
   if (await page.locator('#docs-seen-row:not(.hidden)').count()) {
     if (await page.locator('#docs-held-block:not(.hidden)').count()) {
       if (!(await page.inputValue('#docs_held'))) await page.selectOption('#docs_held', 'held');

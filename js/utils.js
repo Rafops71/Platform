@@ -349,19 +349,20 @@ const DOCUMENT_TYPE_KEYS = {
 
 /** True when the member made a claim about supporting documentation on this listing: the answer to the role's
  *  question (a principal states whether it HOLDS the documentation, a broker or mandated intermediary whether it has
- *  SIGHTED it). A Buy request is never asked, and an answer that does not belong to the role's question (a principal's
+ *  VIEWED it or its source advised it; 'no' means no document was ticked, owner 29 Dec 2026). A Buy request is never asked, and an answer that does not belong to the role's question (a principal's
  *  older yes / no) is not a claim. The listing then reads "No supporting documentation stated" (owner, 30 Nov 2026,
  *  items 2 and 5): the documents status is shown ONCE, either the claim or that sentence, never both. */
 function listingHasDocsClaim(l) {
   if (!l || l.type !== 'sell') return false;
   return (l.poster_role === 'principal' && ['held', 'not_held'].includes(l.docs_seen))
-    || (['broker', 'mandated'].includes(l.poster_role) && ['yes', 'source_says', 'no'].includes(l.docs_seen));
+    || (['broker', 'mandated'].includes(l.poster_role) && ['yes', 'source_says'].includes(l.docs_seen));
 }
 
 /** Does this listing carry the sentence "No supporting documentation stated"? Only a SELL offer can (item 15, owner 30 Nov
- *  2026: a Buy request shows no documents line at all, neither a claim nor that sentence), and only when it has no claim. */
+ *  2026: a Buy request shows no documents line at all, neither a claim nor that sentence), and only when it has no claim and no
+ *  document ticked. */
 function listingShowsNoClaimLine(l) {
-  return !!l && l.type === 'sell' && !listingHasDocsClaim(l);
+  return !!l && l.type === 'sell' && !listingHasDocsClaim(l) && !(Array.isArray(l.documents) && l.documents.length);
 }
 
 /** Display label for a stored doc_type. English (the stored value) wherever
@@ -382,7 +383,7 @@ function docTypeLabel(docType) {
 // Bump this whenever the terms.* strings in i18n.js change materially. Leaving
 // it alone after a substantive edit is the one thing that breaks the record:
 // two people would hold the same version string against different text.
-const TERMS_VERSION = '3.9';
+const TERMS_VERSION = '4.0';
 
 // The order the Terms sections are rendered in. Adding a section means adding
 // its number here and a terms.sN.title plus either a terms.sN.body or the
@@ -392,13 +393,13 @@ const TERMS_SECTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1
 
 // Sections whose body runs to more than one paragraph. A section listed here
 // has terms.sN.p1 … p{count} instead of a single terms.sN.body; one that is
-// not listed has the single body. Two sections need it. The Privacy Notice,
+// not listed has the single body. Sections 5 and 7 are split since 4.0 (the rules on messages). The other two: The Privacy Notice,
 // because running "what is collected", "why", "who sees it", retention, the
 // controller and the complaints route together into one block of text would
 // make the part people most need to find the hardest to read. And section 16,
 // where each company detail is its own line so that a missing one is visible
 // as a gap rather than buried mid-sentence.
-const TERMS_SECTION_PARAGRAPHS = { 10: 12, 16: 6 };
+const TERMS_SECTION_PARAGRAPHS = { 5: 2, 7: 10, 10: 12, 16: 6 };
 
 // Every legal detail the Terms need but the business does not have yet - the
 // operating company name, its registered address, the data controller, and the

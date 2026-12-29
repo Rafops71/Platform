@@ -71,7 +71,7 @@ test.describe('listing display', () => {
       expect(text).toContain('Posted ');
       expect(text).not.toContain('No documents indicated');
       // A broker's listing with no answer carries no claim line either, so the sentence is the only status.
-      await expect(none.locator('[data-statements]')).not.toContainText('Supporting documentation');
+      await expect(none.locator('[data-statements]')).toHaveText('Listing member: Broker · No supporting documentation stated');
       await closeTradeDetail(page);
     }
     // A Buy request shows NO documents line at all (owner, 30 Nov 2026, item 15): neither a claim nor the sentence.

@@ -1,0 +1,10 @@
+Qué ha cambiado en los Términos 4.0:
+- La sección 1 indica ahora que el Operador controla lo que los Participantes envían con el fin de proteger el anonimato.
+- La sección 4 indica ahora que toda declaración sobre documentos la realiza únicamente el Participante.
+- La sección 5 indica ahora de qué responde un principal, y de qué responde un intermediario con mandato o un corredor, al publicar una oferta o solicitud.
+- Las secciones 7 y 10 indican ahora que el Operador nunca edita un mensaje: cada mensaje se transmite exactamente como fue enviado o no se transmite.
+- La sección 7 establece ahora qué datos de contacto no deben enviarse, ofrecerse ni solicitarse antes de que se realice una presentación, y cuándo puede el Operador retener un mensaje.
+- La sección 7 contiene ahora una norma de comunicación respetuosa. Quedan prohibidos los insultos, las amenazas y la intimidación.
+- La sección 7 ya no indica que las ofertas o los documentos falsos puedan comunicarse a las autoridades competentes.
+- La sección 10 indica ahora que el Operador puede poner una amenaza grave en conocimiento de las autoridades competentes.
+No ha cambiado nada más.
