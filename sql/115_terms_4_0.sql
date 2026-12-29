@@ -49,7 +49,7 @@ Nothing on the Platform, and nothing communicated by the Operator, constitutes f
 
 7. Anonymity and conduct
 
-Listings are anonymous by design. You must not attempt to identify, or to cause the identification of, any other Participant, whether directly, by inference, by combining information, or by any technical means. All contact between Participants must pass through the Operator, except as section 8 allows; you must not attempt to contact another Participant directly or to circumvent the introduction process. You must not scrape, copy, resell, or redistribute content from the Platform, misrepresent yourself or the goods you offer, or use the Platform for any unlawful purpose. The answers you give when you publish a listing, including your role in the offer and what you state about its documents, are statements made by you under these Terms. You must not post false offers or demands, make false statements, or supply false, altered or forged documents, including bank documents, bills of lading, assay reports and KYC material. Doing so may lead to immediate suspension or permanent removal from the Platform, is recorded, does not cancel any commission already due, and may be reported to the relevant authorities.
+Listings are anonymous by design. You must not attempt to identify, or to cause the identification of, any other Participant, whether directly, by inference, by combining information, or by any technical means. All contact between Participants must pass through the Operator, except as section 8 allows; you must not attempt to contact another Participant directly or to circumvent the introduction process. You must not scrape, copy, resell, or redistribute content from the Platform, misrepresent yourself or the goods you offer, or use the Platform for any unlawful purpose. The answers you give when you publish a listing, including your role in the offer and what you state about its documents, are statements made by you under these Terms. You must not post false offers or demands, make false statements, or supply false, altered or forged documents, including bank documents, bills of lading, assay reports and KYC material. Doing so may lead to immediate suspension or permanent removal from the Platform, is recorded, and does not cancel any commission already due.
 
 Messages between Participants pass through the Operator. The Operator does not write, edit, curate, amend or alter any message sent by a Participant. The Operator has no authority to do so, and the Platform gives the Operator no tool to do so.
 
@@ -141,12 +141,13 @@ The details in brackets in this section have not been completed. They are placeh
 
 A Participant who suggests a candidate gives only their honest opinion, formed to the best of their knowledge and experience. A suggestion is not a guarantee or warranty of the candidate's conduct, and the Participant making it is not responsible for what the candidate says or does. The Operator decides independently whether to invite anyone.
 $terms$,
-  '952e448d9748c26b1c3a4c79c7b834a8d1f1b1633c5a839867d6e09865360a9b',
+  '0e22341ba2e37eb82cf3a4bcff50e388544225075bc290e34f58d27c75c671b4',
   $terms$What changed in Terms 4.0:
 - Sections 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
 - Section 1 now says that the Operator screens what Participants send in order to protect anonymity.
 - Section 7 now sets out which contact details must not be sent, offered or requested before an introduction is made, and when the Operator may withhold a message.
 - Section 7 now contains a rule on respectful communication. Insults, threats and intimidation are prohibited.
+- Section 7 no longer says that false offers or documents may be reported to the relevant authorities.
 - Section 10 now says that the Operator may report a serious threat to the competent authorities.
 - Section 5 now says what a principal, and what a mandated intermediary or broker, is responsible for when publishing a listing.
 - Section 4 now says that any statement about documents is made by the Participant alone.
@@ -155,7 +156,7 @@ Nothing else has changed.$terms$
 
 do $$ begin
   if (select sha256 from public.terms_versions where version = '4.0' and language = 'en')
-     is distinct from '952e448d9748c26b1c3a4c79c7b834a8d1f1b1633c5a839867d6e09865360a9b' then
+     is distinct from '0e22341ba2e37eb82cf3a4bcff50e388544225075bc290e34f58d27c75c671b4' then
     raise exception 'terms_versions 4.0/en already holds a different text';
   end if;
 end $$;
@@ -198,7 +199,7 @@ Nada de lo contenido en la Plataforma, ni ninguna comunicación del Operador, co
 
 7. Anonimato y conducta
 
-Las publicaciones son anónimas por diseño. Usted no debe intentar identificar, ni provocar la identificación, de ningún otro Participante, ya sea de forma directa, por inferencia, mediante la combinación de información o por cualquier medio técnico. Todo contacto entre Participantes debe canalizarse a través del Operador, salvo lo que permite la sección 8; usted no debe intentar contactar directamente con otro Participante ni eludir el proceso de presentación. Tampoco debe extraer, copiar, revender ni redistribuir contenidos de la Plataforma, falsear su identidad o la mercancía que ofrece, ni utilizar la Plataforma con fines ilícitos. Las respuestas que usted da al publicar una oferta, incluida su función en ella y lo que declara sobre sus documentos, son declaraciones realizadas por usted en virtud de estos Términos. Usted no debe publicar ofertas o demandas falsas, hacer declaraciones falsas ni aportar documentos falsos, alterados o falsificados, incluidos documentos bancarios, conocimientos de embarque, informes de ensayo y documentación KYC. Hacerlo puede dar lugar a la suspensión inmediata o a la exclusión definitiva de la Plataforma, queda registrado, no anula ninguna comisión ya devengada y puede comunicarse a las autoridades competentes.
+Las publicaciones son anónimas por diseño. Usted no debe intentar identificar, ni provocar la identificación, de ningún otro Participante, ya sea de forma directa, por inferencia, mediante la combinación de información o por cualquier medio técnico. Todo contacto entre Participantes debe canalizarse a través del Operador, salvo lo que permite la sección 8; usted no debe intentar contactar directamente con otro Participante ni eludir el proceso de presentación. Tampoco debe extraer, copiar, revender ni redistribuir contenidos de la Plataforma, falsear su identidad o la mercancía que ofrece, ni utilizar la Plataforma con fines ilícitos. Las respuestas que usted da al publicar una oferta, incluida su función en ella y lo que declara sobre sus documentos, son declaraciones realizadas por usted en virtud de estos Términos. Usted no debe publicar ofertas o demandas falsas, hacer declaraciones falsas ni aportar documentos falsos, alterados o falsificados, incluidos documentos bancarios, conocimientos de embarque, informes de ensayo y documentación KYC. Hacerlo puede dar lugar a la suspensión inmediata o a la exclusión definitiva de la Plataforma, queda registrado y no anula ninguna comisión ya devengada.
 
 Los mensajes entre Participantes pasan por el Operador. El Operador no redacta, edita, adapta, modifica ni altera ningún mensaje enviado por un Participante. El Operador no tiene autoridad para hacerlo, y la Plataforma no le ofrece ninguna herramienta para ello.
 
@@ -290,12 +291,13 @@ Los datos entre corchetes de este apartado no han sido completados. Son PLACEHOL
 
 Un Participante que propone a un candidato solo aporta su opinión sincera, formada según su mejor saber y entender y su experiencia. Una propuesta no es una garantía de la conducta del candidato, y el Participante que la hace no responde de lo que el candidato diga o haga. El Operador decide de forma independiente si invita a alguien.
 $terms$,
-  '0a77b6f8cc9bd127cd895de0ecf43ff9a607e19b619bce1f3ad811a5e7fce378',
+  '222ec799cd1b57ac6b5b5437d426b4e9643edf0aba9ebb397862327cad4e48be',
   $terms$Qué ha cambiado en los Términos 4.0:
 - Las secciones 7 y 10 indican ahora que el Operador nunca edita un mensaje: cada mensaje se transmite exactamente como fue enviado o no se transmite.
 - La sección 1 indica ahora que el Operador controla lo que los Participantes envían con el fin de proteger el anonimato.
 - La sección 7 establece ahora qué datos de contacto no deben enviarse, ofrecerse ni solicitarse antes de que se realice una presentación, y cuándo puede el Operador retener un mensaje.
 - La sección 7 contiene ahora una norma de comunicación respetuosa. Quedan prohibidos los insultos, las amenazas y la intimidación.
+- La sección 7 ya no indica que las ofertas o los documentos falsos puedan comunicarse a las autoridades competentes.
 - La sección 10 indica ahora que el Operador puede poner una amenaza grave en conocimiento de las autoridades competentes.
 - La sección 5 indica ahora de qué responde un principal, y de qué responde un intermediario con mandato o un corredor, al publicar una oferta o solicitud.
 - La sección 4 indica ahora que toda declaración sobre documentos la realiza únicamente el Participante.
@@ -304,7 +306,7 @@ No ha cambiado nada más.$terms$
 
 do $$ begin
   if (select sha256 from public.terms_versions where version = '4.0' and language = 'es')
-     is distinct from '0a77b6f8cc9bd127cd895de0ecf43ff9a607e19b619bce1f3ad811a5e7fce378' then
+     is distinct from '222ec799cd1b57ac6b5b5437d426b4e9643edf0aba9ebb397862327cad4e48be' then
     raise exception 'terms_versions 4.0/es already holds a different text';
   end if;
 end $$;

@@ -3,6 +3,7 @@ What changed in Terms 4.0:
 - Section 1 now says that the Operator screens what Participants send in order to protect anonymity.
 - Section 7 now sets out which contact details must not be sent, offered or requested before an introduction is made, and when the Operator may withhold a message.
 - Section 7 now contains a rule on respectful communication. Insults, threats and intimidation are prohibited.
+- Section 7 no longer says that false offers or documents may be reported to the relevant authorities.
 - Section 10 now says that the Operator may report a serious threat to the competent authorities.
 - Section 5 now says what a principal, and what a mandated intermediary or broker, is responsible for when publishing a listing.
 - Section 4 now says that any statement about documents is made by the Participant alone.

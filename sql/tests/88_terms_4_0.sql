@@ -30,7 +30,7 @@ select case when (select bool_and(position(p in v.text) > 0) from public.terms_v
   as "T2 the owner's approved sentences are in the English text, word for word";
 
 select case when not exists (select 1 from public.terms_versions where version = '4.0' and language = 'en'
-                               and (text like '%decide what is passed on%' or text like '%decides what is passed on%' or text like '%This review is not%'))
+                               and (text like '%decide what is passed on%' or text like '%decides what is passed on%' or text like '%This review is not%' or text like '%reported to the relevant authorities%'))
              and not exists (select 1 from public.terms_versions where version = '4.0' and language = 'es'
                                and (text like '%decidir qué se transmite%' or text like '%decide qué se traslada%' or text like '%Esta revisión no es%'))
             then 'PASS' else 'FAIL' end
@@ -43,11 +43,11 @@ select case when (select array_length(string_to_array(text, E'\n\n'), 1) from pu
             then 'PASS' else 'FAIL' end
   as "T4 ten paragraphs more than 3.9, and as many in Spanish as in English";
 
--- Everything 3.9 said that 4.0 does not repeat word for word is one of the five paragraphs the owner changed.
+-- Everything 3.9 said that 4.0 does not repeat word for word is one of the six paragraphs the owner changed.
 select case when (select count(*) from unnest((select string_to_array(text, E'\n\n') from public.terms_versions where version = '3.9' and language = 'en')) old(p)
-                   where p not in (select unnest(string_to_array(text, E'\n\n')) from public.terms_versions where version = '4.0' and language = 'en')) = 6
+                   where p not in (select unnest(string_to_array(text, E'\n\n')) from public.terms_versions where version = '4.0' and language = 'en')) = 7
             then 'PASS' else 'FAIL' end
-  as "T5 only the version line and five paragraphs of 3.9 were changed (sections 1, 4, 5, and two in 10)";
+  as "T5 only the version line and six paragraphs of 3.9 were changed (sections 1, 4, 5, 7, and two in 10)";
 
 \i sql/revert/115_terms_4_0_revert.sql
 
