@@ -148,7 +148,7 @@ async function saveNewPassword(e) {
   // Checked here as well as by the browser's own minlength, because a browser
   // that does not enforce it would otherwise send a password Supabase rejects
   // with a message written for developers.
-  if (pw.length < 8) { showError(t('reset.tooShort')); return; }
+  if (pw.length < 6) { showError(t('reset.tooShort')); return; }
   if (pw !== again) { showError(t('reset.mismatch')); return; }
 
   btn.disabled = true;

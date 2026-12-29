@@ -344,6 +344,14 @@ test.describe.serial('forgetting a password', () => {
     await page.goto(link);
     await expect(page.locator('#reset-form'), 'the member could not use the link after the scanner').toBeVisible({ timeout: 15_000 });
     expect(page.url(), 'the token stayed in the address bar').not.toContain('token_hash');
+    // The same shortest password as at sign-up (owner, 29 Dec 2026: "6 characters minimum").
+    for (const page_ of ['reset', 'register']) {
+      const html = require('fs').readFileSync(require('path').join(__dirname, `../../${page_}.html`), 'utf8');
+      expect(html.match(/type="password"[^>]*minlength="(\d+)"|minlength="(\d+)"[^>]*type="password"/).slice(1).find(Boolean), `${page_}.html`).toBe('6');
+    }
+    await page.evaluate(() => document.querySelectorAll('#reset-form input').forEach((box) => box.removeAttribute('minlength')));
+    await save('Five5');
+    await expect(page.locator('.toast-error')).toContainText('at least 6 characters');
     await save(after);
     await expect(page).toHaveURL(pagePattern('index.html', { query: '?reset=1' }), { timeout: 25_000 });
     expect(await canSignIn(member.email, after)).toBe(true);
