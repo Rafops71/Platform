@@ -1,6 +1,6 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
-## Note 29 Dec: SUSPENDED LISTINGS (his "A, hide the listings") READY LOCALLY; BATCH GO not asked yet (he likes to gather points first)
+## Note 29 Dec: SUSPENDED LISTINGS (his "A, hide the listings") READY LOCALLY, plus SIX CHARACTERS shortest password everywhere (his "6 characters minimum", second commit); BATCH GO not asked yet
 
 - /home/user/wt-susp, branch claude/suspended-listings, one local commit, prepush 54 passed. sql/114, tests/87, Item 197, docs/AGREED-2026-12-29-suspended-listings.md.
   Hides from other members: the board, get_listing_texts, alerts. Operators still see them. NOT applied anywhere. After BATCH GO: apply from the branch, read back, then the PR.
