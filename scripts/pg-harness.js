@@ -146,6 +146,7 @@ const SETUP = [
   'sql/111_honest_reminders.sql',
   'sql/112_ai_opinion.sql',
   'sql/113_email_config_waits.sql',
+  'sql/114_suspended_listings_hidden.sql',
   'sql/seed_commodities.sql',
 ];
 

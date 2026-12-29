@@ -98,6 +98,8 @@ test.describe.serial('my alerts', () => {
     await expect(page.locator('#screen-notifications h2').first()).toHaveText('Mis alertas');
     await page.locator('.lang-btn', { hasText: 'EN' }).click();
     await expect(page.locator('#alerts-list .list-row', { hasText: 'FOB' })).toContainText('New Buy Requests', { timeout: 15_000 });
+    // The choices are saved one after the other. Leaving before the second is stored would open the next test in Spanish.
+    await expect.poll(async () => (await query('select language from public.profiles where id = $1', [watcher.profileId])).rows[0].language, { timeout: 15_000 }).toBe('en');
   });
 
   test('an alert can be removed', async ({ page }) => {

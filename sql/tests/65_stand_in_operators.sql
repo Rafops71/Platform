@@ -72,6 +72,7 @@ select case when pg_get_functiondef('public.purge_orphaned_activity()'::regproce
 \i sql/093_stand_in_operators.sql
 \i sql/096_held_notice.sql
 \i sql/097_member_notices.sql
+\i sql/114_suspended_listings_hidden.sql
 
 select case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'operator_tier')
              and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('appoint_stand_in','demote_stand_in','authorize_member_delete','authorize_recovery_link','caller_operator_rank','soft_remove_member','restore_member','purge_removed_members','trg_operator_seats')) = 9

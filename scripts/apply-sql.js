@@ -143,6 +143,7 @@ const DEFAULT_ORDER = [
   '111_honest_reminders.sql',
   '112_ai_opinion.sql',
   '113_email_config_waits.sql',
+  '114_suspended_listings_hidden.sql',
   'seed_commodities.sql',
 ];
 

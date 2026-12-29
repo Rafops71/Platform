@@ -251,5 +251,6 @@ select case when not exists (select 1 from public.profiles where id = (select pi
 select case when to_regprocedure('public.listing_check_texts(uuid)') is null and to_regclass('public.profiles_email_lower_key') is null then 'PASS' else 'FAIL' end
   as "T31 the revert runs over real rows";
 \i sql/108_closing_gaps.sql
+\i sql/114_suspended_listings_hidden.sql
 select case when to_regprocedure('public.listing_check_texts(uuid)') is not null then 'PASS' else 'FAIL' end
   as "T32 and 108 goes on again";
