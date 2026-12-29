@@ -2,7 +2,7 @@
 
 ## START HERE (29 Dec 2026, last): PR 291 and PR 292 LIVE, main 4156b59ff77b37c88541905c3ad95e27b2e7b7b4, run all green
 
-- Asked him: strengthen scripts/check-deploy-gate.js (coders' list 23: checks allowed to fail, other ways to publish), WAITING. Then 25 (no test calls the real delete-member / restore-member).
+- "Add both checks" (coders' list 23): BUILT, not pushed: branch claude/stronger-publish-guard in /home/user/wt-pass (docs/AGREED-2026-12-29-publish-guard.md; prepush 55/0; 31 self-test cases). Waits for the next BATCH GO, with the Terms pictures. Next to ask: 25 (no test calls the real delete-member / restore-member).
 - Terms pictures: from tonight's Security grid artifact "pictures", next batch.
 
 ## START HERE (29 Dec 2026, late): Terms round LIVE, main abfed391a176ab528778d066bed994e18ac8bf3c
