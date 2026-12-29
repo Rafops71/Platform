@@ -4,7 +4,7 @@
 // prints PRESENCE ONLY: no row count reaches its output. The owner chose this on 3 Dec 2026 (a count is the size of the business).
 //
 // WHAT "NO COUNT" MEANS HERE, precisely: every message the script produces (each NOTICE, each WARNING, and the text of the error it raises
-// when something is missing or empty) contains NO DIGIT at all, apart from the fixed phrase 'All 14 core tables are present.' (14 is the number of
+// when something is missing or empty) contains NO DIGIT at all, apart from the fixed phrase 'All 18 core tables are present.' (18 is the number of
 // tables the script names, not a row count; it is removed before the test looks). So no line of the form '<table> ... <digits>' and no
 // 'restored: <digits>' can appear. What this does NOT cover, on purpose: the byte size of the encrypted file, its age in days, pg_restore's exit
 // code and its count of error lines: those are not row counts and the workflows still print them.
@@ -22,7 +22,7 @@ if (process.getuid && process.getuid() === 0) { console.error('Run this as a non
 
 // VERIFY_SQL_FILE: the negative control (an OLD copy that prints counts must make this test FAIL), never used by prepush.
 const SQL_FILE = process.env.VERIFY_SQL_FILE || path.join(__dirname, 'verify-restore.sql');
-const FIXED = 'All 14 core tables are present.';
+const FIXED = 'All 18 core tables are present.';
 let failed = 0;
 function check(label, ok, detail = '') { console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}`); if (!ok) { failed++; if (detail) console.log(String(detail).split('\n').slice(0, 20).map((l) => '        ' + l).join('\n')); } }
 

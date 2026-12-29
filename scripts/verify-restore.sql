@@ -34,7 +34,8 @@ begin
     'profiles', 'listings', 'messages', 'message_forward_log',
     'activity_log', 'invitations', 'matches', 'notifications',
     'document_checklist', 'document_requests', 'saved_searches',
-    'terms_acceptances', 'reference_counters', 'email_outbox'
+    'terms_acceptances', 'reference_counters', 'email_outbox',
+    'deals', 'deal_history', 'terms_versions', 'commodities'
   ]) as t
   where not exists (
     select 1 from information_schema.tables
@@ -44,7 +45,7 @@ begin
   if v_missing is not null then
     raise exception 'The restored backup is missing these tables: %', v_missing;
   end if;
-  raise notice 'All 14 core tables are present.';
+  raise notice 'All 18 core tables are present.';
 end $$;
 
 -- 2. THE MEMBERS CAME BACK. A structurally perfect restore with no people in
@@ -112,6 +113,15 @@ begin
     raise exception 'The restored backup has an empty activity_log. That is the evidence behind the commission claim in the Terms; a backup without it is not enough.';
   end if;
   raise notice 'Activity log has rows: yes.';
+end $$;
+
+-- 5. WHAT MEMBERS SIGNED. A signature points at the text of the Terms by its version: without that text it proves nothing (28 Dec 2026).
+do $$
+begin
+  if exists (select 1 from public.terms_acceptances a where a.terms_sha256 is not null and not exists (select 1 from public.terms_versions v where v.version = a.version)) then
+    raise exception 'The restored backup holds signatures under Terms whose text is missing.';
+  end if;
+  raise notice 'Every signature has its Terms text: yes.';
 end $$;
 
 select 'the restored backup holds the platform' as verdict;

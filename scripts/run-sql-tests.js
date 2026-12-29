@@ -133,6 +133,7 @@ const SUITES = [
   'sql/tests/83_whole_edit_waits.sql',
   'sql/tests/84_honest_reminders.sql',
   'sql/tests/85_ai_opinion.sql',
+  'sql/tests/86_email_config_waits.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a

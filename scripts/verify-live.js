@@ -253,9 +253,31 @@ async function main() {
         select 'mail stuck in the queue over a day', count(*)::int
           from public.email_outbox
          where sent_at is null and failed_at is null
-           and created_at < now() - interval '1 day';
+           and created_at < now() - interval '1 day'
+        union all
+        -- 28 Dec 2026: an email given up on is lost unless somebody looks. Two days, so one missed run of this check does not hide it.
+        select 'mail given up on in the last two days', count(*)::int
+          from public.email_outbox o
+         where o.failed_at > now() - interval '2 days' and not public.is_test_address(o.to_email)
+        union all
+        select 'mail waiting because the provider refuses the key or the sender', count(*)::int
+          from public.email_timer_state
+         where note like '%refused%' and paused_until > now() - interval '10 minutes'
+        union all
+        select 'a protection switched off or missing (see the tables above)', count(*)::int
+          from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not c.relrowsecurity;
       `)
     ).rows;
+    // The database's own timers (sql/061, 093, 100). A server without pg_cron (the local test) has none to look at.
+    if ((await client.query("select to_regclass('cron.job') is not null as t")).rows[0].t) {
+      const timers = (await client.query(`
+        select t.name, j.jobid is null or not j.active as missing,
+               coalesce((select d.status = 'failed' from cron.job_run_details d where d.jobid = j.jobid order by d.start_time desc limit 1), false) as failed,
+               coalesce((select max(d.start_time) from cron.job_run_details d where d.jobid = j.jobid), now()) < now() - t.quiet as silent
+          from (values ('send-emails', interval '1 hour'), ('purge-removed-members', interval '36 hours'), ('purge-closed-candidate-recommendations', interval '36 hours')) t(name, quiet)
+          left join cron.job j on j.jobname = t.name`)).rows;
+      for (const t of timers) hygiene.push({ check: `the timer ${t.name} is missing, failed or silent`, rows: t.missing || t.failed || t.silent ? 1 : 0 });
+    }
     printTable(hygiene.map((r) => ({ check: r.check, found: r.rows > 0 ? 'YES' : 'no' })));
 
     const dirty = hygiene.filter((r) => r.rows > 0);

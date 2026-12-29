@@ -59,7 +59,7 @@ opposite of the thing.
 A backup nobody has restored is a hope, not a backup. `verify-restore.sql`
 asserts, on the restored copy:
 
-- all 14 core tables exist;
+- all 18 core tables exist;
 - there is at least one profile, and at least one approved Operator;
 - `auth.users` exists and is not empty — `public.profiles` is only half of a
   member, and a restore with profiles but no auth rows gives everyone an

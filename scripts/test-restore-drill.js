@@ -38,13 +38,14 @@ const psql = (db, sql) => sh(path.join(PG_BIN, 'psql'), ['-h', '127.0.0.1', '-p'
 const resetTarget = () => { psql('postgres', 'drop database if exists drill'); const r = psql('postgres', 'create database drill'); if (r.code !== 0) throw new Error('cannot create the target: ' + r.out); };
 const tablesIn = (db) => Number(psql(db, "select count(*) from information_schema.tables where table_schema in ('public','auth')").out.trim());
 
-const CORE = 'profiles listings messages message_forward_log activity_log invitations matches notifications document_checklist document_requests saved_searches terms_acceptances reference_counters email_outbox'.split(' ');
+const CORE = 'profiles listings messages message_forward_log activity_log invitations matches notifications document_checklist document_requests saved_searches terms_acceptances reference_counters email_outbox deals deal_history terms_versions commodities'.split(' ');
 function buildFixture(db, withRows) {
   let sql = 'create schema if not exists auth; create table auth.users (id uuid primary key, email text);';
   for (const t of CORE) {
     if (t === 'profiles') sql += "create table public.profiles (id uuid primary key, user_id uuid, email text unique, first_name text, role text, status text);";
     else if (t === 'activity_log') sql += 'create table public.activity_log (id serial primary key, note text);';
     else if (t === 'messages') sql += 'create table public.messages (id serial primary key, body text);';
+    else if (t.startsWith('terms_')) sql += `create table public.${t} (id serial primary key, version text, terms_sha256 text);`;
     else sql += `create table public.${t} (id serial primary key, payload text);`;
   }
   if (withRows) {
@@ -111,7 +112,7 @@ try {
   check('SUCCESS: presence only - "has rows" yes/no per table and auth.users, NO count anywhere and no Operator count', /profiles\s+yes\b/.test(d.out) && /activity_log\s+yes\b/.test(d.out) && /messages\s+yes\b/.test(d.out) && /auth\.users\s+yes\b/.test(d.out) && /message_forward_log\s+no\b/.test(d.out) && !/(profiles|activity_log|messages|auth\.users)\s+\d/.test(d.out) && !/Profiles restored|restored: \d/.test(d.out) && !/operator/i.test(d.out.replace(/approved Operator, sign-in users/g, '')), d.out);
   check('SUCCESS: no sentinel and no passphrase anywhere in the output', noLeak(d.out), d.out);
   check('SUCCESS: the drill\'s folder is gone and it says so', !fs.existsSync(d.dir) && /drill files removed: yes/.test(d.out), d.out);
-  check('SUCCESS: the data really was restored into the throwaway database (14 core tables + auth.users)', tablesIn('drill') >= 15, String(tablesIn('drill')));
+  check('SUCCESS: the data really was restored into the throwaway database (18 core tables + auth.users)', tablesIn('drill') >= 19, String(tablesIn('drill')));
 
   // 1b. THE ONE SWITCH: with SHOW_ROW_COUNTS changed to yes (a copy of the script, as the negative control below), exact counts DO appear
   resetTarget();

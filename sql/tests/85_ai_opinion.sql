@@ -106,3 +106,4 @@ select case when to_regclass('public.ai_opinion_results') is null and to_regproc
             else concat_ws(' ', 'FAIL', (select r from act85 where k = 'm list'), (select r from act85 where k = 'm decide'), pg_temp.state85(pg_temp.id85('m'))) end
   as "T13 the revert takes it away and the Operator can still decide";
 \i sql/112_ai_opinion.sql
+\i sql/113_email_config_waits.sql

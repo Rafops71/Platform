@@ -59,6 +59,7 @@ select case when to_regprocedure('public.is_test_address(text)') is null and pg_
   as "T4 CONTROL after the revert the email about the test listing leaves again, so T1 proves the change";
 \i sql/102_no_test_mail.sql
 \i sql/102_no_test_mail.sql
+\i sql/113_email_config_waits.sql
 select case when to_regprocedure('public.is_test_address(text)') is not null then 'PASS' else 'FAIL' end as "T5 applied twice, in place";
 
 drop schema net cascade; drop schema vault cascade;

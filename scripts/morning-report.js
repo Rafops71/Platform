@@ -21,6 +21,8 @@
 //   - scheduled jobs that went GREEN WHILE SKIPPING their real work. The email
 //     sender did exactly that for weeks: every run green, no email ever sent.
 //     A skipped step in a scheduled run is reported as NOT WORKING, never as ok.
+//   - scheduled jobs that did NOT START AT ALL (28 Dec 2026). A job that never ran has no run to be red, so the list of runs cannot show it: SCHEDULED
+//     below says how long each may be silent, and scripts/check-safety-net.js fails the build when a scheduled job is missing from it.
 //   - which revision the live site is actually serving (/REVISION), compared
 //     with main, so "deployed" is a fact read off the site and not an inference
 //   - that the front page (www.myplatform.trade) answers and still shows the
@@ -91,6 +93,35 @@ async function gh(pathname, { raw = false, method = 'GET', body } = {}) {
 const short = (sha) => (sha || '').slice(0, 7);
 const firstLine = (s) => String(s || '').split('\n')[0];
 const hhmm = (iso) => (iso || '').slice(11, 16);
+
+/** Every workflow with a schedule, and how many hours may pass since its last scheduled start. GitHub starts these late, often by many hours
+ *  (daily ones were seen 24 to 28 hours apart, the email backup up to 9), so the limits leave room for that and still notice one missed turn. */
+const SCHEDULED = {
+  'send-emails.yml': 18,
+  'database-backup.yml': 36,
+  'hygiene.yml': 36,
+  'reminders.yml': 36,
+  'security-grid.yml': 36,
+  'morning-report.yml': 36,
+  'heartbeat.yml': 4 * 24,
+  'business-update.yml': 8 * 24,
+};
+
+/** The scheduled jobs that are silent for too long, or switched off. `ask(file)` gives { name, state, last } - `last` is the time of the last
+ *  scheduled start, or null. One that cannot be read is reported too: silence is what this looks for. */
+async function silentJobs(ask, now = Date.now()) {
+  const found = [];
+  for (const [file, hours] of Object.entries(SCHEDULED)) {
+    let job;
+    try { job = await ask(file); } catch (e) { found.push(`**${file}**: could not be asked when it last ran (${e.message}).`); continue; }
+    if (job.state !== 'active') { found.push(`**${job.name}** is switched off on GitHub (${job.state}), so it does not run.`); continue; }
+    // A run this report belongs to is under way: its own last start is now.
+    if (!job.last) { found.push(`**${job.name}** has never started on its schedule.`); continue; }
+    const silent = (now - new Date(job.last).getTime()) / 3600e3;
+    if (silent > hours) found.push(`**${job.name}** has not started for ${Math.round(silent)} hours (it should at least every ${hours}).`);
+  }
+  return found;
+}
 
 /** Is the platform up, and is it the commit main is at?
  *
@@ -170,7 +201,7 @@ async function main() {
   // its run is. Checked on the latest scheduled run of each workflow.
   const idle = [];
   for (const [name, list] of byWorkflow) {
-    const sched = list.find((r) => r.event === 'schedule' && r.status === 'completed');
+    const sched = list.find((r) => r.event === 'schedule' && r.status === 'completed' && r.conclusion === 'success');   // a red one is reported as red below
     if (!sched) continue;
     const jobs = (await gh(`/repos/${REPO}/actions/runs/${sched.id}/jobs`)).jobs || [];
     for (const j of jobs) {
@@ -183,6 +214,13 @@ async function main() {
       }
     }
   }
+
+  // A job that never started leaves no run behind, so each scheduled one is asked when it last did.
+  problems.push(...await silentJobs(async (file) => {
+    const wf = await gh(`/repos/${REPO}/actions/workflows/${file}`);
+    const last = ((await gh(`/repos/${REPO}/actions/workflows/${file}/runs?event=schedule&per_page=1`)).workflow_runs || [])[0];
+    return { name: wf.name, state: wf.state, last: last ? last.created_at : null };
+  }));
 
   // ------------------------------------------------- latest CI on main --
   const ciRuns = (await gh(`/repos/${REPO}/actions/workflows/ci.yml/runs?branch=main&per_page=1`)).workflow_runs || [];
@@ -326,7 +364,11 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error('The morning report could not be produced:', e.message);
-  process.exit(1);
-});
+module.exports = { SCHEDULED, silentJobs };
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.error('The morning report could not be produced:', e.message);
+    process.exit(1);
+  });
+}

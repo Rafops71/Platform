@@ -57,6 +57,7 @@ for (const name of ['guards', 'migrations', 'calls', 'client', 'i18n', 'double',
 run('film words: self-test', 'node', ['scripts/check-film-words.js', '--self-test']);
 run('Item 133 guards: self-test', 'node', ['scripts/check-item133-guards.js', '--self-test']);
 run('migration numbers: self-test', 'node', ['scripts/check-migration-lists.js', '--self-test']);
+run('the alarms can ring: no hidden curl error, every scheduled job is watched', 'node', ['scripts/check-safety-net.js']);
 run('new migrations carry an applied-probe', 'node', ['scripts/check-applied-live.js', '--lint'], { env: { ...process.env, BASE_REF: BASE } });
 run('applied-probe: self-test', 'node', ['scripts/check-applied-live.js', '--self-test']);
 run('no test asserts on a hidden element', 'node', ['scripts/check-test-hidden.js']);
@@ -111,6 +112,11 @@ if (!skipSql) {
   else run('verify-restore.sql prints no row count', 'node', ['scripts/test-verify-output.js']);
   if (typeof process.getuid === 'function' && process.getuid() === 0) run('verify-live.js prints presence only (as user pgtest)', 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/test-verify-live-output.js`]);
   else run('verify-live.js prints presence only', 'node', ['scripts/test-verify-live-output.js']);
+  // The email sender met by every kind of trouble, and a lost platform brought back from a backup (both on throwaway servers).
+  for (const [label, file] of [['the email sender loses no email', 'email-sender-test.js'], ['a lost platform comes back from a backup (rehearsal)', 'test-restore-new-project.js']]) {
+    if (typeof process.getuid === 'function' && process.getuid() === 0) run(`${label} (as user pgtest)`, 'su', ['pgtest', '-c', `cd ${ROOT} && node scripts/${file}`]);
+    else run(label, 'node', [`scripts/${file}`]);
+  }
   run('restore-backup.sh never prints pg_restore messages', 'node', ['scripts/test-restore-backup-output.js']);
 }
 
