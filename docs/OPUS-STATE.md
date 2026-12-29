@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: TERMS EMPTY LINES: his choice "B" = leave them open until the company exists. Do not raise it again before that.
+
+- When the company exists, one Terms round: section 16 and 10 details, hosting region, transfer safeguard, authority, name Cloudflare in section 10, take the "not complete" notice out.
+- PR 287 running. Next asked: council list point 24 (the outside script and the missing browser protections).
+
 ## Note 29 Dec: BATCH GO GIVEN: claude/help-answers pushed, head a8a34e9, PR open; then green, second opinion, merge, main run, livecheck
 
 - Help answers 6 and 7 (both decided), the 2027 repair of our tests, docs/AGREED-2026-12-29-help-answers.md. prepush 54 passed; member demo in 2027 45 passed. No database change.
