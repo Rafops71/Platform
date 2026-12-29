@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: NEW YEAR: REFERENCES GO TO 27 BY THEMSELVES; our tests did not, repaired in wt-help
+
+- He asked about SELL-26 / year 27. Proven with faketime (clock 2 Jan 2027): next_reference gives SELL-27-001. Year follows UTC, so 01:00 in Brussels on 1 Jan.
+- sql/tests/01 and two lines of tests/demo/demo.spec.js had 26 written in: every CI run would be RED FROM 1 JAN. Repaired locally on claude/help-answers.
+  MUST BE MERGED BEFORE 1 JANUARY; needs his BATCH GO. SQL suite and Operator demo pass in 2027; member demo in 2027 was running (log scratchpad/nyd.log).
+- Help answer 7 asked again (he forgot to answer).
+
 ## Note 29 Dec: HELP ANSWER 6 decided ("Use new words"), committed locally in /home/user/wt-help, branch claude/help-answers; answer 7 asked now
 
 - Left: answer 7, then a separate Spanish reader for both, docs/AGREED file, prepush, his BATCH GO.
