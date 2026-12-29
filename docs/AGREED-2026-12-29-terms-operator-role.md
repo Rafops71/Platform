@@ -86,3 +86,6 @@ Put to him, waiting (broker and mandate holder, SELL): common text + one line by
 - advised by source: "I have not seen the documents. My source told me that they are available, and I am passing on that statement as my source's, not mine."
 end: "I understand that false statements are recorded and may lead to suspension or removal."
 NEXT question after this: the date question.
+
+His question 29 Dec: buyers do not know what the broker declared. Checked: the Trade Board shows role, the short documents answer and the date; never the declaration itself.
+Put to him, waiting: a small line "Read this member's declaration" under that line on the Trade Board, opening the exact text the member ticked (new declarations only; English picture first).
