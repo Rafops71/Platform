@@ -3,7 +3,7 @@
 ## Note 29 Dec 00:55 UTC: PASSWORD EMAILS CONNECTED ON LIVE (his "Use text and connect")
 
 - Live sign-in service now sends through smtp.resend.com:465, user resend, from noreply@mail.myplatform.trade, 30 an hour. Text in English, or Spanish when the
-  sign-up data has language es. One test sent to his own address: Resend says delivered. ASKED HIM whether it arrived and opens the right page.
+  sign-up data has language es. One test sent to his own address: Resend says delivered. HE CONFIRMED: it arrived (29 Dec). PR 284 head is now c6081aa (CI got PostgreSQL 17 for the rehearsal).
 - WAY BACK, proven (on, off, on): PATCH config/auth first the two mailer_*_recovery texts to the old ones, then ONLY smtp_host, smtp_port, smtp_user, smtp_pass,
   smtp_admin_email to null (naming rate_limit_email_sent or smtp_sender_name in the same call is refused). Script g1/../pw/connect.py off; old values auth-mail-before.json.
 - Next small batch (needs its BATCH GO): (a) our own tests ask for a real reset email and a real address change on live (password-reset.spec Item55, profile.spec with
