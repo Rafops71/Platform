@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec (night, 2): PR 286 first run RED on Item15, cause found, ONE re-run started
+
+- Cause: the practice database was overloaded 03:35:00-03:36:04 (simple reads 4.5 s and 3.7 s, its own timer job 3+ s instead of 0.3); not the app, the test or sql/114.
+  The one allowed re-run is used; if red again on the same thing, do not re-run: find a lasting repair.
+- Second opinion read (parts 1-3; part 4 got no answer): nothing to act on. Checked: the sign-in service's own minimum IS 6; sign-up and profile were 6 already;
+  rank 3 (the admin) seeing removed members is the old rule; the trigger and columns it says are missing exist, and the revert was run in tests/87.
+
 ## Note 29 Dec (night): PASSWORD EMAILS DONE ON LIVE. PR 286 OPEN
 
 - PR 285 live, livecheck same. auth-mail.js apply done and checked; proof with temporary members in English and Spanish (reset, change of address, notice to the old
