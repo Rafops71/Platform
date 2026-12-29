@@ -36,6 +36,7 @@ mkdir -p "$OUT"
 # host (films-host/README.md); its player is js/film/.
 cp -r css js "$OUT/"
 cp ./*.html "$OUT/"
+cp _headers "$OUT/"   # what browsers are told about every page: scripts/check-page-protections.js
 echo "${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}" > "$OUT/REVISION"
 
 # ---------------------------------------------------------------- the check --

@@ -153,7 +153,8 @@ function scriptsFor(htmlFile) {
   const tag = /<script[^>]*src="([^"]+)"/g;
   let m;
   while ((m = tag.exec(html))) {
-    if (m[1].startsWith('js/')) out.push(m[1]);
+    // js/vendor/ is the published library, not our code: scripts/check-page-protections.js holds it to its fingerprint.
+    if (m[1].startsWith('js/') && !m[1].startsWith('js/vendor/')) out.push(m[1]);
   }
   return out;
 }

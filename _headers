@@ -1,0 +1,5 @@
+# What browsers are told about every page of the app (Cloudflare Pages reads this file; it is not served). Guarded by scripts/check-page-protections.js.
+# Only our own scripts run, the pages talk to our database and the film host alone, and no other site may show a page inside its own.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://coarclhafggkakmpggfh.supabase.co wss://coarclhafggkakmpggfh.supabase.co https://myplatform-films.pages.dev; media-src 'self' blob: https://myplatform-films.pages.dev; worker-src 'self' blob:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY

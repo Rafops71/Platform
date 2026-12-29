@@ -42,7 +42,15 @@ const TYPES = {
   '.map': 'application/json; charset=utf-8',
 };
 
+// The same protections as on the live site (_headers), so every browser test runs under them. The one difference: the database the pages talk to
+// may be another project here (below), so its address takes the place of the live one.
+const PROTECTIONS = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').split('\n').filter((l) => /^\s+[A-Za-z-]+:/.test(l))
+  .map((l) => { const at = l.indexOf(':'); return [l.slice(0, at).trim(), l.slice(at + 1).trim()]; });
+const LIVE_HOST = 'coarclhafggkakmpggfh.supabase.co';
+const HOST_HERE = process.env.SERVE_SUPABASE_URL ? new url.URL(process.env.SERVE_SUPABASE_URL).host : LIVE_HOST;
+
 const server = http.createServer((req, res) => {
+  for (const [name, value] of PROTECTIONS) res.setHeader(name, value.split(LIVE_HOST).join(HOST_HERE));
   // Only reads. A GET-only server cannot be talked into changing the tree.
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });

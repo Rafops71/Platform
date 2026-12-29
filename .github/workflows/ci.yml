@@ -160,6 +160,8 @@ jobs:
         run: npm run check:safety-net
       - name: The sign-in service's own emails (texts, links, way back)
         run: npm run check:auth-mail
+      - name: Only our own scripts on the pages, and never inside another site
+        run: npm run check:protections
       # Every kind of trouble at the email provider: no email may be lost. Until 28 Dec 2026 this ran only at night.
       - name: The email sender loses no email
         run: npm run test:sender
