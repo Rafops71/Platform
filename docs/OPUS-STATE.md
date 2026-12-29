@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec (night): PASSWORD EMAILS DONE ON LIVE. PR 286 OPEN
+
+- PR 285 live, livecheck same. auth-mail.js apply done and checked; proof with temporary members in English and Spanish (reset, change of address, notice to the old
+  address), all deleted, counts same as before. Way back: `scripts/auth-mail.js undo`. Settings before: scratchpad auth-mail-before-285.json.
+- sql/114 applied live and read back (board still shows the 1 listing). PR 286, head ea5de3b. Left: green -> second opinion -> merge (sha pinned) -> main run -> livecheck -> morning report.
+
 ## Note 29 Dec: HE GOES TO SLEEP. BATCH GO GIVEN IN ADVANCE ("let me then give it to you now for something a little bit later down the line so I can go to sleep")
 
 - SCOPE, nothing more: branch claude/suspended-listings (listings of a suspended member hidden, sql/114; shortest password six everywhere). Plus the still running PR 285
