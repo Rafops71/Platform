@@ -681,7 +681,7 @@ test.describe('demo build', () => {
     await page.check('#truth-confirm');
     await page.click('#listing-submit-btn');
     await clickNav(page, 'My Listings');
-    await expect(page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first(), 'the new buy request is listed').toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-\d\d-\d+$/ }).first(), 'the new buy request is listed').toBeVisible({ timeout: 10_000 });
   });
 
   test('the demo in Spanish shows the fixed Spanish commodity names on the Trade Board and in the filter', async ({ page }) => {
@@ -916,7 +916,7 @@ test('a listing saved with the truth tick carries the stamp, and Trade Board sho
   await page.check('#truth-confirm');
   await page.click('#listing-submit-btn');
   await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
-  const ref = (await page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-26-\d+$/ }).first().innerText()).trim();
+  const ref = (await page.locator('#my-listings-list td[data-label="Ref. No."]').filter({ hasText: /^BUY-\d\d-\d+$/ }).first().innerText()).trim();
   await page.click('nav.tabs button[data-screen="browse"]');
   await page.selectOption('#browse-filter-side', 'buy');
   await page.locator('#browse-list .trade-row', { hasText: ref }).click();

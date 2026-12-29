@@ -102,23 +102,23 @@ select case when (
 reset role; reset test.uid;
 
 set role authenticated; set test.uid='44444444-4444-4444-4444-444444444444';
-update public.listings set status='closed' where reference_number='SELL-26-001';
+update public.listings set status='closed' where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 reset role; reset test.uid;
 select case when status='available' then 'PASS' else 'FAIL' end
-  as "T12 Item16 non-owner cannot modify another's listing" from public.listings where reference_number='SELL-26-001';
+  as "T12 Item16 non-owner cannot modify another's listing" from public.listings where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 
 set role authenticated; set test.uid='22222222-2222-2222-2222-222222222222';
 \set QUIET on
 savepoint sp1;
 \set QUIET off
-update public.listings set status='archived' where reference_number='SELL-26-001';
+update public.listings set status='archived' where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 \echo '   (above error expected: participants may not set archived)'
 \set QUIET on
 rollback to sp1;
 \set QUIET off
 reset role; reset test.uid;
 select case when status='available' then 'PASS' else 'FAIL' end
-  as "T13 participant blocked from operator-only status" from public.listings where reference_number='SELL-26-001';
+  as "T13 participant blocked from operator-only status" from public.listings where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 
 \echo ''
 \echo '=========== MATCHING ENGINE ==========='
@@ -146,13 +146,13 @@ select case when exists(
 set role authenticated; set test.uid='33333333-3333-3333-3333-333333333333';
 select case when count(*)=1 then 'PASS' else 'FAIL' end
   as "T24a Bob can see SELL-26-001 only via the anonymous view"
-from public.get_public_listings() where reference_number='SELL-26-001';
+from public.get_public_listings() where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 
 \set QUIET on
 insert into public.messages (sender_id, listing_id, body)
  select p.id, g.id, 'I am interested in your copper.'
  from public.profiles p, public.get_public_listings() g
- where p.user_id='33333333-3333-3333-3333-333333333333' and g.reference_number='SELL-26-001';
+ where p.user_id='33333333-3333-3333-3333-333333333333' and g.reference_number='SELL-'||to_char(now(),'YY')||'-001';
 \set QUIET off
 select case when count(*)=1 then 'PASS' else 'FAIL' end as "T24b Bob's message was created" from public.my_sent_messages();  -- Bob reads his own message through the neutral function (sql/088); the table no longer shows a sender their own rows
 reset role; reset test.uid;
@@ -204,7 +204,7 @@ reset role; reset test.uid;
 \echo '=========== DOCUMENT CHECKLIST ==========='
 set role authenticated; set test.uid='22222222-2222-2222-2222-222222222222';
 insert into public.document_checklist (listing_id, doc_type, indicated)
- select id,'Assay Report',true from public.listings where reference_number='SELL-26-001';
+ select id,'Assay Report',true from public.listings where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 select case when count(*)=1 then 'PASS' else 'FAIL' end as "T33 Item31 owner can write own checklist" from public.document_checklist;
 reset role; reset test.uid;
 set role authenticated; set test.uid='33333333-3333-3333-3333-333333333333';
@@ -212,7 +212,7 @@ select case when count(*)=0 then 'PASS' else 'FAIL — leaked' end
   as "T34 other participant cannot read that checklist" from public.document_checklist;
 select case when has_documents then 'PASS' else 'FAIL' end
   as "T35 but CAN see aggregate yes/no via anonymous view"
-  from public.get_public_listings() where reference_number='SELL-26-001';
+  from public.get_public_listings() where reference_number='SELL-'||to_char(now(),'YY')||'-001';
 reset role; reset test.uid;
 set role authenticated; set test.uid='11111111-1111-1111-1111-111111111111';
 select case when count(*)=1 then 'PASS' else 'FAIL' end as "T36 operator can read checklist detail" from public.document_checklist;
@@ -290,7 +290,7 @@ set role authenticated; set test.uid='11111111-1111-1111-1111-111111111111';
 insert into public.document_requests (listing_id, requester_id, participant_id, doc_type)
  select l.id, o.id, a.id, 'SGS report'
  from public.listings l, public.profiles o, public.profiles a
- where l.reference_number='SELL-26-001' and o.role='operator' and a.user_id='22222222-2222-2222-2222-222222222222';
+ where l.reference_number='SELL-'||to_char(now(),'YY')||'-001' and o.role='operator' and a.user_id='22222222-2222-2222-2222-222222222222';
 reset role; reset test.uid;
 \set QUIET off
 
