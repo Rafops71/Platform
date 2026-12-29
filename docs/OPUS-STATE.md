@@ -5,7 +5,7 @@
 - His words: members do not know who the other is before the introduction, so nobody can accuse from the past; he does not judge what happened outside the platform. No legal-claims sentence (nothing is signed at that stage).
 - Additions: "including calling another Participant dishonest", "to anyone, including the Operator", "appears to breach ... ask to rewrite". Needs a fixed rewrite reply for insults (today only for contact details).
 - Found, raise LATER on its own: s8 says that after an introduction the Operator REMAINS part of the communication (only documents go direct); s10.p4 says "so that you can deal directly".
-  The two disagree, and he / ChatGPT describe direct contact + keeping the platform informed. He must decide which.
+  SETTLED ALREADY by him on 2 Dec (AGREED-2026-11-30 decisions 54, 55) and repeated 29 Dec: they talk directly on any channel and MUST include the Operator (e.g. copy him in); documents may go direct. s8 is right; at most clarify s10.p4. Do not ask him again.
 
 ## Note 29 Dec: TERMS, his rule: every change to the Terms is shown and agreed ONE BY ONE before anything is changed. Threats and intimidation FIRST (wording 1 put to him, waiting)
 
