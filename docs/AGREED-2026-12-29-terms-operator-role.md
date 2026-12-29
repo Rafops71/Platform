@@ -22,6 +22,8 @@ Checked true on 29 Dec: the message box in the console is read-only; the live da
 
 ## Part 3. When a message is not forwarded, and "Contact Details": put to him, waiting
 
+> Before an introduction is made under these Terms, Participants must not send, offer, request or otherwise try to obtain Contact Details, or arrange any communication outside the Platform.
+>
 > A message is withheld for two reasons only: it contains Contact Details, or it breaches the rule on respectful communication, unless the law requires otherwise. The Operator does not assess the accuracy or commercial value of what it says.
 >
 > "Contact Details" means any information that directly identifies a Participant, or allows a Participant to be contacted or located outside the Platform, before an introduction is made under these Terms. This includes names, company and trading names, telephone numbers, email addresses, a Participant's postal or physical address, websites, social media and messaging accounts, links, QR codes, and images or documents showing any of these. It applies to every means of communication, existing or future, and to partial, disguised or coded versions.
@@ -30,3 +32,5 @@ Checked true on 29 Dec: the message box in the console is read-only; the live da
 
 Note: "withheld for two reasons only", NOT "read for two purposes only": the Operator also reads as broker (section 10, Operator access), so the second would be untrue.
 Before it can go live: the "Please reconcile" button puts a message on hold for a third reason; he decides (remove, or name it).
+
+His question (29 Dec): is there no rule at sign-up already? Section 7 bans contacting or identifying another member directly and section 8 bans going round the Operator; no sentence bans ASKING for or SENDING contact details. The first paragraph above adds it.
