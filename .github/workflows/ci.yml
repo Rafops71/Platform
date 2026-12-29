@@ -161,6 +161,15 @@ jobs:
       # Every kind of trouble at the email provider: no email may be lost. Until 28 Dec 2026 this ran only at night.
       - name: The email sender loses no email
         run: npm run test:sender
+      - name: Install PostgreSQL 17 (the live platform's version) for the rehearsal below
+        # As in backup-restore-drill.yml; the runner has no server of this version.
+        run: |
+          curl -fsS https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor -o /usr/share/keyrings/pgdg.gpg
+          echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-17
       # A migration can break the way back: the whole platform is saved, lost and restored with made-up data (docs/BACKUP_RECOVERY.md, 4b).
       - name: A lost platform comes back from a backup
         run: npm run test:restore-new-project
