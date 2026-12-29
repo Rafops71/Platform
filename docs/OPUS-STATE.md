@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PASSWORD EMAILS FINISHED LOCALLY (his "Use these texts"); BATCH GO ASKED, not given
+
+- /home/user/wt-mail, branch claude/finish-password-emails, local commits only; prepush 54 passed. Proven in a real browser on staging (scratchpad pw/staging4.py).
+- AFTER BATCH GO, IN THIS ORDER: push, PR (docs/AGREED-2026-12-29-password-emails.md, Items 12 and 54), merge on green, main run live, THEN
+  `node scripts/auth-mail.js apply coarclhafggkakmpggfh` (needs a dummy SUPABASE_ACCESS_TOKEN, NODE_USE_ENV_PROXY=1), check, one Spanish and one English proof by reading
+  the sent mail in Resend, undo tested. Applying before the pages are live would break the links.
+- Pictures: the approved picture of the reset page changes too (add to the pending job of new approved pictures); confirm-email not yet in tests/visual.
+
 ## Note 29 Dec: FINISHING THE PASSWORD EMAILS (his "Finish password emails"). Worktree /home/user/wt-mail, branch claude/finish-password-emails, draft commit, local only
 
 - ASKED HIM: the change-of-address picture (scratchpad change-address.png: email to the new address, page confirm-email.html, notice to the old address). Wait for his yes.
