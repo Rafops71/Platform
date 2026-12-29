@@ -1,5 +1,9 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: "BATCH GO protections" GIVEN. Order: PR 287 green -> merge -> live check; THEN rebase claude/page-protections, push, PR, green, merge, live check
+
+- Member demo with the protections: 45 passed. Do not open the second PR while 287 is still testing (the practice database gets overloaded).
+
 ## Note 29 Dec: PAGE PROTECTIONS built ("Build protections"), local only: /home/user/wt-prot, branch claude/page-protections (on top of claude/help-answers)
 
 - supabase-js 2.112.4 kept in js/vendor, _headers (CSP + no framing), www/_headers, guard check:protections, Item 198, serve.js sends the same headers to every e2e test.
