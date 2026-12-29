@@ -89,3 +89,5 @@ NEXT question after this: the date question.
 
 His question 29 Dec: buyers do not know what the broker declared. Checked: the Trade Board shows role, the short documents answer and the date; never the declaration itself.
 Put to him, waiting: a small line "Read this member's declaration" under that line on the Trade Board, opening the exact text the member ticked (new declarations only; English picture first).
+Owner 29 Dec: "agree with that. I believe that what we have is solid enough"; he asked whether the documents are listed (yes: "Documents: ..." in the listing window). Picture sent, waiting for his yes to the picture as a whole:
+"Read this member's declaration" / "Hide this member's declaration", and the word before the list follows the documents answer: "Documents held:" / "Documents sighted:" / "Documents advised by source:" (today always "Documents:").
