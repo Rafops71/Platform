@@ -141,3 +141,4 @@ Section 5, put to him again 29 Dec to match the final tick boxes, WAITING. First
 After it: ChatGPT's sentence that viewing documents is not verifying them.
 APPROVED by the owner, 29 Dec 2026 ("Approve section 5"): both changes to section 5 exactly as put to him just above.
 NEXT, put to him, WAITING, one sentence for section 4 (after "All information on the Platform is supplied by Participants ..."): "A statement that documents are held, have been viewed, or have been advised by a source is the statement of the Participant who makes it. It does not mean that the documents are genuine, and the Operator has not seen them."
+Owner 29 Dec: the second sentence "does not really make sense". New text for section 4, WAITING: "Any statement about documents in a listing is made by the Participant alone. The Operator does not receive or review those documents and gives no assurance as to their authenticity." (same facts as section 10, outcome records)
