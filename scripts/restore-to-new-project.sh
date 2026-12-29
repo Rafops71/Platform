@@ -47,7 +47,8 @@ echo "     It holds the structure and no members."
 echo "2/5  Decrypting."
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in "$ENC" -out "$WORK/backup.dump" 2>/dev/null \
   || fail "decryption failed: the wrong passphrase, or a damaged file."
-head -c 5 "$WORK/backup.dump" | grep -q PGDMP || fail "decrypted, but this is not one of the backups."
+# About one wrong passphrase in 256 gets past openssl by chance and gives noise: this line stops that one.
+head -c 5 "$WORK/backup.dump" | grep -q PGDMP || fail "decryption failed: the wrong passphrase, or this file is not one of the backups."
 
 echo "3/5  Taking the data out of the backup."
 "$PG_BIN/pg_restore" --list "$WORK/backup.dump" > "$WORK/list" 2>/dev/null || fail "the backup's own list cannot be read: the file is damaged."
