@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: he was lost ("I cannot follow"); after a plain explanation: "I get and understand everything and I agree with everything"
+
+- Not a BATCH GO and not a yes to the password emails by itself. Now asking ONE thing: BATCH GO for the four repairs. Password emails after that, alone.
+- New rule in CLAUDE.md "Explain before asking"; copy it to main's CLAUDE.md with the next pull request.
+
 ## Note 28 Dec 23:40 UTC: SAFETY NET, first part, READY LOCALLY (his "Start safety net"); no BATCH GO yet
 
 - Branch claude/safety-net (worktree /home/user/wt-safe), one commit, prepush 53 passed 0 failed (log g1/ppsafe.log). Findings 19, 20, 21, 22 and the AI count.
