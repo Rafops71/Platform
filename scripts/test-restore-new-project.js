@@ -134,6 +134,14 @@ async function fill(c) {
     await copy('p3'); const clean = JSON.stringify(await fingerprints('p3'));
     r = restore(good, 'p3', { BACKUP_PASSPHRASE: 'wrong' });
     check('a wrong passphrase is refused', r.code !== 0 && /wrong passphrase/.test(r.out) && await same('p3', clean), r.out);
+    // About one wrong passphrase in 256 decrypts "successfully" into noise (the padding fits by chance). Made certain here:
+    // noise locked with the right passphrase looks the same to the script. It must be refused, and name the passphrase too.
+    const noise = path.join(root, 'noise.enc'), raw = path.join(root, 'noise.raw');
+    fs.writeFileSync(raw, Buffer.alloc(4096, 7));
+    const enc = sh('openssl', ['enc', '-aes-256-cbc', '-pbkdf2', '-iter', '600000', '-salt', '-pass', 'env:P', '-in', raw, '-out', noise], { env: { ...process.env, P: PASS } });
+    if (enc.code) throw new Error(enc.out);
+    r = restore(noise, 'p3');
+    check('a wrong passphrase that decrypts into noise by chance is refused too, and the message names the passphrase', r.code !== 0 && /wrong passphrase/.test(r.out) && await same('p3', clean), r.out);
     r = restore(cut, 'p3');
     check('a cut-off backup is refused and nothing is kept', r.code !== 0 && await same('p3', clean), r.out);
     await on('p3', (c) => c.query('alter table public.messages drop column subject cascade'));
