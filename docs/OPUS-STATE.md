@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PR 287 MERGED (main efa5992), main run watched; protections rebased on it (b0da6a2, prepush 55 passed), NOT pushed
+
+- Next: main run green + live check -> push claude/page-protections, open the PR (BATCH GO given), green, merge, live check of the headers.
+- Second opinion on 287: five points, none acted on (SELL-26-001 is an example; the tests' year needs no change; the pattern is right for this century).
+- Terms on the Operator: waiting for his A or B (see the note below).
+
 ## Note 29 Dec: TERMS, ROLE OF THE OPERATOR (his ask, "essential and imperative"); wording put to him, waiting
 
 - His wish: the Operator does not curate, change or edit messages, has no tools to, and screens them only to stop contact details, in any form. Say "screen", never "review".
