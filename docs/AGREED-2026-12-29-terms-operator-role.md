@@ -94,3 +94,6 @@ Owner 29 Dec: "agree with that. I believe that what we have is solid enough"; he
 
 DECIDED by the owner, 29 Dec 2026: the declaration is NOT shown to buyers ("I don't approve of the declaration ... the way we have it already now is already strong"). The buyer's window stays as it is now, unless he changes the word "sighted":
 he asked the council whether "Documents sighted / not sighted" is the right language. The broker's tick box words are therefore open again too: ask him once, after this.
+Council on "sighted" (29 Dec, all three the same): correct business English but many will not know it (and it sounds like "cited"); the real fault is that nobody is named, so it can read as if the platform saw the papers.
+Put to him, waiting, after "Supporting documentation status:": "Seen by the broker" / "Not seen by the broker" / "Not seen by the broker; source states they are available" (for a mandate holder: "by the mandated intermediary", the word the screen already uses).
+The form's question and answers follow: "Have you seen the supporting documentation for this offer?" Producer/trader lines stay.
