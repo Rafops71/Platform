@@ -1,5 +1,16 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec 00:55 UTC: PASSWORD EMAILS CONNECTED ON LIVE (his "Use text and connect")
+
+- Live sign-in service now sends through smtp.resend.com:465, user resend, from noreply@mail.myplatform.trade, 30 an hour. Text in English, or Spanish when the
+  sign-up data has language es. One test sent to his own address: Resend says delivered. ASKED HIM whether it arrived and opens the right page.
+- WAY BACK, proven (on, off, on): PATCH config/auth first the two mailer_*_recovery texts to the old ones, then ONLY smtp_host, smtp_port, smtp_user, smtp_pass,
+  smtp_admin_email to null (naming rate_limit_email_sent or smtp_sender_name in the same call is refused). Script g1/../pw/connect.py off; old values auth-mail-before.json.
+- Next small batch (needs its BATCH GO): (a) our own tests ask for a real reset email and a real address change on live (password-reset.spec Item55, profile.spec with
+  @resend.dev): make them not send to addresses that cannot receive (Resend's safe ones are delivered+label@resend.dev, and count in the quota);
+  (b) a daily check that the mail connection is still there; (c) Spanish version not yet proven by a sent email; (d) the changed-address email still has Supabase's standard
+  English text: his wording choice; (e) mail scanners of companies can use up a one-time link (Supabase's guide): a page with a button would prevent it.
+
 ## Note 29 Dec: BATCH GO given for the four repairs; PR 284 open (head 335bac6). He also said "Can you start on the password issue"
 
 - sql/113 applied live from the branch and read back; the 3 AI rows of our own tests deleted. Next: merge when every check is green, second opinion, main run, livecheck.
