@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: BEFORE THE COMPACT. Agreed order: 1) four repairs, wait for BATCH GO (asked, not given); 2) password emails, separate yes
+
+- The repairs are committed locally only (worktree wt-safe, claude/safety-net). Do not push them before the BATCH GO.
+- While their checks run: show him the English text of the reset email. Nothing about the password emails has been changed.
+
 ## Note 29 Dec: he was lost ("I cannot follow"); after a plain explanation: "I get and understand everything and I agree with everything"
 
 - Not a BATCH GO and not a yes to the password emails by itself. Now asking ONE thing: BATCH GO for the four repairs. Password emails after that, alone.
