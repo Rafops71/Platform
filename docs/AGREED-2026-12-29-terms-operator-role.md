@@ -158,3 +158,4 @@ APPROVED 29 Dec ("BATCH GO"): the e-mail list and putting the whole Terms round 
 
 ## AFTER THE LAUNCH: the "Ignore" button. APPROVED 29 Dec ("A, ask for a reason")
 Ignore asks for a reason first (short list), saved in the records; the member still sees nothing; the button stays where it is.
+BUILT 29 Dec, NOT pushed, NOT live: branch claude/ignore-reason (/home/user/wt-terms), sql/116, Item 201; prepush 55/0, Operator demo 13. Reasons: contact details or contact outside the Platform; respectful communication; required by law; and, only for a message not meant for a member, "Written to the Operator only". Waiting for BATCH GO, together with claude/restore-wrong-passphrase and the approved pictures.
