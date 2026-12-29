@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: READY FOR BATCH GO: branch claude/help-answers, /home/user/wt-help, head a8a34e9 (3 commits), nothing pushed
+
+- Help answers 6 and 7 (both decided), the 2027 repair of our tests, docs/AGREED-2026-12-29-help-answers.md. prepush 54 passed; member demo in 2027 45 passed. No database change.
+- Must be on main before 1 January. Next open point after it: the Terms lines still to be filled in.
+
 ## Note 29 Dec: NEW YEAR: REFERENCES GO TO 27 BY THEMSELVES; our tests did not, repaired in wt-help
 
 - He asked about SELL-26 / year 27. Proven with faketime (clock 2 Jan 2027): next_reference gives SELL-27-001. Year follows UTC, so 01:00 in Brussels on 1 Jan.
