@@ -1,5 +1,15 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: TERMS, his rule: every change to the Terms is shown and agreed ONE BY ONE before anything is changed. Threats and intimidation FIRST (wording 1 put to him, waiting)
+
+- He chose in substance B: threats are screened too ("the most important thing"). Checked on legislation.gov.uk: Malicious Communications Act 1988 s1 threat part REPEALED 31 Jan 2024 (ChatGPT was out of date);
+  now Online Safety Act 2023 s181 (death, serious harm, INCLUDING serious financial loss; defence: reasonable demand, proper means). s182(4) protects the PROVIDER of the service, s182(6): a person who
+  forwards someone's message can commit it, so a stand-in who is not the provider may not be covered. Serious Crime Act 2007 s44-46, 50 right. Harassment: two occasions, individuals only. Blackmail (Theft Act 1968 s21) was missing.
+  Tamiz v Google read (after notice a host can become responsible); Godfrey and Bunt only as cited there. "No general duty to report": not confirmed from a primary text; wording says "may".
+- Consequence for the rest of the Terms: s10.p5 allows disclosure only when required by law or for a legal claim: reporting a threat must be added. Terms/Help say nothing on threats today.
+- Later, one at a time: contact details text; "Operator's role" text; the reconcile hold button; a console way to stop a threat (today only Ignore, sender is told nothing);
+  Online Safety Act applicability (s4: significant number of UK users / UK target market / material risk; invitation-only is no exemption; sch.1 exemptions do not fit).
+
 ## Note 29 Dec: TERMS on the Operator, second draft given to him (merged from ChatGPT's text); he will "get back" on it and on A/B
 
 - Taken from ChatGPT: no authority to change; whole or not at all; forwarding is no approval; the list of contact details; "no guarantee that everything is detected".
