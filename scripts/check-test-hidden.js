@@ -26,7 +26,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['app.html', 'operator.html', 'register.html', 'index.html', 'reset.html', 'terms.html'];
+const PAGES = ['app.html', 'operator.html', 'register.html', 'index.html', 'reset.html', 'confirm-email.html', 'terms.html'];
 const VOID = new Set(['input', 'br', 'img', 'meta', 'link', 'hr', 'source', 'col', 'area', 'base', 'wbr']);
 const ASSERT = /expect\(\s*(?:page\.)?locator\(\s*['"`]#([\w-]+)[^'"`]*['"`]\s*\)[^)]*\)\.(toHaveText|toContainText|toHaveValue|toBeChecked)\(/;
 const REVEAL = /\.(click|check|selectOption|fill|goto|press|dispatchEvent)\(|toBeVisible\(|toBeHidden\(|openScreen\(|signIn\(|submitListing\(|firstSignIn\(/;

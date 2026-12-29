@@ -301,7 +301,7 @@ test.describe('demo build', () => {
   });
 
   test('the login, sign-up and password pages are not in the demo: no file, and opened by hand they send you to the start page', async ({ page, request, baseURL }) => {
-    for (const p of ['terms', 'register', 'reset']) {
+    for (const p of ['terms', 'register', 'reset', 'confirm-email']) {
       expect(fs.existsSync(path.join(DIST, `${p}.html`)), `${p}.html must not be in dist-demo`).toBe(false);
       for (const src of [`/${p}.html`, `/${p}`, `/${p}.html?token=abc`]) {
         const r = await request.get(new URL(src, baseURL).href, { maxRedirects: 0 });
@@ -317,7 +317,7 @@ test.describe('demo build', () => {
     await enter(page);
     await page.waitForURL('**/app.html');
     for (const html of [fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), fs.readFileSync(path.join(DIST, 'app.html'), 'utf8')]) {
-      expect(html).not.toMatch(/(?:href|src|action)="[^"]*(?:terms|register|reset)\.html/);
+      expect(html).not.toMatch(/(?:href|src|action)="[^"]*(?:terms|register|reset|confirm-email)\.html/);
     }
     await expect(page.locator('a[href*="terms.html"], a[href*="register.html"], a[href*="reset.html"]'), 'no link to a removed page on the live page').toHaveCount(0);
   });

@@ -59,7 +59,7 @@ for ref in $refs; do check "$ref"; done
 for f in hls.min.js film-en-poster.jpg film-es-poster.jpg; do check "js/film/$f"; done
 
 # The pages themselves.
-for p in index.html register.html app.html operator.html reset.html terms.html; do
+for p in index.html register.html app.html operator.html reset.html confirm-email.html terms.html; do
   check "$p"
 done
 

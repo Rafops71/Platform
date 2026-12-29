@@ -11,13 +11,16 @@ let CONFIRM_STATE = 'explain';
 document.addEventListener('DOMContentLoaded', () => {
   applyTranslations();
   renderLanguageToggle('lang-toggle');
-  const link = new URLSearchParams(OPENED_WITH.replace(/^#/, ''));
+  const link = openedWithLink();
   const token = link.get('type') === 'email_change' ? link.get('token_hash') : null;
-  if (!token) CONFIRM_STATE = 'invalid';
+  if (token) history.replaceState(null, '', window.location.pathname);   // off the screen and the history
+  else CONFIRM_STATE = 'invalid';
   const button = document.getElementById('confirm-btn');
   button.addEventListener('click', () => confirmNewEmail(token, button));
   showConfirmState();
 });
+
+window.onLanguageChange = showConfirmState;
 
 function showConfirmState() {
   document.getElementById('confirm-status').textContent = t(`confirmEmail.${CONFIRM_STATE}`);

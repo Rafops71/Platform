@@ -158,6 +158,8 @@ jobs:
       # A job that hides its errors, or that nobody notices when it never starts, is no alarm (28 Dec 2026).
       - name: The alarms can ring
         run: npm run check:safety-net
+      - name: The sign-in service's own emails (texts, links, way back)
+        run: npm run check:auth-mail
       # Every kind of trouble at the email provider: no email may be lost. Until 28 Dec 2026 this ran only at night.
       - name: The email sender loses no email
         run: npm run test:sender

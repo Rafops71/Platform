@@ -27,7 +27,7 @@ const ROOT = path.join(__dirname, '..');
 const problems = [];
 let checked = 0;
 
-for (const file of ['js/app.js', 'js/operator.js', 'js/auth.js', 'js/reset.js']) {
+for (const file of ['js/app.js', 'js/operator.js', 'js/auth.js', 'js/reset.js', 'js/confirm-email.js']) {
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');

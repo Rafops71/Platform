@@ -58,6 +58,7 @@ run('film words: self-test', 'node', ['scripts/check-film-words.js', '--self-tes
 run('Item 133 guards: self-test', 'node', ['scripts/check-item133-guards.js', '--self-test']);
 run('migration numbers: self-test', 'node', ['scripts/check-migration-lists.js', '--self-test']);
 run('the alarms can ring: no hidden curl error, every scheduled job is watched', 'node', ['scripts/check-safety-net.js']);
+run('the sign-in service\'s own emails: texts, links, way back', 'node', ['scripts/auth-mail.js', '--self-test']);
 run('new migrations carry an applied-probe', 'node', ['scripts/check-applied-live.js', '--lint'], { env: { ...process.env, BASE_REF: BASE } });
 run('applied-probe: self-test', 'node', ['scripts/check-applied-live.js', '--self-test']);
 run('no test asserts on a hidden element', 'node', ['scripts/check-test-hidden.js']);

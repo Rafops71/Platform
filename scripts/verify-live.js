@@ -273,7 +273,7 @@ async function main() {
       const timers = (await client.query(`
         select t.name, j.jobid is null or not j.active as missing,
                coalesce((select d.status = 'failed' from cron.job_run_details d where d.jobid = j.jobid order by d.start_time desc limit 1), false) as failed,
-               coalesce((select max(d.start_time) from cron.job_run_details d where d.jobid = j.jobid), now()) < now() - t.quiet as silent
+               coalesce((select max(d.start_time) from cron.job_run_details d where d.jobid = j.jobid), '-infinity') < now() - t.quiet as silent   -- never run at all = silent
           from (values ('send-emails', interval '1 hour'), ('purge-removed-members', interval '36 hours'), ('purge-closed-candidate-recommendations', interval '36 hours')) t(name, quiet)
           left join cron.job j on j.jobname = t.name`)).rows;
       for (const t of timers) hygiene.push({ check: `the timer ${t.name} is missing, failed or silent`, rows: t.missing || t.failed || t.silent ? 1 : 0 });

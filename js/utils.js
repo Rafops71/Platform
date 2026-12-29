@@ -771,3 +771,8 @@ function personName(p) {
   const name = `${p.first_name || ''} ${p.last_name || ''}`.trim();
   return name || p.email || 'No name given';
 }
+
+/** What the link in an email carried after its #, as it was when the page opened (js/supabase-config.js keeps it before the client clears it). */
+function openedWithLink() {
+  return new URLSearchParams((typeof OPENED_WITH === 'string' ? OPENED_WITH : window.location.hash).replace(/^#/, ''));
+}
