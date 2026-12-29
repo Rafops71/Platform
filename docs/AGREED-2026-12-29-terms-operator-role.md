@@ -20,7 +20,7 @@ To build with it: a fixed "please send a replacement" reply for this reason (its
 
 Checked true on 29 Dec: the message box in the console is read-only; the live database (trg_lock_message) refuses any change of a sent message's text.
 
-## Part 3. Contact details: final text put to him, waiting
+## Part 3. Contact details: APPROVED by the owner on 29 Dec 2026 ("Approve part 3")
 
 > Before an introduction is made under these Terms, Participants must not send, offer, request or otherwise try to obtain Contact Details, or arrange any communication outside the Platform.
 >
@@ -33,3 +33,9 @@ Checked true on 29 Dec: the message box in the console is read-only; the live da
 - From ChatGPT: the wider withholding list, the exception for transaction information, "the recipient must not use or disclose them", section 7 stays. Not taken: "directly or indirectly identifies" (an origin can point to one company) and "unless that information also identifies" (same).
 - "withhold only if", NOT "read only for": the Operator also reads as broker (section 10, Operator access).
 - Before it can go live: the "Please reconcile" button puts a message on hold for another reason; he decides (remove, or name it).
+
+## Still to decide, one at a time
+1. "Please reconcile" button (asked 29 Dec): A keep it, but the message is no longer put on hold (recommended); B remove it; C name it in the Terms as a third reason.
+2. Older sentences that say something else: section 1 ("reads ... decide what is passed on", "This review"), section 10 "Who can see it" ("who decides what is passed on").
+3. Privacy, section 10: allow referral to the authorities (part 1).
+4. The fixed reply that asks for a replacement after an insult or threat; "Ignore" on a member's message tells the sender nothing.
