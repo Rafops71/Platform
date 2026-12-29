@@ -148,6 +148,7 @@ const SETUP = [
   'sql/113_email_config_waits.sql',
   'sql/114_suspended_listings_hidden.sql',
   'sql/115_terms_4_0.sql',
+  'sql/116_ignore_reason.sql',
   'sql/seed_commodities.sql',
 ];
 

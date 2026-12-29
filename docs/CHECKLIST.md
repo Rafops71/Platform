@@ -228,6 +228,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 198 | No page of the app runs a script that is not our own, and no other website can show a page of the app inside its own | MUST NOT |
 | 199 | One tick box, whose words follow the chosen role and Sell or Buy, must be ticked before a listing is published; no role chosen, no box; a change of role or type clears the tick | does |
 | 200 | A broker or mandated intermediary who ticks no document is not asked about documents, and other members read "No supporting documentation stated" | does |
+| 201 | The Operator cannot ignore a member's message without choosing a reason; the reason is kept in the Operator-only log, and the sender still sees only "Sent to the Operator" | MUST NOT |
 
 ## Open questions on this list
 

@@ -136,6 +136,7 @@ const SUITES = [
   'sql/tests/86_email_config_waits.sql',
   'sql/tests/87_suspended_listings.sql',
   'sql/tests/88_terms_4_0.sql',
+  'sql/tests/89_ignore_reason.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
