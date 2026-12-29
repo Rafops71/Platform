@@ -105,7 +105,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 75 | An Operator sees deals opened, introduced, closed and fallen through, period by period | does |
 | 76 | Help questions are available only after sign-in, never on the sign-in or start pages | does |
 | 77 | A new member sees the welcome page once, at their first sign-in, in their own language; it never comes back | does |
-| 78 | The Operator cannot edit a message; a message with contact details is shown with them in red, cannot be forwarded, and the member is asked to rewrite it; the original is never delivered and stays in the Operator-only log | does |
+| 78 | The Operator cannot edit a message; a message with contact details is shown with them in red, cannot be forwarded, and the member is asked to rewrite it; a message that breaks the rule on respectful communication is sent back the same way with that reason; the original is never delivered and stays in the Operator-only log | does |
 | 79 | Every approved Operator is emailed when a member sends a message, and the email carries none of the message | does |
 | 80 | The film is on the registration page, shown only with a valid invitation, in English or Spanish to match the page; nothing of it is fetched before it is pressed; the sign-in page has no film | does |
 | 81 | A member who signs the Terms gets one receipt email, in their own language, and re-saving a signed acceptance sends no second one | does |
@@ -121,7 +121,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 91 | The Operator can read the listing a deal file is about, and translate its free text | does |
 | 92 | Pending approvals and the member list show each member's job title, signing capacity and language | does |
 | 93 | The Operator's approvals and member list never show a member's postal address | MUST NOT |
-| 94 | On a Sell offer a broker or mandated intermediary is asked whether it has sighted supporting documentation, a principal whether it holds it, and the answer is stored | does |
+| 94 | On a Sell offer a broker or mandated intermediary is asked whether it has viewed the documents it ticked, a principal whether it holds it, and the answer is stored | does |
 | 95 | Browse shows the supporting documentation line in the words of the listing member's role, and never shows a principal's older yes or no answer | does |
 | 96 | The Operator's Read panel shows the listing member and the supporting documentation in the same words as Browse | does |
 | 97 | Existing documentation answers are never deleted, mapped or rewritten by the change of question | MUST NOT |
@@ -226,6 +226,8 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 196 | A half-written new listing is still there when its member comes back from another page, and is gone after it is posted, cancelled or signed out of | does |
 | 197 | While a member is suspended nobody but the Operator sees their listings, on the Trade Board, by their number or through an alert; they are back unchanged when the member is reinstated | MUST NOT |
 | 198 | No page of the app runs a script that is not our own, and no other website can show a page of the app inside its own | MUST NOT |
+| 199 | One tick box, whose words follow the chosen role and Sell or Buy, must be ticked before a listing is published; no role chosen, no box; a change of role or type clears the tick | does |
+| 200 | A broker or mandated intermediary who ticks no document is not asked about documents, and other members read "No supporting documentation stated" | does |
 
 ## Open questions on this list
 

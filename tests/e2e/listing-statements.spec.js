@@ -49,7 +49,6 @@ test.describe.serial('listing statements', () => {
     await fillOffer(page);
     await page.selectOption('#poster_role', 'broker');
     await page.selectOption('#broker_via', 'further');
-    await page.selectOption('#docs_seen', 'no');
     await page.check('#truth-confirm');
     await page.click('#listing-submit-btn');
 
@@ -129,6 +128,7 @@ test.describe.serial('listing statements', () => {
     await fillOffer(page);
     await page.selectOption('#poster_role', 'broker');
     await page.selectOption('#broker_via', 'one_broker');
+    await page.check('#doc-checklist input[value="Certificate of Origin"]');   // a ticked document is what the question is about
     await page.selectOption('#docs_seen', 'source_says');
     await submitListing(page);
     await expect.poll(() => postedBy(poster), { timeout: 20_000 }).toBe(1);
@@ -144,7 +144,7 @@ test.describe.serial('listing statements', () => {
     await openScreen(page, 'browse');
     const row = await openTradeRow(page, listing.reference_number);   // the listing's own window (Trade Board, item 39)
     await expect(row.locator('[data-statements]')).toHaveText(
-      'Listing member: Broker · Supporting documentation status: Documents not sighted; availability advised by source', { timeout: 15_000 });
+      'Listing member: Broker · Supporting documentation status: Documents advised by source', { timeout: 15_000 });
     await expect(row).not.toContainText('other broker');
     // The one date the poster's statements were confirmed (sql/064): fresh, so "Stated by".
     await expect(row.locator('[data-statements-date]')).toHaveText(/^Stated by the listing member on \d{2}\/\d{2}\/\d{4}$/);
@@ -216,6 +216,66 @@ test.describe.serial('listing statements', () => {
     await expect(buyWin.locator('[data-statements]')).toHaveText('Listing member: Principal', { timeout: 15_000 });
     await expect(buyWin.locator('[data-docs-line]')).toHaveCount(0);
   });
+  test('Item199 one tick box whose words follow the role and Sell or Buy; a change clears the tick', async ({ page }) => {
+    await signIn(page, poster, 'app.html');
+    await fillOffer(page);
+    const row = page.locator('#truth-row'), text = page.locator('#truth-text'), box = page.locator('#truth-confirm');
+    await expect(row, 'no role chosen: no box yet').toBeHidden();
+    const TEXTS = {
+      sell: {
+        principal: 'I declare that this offer is true and accurate, and that any documents I state I hold are in my possession, genuine and unaltered. I understand that false offers or documents lead to suspension or removal, and are recorded.',
+        source: 'I confirm that this offer is true to the best of my knowledge, based on the information and assurances given to me by my source, and that I have not altered any information I received. I understand that knowingly false offers lead to suspension or removal, and are recorded.',
+      },
+      buy: {
+        principal: 'I declare that this request is genuine and that everything I state in it is true and accurate. I understand that false requests or statements lead to suspension or removal, and are recorded.',
+        source: 'I confirm that this request is genuine to the best of my knowledge, based on the information given to me by my source, and that I have not altered any information I received. I understand that knowingly false requests lead to suspension or removal, and are recorded.',
+      },
+    };
+    for (const type of ['sell', 'buy']) {
+      await page.check(`input[name="type"][value="${type}"]`);
+      for (const role of ['principal', 'mandated', 'broker']) {
+        await page.selectOption('#poster_role', role);
+        await expect(row).toBeVisible();
+        await expect(text).toHaveText(TEXTS[type][role === 'principal' ? 'principal' : 'source']);
+        await expect(box, `${type} ${role}: a tick given to another text does not count`).not.toBeChecked();
+        await box.check();
+      }
+    }
+    await page.check('input[name="type"][value="sell"]');
+    await expect(box, 'Sell or Buy changes the words too').not.toBeChecked();
+    await expect(row).toHaveCount(1);
+  });
+
+  test('Item200 a broker who ticks no document is not asked about documents, and a buyer reads "No supporting documentation stated"', async ({ page }) => {
+    const before = await postedBy(poster);
+    await signIn(page, poster, 'app.html');
+    await fillOffer(page);
+    await page.selectOption('#poster_role', 'broker');
+    await page.selectOption('#broker_via', 'one_broker');
+    const question = page.locator('#docs-seen-row'), doc = page.locator('#doc-checklist input[value="Certificate of Origin"]');
+    await expect(question).toBeHidden();
+    await doc.check();
+    await expect(question).toBeVisible();
+    await page.check('#truth-confirm');
+    await page.click('#listing-submit-btn');
+    await expect(page.locator('.toast-error').last()).toContainText('Please answer the question about documents.');
+    expect(await postedBy(poster), 'a ticked document needs the answer').toBe(before);
+    await doc.uncheck();
+    await expect(question).toBeHidden();
+    await submitListing(page);
+    await expect.poll(() => postedBy(poster), { timeout: 20_000 }).toBe(before + 1);
+    const { rows } = await query(
+      `select reference_number, docs_seen from public.listings
+        where user_id = (select id from public.profiles where email = $1) order by created_at desc limit 1`, [poster.email]);
+    expect(rows[0].docs_seen).toBe('no');
+    await signOut(page);
+    await signIn(page, reader, 'app.html');
+    await openScreen(page, 'browse');
+    const win = await openTradeRow(page, rows[0].reference_number);
+    await expect(win.locator('[data-statements]')).toHaveText('Listing member: Broker · No supporting documentation stated', { timeout: 15_000 });
+    await expect(win.locator('[data-documents-line]')).toHaveCount(0);
+  });
+
   // Readiness ticks (sql/066): optional, Principal only, for the Operator's eyes only.
   test('Item66 readiness ticks: only a Principal is offered them; the Operator sees them; no other member does', async ({ page }) => {
     const before = await postedBy(poster);

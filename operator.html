@@ -340,7 +340,7 @@
       <div id="operator-help" class="stack">
         <details class="help-item"><summary>How do I invite somebody?</summary><p>Invitations: choose the language of the invitation email (their email is optional, for your own reference) and create it. You get a link to send them; it is valid 5 days and works once. If it expires, you can send a new one or change the expiry date in the list.</p></details>
         <details class="help-item"><summary>A registration is waiting. What do I do?</summary><p>Approvals: check the person's details and approve or reject. They are emailed either way, in their language. Only approved members can sign in.</p></details>
-        <details class="help-item"><summary>How do messages reach the other member?</summary><p>Every enquiry and reply arrives in your Mailbox first. Read it, then Forward it, Reply to the sender, or leave it. A message is forwarded exactly as written. If it contains contact details, they show in red and the message cannot be forwarded: press Ask member to rewrite. Members never see who wrote to them.</p></details>
+        <details class="help-item"><summary>How do messages reach the other member?</summary><p>Every enquiry and reply arrives in your Mailbox first. Read it, then Forward it, Reply to the sender, or leave it. A message is forwarded exactly as written. If it contains contact details, they show in red and the message cannot be forwarded: press Ask member to rewrite. For a message that breaks the rule on respectful communication, choose that reason and press the same button. Members never see who wrote to them.</p></details>
         <details class="help-item"><summary>What is a deal file?</summary><p>Deals: a file opens by itself the first time you forward a negotiation between two members about a listing, one per pair. Move it through its stages and record the outcome. Every change is kept, with who and when.</p></details>
         <details class="help-item"><summary>What is the Scorecard?</summary><p>Counts of the outcomes the Operator recorded in deal files, per member and per side. Facts, not a verdict: you decide what they mean. Members never see it; a member may ask to see what is held on them.</p></details>
         <details class="help-item"><summary>Which listings need attention?</summary><p>Overview shows the workload: pending registrations, messages awaiting review, unreviewed matches and listings not updated in 30 days.</p></details>
@@ -401,18 +401,16 @@
     <div id="forward-translation" hidden style="background:#eef7ee;border:1px solid #b9dcb9;border-radius:8px;padding:6px 10px;margin:6px 0;white-space:pre-wrap;"></div>
     <div id="forward-flags" class="text-muted" style="margin:6px 0;"></div>
     <div id="forward-preview" class="text-muted" style="white-space:pre-wrap;margin-bottom:10px;border:1px solid #ddd;padding:6px;border-radius:4px;"></div>
-    <!-- "Please reconcile" (sql/068): shown only when the sender has at least one earlier dated statement
-         (a readiness tick on their own listing) and the message is still waiting. The Operator picks the
-         one statement the message appears to contradict; nothing is judged. -->
-    <div id="reconcile-box" class="hidden" style="margin-bottom:10px;border:1px solid #c9dff0;background:#f3f8fc;border-radius:8px;padding:8px 10px;">
-      <p class="mb-0"><strong>What this member stated earlier, on their own listing</strong></p>
-      <p class="mb-0" id="reconcile-sender"></p>
-      <div id="reconcile-options" class="stack"></div>
-    </div>
+    <!-- Why the member is asked to rewrite (owner, 29 Dec 2026): the only two reasons section 7 of the Terms allows. -->
+    <label for="forward-rewrite-reason" class="text-muted">Reason for asking to rewrite</label>
+    <select id="forward-rewrite-reason" style="margin-bottom:10px;">
+      <option value="">Choose…</option>
+      <option value="contact">Contact details</option>
+      <option value="respect">Respectful communication</option>
+    </select>
     <div class="row">
       <button class="btn btn-primary" id="forward-confirm-btn">Forward</button>
-      <button class="btn btn-secondary hidden" id="forward-rewrite-btn">Ask member to rewrite</button>
-      <button class="btn btn-secondary hidden" id="forward-reconcile-btn" disabled>Please reconcile</button>
+      <button class="btn btn-secondary" id="forward-rewrite-btn" disabled>Ask member to rewrite</button>
       <button class="btn btn-secondary" id="forward-cancel-btn">Cancel</button>
     </div>
   </div>
