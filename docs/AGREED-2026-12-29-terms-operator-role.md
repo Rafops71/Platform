@@ -20,17 +20,16 @@ To build with it: a fixed "please send a replacement" reply for this reason (its
 
 Checked true on 29 Dec: the message box in the console is read-only; the live database (trg_lock_message) refuses any change of a sent message's text.
 
-## Part 3. When a message is not forwarded, and "Contact Details": put to him, waiting
+## Part 3. Contact details: final text put to him, waiting
 
 > Before an introduction is made under these Terms, Participants must not send, offer, request or otherwise try to obtain Contact Details, or arrange any communication outside the Platform.
 >
-> A message is withheld for two reasons only: it contains Contact Details, or it breaches the rule on respectful communication, unless the law requires otherwise. The Operator does not assess the accuracy or commercial value of what it says.
+> Subject to any legal requirement, the Operator may withhold a message only if it contains, offers, requests or seeks to obtain Contact Details, arranges communication outside the Platform, or breaches the rule on respectful communication. The Operator does not assess the accuracy or commercial value of what a message says.
 >
-> "Contact Details" means any information that directly identifies a Participant, or allows a Participant to be contacted or located outside the Platform, before an introduction is made under these Terms. This includes names, company and trading names, telephone numbers, email addresses, a Participant's postal or physical address, websites, social media and messaging accounts, links, QR codes, and images or documents showing any of these. It applies to every means of communication, existing or future, and to partial, disguised or coded versions.
+> "Contact Details" means any information that identifies a Participant, or allows a Participant to be contacted or located outside the Platform. This includes names, company and trading names, telephone numbers, email addresses, a Participant's postal or physical address, websites, social media and messaging accounts, links, QR codes, and images or documents showing any of these. It applies to every means of communication, existing or future, and to partial, disguised or coded versions. It does not include ordinary transaction information, such as origins, ports or loading locations, unless it is used to identify or contact a Participant.
 >
-> Screening does not guarantee that every such message will be detected. If Contact Details are forwarded in error, no Participant may use them.
+> Screening does not guarantee that every such message will be detected. If Contact Details are forwarded in error, the recipient must not use or disclose them.
 
-Note: "withheld for two reasons only", NOT "read for two purposes only": the Operator also reads as broker (section 10, Operator access), so the second would be untrue.
-Before it can go live: the "Please reconcile" button puts a message on hold for a third reason; he decides (remove, or name it).
-
-His question (29 Dec): is there no rule at sign-up already? Section 7 bans contacting or identifying another member directly and section 8 bans going round the Operator; no sentence bans ASKING for or SENDING contact details. The first paragraph above adds it.
+- From ChatGPT: the wider withholding list, the exception for transaction information, "the recipient must not use or disclose them", section 7 stays. Not taken: "directly or indirectly identifies" (an origin can point to one company) and "unless that information also identifies" (same).
+- "withhold only if", NOT "read only for": the Operator also reads as broker (section 10, Operator access).
+- Before it can go live: the "Please reconcile" button puts a message on hold for another reason; he decides (remove, or name it).
