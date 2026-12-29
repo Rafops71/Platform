@@ -116,3 +116,5 @@ APPROVED by the owner, 29 Dec 2026 ("Use two answers"): a broker or mandated int
 "Documents viewed by the broker" / "Documents advised by source" (mandate holder: "viewed by the mandated intermediary"). Form question: "Have you viewed the supporting documentation for this offer?" The old third answer ("not sighted") goes.
 When building: older listings that carry the old "no" answer must still show something true; count them on live first.
 ASKED next, waiting: must a broker's or mandate holder's sell offer have at least one document ticked?
+DECIDED 29 Dec: ticking a document stays OPTIONAL for brokers ("It's not fair of me to push any broker for anything").
+He asked to see the screen when a broker has no documents. Today: "Supporting documentation status: Documents not sighted", no list. Put to him, WAITING: with nothing ticked the viewed/advised question is not asked and the buyer reads "No supporting documentation stated" (a sentence the app already has).
