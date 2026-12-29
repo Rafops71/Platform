@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec (night, 4): PR 286 MERGED on all green (main 8e5af4f); main run going
+
+- Left: main run green -> livecheck (reset.html says 6) -> morning report -> then Help answers 6 and 7, one at a time.
+- Second opinion: the last run gave no answer (free daily allowance used up); the first run read all but the two test files. Say so in the report.
+
 ## Note 29 Dec (night, 3): PR 286 head is now 2f9dd4d
 
 - The re-run passed Item15 but went red on saved-searches.spec.js "an alert can be removed". Cause: a TEST fault. The test before it pressed ES then EN and closed the browser
