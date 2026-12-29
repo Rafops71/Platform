@@ -1,5 +1,10 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: PR 287 LIVE (main efa5992, all green, live files the same). Page protections PR opened from claude/page-protections (b0da6a2)
+
+- When green: read the second opinion, merge with sha pinned, main run, livecheck, then check on live: the headers on app. and www., no jsdelivr, sign-in page and film.
+- Terms: parts 1 and 2 APPROVED, part 3 waits for ChatGPT's answer (docs/AGREED-2026-12-29-terms-operator-role.md). Two fixes to fold in: "contains or requests Contact Details"; drop "before an introduction..." from the definition.
+
 ## Note 29 Dec: TERMS, respectful communication: version 4 put to him, waiting for "Agree"
 
 "Participants must communicate in a professional and businesslike manner. They may disagree, reject proposed conditions, express reservations and negotiate the sequence and procedures of a transaction. Personal insults
