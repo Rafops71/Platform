@@ -3,6 +3,8 @@
 ## START HERE (29 Dec 2026, night): Terms round LAUNCHED after BATCH GO
 
 - Terms 4.0 PUBLISHED live (sql/115, 14:10 UTC, takes effect 5 Jan 2027), one member e-mailed. PR 290 (branch claude/terms-operator-role, head 886bc02, worktree /home/user/wt-terms): checks running. All green -> read the second opinion, merge with the sha pinned, watch main, livecheck, look at the form and the Terms page live, tell him.
+- PR 290 first run: only "Database tests" red: `test-restore-new-project.js`, 1 in 256 chance (a wrong passphrase whose padding fits), proven 13/4000; failed job re-run once. Fix ready, NOT pushed, needs the next BATCH GO: branch claude/restore-wrong-passphrase (/home/user/wt-pass).
+- Terms e-mail sent 14:12 UTC. Second opinion on PR 290: nothing to act on (old keys are used nowhere).
 - After it, one at a time: "Ignore" withholds a message without telling the sender; coders' list 23 and 25; owner's choices (see below).
 
 ## START HERE after a compact (29 Dec 2026, evening)
