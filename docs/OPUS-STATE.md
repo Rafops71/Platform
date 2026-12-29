@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: TERMS on the Operator, second draft given to him (merged from ChatGPT's text); he will "get back" on it and on A/B
+
+- Taken from ChatGPT: no authority to change; whole or not at all; forwarding is no approval; the list of contact details; "no guarantee that everything is detected".
+- NOT taken: "acts solely as an intermediary for the transmission" and "does not participate in negotiations": they contradict sections 1 and 8 (broker, commission) and would weaken the commission;
+  "physical locations" (listings state origin and port); leaving out "no tool" (his own essential point, and checked true). Belgium: not applicable, s15 = English law.
+- MUST be settled before publishing: the Operator's "reconcile" button puts a message ON HOLD because it contradicts the sender's earlier statement (operator.js, item 78). That is a second reason to
+  hold a message, so "only for contact details" is untrue while it exists. Ask him after A/B: remove the hold or name it in the Terms. Also Reply and Ignore on a pending message are not limited to contact details.
+
 ## Note 29 Dec: PR 287 MERGED (main efa5992), main run watched; protections rebased on it (b0da6a2, prepush 55 passed), NOT pushed
 
 - Next: main run green + live check -> push claude/page-protections, open the PR (BATCH GO given), green, merge, live check of the headers.
