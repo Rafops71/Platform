@@ -1,7 +1,8 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
 ## JOB NOW: his yes "Build the test" (coders' list 25)
-A real end-to-end test of delete-member and restore-member on STAGING only (deploy both functions to staging pqxlfgvjoowawzgoszna; live stays off, "not yet"). Not started building when this was written.
+A real end-to-end test of delete-member and restore-member on STAGING only (deploy both functions to staging pqxlfgvjoowawzgoszna; live stays off, "not yet"). BUILT, not pushed: branch claude/test-delete-restore in /home/user/wt-pass: scripts/delete-restore-scan.js (52 checks, all pass; runs this commit's functions in Deno against staging, nightly in security-grid.yml; also passed against copies deployed on staging, which were removed again; breaking the functions on purpose makes it fail). prepush green. Waits for BATCH GO, with the Terms pictures.
+Asked him: a held or suspended member with an OPEN window can read, edit and delete their OWN rows until the token ends (up to an hour): close that too? WAITING.
 
 ## START HERE (29 Dec 2026, last): PR 291 and PR 292 LIVE, main 4156b59ff77b37c88541905c3ad95e27b2e7b7b4, run all green
 
