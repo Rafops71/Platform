@@ -50,4 +50,4 @@ Point 2 APPROVED by the owner, 29 Dec 2026 ("Approve both sentences") (parts 1-3
 Put to him 29 Dec for point 3, section 10, last part of "Your data is not sold ...":
 "... and where the Operator is required to disclose it by law, needs to do so to establish, exercise, or defend a legal claim, or reports a serious matter to the competent authorities as set out in section 7."
 Owner 29 Dec: "I agree with the fire extinguisher" (= keep the permission to report; never a duty). His message broke off after "and of course". Forged papers are NOT the Operator's matter: he never sees documents (sections 4, 5, 10 say so).
-So the sentence was narrowed and put to him: "... or reports a serious threat to the competent authorities as set out in section 7."
+So the sentence was narrowed; APPROVED by the owner, 29 Dec 2026 ("I approve the threats only"): "... or reports a serious threat to the competent authorities as set out in section 7."
