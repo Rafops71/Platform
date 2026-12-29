@@ -225,6 +225,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 195 | The AI's opinion on a waiting listing never publishes or refuses it: it stays waiting until the Operator decides, the Operator sees the opinion beside it, and its owner is told nothing of it | MUST NOT |
 | 196 | A half-written new listing is still there when its member comes back from another page, and is gone after it is posted, cancelled or signed out of | does |
 | 197 | While a member is suspended nobody but the Operator sees their listings, on the Trade Board, by their number or through an alert; they are back unchanged when the member is reinstated | MUST NOT |
+| 198 | No page of the app runs a script that is not our own, and no other website can show a page of the app inside its own | MUST NOT |
 
 ## Open questions on this list
 

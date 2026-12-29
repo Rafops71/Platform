@@ -33,7 +33,8 @@ const ALLOWED = new Set(['Array', 'Uint8Array']);
 
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(path.join(dir, e.name)) : e.name.endsWith('.js') ? [path.join(dir, e.name)] : []);
+    e.name === 'vendor' ? []   // the published library itself: scripts/check-page-protections.js holds it to its fingerprint
+      : e.isDirectory() ? files(path.join(dir, e.name)) : e.name.endsWith('.js') ? [path.join(dir, e.name)] : []);
 }
 
 const problems = [];

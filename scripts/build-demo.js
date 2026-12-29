@@ -50,7 +50,7 @@ const OPERATOR_PAGES = ['index.html', 'operator.html'];
 // Pages that belong to the real login, sign-up and password flows. NEITHER demo carries them (owner, 29 Nov 2026).
 const NO_LOGIN_PAGES = ['terms.html', 'register.html', 'reset.html', 'confirm-email.html'];
 
-const SUPABASE_CDN_TAG = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]*"><\/script>\r?\n?/g;
+const SUPABASE_LIB_TAG = /<script src="js\/vendor\/supabase\.js"><\/script>\r?\n?/g;
 const REAL_CONFIG_TAG = /<script src="js\/supabase-config\.js"><\/script>/g;
 const DEMO_CLIENT_TAGS = '<script src="js/demo/seed.js"></script>\n<script src="js/demo/mock-supabase.js"></script>';
 const DEMO_UI_TAG = '<script src="js/film/player.js"></script>\n<script src="js/demo/demo-ui.js"></script>';
@@ -118,7 +118,7 @@ function withoutLiveOnly(html) {
 }
 
 function rewritePage(html, file) {
-  let out = html.replace(SUPABASE_CDN_TAG, '');
+  let out = html.replace(SUPABASE_LIB_TAG, '');
   if (file === 'index.html') out = startPage(out);
   out = withoutRemovedLinks(out);
   out = withoutLiveOnly(out);
@@ -145,7 +145,7 @@ function build() {
   copyDir(path.join(ROOT, 'css'), path.join(OUT, 'css'));
   copyDir(path.join(ROOT, 'films'), path.join(OUT, 'films'));
   copyDir(path.join(ROOT, 'js'), path.join(OUT, 'js'),
-    (src) => path.basename(src) === 'supabase-config.js'
+    (src) => path.basename(src) === 'supabase-config.js' || src === path.join(ROOT, 'js', 'vendor')
       || EXCLUDED_FILES.some((f) => src === path.join(ROOT, f)));
 
   const pages = fs.readdirSync(ROOT)
@@ -242,7 +242,7 @@ function check(pages) {
 
   for (const page of pages) {
     const html = fs.readFileSync(path.join(OUT, page), 'utf8');
-    if (/cdn\.jsdelivr\.net\/npm\/@supabase/.test(html)) problems.push(`${page} still loads the Supabase library`);
+    if (/js\/vendor\/supabase\.js/.test(html)) problems.push(`${page} still loads the Supabase library`);
     if (/js\/supabase-config\.js/.test(html)) problems.push(`${page} still loads the real client configuration`);
     if (/js\/demo\/demo-ui\.js/.test(html) === false) problems.push(`${page} has no demo ribbon`);
     if (/<[^>]*\bdata-live-only\b/.test(html)) problems.push(`${page} still carries an element that is for the live site only`);

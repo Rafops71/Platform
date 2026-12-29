@@ -1,0 +1,4 @@
+# No other site may show the front page inside its own. Guarded by scripts/check-page-protections.js.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
