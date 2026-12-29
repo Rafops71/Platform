@@ -51,3 +51,9 @@ Put to him 29 Dec for point 3, section 10, last part of "Your data is not sold .
 "... and where the Operator is required to disclose it by law, needs to do so to establish, exercise, or defend a legal claim, or reports a serious matter to the competent authorities as set out in section 7."
 Owner 29 Dec: "I agree with the fire extinguisher" (= keep the permission to report; never a duty). His message broke off after "and of course". Forged papers are NOT the Operator's matter: he never sees documents (sections 4, 5, 10 say so).
 So the sentence was narrowed; APPROVED by the owner, 29 Dec 2026 ("I approve the threats only"): "... or reports a serious threat to the competent authorities as set out in section 7."
+
+## His idea 29 Dec: the tick box differs by role (producer/trader = own knowledge, papers in hand; broker/mandate holder = word of the source). Words put to him, waiting
+The form already asks the role (poster_role principal/mandated/broker; producer or trader), so ONE tick box whose words follow the chosen role (stmt.truth, js/app.js showRoleQuestions), no second box.
+- Principal: "I declare that this offer is true and accurate, and that any documents I state I hold are in my possession, genuine and unaltered. I understand that false offers or documents lead to suspension or removal, are recorded, and may be reported."
+- Mandated intermediary / broker: "I confirm that this offer is true to the best of my knowledge, based on the information given to me by my source, and that I have not altered any information or document I received. I understand that knowingly false offers or altered documents lead to suspension or removal, are recorded, and may be reported."
+Still to do after his yes: the buyer's version; section 5 with the same split (principal warrants true and accurate; intermediary warrants faithful passing on, no reason to believe it false); English picture; Spanish by us.
