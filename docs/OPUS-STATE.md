@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec (night, 3): PR 286 head is now 2f9dd4d
+
+- The re-run passed Item15 but went red on saved-searches.spec.js "an alert can be removed". Cause: a TEST fault. The test before it pressed ES then EN and closed the browser
+  before EN was stored, so the next test opened in Spanish. Repaired: it now waits until the profile says 'en'. The app itself writes the choice again at the next visit.
+- New full run on 2f9dd4d is going. Then: second opinion, merge with sha pinned, main run, livecheck, report.
+
 ## Note 29 Dec (night, 2): PR 286 first run RED on Item15, cause found, ONE re-run started
 
 - Cause: the practice database was overloaded 03:35:00-03:36:04 (simple reads 4.5 s and 3.7 s, its own timer job 3+ s instead of 0.3); not the app, the test or sql/114.
