@@ -1,7 +1,7 @@
 // Delete a member's account, on the admin's or the senior stand-in's say-so.
 //
-// WRITTEN, NOT YET RUN. No test calls this function; running it against live
-// members needs the owner's own yes (AGREED-2026-12-19-stand-in-operators, item 9).
+// Run for real every night on staging, with made-up members (scripts/delete-restore-scan.js). NOT deployed on live:
+// that needs the owner's own yes (AGREED-2026-12-19-stand-in-operators, item 9).
 //
 // WHY A SERVER FUNCTION: profiles has no DELETE grant. A profile goes only when
 // its auth.users row is deleted, and that needs the service role key, which

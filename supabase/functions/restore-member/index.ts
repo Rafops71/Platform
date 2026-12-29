@@ -1,10 +1,10 @@
 // Restore a member a senior stand-in deleted, within 30 days. ADMIN ONLY.
 //
-// WRITTEN, NOT YET RUN. The rule is in the database (restore_member, sql/093), asked with the caller's own token:
+// Run for real every night on staging, with made-up members (scripts/delete-restore-scan.js); NOT deployed on live. The rule is in the database (restore_member, sql/093), asked with the caller's own token:
 // anybody but the admin gets 42501. The database puts the profile back as it was; this function then lifts the
 // login block that delete-member set. The unban value 'none' was read in the GoTrue source (supabase/auth, admin.go and
-// user.go: 'none' gives a zero duration, which sets banned_until to null). The Supabase documentation only shows the ban
-// value '876000h', and the hosted version was not checked.
+// user.go: 'none' gives a zero duration, which sets banned_until to null), and on 29 Dec 2026 it worked on the hosted version:
+// a restored member signed in again.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
