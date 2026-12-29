@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyPlatform — Confirm your new email address</title>
+<!-- The link in the email is a credential. Keeping it out of referrer headers costs
+     nothing and stops the token leaking to anything this page loads. -->
+<meta name="referrer" content="no-referrer">
+<!-- "Sky Tint" (docs/LOOK-DECISION.md): Spectral for headings and listing
+     titles, Source Sans 3 for everything read as information. display=swap so
+     a slow or blocked Google Fonts shows Georgia and the system sans rather
+     than nothing - the page must never wait on a font to be readable. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<main class="auth-shell">
+  <div id="lang-toggle" class="lang-toggle lang-toggle-auth"></div>
+
+  <div class="logo-row">
+    <h1>MyPlatform</h1>
+    <p data-i18n="confirmEmail.title">Confirm your new email address</p>
+  </div>
+
+  <div class="card">
+    <!-- Nothing is confirmed by opening this page: a company's mail scanner opens every link, and only a person selects the button
+         (js/confirm-email.js). The line below is written by the script, so it carries no data-i18n (see reset.html). -->
+    <p id="confirm-status" role="status"></p>
+    <button type="button" class="btn btn-primary btn-block hidden" id="confirm-btn" data-i18n="confirmEmail.button">Confirm new email address</button>
+
+    <p class="text-center" style="font-size:var(--text-base); margin-top:16px; margin-bottom:0;">
+      <a href="index.html" data-i18n="reset.backToSignIn">Back to sign in</a>
+    </p>
+  </div>
+</main>
+
+<div id="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/confirm-email.js"></script>
+</body>
+</html>
