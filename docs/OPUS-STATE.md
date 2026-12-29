@@ -1,5 +1,9 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec (morning): PR 286 LIVE, everything green, livecheck same, auth-mail check "As in this file"
+
+- The night's BATCH GO is used up. Asked him now: new words for Help answer 6 (A), then answer 7 next. Nothing built for it yet.
+
 ## Note 29 Dec (night, 4): PR 286 MERGED on all green (main 8e5af4f); main run going
 
 - Left: main run green -> livecheck (reset.html says 6) -> morning report -> then Help answers 6 and 7, one at a time.
