@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: HE GOES TO SLEEP. BATCH GO GIVEN IN ADVANCE ("let me then give it to you now for something a little bit later down the line so I can go to sleep")
+
+- SCOPE, nothing more: branch claude/suspended-listings (listings of a suspended member hidden, sql/114; shortest password six everywhere). Plus the still running PR 285
+  and its last step, scripts/auth-mail.js apply. Anything else (Help answers, Terms, new ideas) waits for him.
+- Steps: PR 285 main run green -> livecheck -> auth-mail apply + proofs -> apply sql/114 from the branch, read back -> PR -> green -> second opinion -> merge -> main run -> livecheck.
+- In the morning: one short report, then the next open point (Help answers 6 and 7), one at a time.
+
 ## Note 29 Dec: SUSPENDED LISTINGS (his "A, hide the listings") READY LOCALLY, plus SIX CHARACTERS shortest password everywhere (his "6 characters minimum", second commit); BATCH GO not asked yet
 
 - /home/user/wt-susp, branch claude/suspended-listings, one local commit, prepush 54 passed. sql/114, tests/87, Item 197, docs/AGREED-2026-12-29-suspended-listings.md.
