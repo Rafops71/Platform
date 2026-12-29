@@ -1,5 +1,6 @@
 What changed in Terms 4.0:
-- Sections 1, 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
+- Sections 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
+- Section 1 now says that the Operator screens what Participants send in order to protect anonymity.
 - Section 7 now sets out which contact details must not be sent, offered or requested before an introduction is made, and when the Operator may withhold a message.
 - Section 7 now contains a rule on respectful communication. Insults, threats and intimidation are prohibited.
 - Section 10 now says that the Operator may report a serious threat to the competent authorities.

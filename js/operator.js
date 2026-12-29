@@ -1705,11 +1705,11 @@ async function confirmForwardNow() {
 const REWRITE_REQUEST_TEXTS = {
   contact: {
     en: 'Your message could not be forwarded because it contains contact details. Please send it again without them. All communication stays within MyPlatform until an introduction is made.',
-    es: 'Su mensaje no se ha podido transmitir porque contiene datos de contacto. Envíelo de nuevo sin ellos. Toda la comunicación permanece dentro de MyPlatform hasta que se realice una presentación.',
+    es: 'Su mensaje no se ha podido transmitir porque contiene datos de contacto. Le rogamos que lo envíe de nuevo sin ellos. Toda la comunicación permanece dentro de MyPlatform hasta que se realice una presentación.',
   },
   respect: {
     en: 'Your message could not be forwarded because it does not meet the respectful communication requirements in section 7 of the Terms. Please submit a revised message in a professional and businesslike manner.',
-    es: 'Su mensaje no se ha podido transmitir porque no cumple los requisitos de comunicación respetuosa de la sección 7 de los Términos. Envíe un mensaje revisado, redactado de manera profesional y propia del ámbito empresarial.',
+    es: 'Su mensaje no se ha podido transmitir porque no cumple los requisitos de comunicación respetuosa de la sección 7 de los Términos. Le rogamos que envíe un mensaje revisado, redactado de manera profesional y propia del ámbito empresarial.',
   },
 };
 

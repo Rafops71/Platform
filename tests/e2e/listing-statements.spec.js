@@ -68,6 +68,7 @@ test.describe.serial('listing statements', () => {
     const box = page.locator('#specification');
     for (const type of ['sell', 'buy']) {
       await page.check(`input[name="type"][value="${type}"]`);
+      await page.check('#truth-confirm');   // Sell or Buy changes the words of the tick box, so it starts empty again (Item199)
       for (const empty of ['', '   ']) {
         await box.fill(empty);
         await page.click('#listing-submit-btn');   // the browser's own required-field check stops it

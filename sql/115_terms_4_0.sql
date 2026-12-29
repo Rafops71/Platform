@@ -143,7 +143,8 @@ A Participant who suggests a candidate gives only their honest opinion, formed t
 $terms$,
   '952e448d9748c26b1c3a4c79c7b834a8d1f1b1633c5a839867d6e09865360a9b',
   $terms$What changed in Terms 4.0:
-- Sections 1, 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
+- Sections 7 and 10 now say that the Operator never edits a message: each message is forwarded exactly as submitted, or not forwarded.
+- Section 1 now says that the Operator screens what Participants send in order to protect anonymity.
 - Section 7 now sets out which contact details must not be sent, offered or requested before an introduction is made, and when the Operator may withhold a message.
 - Section 7 now contains a rule on respectful communication. Insults, threats and intimidation are prohibited.
 - Section 10 now says that the Operator may report a serious threat to the competent authorities.
@@ -183,13 +184,13 @@ El acceso se realiza únicamente por invitación y requiere la aprobación del O
 
 4. Ausencia de verificación y de garantía
 
-El Operador no verifica, avala ni garantiza a ningún Participante, empresa, publicación, cantidad, especificación, documento, certificado, precio, titularidad ni capacidad de cumplimiento. Toda la información de la Plataforma procede de los Participantes y se ofrece «tal cual» y «según disponibilidad», sin garantía de ningún tipo, expresa o implícita, incluidas las garantías implícitas de exactitud, comerciabilidad, idoneidad para un fin determinado o no infracción. Toda declaración sobre documentos que figure en una publicación la realiza únicamente el Participante. El Operador no recibe ni revisa esos documentos y no ofrece garantía alguna de su autenticidad. El Operador no garantiza que la Plataforma funcione de forma ininterrumpida, segura o libre de errores.
+El Operador no verifica, avala ni garantiza a ningún Participante, empresa, publicación, cantidad, especificación, documento, certificado, precio, titularidad ni capacidad de cumplimiento. Toda la información de la Plataforma procede de los Participantes y se ofrece «tal cual» y «según disponibilidad», sin garantía de ningún tipo, expresa o implícita, incluidas las garantías implícitas de exactitud, comerciabilidad, idoneidad para un fin determinado o no infracción. Toda declaración sobre documentos que figure en una publicación la realiza únicamente el Participante que la publica. El Operador no recibe ni revisa esos documentos y no ofrece garantía alguna de su autenticidad. El Operador no garantiza que la Plataforma funcione de forma ininterrumpida, segura o libre de errores.
 
 5. Diligencia debida propia
 
 Usted es el único responsable de su propia diligencia debida y de cada decisión comercial que adopte. Usted es responsable de lo que manifieste en la Plataforma, según lo establecido al final de esta sección, y garantiza que posee cualquier autoridad que afirme poseer, antes de que se asuma cualquier compromiso. Ello incluye verificar la identidad, la solvencia y la reputación de cualquier contraparte; inspeccionar y comprobar la mercancía, los documentos y los certificados; cumplir sus propias obligaciones en materia de cumplimiento normativo, sanciones y prevención del blanqueo de capitales; y obtener asesoramiento profesional independiente. La presentación realizada por el Operador no constituye una recomendación ni comporta garantía alguna.
 
-Cuando actúe como principal, usted garantiza que toda declaración que realice en una publicación es veraz y exacta. Cuando actúe como intermediario con mandato o corredor, usted garantiza que su publicación es veraz según su leal saber y entender, que se basa en información y garantías que le ha dado su fuente, y que no ha alterado esa información. El intermediario con mandato o corredor que transmite de buena fe una declaración de su fuente que resulta ser falsa no incumple por ello estos Términos.
+Cuando actúe como principal, usted garantiza que toda declaración que realice en una publicación es veraz y exacta. Cuando actúe como intermediario con mandato o corredor, usted garantiza que su publicación es veraz según su leal saber y entender, que se basa en la información y las seguridades que le ha dado su fuente, y que no ha alterado esa información. El intermediario con mandato o corredor que transmite de buena fe una declaración de su fuente que resulta ser falsa no incumple por ello estos Términos.
 
 6. Ausencia de asesoramiento profesional
 
@@ -199,23 +200,23 @@ Nada de lo contenido en la Plataforma, ni ninguna comunicación del Operador, co
 
 Las publicaciones son anónimas por diseño. Usted no debe intentar identificar, ni provocar la identificación, de ningún otro Participante, ya sea de forma directa, por inferencia, mediante la combinación de información o por cualquier medio técnico. Todo contacto entre Participantes debe canalizarse a través del Operador, salvo lo que permite la sección 8; usted no debe intentar contactar directamente con otro Participante ni eludir el proceso de presentación. Tampoco debe extraer, copiar, revender ni redistribuir contenidos de la Plataforma, falsear su identidad o la mercancía que ofrece, ni utilizar la Plataforma con fines ilícitos. Las respuestas que usted da al publicar una oferta, incluida su función en ella y lo que declara sobre sus documentos, son declaraciones realizadas por usted en virtud de estos Términos. Usted no debe publicar ofertas o demandas falsas, hacer declaraciones falsas ni aportar documentos falsos, alterados o falsificados, incluidos documentos bancarios, conocimientos de embarque, informes de ensayo y documentación KYC. Hacerlo puede dar lugar a la suspensión inmediata o a la exclusión definitiva de la Plataforma, queda registrado, no anula ninguna comisión ya devengada y puede comunicarse a las autoridades competentes.
 
-Los mensajes entre Participantes pasan por el Operador. El Operador no redacta, edita, selecciona, modifica ni altera ningún mensaje enviado por un Participante. El Operador no tiene autoridad para hacerlo, y la Plataforma no le ofrece ninguna herramienta para ello.
+Los mensajes entre Participantes pasan por el Operador. El Operador no redacta, edita, adapta, modifica ni altera ningún mensaje enviado por un Participante. El Operador no tiene autoridad para hacerlo, y la Plataforma no le ofrece ninguna herramienta para ello.
 
 Cada mensaje se transmite exactamente como fue enviado o no se transmite. Ningún mensaje se transmite en parte. La transmisión de un mensaje no constituye aprobación, aval ni verificación de su contenido.
 
 Lo anterior no afecta a la función del Operador como corredor ni a ninguna comisión devengada en virtud de la sección 8.
 
-Antes de que se realice una presentación en virtud de estos Términos, los Participantes no deben enviar, ofrecer, solicitar ni intentar obtener de cualquier otro modo Datos de Contacto, ni concertar comunicación alguna fuera de la Plataforma.
+Antes de que se realice una presentación en virtud de estos Términos, los Participantes no deben enviar, ofrecer, solicitar ni intentar obtener por cualquier otro medio Datos de Contacto, ni concertar comunicación alguna fuera de la Plataforma.
 
-Sin perjuicio de cualquier exigencia legal, el Operador solo puede retener un mensaje si este contiene, ofrece, solicita o pretende obtener Datos de Contacto, concierta una comunicación fuera de la Plataforma o infringe la norma de comunicación respetuosa. El Operador no evalúa la exactitud ni el valor comercial de lo que dice un mensaje.
+Salvo que la ley exija otra cosa, el Operador solo puede retener un mensaje si este contiene, ofrece, solicita o pretende obtener Datos de Contacto, busca concertar una comunicación fuera de la Plataforma o infringe la norma de comunicación respetuosa. El Operador no evalúa la exactitud ni el valor comercial de lo que dice un mensaje.
 
-Por «Datos de Contacto» se entiende toda información que identifique a un Participante o permita contactar con él o localizarlo fuera de la Plataforma. Incluye nombres, denominaciones sociales y nombres comerciales, números de teléfono, direcciones de correo electrónico, la dirección postal o física de un Participante, sitios web, cuentas de redes sociales y de mensajería, enlaces, códigos QR, e imágenes o documentos que muestren cualquiera de ellos. Se aplica a todo medio de comunicación, existente o futuro, y a las versiones parciales, encubiertas o en clave. No incluye la información habitual de una operación, como orígenes, puertos o lugares de carga, salvo que se utilice para identificar a un Participante o contactar con él.
+Por «Datos de Contacto» se entiende toda información que identifique a un Participante o permita contactar con él o localizarlo fuera de la Plataforma. Incluye nombres, denominaciones sociales y nombres comerciales, números de teléfono, direcciones de correo electrónico, la dirección postal o física de un Participante, sitios web, cuentas de redes sociales y de mensajería, enlaces, códigos QR, e imágenes o documentos que muestren cualquiera de estos datos. Esta definición se aplica a todo medio de comunicación, existente o futuro, y a las versiones parciales, encubiertas o en clave. No incluye la información habitual de una operación, como orígenes, puertos o lugares de carga, salvo que se utilice para identificar a un Participante o contactar con él.
 
-El control de los mensajes no garantiza que se detecte cada uno de ellos. Si se transmiten Datos de Contacto por error, el destinatario no debe utilizarlos ni divulgarlos.
+El control de los mensajes no garantiza que se detecten todos los mensajes de este tipo. Si se transmiten Datos de Contacto por error, el destinatario no debe utilizarlos ni divulgarlos.
 
 Los Participantes deben comunicarse de manera profesional y propia del ámbito empresarial. Pueden discrepar, rechazar las condiciones propuestas, expresar reservas y negociar el orden y los procedimientos de una operación. Quedan prohibidos los insultos personales y las acusaciones personales despectivas, incluido llamar mentiroso a otro Participante, así como el lenguaje ofensivo, las amenazas o la intimidación dirigidos a cualquier persona, incluido el Operador.
 
-El Operador puede retener un mensaje que, actuando de buena fe, considere que infringe esta norma, e invitar al remitente a enviar otro en su lugar. En casos graves, el Operador puede suspender o excluir al Participante y, cuando proceda o lo exija la ley, poner el asunto en conocimiento de las autoridades competentes.
+El Operador puede retener un mensaje que considere, de buena fe, contrario a esta norma, e invitar al remitente a enviar otro en su lugar. En casos graves, el Operador puede suspender o excluir al Participante y, cuando proceda o lo exija la ley, poner el asunto en conocimiento de las autoridades competentes.
 
 8. No elusión y comisión
 
@@ -233,9 +234,9 @@ Datos que se recogen. Al aceptar una invitación y registrarse, la Plataforma re
 
 Finalidad. Estos datos se utilizan para operar la Plataforma y para nada más: crear y administrar su cuenta; gestionar las invitaciones y la aprobación de nuevos Participantes; publicar y mostrar las publicaciones; facilitar las presentaciones intermediadas entre Participantes a través del Operador; comunicarse con usted en relación con su cuenta y con la actividad que le afecte; preservar la seguridad de la Plataforma y detectar usos indebidos; y mantener una traza de auditoría de qué se hizo, quién lo hizo y cuándo.
 
-Quién puede verlos. Su identidad y sus datos de contacto solo son visibles para el Operador. Los Participantes nunca conocen la identidad de los demás: las publicaciones se difunden de forma anónima y todo mensaje entre Participantes pasa por el Operador, que lo transmite sin cambios o lo retiene, según lo establecido en la sección 7. Ningún otro Participante ve su nombre, su empresa, su país, su teléfono ni su correo electrónico a través de la Plataforma. Existe una única excepción, y solo se produce con su consentimiento. Cuando el Operador considere que dos Participantes deben tratar entre sí, preguntarán a cada uno por separado si acepta ser presentado. Si, y solo si, ambos aceptan, el Operador comunicará a cada parte la identidad y los datos de contacto de la otra para que puedan tratar directamente. Esa presentación se realiza por correo electrónico, fuera de la Plataforma. Siempre se le pregunta antes y usted puede negarse; hasta que lo acepte, sigue rigiendo el anonimato descrito más arriba.
+Quién puede verlos. Su identidad y sus datos de contacto solo son visibles para el Operador. Los Participantes nunca conocen la identidad de los demás: las publicaciones se difunden de forma anónima y todo mensaje entre Participantes pasa por el Operador, que lo transmite sin cambios o lo retiene, según lo establecido en la sección 7. Ningún otro Participante ve su nombre, su empresa, su país, su teléfono ni su correo electrónico a través de la Plataforma. Existe una única excepción, y solo se produce con su consentimiento. Cuando el Operador considere que dos Participantes deben tratar entre sí, preguntará a cada uno por separado si acepta ser presentado. Si, y solo si, ambos aceptan, el Operador comunicará a cada parte la identidad y los datos de contacto de la otra para que puedan tratar directamente. Esa presentación se realiza por correo electrónico, fuera de la Plataforma. Siempre se le pregunta antes y usted puede negarse; hasta que lo acepte, sigue rigiendo el anonimato descrito más arriba.
 
-Sus datos no se venden, alquilan ni ceden con fines comerciales, ni se comparten con terceros para finalidades propias de estos. Únicamente se comunican a los proveedores necesarios para el funcionamiento de la propia Plataforma —alojamiento, base de datos y envío de correo, que se identifican en el apartado siguiente—, que actúan siguiendo las instrucciones del Operador, así como cuando el Operador esté legalmente obligado a comunicarlos, deba hacerlo para formular, ejercer o defender reclamaciones, o denuncie una amenaza grave ante las autoridades competentes según lo establecido en la sección 7.
+Sus datos no se venden, alquilan ni ceden con fines comerciales, ni se comparten con terceros para finalidades propias de estos. Únicamente se comunican a los proveedores necesarios para el funcionamiento de la propia Plataforma —alojamiento, base de datos y envío de correo, que se identifican en el apartado siguiente—, que actúan siguiendo las instrucciones del Operador, así como cuando el Operador esté legalmente obligado a comunicarlos, deba hacerlo para formular, ejercer o defender reclamaciones, o ponga una amenaza grave en conocimiento de las autoridades competentes según lo establecido en la sección 7.
 
 Dónde se tratan sus datos. La Plataforma funciona sobre servicios prestados por terceros, que actúan únicamente siguiendo las instrucciones del Operador: Supabase presta el servicio de base de datos y de autenticación, Resend se encarga del envío de los correos de la Plataforma y GitHub Actions ejecuta sus tareas programadas. La base de datos está alojada en [PLACEHOLDER — región de alojamiento de la base de datos]. El envío de correo y las tareas programadas los realizan proveedores establecidos en los Estados Unidos, de modo que, cuando la Plataforma le envía un correo, su dirección de correo electrónico y el contenido de ese mensaje se transfieren fuera del Reino Unido y del Espacio Económico Europeo. La garantía aplicada a esa transferencia es [PLACEHOLDER — garantía para transferencias internacionales, por ejemplo el IDTA del Reino Unido o las Cláusulas Contractuales Tipo de la UE]. Puede solicitar al Operador información sobre estos acuerdos en la dirección de contacto indicada más abajo.
 
@@ -289,20 +290,21 @@ Los datos entre corchetes de este apartado no han sido completados. Son PLACEHOL
 
 Un Participante que propone a un candidato solo aporta su opinión sincera, formada según su mejor saber y entender y su experiencia. Una propuesta no es una garantía de la conducta del candidato, y el Participante que la hace no responde de lo que el candidato diga o haga. El Operador decide de forma independiente si invita a alguien.
 $terms$,
-  'c6e7795413fd3b1b0878382ae0b233e3f9c1d06cc1e33b1687de993690cf9e72',
+  '0a77b6f8cc9bd127cd895de0ecf43ff9a607e19b619bce1f3ad811a5e7fce378',
   $terms$Qué ha cambiado en los Términos 4.0:
-- Los apartados 1, 7 y 10 indican ahora que el Operador nunca edita un mensaje: cada mensaje se transmite exactamente como fue enviado o no se transmite.
-- El apartado 7 establece ahora qué datos de contacto no deben enviarse, ofrecerse ni solicitarse antes de que se realice una presentación, y cuándo puede el Operador retener un mensaje.
-- El apartado 7 contiene ahora una norma de comunicación respetuosa. Quedan prohibidos los insultos, las amenazas y la intimidación.
-- El apartado 10 indica ahora que el Operador puede denunciar una amenaza grave ante las autoridades competentes.
-- El apartado 5 indica ahora de qué responde un principal, y de qué responde un intermediario con mandato o un corredor, al publicar una oferta o solicitud.
-- El apartado 4 indica ahora que toda declaración sobre documentos la realiza únicamente el Participante.
+- Las secciones 7 y 10 indican ahora que el Operador nunca edita un mensaje: cada mensaje se transmite exactamente como fue enviado o no se transmite.
+- La sección 1 indica ahora que el Operador controla lo que los Participantes envían con el fin de proteger el anonimato.
+- La sección 7 establece ahora qué datos de contacto no deben enviarse, ofrecerse ni solicitarse antes de que se realice una presentación, y cuándo puede el Operador retener un mensaje.
+- La sección 7 contiene ahora una norma de comunicación respetuosa. Quedan prohibidos los insultos, las amenazas y la intimidación.
+- La sección 10 indica ahora que el Operador puede poner una amenaza grave en conocimiento de las autoridades competentes.
+- La sección 5 indica ahora de qué responde un principal, y de qué responde un intermediario con mandato o un corredor, al publicar una oferta o solicitud.
+- La sección 4 indica ahora que toda declaración sobre documentos la realiza únicamente el Participante.
 No ha cambiado nada más.$terms$
 ) on conflict (version, language) do nothing;
 
 do $$ begin
   if (select sha256 from public.terms_versions where version = '4.0' and language = 'es')
-     is distinct from 'c6e7795413fd3b1b0878382ae0b233e3f9c1d06cc1e33b1687de993690cf9e72' then
+     is distinct from '0a77b6f8cc9bd127cd895de0ecf43ff9a607e19b619bce1f3ad811a5e7fce378' then
     raise exception 'terms_versions 4.0/es already holds a different text';
   end if;
 end $$;
