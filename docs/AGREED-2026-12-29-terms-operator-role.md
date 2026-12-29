@@ -66,3 +66,11 @@ The two BUY texts: APPROVED by the owner, 29 Dec 2026 ("Agree buyer texts").
 ## Section 5, same split: put to him 29 Dec, waiting
 - "You are responsible for the accuracy of what you state on the Platform, and you warrant ..." -> "You are responsible for what you state on the Platform, as set out at the end of this section, and you warrant ..."
 - New last paragraph: "Where you act as principal, you warrant that every statement you make in a listing is true and accurate. Where you act as a mandated intermediary or broker, you warrant that you have passed on the information given to you by your source without altering it, and that you do not know it to be false. A mandated intermediary or broker does not breach these Terms by passing on, in good faith, a statement of their source that proves to be false."
+
+## His correction 29 Dec: brokers must be pushed to check their source; not blamed completely, not let off either
+"it's to prohibit brokers just to put any type of offers out there ... to entice and push brokers to do a little bit of due diligence on the sources". Section 5 (above) NOT approved in that form.
+Already in the form: sighted / not sighted / advised by source (shown on the Trade Board), who they act through (more than two steps is refused), mandate and its date.
+Broker / mandate holder text for SELL put to him again, waiting (replaces the one approved earlier today):
+"I confirm that I have made reasonable enquiries with my source about this offer, that it is true to the best of my knowledge, and that I have not altered any information or document I received. I understand that offers posted without
+such enquiries, knowingly false offers or altered documents lead to suspension or removal, are recorded, and may be reported."
+After his yes: the same words in the broker's BUY text and in section 5.
