@@ -135,8 +135,9 @@ follows.
   to explain a delay, or to decline. Your reply is threaded onto the message it
   answers and is marked handled — it will not come back into the queue as if it
   were a new enquiry.
-- **Ignore** marks a message handled without sending anything. Use it for spam
-  and duplicates. It is not a bin: the message stays in the log.
+- **Ignore** marks a message handled without sending anything. It asks for the
+  reason first (section 7 of the Terms names the only ones) and keeps it in the
+  Activity Log. It is not a bin: the message stays in the log.
 
 ### Timing
 

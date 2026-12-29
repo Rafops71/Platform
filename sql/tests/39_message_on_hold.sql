@@ -98,12 +98,14 @@ select case when position('message_reconcile_requested' in pg_get_functiondef('p
   as "T8 after the revert record_activity no longer knows the new action but keeps the rewrite one";
 
 \i sql/068_message_on_hold.sql
+\i sql/116_ignore_reason.sql
 select case when pg_get_functiondef('public.record_activity(text,jsonb)'::regprocedure) = (select ra from t39_before)
              and (select pg_get_constraintdef(oid) from pg_constraint where conname = 'messages_status_check') = (select chk from t39_before)
             then 'PASS' else 'FAIL' end
   as "T9 after revert and re-apply the function and the rule are exactly what 068 first produced";
 
 \i sql/068_message_on_hold.sql
+\i sql/116_ignore_reason.sql
 select case when pg_get_functiondef('public.record_activity(text,jsonb)'::regprocedure) = (select ra from t39_before)
             then 'PASS' else 'FAIL' end
   as "T10 applying 068 a second time changes nothing (idempotent)";

@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireCommodities();
   wireForwardModal();
   wireReplyModal();
+  wireIgnoreModal();
   populateStatusFilter();
 
   // The overview is the landing screen, and its approvals count is the same
@@ -1462,7 +1463,7 @@ async function loadOperatorMailbox() {
         <div class="row" style="margin-top:4px;">
           <button class="btn btn-primary btn-small" data-forward="${m.id}" data-listing="${m.listing_id || ''}" data-owner="${targetId || ''}" data-sender="${m.sender_id}" data-target-kind="${targetKind}" data-target-name="${escapeHtml(targetName || '')}" data-ref="${escapeHtml(refLabel)}">${targetKind === 'sender' ? 'Forward Reply' : 'Forward to Owner'}</button>
           <button class="btn btn-secondary btn-small" data-reply="${m.id}" data-sender="${m.sender_id}" data-listing2="${m.listing_id || ''}">Reply</button>
-          <button class="btn btn-danger btn-small" data-ignore="${m.id}">Ignore</button>
+          <button class="btn btn-danger btn-small" data-ignore="${m.id}" data-forwardable="${targetId ? 1 : ''}">Ignore</button>
         </div>` : ''}
     `;
     container.appendChild(row);
@@ -1479,11 +1480,7 @@ async function loadOperatorMailbox() {
       b.addEventListener('click', () => openForwardModal(b));
     });
     row.querySelectorAll('[data-reply]').forEach(b => b.addEventListener('click', () => openReplyModal(b)));
-    row.querySelectorAll('[data-ignore]').forEach(b => b.addEventListener('click', async () => {
-      const { error } = await myplatform.from('messages').update({ status: 'ignored' }).eq('id', b.dataset.ignore);
-      if (error) { showError(errorMessage(error)); return; }
-      loadOperatorMailbox();
-    }));
+    row.querySelectorAll('[data-ignore]').forEach(b => b.addEventListener('click', () => openIgnoreModal(b, m)));
   }
 }
 
@@ -1765,6 +1762,50 @@ async function askMemberToRewriteNow() {
   document.getElementById('forward-modal').classList.add('hidden');
   showSuccess('Reply sent.');
   loadOperatorMailbox();
+}
+
+// ----------------------------------------------------------- IGNORE ----
+// Section 7 of the Terms names the only reasons for which a message may be withheld, so ignoring one asks for the reason and
+// keeps it in the Operator-only activity log (owner, 29 Dec 2026; sql/116; Item 201). The sender is told nothing (Item 138).
+let IGNORE_TARGET = null;
+
+function wireIgnoreModal() {
+  const reason = document.getElementById('ignore-reason');
+  reason.addEventListener('change', () => { document.getElementById('ignore-confirm-btn').disabled = !reason.value; });
+  document.getElementById('ignore-cancel-btn').addEventListener('click', () => document.getElementById('ignore-modal').classList.add('hidden'));
+  document.getElementById('ignore-confirm-btn').addEventListener('click', confirmIgnore);
+}
+
+function openIgnoreModal(btn, message) {
+  IGNORE_TARGET = message;
+  document.getElementById('ignore-body').textContent = message.body;
+  document.getElementById('ignore-reason').value = '';
+  document.getElementById('ignore-confirm-btn').disabled = true;
+  // A message meant for another member cannot be put away as "written to the Operator only".
+  const only = document.querySelector('#ignore-reason option[value="operator_only"]');
+  only.hidden = only.disabled = !!btn.dataset.forwardable;
+  document.getElementById('ignore-modal').classList.remove('hidden');
+}
+
+async function confirmIgnore() {
+  const m = IGNORE_TARGET;
+  const reason = document.getElementById('ignore-reason').value;
+  if (!reason) { showError('Choose the reason first.'); return; }
+  await withButtonBusy('ignore-confirm-btn', 'Saving…', async () => {
+    const { error } = await myplatform.from('messages').update({ status: 'ignored' }).eq('id', m.id);
+    if (error) { showError(errorMessage(error)); return; }
+    const { error: e2 } = await myplatform.rpc('record_activity', {
+      p_action: 'message_ignored', p_details: { message_id: m.id, from_user_id: m.sender_id, original_body: m.body, reason },
+    });
+    // Without its reason on record the message is not ignored: it goes back to where it was.
+    if (e2) {
+      await myplatform.from('messages').update({ status: m.status }).eq('id', m.id);
+      showError(errorMessage(e2)); return;
+    }
+    document.getElementById('ignore-modal').classList.add('hidden');
+    showSuccess('Message ignored. The reason is saved.');
+    loadOperatorMailbox();
+  });
 }
 
 function wireReplyModal() {

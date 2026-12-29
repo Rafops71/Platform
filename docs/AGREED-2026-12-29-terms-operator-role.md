@@ -154,3 +154,7 @@ STILL TO ASK HIM: (1) section 7's OLD sentence on false offers still ends "and m
 Later, one at a time: "Ignore" on a member's message withholds it without telling the sender (section 7 now lists the only reasons to withhold).
 APPROVED 29 Dec ("Remove there too"): section 7 old sentence now ends "... is recorded, and does not cancel any commission already due." Built. The e-mail change list was put to him next, WAITING.
 APPROVED 29 Dec ("BATCH GO"): the e-mail list and putting the whole Terms round live.
+
+
+## AFTER THE LAUNCH: the "Ignore" button. APPROVED 29 Dec ("A, ask for a reason")
+Ignore asks for a reason first (short list), saved in the records; the member still sees nothing; the button stays where it is.

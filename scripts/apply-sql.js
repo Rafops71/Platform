@@ -145,6 +145,7 @@ const DEFAULT_ORDER = [
   '113_email_config_waits.sql',
   '114_suspended_listings_hidden.sql',
   '115_terms_4_0.sql',
+  '116_ignore_reason.sql',
   'seed_commodities.sql',
 ];
 

@@ -223,3 +223,21 @@ test('a message with contact details shows them in red, cannot be forwarded, and
   await expect(page.locator('#screen-mailbox .list-row', { hasText: 'Please call me on +27 82 555 0100' }),
     'the original is marked denied and never delivered').toContainText(/denied/i, { timeout: 10_000 });
 });
+
+test('Ignore asks for a reason first; Cancel changes nothing (demo twin of checklist Item 201)', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('#demo-enter button').click();
+  await page.waitForURL('**/operator.html');
+  await expect(page.locator('#user-name')).not.toBeEmpty();
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  const row = page.locator('#operator-mailbox-list .list-row', { hasText: 'zinc content' });
+  await row.locator('[data-ignore]').click();
+  await expect(page.locator('#ignore-confirm-btn')).toBeDisabled();
+  await page.click('#ignore-cancel-btn');
+  await expect(row.locator('[data-ignore]')).toBeVisible();
+  await row.locator('[data-ignore]').click();
+  await page.selectOption('#ignore-reason', 'respect');
+  await page.click('#ignore-confirm-btn');
+  await expect(row.locator('.badge')).toHaveText('Ignored');
+  await expect(row.locator('[data-ignore]')).toHaveCount(0);
+});
