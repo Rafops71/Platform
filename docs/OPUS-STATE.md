@@ -1,5 +1,20 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## Note 29 Dec: TERMS, ROLE OF THE OPERATOR (his ask, "essential and imperative"); wording put to him, waiting
+
+- His wish: the Operator does not curate, change or edit messages, has no tools to, and screens them only to stop contact details, in any form. Say "screen", never "review".
+- Today's Terms say otherwise and must change with it: s1 ("reads ... to decide what is passed on", "This review"), s10.p4 ("who decides what is passed on"), s10.p8.
+  Section 7 bans contact but never defines contact details. Newest Terms 3.9 take effect 4 Jan 2027. A new version = email + 7 days.
+- Checked: trg_lock_message refuses any change of a message's text; authenticated has UPDATE on messages.status only. But the Operator CAN delete (privilege); check before writing.
+- Law read today: DIFC Law 3 of 2004 as amended by 8 of 2024, art. 8(2)(c): the law the parties agreed applies; without a choice it is now DIFC law, no longer English law. ADGM:
+  English common law applies directly. s15 already chooses English law + DIFC Courts. Untrue terms can be misrepresentation, so "only purpose" must be true.
+- Asked: may the Operator also hold back a clearly unlawful message (B, recommended) or contact details only (A)?
+
+## Note 29 Dec: PR 287 first run red (units-order: a simple read took 17.5 s at 10:34), practice database overloaded again; failed part re-run once
+
+- max-parallel is ALREADY 2. To look into for a lasting repair: leftovers on staging (9,934 terms_acceptances, 9,518 notifications, 3,101 activity_log) make every scan heavier;
+  deleting them needs his yes. Heaviest statement: the test teardown's delete on activity_log (380 ms x 9,346).
+
 ## Note 29 Dec: "BATCH GO protections" GIVEN. Order: PR 287 green -> merge -> live check; THEN rebase claude/page-protections, push, PR, green, merge, live check
 
 - Member demo with the protections: 45 passed. Do not open the second PR while 287 is still testing (the practice database gets overloaded).
