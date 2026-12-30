@@ -15,6 +15,9 @@ begin
      or not has_function_privilege('authenticated', 'public.get_public_listings()', 'execute') then
     raise exception 'Members have no access to the listings or the messages: the privileges did not come with the structure. Run scripts/apply-sql.js on a new project.';
   end if;
+  if has_column_privilege('authenticated', 'public.messages', 'sender_id', 'select') then
+    raise exception 'Members can read who wrote a message (sql/120 is missing). Run scripts/apply-sql.js, then this check again.';
+  end if;
   if has_table_privilege('anon', 'public.email_outbox', 'select') or has_table_privilege('authenticated', 'public.email_outbox', 'select')
      or has_function_privilege('authenticated', 'public.run_email_timer()', 'execute') then
     raise exception 'Members can reach the email queue. Do not open this platform.';
