@@ -38,7 +38,8 @@ NO CHANGE advised: s10 Operator access (he decided 29 Dec: also reads as broker)
 All changes go together in ONE new Terms version (e-mail + 7 days), after BATCH GO.
 Point 1 APPROVED by the owner 30 Dec ("Add broker sentence"), not built yet, new sentence in s7 after the "You must not post false offers ..." sentence: "A mandated intermediary or broker who passes on a statement of their source in good faith, as described in section 5, does not breach this rule."
 Point 2 APPROVED by the owner 30 Dec ("yes"), not built yet, at the end of the s7 paragraph "Subject to any legal requirement, the Operator may withhold ...": "Where a message is withheld because of Contact Details, the Operator will inform the sender of the reason and invite the sender to submit a revised message without them."
-Point 3 (s9) put to him next.
+Point 3 APPROVED by the owner 30 Dec ("Approve point 3"), not built yet, at the end of the s9 paragraph: "You may, however, share such information, to the extent necessary to evaluate or carry out the potential transaction, with your own employees, professional advisers, banks and insurers and, where you act as a mandated intermediary or broker, with the principal or source you represent, provided that they keep it confidential. You are responsible if they do not. You may also disclose information where the law requires it."
+Point 4 (s10, name Cloudflare) put to him next. PR 298 = Mailbox step 1.
 
 ## START HERE after the compact (30 Dec 2026, afternoon)
 - **CLOSED FILE: PR 296** (https://github.com/Rafops71/Platform/pull/296), branch claude/closed-file in /home/user/wt-pass, head c4e387f8349e78f20c6f08c4b53e89ffcd48e3f6, BATCH GO given. sql/118 is APPLIED LIVE and checked. When every check on that head is green (Item 203's browser test above all): merge with the sha pinned, watch main ($S/g1/watch.sh <sha>), tell him. Second opinion on the first head read: nothing to act on.
