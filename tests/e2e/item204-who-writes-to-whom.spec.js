@@ -60,9 +60,15 @@ test('Item204 the Operator sees who writes to whom, and the members do not', asy
   await expect(page.locator('#forward-modal')).toBeHidden({ timeout: 15_000 });
   const member = await browser.newContext();
   const theirs = await member.newPage();
+  // Not only the screen: nothing the database sends to the receiver's browser may carry the writer's name, company or address.
+  const received = [];
+  theirs.on('response', (r) => { if (r.url().includes('/rest/v1/')) received.push(r.text().catch(() => '')); });
   await signIn(theirs, owner);
   await openScreen(theirs, 'mailbox');
   await expect(theirs.locator('#screen-mailbox')).toContainText(ASK, { timeout: 15_000 });
   await expect(theirs.locator('#screen-mailbox')).not.toContainText(/Sven|Sender Trading/);
+  const wire = (await Promise.all(received)).join('\n');
+  expect(wire, 'the message itself did arrive').toContain(ASK);
+  for (const secret of ['Sven', 'Sender Trading', sender.email]) expect(wire).not.toContain(secret);
   await member.close();
 });
