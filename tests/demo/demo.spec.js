@@ -1024,7 +1024,16 @@ test('an offer or a request cannot be posted without its Specification / Grade, 
   expect(await box.evaluate((e) => e.validity.valueMissing), 'another purity must be written').toBe(true);
   await pick('Silver — Bullion');
   await expect(purity).toBeHidden();
-  expect((await box.getAttribute('placeholder')) || '', 'no hint for the others').toBe('');
+  await expect(box, 'an example of what to write, in grey; nothing is filled in').toHaveAttribute('placeholder', 'For example: 99.9%');
+  await expect(box).toHaveValue('');
+  await pick('Iron Ore — Fines');
+  await expect(box).toHaveAttribute('placeholder', 'For example: 62% Fe');
+  await page.click('#lang-toggle .lang-btn >> nth=1');
+  await expect(box, 'the example follows the language').toHaveAttribute('placeholder', 'Por ejemplo: 62 % Fe');
+  await page.click('#lang-toggle .lang-btn >> nth=0');
+  await pick('Urea');
+  expect((await box.getAttribute('placeholder')) || '', 'no example where there is none').toBe('');
+  await pick('Silver — Bullion');
   const names = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
   for (const old of ['Aluminum Ingots — A7/A8', 'Gold', 'Petroleum Coke', 'Ferrochrome', 'Silver', 'Antimony', 'Iron Ore']) expect(names, `${old} is split`).not.toContain(old);
   await box.fill('99.99%');
