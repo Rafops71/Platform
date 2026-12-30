@@ -6,7 +6,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    check https://app.myplatform.trade/REVISION equals it, tell him.
 2y. CLOSE MY ACCOUNT LIVE (main 11314605, all green, button on the live page). GOODS: sql/122 + 123 APPLIED LIVE and checked (36 names), PR opened from claude/split-goods
    (head 4794fb2): watch, second opinion, merge, watch main, tell him. Asking him now: switch on deleting on live (delete-member + restore-member).
-2v. ALL LIVE: goods names (9ec3cb84), close at once + grey examples (PR 302, main 529a3790). Nothing running. Next: his choice; Terms 4.1 on hold (sql/125, tests/97).
+2v. Goods names LIVE (9ec3cb84). PR 302 merged (main 529a3790) but its main run is RED (a browser test on live), NOT published yet: find the cause first. DB sql/124 is live, so the old Send Request button errors until published.
 2w. BUILT, NOT LIVE: close at once. Branch claude/leave-at-once in wt-close (local, on top of grade-examples, on top of split-goods/PR 301). sql/124 close_my_account() (plain
    database function, NO edge function needed). Prepush 55/0, member demo 46, Operator demo 14, trial on staging as a signed-in member (rolled back) worked. BATCH GO GIVEN 30 Dec evening ("BATCH GO"), which
    also carries the grey examples. Then: rebase onto main after 301 merges, push, apply sql/124 live (additive except it drops the two request functions main's Item206 browser test uses:
