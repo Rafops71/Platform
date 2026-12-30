@@ -4,6 +4,9 @@
 $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newest first; where older notes below differ, this wins.
 1. Mailbox (PR 298) LIVE. Lock on the writer's code (PR 299) merged, main 144b90311bf72f6a297a13886c0ee239bfe3a31a: wait for its main CI ($S/g1/watch.sh <sha>),
    check https://app.myplatform.trade/REVISION equals it, tell him.
+2a. PR 300 first run RED: my mistake (closureLine drawn in Approvals instead of Users), fixed, new head da7ae11, new Operator demo test; CI running. Its second opinion is
+   read: nothing real. Item147 failed on the same run from a rare race (match notices without the lock of sql/082): fixed as sql/123 on claude/split-goods (goes with the
+   goods batch; Terms 4.1 therefore becomes sql/124). Split-goods holds sql/122 + 123, prepush 55/0; needs BATCH GO (asked).
 2. CLOSE MY ACCOUNT: sql/121 APPLIED LIVE, PR opened 30 Dec ~16:55 UTC (head f4e8bf0), watch, read second opinion, merge. (Lock: LIVE, main 144b903.) Old text:
    sql/121_close_my_account.sql live (apply-sql.yml, ref = the branch; waits behind a running main CI), check it, write the PR body like $S/pw/pr12.md
    (Items 206, 207; docs/AGREED-2026-12-30-close-my-account.md), open the PR, watch, read the second opinion, merge with the sha pinned, watch main, tell him.
@@ -11,7 +14,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    It still stands on an older close-account commit (19164e8): rebase it onto main after step 2.
 4. GOODS NAMES: he said "Split all three" (30 Dec). BUILT, local branch claude/split-goods on top of close-account (sql/122_split_goods.sql, tests/95, Item 208,
    docs/AGREED-2026-12-30-split-goods.md), prepush 55/0 ($S/pw/prepush-split.log), member demo 46/46. Needs its own BATCH GO; goes out after close account.
-   TERMS 4.1 must be RENUMBERED when rebased: sql/122 -> 123, tests/95 -> 96, SEED_FILE_NUMBERS, sql/NEXT.
+   TERMS 4.1 must be RENUMBERED when rebased: sql/122 -> 124, tests/95 -> 96, SEED_FILE_NUMBERS, sql/NEXT.
    Next question for him: grey example text in the quality box (council block 2), then block 3.
 5. Later, his choice: switch on deleting members on live (needed to complete a close request). Nightly Security grid of 31 Dec: look at Firefox, dashboards, Terms pictures.
 
