@@ -1,5 +1,11 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## MAILBOX BATCH: BATCH GO GIVEN 30 Dec; TWO STEPS, no outage
+- Step 1: branch claude/mailbox-names, sql/119_operator_messages.sql (adds only) applied live, then its PR (body $S/pw/pr11.md), merge when green, publish.
+- Step 2, AFTER step 1 is published: the lock (writer's code refused, Item 205). Full text is on local branch claude/no-writer-code in /home/user/wt-pass
+  (commit 1574f7c): rebuild it as sql/120 on the new main (revoke + column grants, rls_policies.sql, T28, verify-new-project.sql, security-grid.js, HANDOFF -2, test, Item 205).
+  The "LIVE ORDER" line below is replaced by this.
+
 ## 30 Dec 2026, afternoon: Mailbox batch BUILT, waits for BATCH GO
 - Owner: "Build without both": no Ignore, no "Mark as read". Branch claude/mailbox-names (local, /home/user/wt-pass, NOT pushed): From/To + box (Item 204),
   no Ignore, answers to the Operator only Reply with label "Answer to you" and not counted (Item 201 rewritten), writer's code refused to members (sql/119, Item 205).
@@ -31,7 +37,8 @@ RIGHT, to put to him one by one: (1) s7 "false statements" has no exception for 
 NO CHANGE advised: s10 Operator access (he decided 29 Dec: also reads as broker); commission details (in each written commission agreement; s8 already covers affiliates and intermediaries); retention (art 13(2)(a) allows criteria instead of a period); s11 (already keeps what cannot be excluded); s3 (binds the person himself); s15 decided. LATER: s16/placeholders with the company. NOT CHECKED: when a recommended candidate gets the privacy information (art 14(3): within one month at the latest).
 All changes go together in ONE new Terms version (e-mail + 7 days), after BATCH GO.
 Point 1 APPROVED by the owner 30 Dec ("Add broker sentence"), not built yet, new sentence in s7 after the "You must not post false offers ..." sentence: "A mandated intermediary or broker who passes on a statement of their source in good faith, as described in section 5, does not breach this rule."
-Point 2 PUT TO HIM 30 Dec, WAITING, at the end of the s7 paragraph "Subject to any legal requirement, the Operator may withhold ...": "Where a message is withheld because of Contact Details, the Operator may invite the sender to submit a revised message without them."
+Point 2 APPROVED by the owner 30 Dec ("yes"), not built yet, at the end of the s7 paragraph "Subject to any legal requirement, the Operator may withhold ...": "Where a message is withheld because of Contact Details, the Operator will inform the sender of the reason and invite the sender to submit a revised message without them."
+Point 3 (s9) put to him next.
 
 ## START HERE after the compact (30 Dec 2026, afternoon)
 - **CLOSED FILE: PR 296** (https://github.com/Rafops71/Platform/pull/296), branch claude/closed-file in /home/user/wt-pass, head c4e387f8349e78f20c6f08c4b53e89ffcd48e3f6, BATCH GO given. sql/118 is APPLIED LIVE and checked. When every check on that head is green (Item 203's browser test above all): merge with the sha pinned, watch main ($S/g1/watch.sh <sha>), tell him. Second opinion on the first head read: nothing to act on.
