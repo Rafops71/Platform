@@ -342,7 +342,7 @@
     enterAs,
     translations,
     tables: {
-      profiles, listings, document_checklist, messages, message_forward_log, message_reads, kept_messages: [], closed_files: [],
+      profiles, listings, document_checklist, messages, message_forward_log, message_reads, kept_messages: [], closed_files: [], account_closure_requests: [],
       activity_log, matches, notifications, invitations, candidate_recommendations, commodities, reference_counters,
       saved_searches, deals, deal_history, terms_versions, email_outbox: [], listing_translations,
     },

@@ -150,6 +150,7 @@ const DEFAULT_ORDER = [
   '118_closed_file.sql',
   '119_operator_messages.sql',
   '120_no_writer_code.sql',
+  '121_close_my_account.sql',
   'seed_commodities.sql',
 ];
 

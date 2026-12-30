@@ -1051,3 +1051,18 @@ test('Aluminum A7 is posted with an empty grade, and gold keeps its purity when 
   await expect(page.locator('#purity'), 'the edit shows the purity that was saved').toHaveValue('88%');
   await expect(page.locator('#specification')).toBeHidden();
 });
+
+test('a member asks to close the account, sees the date, and withdraws the request (demo twin of checklist Item 206)', async ({ page }) => {
+  await enter(page);
+  await page.evaluate(() => showScreen('profile'));
+  const button = page.locator('#close-account-btn');
+  await button.click();
+  await page.fill('#close-account-reason', 'Retiring');
+  await page.click('#close-account-send');
+  await expect(button).toHaveText('Withdraw Request');
+  await expect(page.locator('#close-account-text')).toContainText('Request sent on');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Retirar solicitud');
+  await button.click();
+  await expect(button).toHaveText('Cerrar mi cuenta');
+});

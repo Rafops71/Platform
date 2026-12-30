@@ -24,7 +24,7 @@ with actual as (
    where n.nspname = 'public' and c.relkind in ('r', 'p')
 ), approved(name) as (values
   ('activity_log'), ('candidate_recommendations'), ('commodities'), ('deal_history'), ('deals'), ('document_checklist'),
-  ('document_requests'), ('email_outbox'), ('email_phrases'), ('email_templates'), ('email_timer_state'), ('kept_messages'), ('closed_files'), ('closed_file_reasons'),
+  ('document_requests'), ('email_outbox'), ('email_phrases'), ('email_templates'), ('email_timer_state'), ('kept_messages'), ('closed_files'), ('closed_file_reasons'), ('account_closure_requests'),
   ('invitations'), ('listing_checks'), ('listing_translations'), ('listings'), ('matches'), ('member_translate_usage'),
   ('message_forward_log'), ('message_reads'), ('messages'),
   ('notifications'), ('profiles'), ('reference_counters'), ('saved_searches'),
@@ -89,7 +89,7 @@ with actual as (
   ('operator_invite_from_recommendation(p_id uuid, p_token text, p_link text, p_lang text, p_privacy_link text)'),
   ('operator_list_candidate_recommendations()'), ('operator_listings_to_check()'), ('operator_messages()'), ('operator_messages_waiting()'), ('purge_orphaned_activity()'),
   ('queue_invitation_email(p_to_email text, p_link text, p_lang text)'),
-  ('record_activity(p_action text, p_details jsonb)'), ('renew_listing(p_listing_id uuid)'),
+  ('record_activity(p_action text, p_details jsonb)'), ('renew_listing(p_listing_id uuid)'), ('request_account_closure(p_reason text)'), ('withdraw_account_closure()'), ('may_see_closure_request(p_profile uuid)'),
   ('send_manual_reminder(p_listing_id uuid)'),
   ('appoint_stand_in(p_profile uuid, p_tier text)'), ('authorize_member_delete(p_profile uuid)'), ('authorize_recovery_link(p_email text)'),
   ('caller_operator_rank()'), ('may_read_kept_messages()'), ('may_read_closed_files()'), ('demote_stand_in(p_profile uuid)'), ('soft_remove_member(p_profile uuid, p_reason text)'), ('restore_member(p_profile uuid)'), ('profile_on_hold_op(p_profile uuid)'), ('profile_on_hold_stand_in(p_profile uuid)'), ('message_on_hold_for_stand_in(p_message uuid)'), ('message_hidden_from_caller(p_message uuid)'), ('my_held_message_stubs()'), ('queue_admin_delete_notice(p_profile uuid, p_reason text)')

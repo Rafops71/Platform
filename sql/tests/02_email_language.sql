@@ -270,7 +270,7 @@ select case when count(*)=0 then 'PASS' else 'FAIL ('||string_agg(template_key,'
 from (
   select template_key from public.email_templates
   -- These two are English only: the Operator side is English only.
-  where template_key not in ('operator_new_message', 'listing_waiting')
+  where template_key not in ('operator_new_message', 'operator_closure_request', 'listing_waiting')
   group by template_key having count(distinct lang) <> 2
 ) missing;
 
