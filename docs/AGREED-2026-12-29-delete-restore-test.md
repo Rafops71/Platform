@@ -10,4 +10,4 @@ The two programs are still NOT switched on on the live site; that needs the owne
 
 Seen on the first run: a member whose account is on hold, and who still has the page open, can read their OWN listing and the messages they had
 already received until their session ends (an hour at most). They cannot see the Trade Board, send anything, or renew the session. The same holds
-for a suspended member. Put to the owner.
+for a suspended member. Put to the owner, who chose to lock the page at once: docs/AGREED-2026-12-30-lock-open-page.md.

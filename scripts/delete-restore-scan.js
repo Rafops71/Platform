@@ -137,12 +137,16 @@ async function main() {
   const held = await profileOf(M);
   check('the member is kept, on hold, with the reason and who did it', held && held.status === 'removed' && held.removed_reason === reason && held.removed_by === senior.profileId, held);
   check('they cannot sign in', !(await canSignIn(M)));
-  // A window that was open keeps its token until it runs out (an hour at most). It still reads the member's OWN rows: their listing, and the
-  // messages forwarded to them before. That is so today for a suspended member too, and is put to the owner; it is not asserted here.
+  // A window that was open keeps its token until it runs out (an hour at most). Since sql/117 it opens nothing (Item 202).
   const board = await asUser(M, '/rest/v1/rpc/get_public_listings', { method: 'POST', body: {} });
   const send = await asUser(M, '/rest/v1/messages', { method: 'POST', prefer: 'return=minimal', body: { sender_id: M.profileId, listing_id: workD.listing, body: `${TAG} from an open window` } });
   const renew = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', key: ANON, body: { refresh_token: open.refresh_token } });
   check('a window they still had open shows no Trade Board, sends no message and cannot renew its session', board.status === 403 && send.status === 403 && !renew.ok, [board.status, send.status, renew.status]);
+  const own = {};
+  for (const t of ['listings', 'messages', 'message_forward_log', 'notifications', 'saved_searches', 'document_checklist', 'terms_acceptances']) own[t] = await rowsSeenBy(M, `/rest/v1/${t}?select=*`);
+  const wipe = await asUser(M, `/rest/v1/listings?id=eq.${work.listing}`, { method: 'DELETE', prefer: 'return=representation' });
+  check('Item202 that window reads nothing of their own any more, and cannot remove their listing', Object.values(own).every((n) => n === 0) && wipe.text === '[]'
+    && (await must('listing', http(`/rest/v1/listings?select=id&id=eq.${work.listing}`))).length === 1, { ...own, wipe: wipe.text });
   check('their listing is off the Trade Board, the other member\'s sight unharmed', !(await listingsSeenBy(N)).includes(work.listing) && (await listingsSeenBy(N)).includes(workD.listing));
   check('no stand-in sees them any more; the admin does', await rowsSeenBy(senior, `/rest/v1/profiles?select=id&id=eq.${M.profileId}`) === 0
     && await rowsSeenBy(junior, `/rest/v1/profiles?select=id&id=eq.${M.profileId}`) === 0 && await rowsSeenBy(admin, `/rest/v1/profiles?select=id&id=eq.${M.profileId}`) === 1);
