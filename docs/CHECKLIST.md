@@ -229,6 +229,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 199 | One tick box, whose words follow the chosen role and Sell or Buy, must be ticked before a listing is published; no role chosen, no box; a change of role or type clears the tick | does |
 | 200 | A broker or mandated intermediary who ticks no document is not asked about documents, and other members read "No supporting documentation stated" | does |
 | 201 | The Operator cannot ignore a member's message without choosing a reason; the reason is kept in the Operator-only log, and the sender still sees only "Sent to the Operator" | MUST NOT |
+| 202 | A member who is suspended or on hold while a page is still open reads, changes and removes nothing any more from that moment, not even their own listing; after reinstatement everything is theirs again | MUST NOT |
 
 ## Open questions on this list
 

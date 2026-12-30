@@ -97,6 +97,14 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
 
+      # Deleting a member and bringing one back: the two programs of this commit, run for real on staging with made-up members
+      # (docs/AGREED-2026-12-29-delete-restore-test.md). Until 29 Dec 2026 nothing had ever run them.
+      - name: A member is deleted, and one is brought back
+        if: ${{ !cancelled() }}
+        run: node scripts/delete-restore-scan.js
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+
       # Collisions: the same action by two hands at the same instant, fired
       # truly in parallel, then the database read to see what stuck.
       - name: Nothing happens twice that should happen once

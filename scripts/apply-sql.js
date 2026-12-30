@@ -146,6 +146,7 @@ const DEFAULT_ORDER = [
   '114_suspended_listings_hidden.sql',
   '115_terms_4_0.sql',
   '116_ignore_reason.sql',
+  '117_blocked_members_shut_out.sql',
   'seed_commodities.sql',
 ];
 
