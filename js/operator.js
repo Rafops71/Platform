@@ -385,8 +385,8 @@ function posterDetail(l) {
   return parts.join(' · ');
 }
 
-/** Who the Operator is dealing with: company, name, seller or buyer, and the position stated on the listing when it is theirs, in the
- *  platform's own words (owner, 30 Dec 2026; Item 204). Console only: a member never sees another member's name. An Operator is never named. */
+/** Who the Operator is dealing with: company, name, seller or buyer, and the position stated on the listing when it is theirs (else the job
+ *  title from their profile), in the platform's own words (owner, 30 Dec 2026; Item 204). Console only: a member never sees another member's name. An Operator is never named. */
 function partyLabel(person, listing) {
   if (!person) return 'name not available';
   if (person.role === 'operator') return 'the Operator';
@@ -394,7 +394,9 @@ function partyLabel(person, listing) {
   if (listing) {
     const owns = listing.user_id === person.id;
     parts.push((listing.type === 'sell') === owns ? 'Seller' : 'Buyer');
-    if (owns) parts.push(listing.poster_role ? POSTER_ROLE_LABELS[listing.poster_role] + (listing.principal_kind ? ` (${PRINCIPAL_KIND_LABELS[listing.principal_kind]})` : '') : 'position not stated');
+    // The member who only writes about a listing stated no position in the deal and is not asked for one: their job title is shown.
+    if (!owns) parts.push(person.job_title);
+    else parts.push(listing.poster_role ? POSTER_ROLE_LABELS[listing.poster_role] + (listing.principal_kind ? ` (${PRINCIPAL_KIND_LABELS[listing.principal_kind]})` : '') : 'position not stated');
   }
   return parts.filter(Boolean).join(' · ');
 }
@@ -403,7 +405,7 @@ function partyLabel(person, listing) {
 async function peopleById(ids) {
   const people = new Map();
   for (const part of chunked([...new Set(ids.filter(Boolean))])) {
-    const { data, error } = await myplatform.from('profiles').select('id,first_name,last_name,company,email,role').in('id', part);
+    const { data, error } = await myplatform.from('profiles').select('id,first_name,last_name,company,job_title,email,role').in('id', part);
     if (error) console.error('[myplatform] names', error.message);
     (data || []).forEach(p => people.set(p.id, p));
   }

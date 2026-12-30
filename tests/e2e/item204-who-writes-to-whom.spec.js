@@ -18,7 +18,7 @@ test.beforeAll(async () => {
   sender = await createAccount({ label: 'i204se', role: 'participant', status: 'approved' });
   // A company with HTML in it: what a member typed must be shown, never run.
   await query(`update public.profiles set first_name = 'Olga', last_name = 'Owner', company = 'Owner <b>Metals</b>' where id = $1`, [owner.profileId]);
-  await query(`update public.profiles set first_name = 'Sven', last_name = 'Sender', company = 'Sender Trading' where id = $1`, [sender.profileId]);
+  await query(`update public.profiles set first_name = 'Sven', last_name = 'Sender', company = 'Sender Trading', job_title = 'Head of Trading' where id = $1`, [sender.profileId]);
   ownerLabel = 'Owner <b>Metals</b> · Olga Owner · Seller';
   senderLabel = 'Sender Trading · Sven Sender · Buyer';
   const listing = async (who, type, role) => (await query(
@@ -40,12 +40,12 @@ test('Item204 the Operator sees who writes to whom, and the members do not', asy
   await signIn(page, operator, 'operator.html');
   await openScreen(page, 'mailbox');
   const row = (body) => page.locator('#operator-mailbox-list .list-row', { hasText: body });
-  await expect(row(ASK).locator('[data-parties]')).toHaveText(`From: ${senderLabel}To: ${ownerLabel} · Broker`, { timeout: 15_000 });
-  await expect(row(ANSWER).locator('[data-parties]'), 'the answer goes the other way').toHaveText(`From: ${ownerLabel} · BrokerTo: ${senderLabel}`);
+  await expect(row(ASK).locator('[data-parties]')).toHaveText(`From: ${senderLabel} · Head of TradingTo: ${ownerLabel} · Broker`, { timeout: 15_000 });
+  await expect(row(ANSWER).locator('[data-parties]'), 'the answer goes the other way').toHaveText(`From: ${ownerLabel} · BrokerTo: ${senderLabel} · Head of Trading`);
 
   await row(ANSWER).locator('[data-forward]').click();
   await expect(page.locator('#forward-target-info')).toContainText(`From: ${ownerLabel} · Broker`);
-  await expect(page.locator('#forward-target-info')).toContainText(`To: ${senderLabel}`);
+  await expect(page.locator('#forward-target-info')).toContainText(`To: ${senderLabel} · Head of Trading`);
   await page.click('#forward-cancel-btn');
 
   await openScreen(page, 'matches');
@@ -69,6 +69,6 @@ test('Item204 the Operator sees who writes to whom, and the members do not', asy
   await expect(theirs.locator('#screen-mailbox')).not.toContainText(/Sven|Sender Trading/);
   const wire = (await Promise.all(received)).join('\n');
   expect(wire, 'the message itself did arrive').toContain(ASK);
-  for (const secret of ['Sven', 'Sender Trading', sender.email]) expect(wire).not.toContain(secret);
+  for (const secret of ['Sven', 'Sender Trading', 'Head of Trading', sender.email]) expect(wire).not.toContain(secret);
   await member.close();
 });

@@ -8,3 +8,5 @@ broker name or the person representing the company as well."
 - Matches had the same gap (found by Claude): the member behind each of the two listings is now named.
 - Operator console only. Members still never see each other's name. An Operator is written as "the Operator", never by name.
 - Each message stands in its own white box, apart from the names and the buttons (his ask, same day).
+- A member who only writes about a listing stated no position in the deal: the Operator then sees their job title from their profile. They are never
+  asked for a role in the message window (his no, same day): everything is drawn from the listing and the profile.
