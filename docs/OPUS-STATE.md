@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## AFTER THE COMPACT (30 Dec 2026): where we are
+- LIVE, all green: Terms 4.0, Ignore with a reason, backup fix, stronger publishing guard (PRs 290 to 293, main aa5ed98).
+- WAITING ON HIM: "Shall I lock an open page at once?" A = lock at once (recommended), B = leave it. (Suspended, or on hold by a senior: up to an hour the open page still reads own rows and may remove the own listing.) If A: database rules change, Items, sql/117.
+- READY, needs BATCH GO: branch claude/test-delete-restore, LOCAL commit in /home/user/wt-pass, not pushed; add the new Terms pictures from the night run (Security grid artifact "pictures").
+- Staging keys for hand runs: Management API api-keys of pqxlfgvjoowawzgoszna; never write them in the repo.
+- After that, one at a time: the owner's choices and minor points further down.
+
 ## JOB NOW: his yes "Build the test" (coders' list 25)
 A real end-to-end test of delete-member and restore-member on STAGING only (deploy both functions to staging pqxlfgvjoowawzgoszna; live stays off, "not yet"). BUILT, not pushed: branch claude/test-delete-restore in /home/user/wt-pass: scripts/delete-restore-scan.js (52 checks, all pass; runs this commit's functions in Deno against staging, nightly in security-grid.yml; also passed against copies deployed on staging, which were removed again; breaking the functions on purpose makes it fail). prepush green. Waits for BATCH GO, with the Terms pictures.
 Asked him: a held or suspended member with an OPEN window can read, edit and delete their OWN rows until the token ends (up to an hour): close that too? WAITING.
