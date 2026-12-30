@@ -219,7 +219,6 @@ window.onLanguageChange = function (lang) {
   if (screen === 'notifications') { loadAlerts(); loadNotifications(); }
   showAlertQuality();
   if (screen === 'profile') loadMyActivity();
-  renderClosureRequest();
   if (screen === 'help') renderHelp(document.getElementById('help-list'));
   if (screen === 'new-listing' && !EDITING_LISTING_ID) {
     document.getElementById('listing-form-title').textContent = t('form.newListing');
@@ -260,7 +259,7 @@ function showScreen(name) {
   if (name === 'mailbox') loadMailbox();
   if (name === 'enquiries') loadEnquiries();
   if (name === 'notifications') { loadAlerts(); loadNotifications(); }
-  if (name === 'profile') { loadMyActivity(); loadClosureRequest(); }
+  if (name === 'profile') loadMyActivity();
   // Set up the first time only: what a member has typed is still there when they come back from another page (Item196).
   if (name === 'new-listing' && !EDITING_LISTING_ID && !LISTING_FORM_READY) resetListingForm();
 }
@@ -2007,17 +2006,13 @@ function fillProfileForm() {
 }
 
 // ------------------------------------------------------ CLOSE MY ACCOUNT ----
-// The member asks, the Operator closes (owner, 30 Dec 2026; sql/121; Item 206). Sending a request changes nothing else: the account, the
-// listings and the messages stay as they are, and the member can take the request back.
-let CLOSURE_REQUEST = null;   // the open request, or null
-
+// The member decides and it happens at once; nobody approves it (owner, 30 Dec 2026; sql/124; Item 206). The window is there so that nobody
+// closes an account by accident.
 function wireCloseAccount() {
   const modal = document.getElementById('close-account-modal');
   const button = document.getElementById('close-account-btn');
   const close = () => { modal.classList.add('hidden'); button.focus(); };
-  renderClosureRequest();
   button.addEventListener('click', () => {
-    if (CLOSURE_REQUEST) { withdrawClosure(); return; }
     document.getElementById('close-account-reason').value = '';
     modal.classList.remove('hidden');
     document.getElementById('close-account-cancel').focus();
@@ -2025,35 +2020,12 @@ function wireCloseAccount() {
   document.getElementById('close-account-cancel').addEventListener('click', close);
   modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   document.getElementById('close-account-send').addEventListener('click', () => withButtonBusy('close-account-send', t('common.sending'), async () => {
-    const { error } = await myplatform.rpc('request_account_closure', { p_reason: document.getElementById('close-account-reason').value });
+    const { error } = await myplatform.rpc('close_my_account', { p_reason: document.getElementById('close-account-reason').value });
     if (error) { showError(errorMessage(error)); return; }
-    close();
-    await loadClosureRequest();
+    // The account is gone, so there is no session left to end on the server: only this browser's copy.
+    await myplatform.auth.signOut({ scope: 'local' });
+    window.location.href = 'index.html?closed=1';
   }));
-}
-
-async function withdrawClosure() {
-  return withButtonBusy('close-account-btn', t('common.sending'), async () => {
-    const { error } = await myplatform.rpc('withdraw_account_closure');
-    if (error) { showError(errorMessage(error)); return; }
-    showSuccess(t('close.withdrawn'));
-  }).then(loadClosureRequest);
-}
-
-async function loadClosureRequest() {
-  const fresh = renderToken('loadClosureRequest');
-  const { data, error } = await myplatform.from('account_closure_requests')
-    .select('requested_at').eq('profile_id', CURRENT_PROFILE.id).is('withdrawn_at', null);
-  if (!fresh()) return;
-  if (error) { showError(errorMessage(error)); return; }
-  CLOSURE_REQUEST = data[0] || null;
-  renderClosureRequest();
-}
-
-function renderClosureRequest() {
-  const text = document.getElementById('close-account-text');
-  text.textContent = CLOSURE_REQUEST ? `${t('close.sentOn', { date: formatDate(CLOSURE_REQUEST.requested_at) })} ${t('close.sentText')}` : t('close.text');
-  document.getElementById('close-account-btn').textContent = t(CLOSURE_REQUEST ? 'close.withdraw' : 'close.title');
 }
 
 // ------------------------------------------------------- RECOMMENDATIONS ----

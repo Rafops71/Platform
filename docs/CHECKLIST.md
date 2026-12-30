@@ -233,8 +233,8 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 203 | When a member is deleted, a closed file keeps who they were, the reason, who deleted them and when, their listings in full, their messages that were never forwarded and which deal files were theirs; if it cannot be written the member is not deleted; only the admin account can read it and nobody can change it | does |
 | 204 | The Operator sees on every message in the Mailbox, and in the Forward window, who wrote it and who it is for (person, company, and the role stated on the listing), and on every match the member behind each listing; the members still never see each other's name | does |
 | 205 | A member is never sent the code of the member who wrote to them: the database refuses the writer of a message to everyone but the Operator | MUST NOT |
-| 206 | A member asks to close their account from their Profile and can withdraw the request; the request closes nothing by itself, and only the member and the Operator see it | MUST NOT |
-| 207 | When a member who asked for it is deleted, the closed file says first that the account was closed at their own request; for anyone else it says no such thing | MUST NOT |
+| 206 | A member closes their own account from their Profile, at once and without anybody's approval: the sign-in and the listings are gone, and Cancel closes nothing; nobody can close somebody else's account this way | does |
+| 207 | The closed file of a member who closed their own account says so first, with their reason if they gave one; for anyone else it says no such thing | MUST NOT |
 | 208 | Silver (Bullion, Doré), Antimony (Ingots, Concentrate) and Iron Ore (Fines, Lump, Pellets, Concentrate) are eight separate commodities; an offer of one is never matched with a request for another; and splitting them changed no listing | does |
 
 ## Open questions on this list

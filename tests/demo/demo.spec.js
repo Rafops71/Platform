@@ -1024,7 +1024,16 @@ test('an offer or a request cannot be posted without its Specification / Grade, 
   expect(await box.evaluate((e) => e.validity.valueMissing), 'another purity must be written').toBe(true);
   await pick('Silver — Bullion');
   await expect(purity).toBeHidden();
-  expect((await box.getAttribute('placeholder')) || '', 'no hint for the others').toBe('');
+  await expect(box, 'an example of what to write, in grey; nothing is filled in').toHaveAttribute('placeholder', 'For example: 99.9%');
+  await expect(box).toHaveValue('');
+  await pick('Iron Ore — Fines');
+  await expect(box).toHaveAttribute('placeholder', 'For example: 62% Fe');
+  await page.click('#lang-toggle .lang-btn >> nth=1');
+  await expect(box, 'the example follows the language').toHaveAttribute('placeholder', 'Por ejemplo: 62 % Fe');
+  await page.click('#lang-toggle .lang-btn >> nth=0');
+  await pick('Urea');
+  expect((await box.getAttribute('placeholder')) || '', 'no example where there is none').toBe('');
+  await pick('Silver — Bullion');
   const names = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
   for (const old of ['Aluminum Ingots — A7/A8', 'Gold', 'Petroleum Coke', 'Ferrochrome', 'Silver', 'Antimony', 'Iron Ore']) expect(names, `${old} is split`).not.toContain(old);
   await box.fill('99.99%');
@@ -1052,17 +1061,18 @@ test('Aluminum A7 is posted with an empty grade, and gold keeps its purity when 
   await expect(page.locator('#specification')).toBeHidden();
 });
 
-test('a member asks to close the account, sees the date, and withdraws the request (demo twin of checklist Item 206)', async ({ page }) => {
+test('a member closes the account: Cancel closes nothing, then it is gone at once (demo twin of checklist Item 206)', async ({ page }) => {
   await enter(page);
   await page.evaluate(() => showScreen('profile'));
-  const button = page.locator('#close-account-btn');
-  await button.click();
-  await page.fill('#close-account-reason', 'Retiring');
-  await page.click('#close-account-send');
-  await expect(button).toHaveText('Withdraw Request');
-  await expect(page.locator('#close-account-text')).toContainText('Request sent on');
+  const modal = page.locator('#close-account-modal');
+  await page.click('#close-account-btn');
+  await expect(modal).toContainText('Your account is closed immediately. This cannot be undone.');
+  await page.click('#close-account-cancel');
+  await expect(modal).toBeHidden();
+  await expect(page.locator('#close-account-btn')).toBeVisible();
   await page.evaluate(() => setLang('es'));
-  await expect(button).toHaveText('Retirar solicitud');
-  await button.click();
-  await expect(button).toHaveText('Cerrar mi cuenta');
+  await page.click('#close-account-btn');
+  await expect(modal).toContainText('Su cuenta se cerrará de inmediato.');
+  await page.click('#close-account-send');
+  await page.waitForURL(/closed=1/);
 });

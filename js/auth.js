@@ -62,6 +62,11 @@ async function initLoginPage() {
     notice.setAttribute('data-i18n', key);
     notice.textContent = t(key);
     notice.classList.remove('hidden');
+  } else if (getQueryParam('closed') === '1') {
+    // The member has just closed their account (js/app.js, Item 206).
+    notice.innerHTML = '<h2 class="mt-0" data-i18n="login.closed"></h2><p data-i18n="login.closedThanks" style="margin-bottom:0;"></p>';
+    applyTranslations(notice);
+    notice.classList.remove('hidden');
   } else if (getQueryParam('reset') === '1') {
     // reset.html sends them back here after signing them out, so the last
     // thing they see is a confirmation and a form that proves the new

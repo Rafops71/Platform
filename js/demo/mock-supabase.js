@@ -96,7 +96,6 @@ const myplatform = (function () {
         const forwarded = new Set(db.message_forward_log.filter((f) => f.to_user_id === p.id).map((f) => f.message_id));
         return rows.filter((r) => forwarded.has(r.id));
       }
-      case 'account_closure_requests': return rows.filter((r) => r.profile_id === p.id);
       case 'message_forward_log': return rows.filter((r) => r.to_user_id === p.id);
       case 'notifications':
       case 'message_reads':
@@ -684,20 +683,12 @@ const myplatform = (function () {
     operator_listings_to_check() { return []; },
     operator_checks_waiting() { return []; },
     // Mirrors sql/088: the caller's own sent messages, denied ones left out, with only 'sent' or 'replied'.
-    // Mirrors sql/121: a request to the Operator; nothing closes by itself.
-    request_account_closure(a) {
+    // Mirrors sql/124: the member's own account goes at once, with their listings.
+    close_my_account() {
       const p = me();
       if (!p || p.status !== 'approved' || p.role !== 'participant') throw err('Your account is not active on this platform.', '42501');
-      const reason = String((a && a.p_reason) || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() || null;
-      let q = db.account_closure_requests.find((r) => r.profile_id === p.id);
-      if (!q) { q = { profile_id: p.id, reason, requested_at: nowIso(), withdrawn_at: null, mailed_at: null }; db.account_closure_requests.push(q); }
-      else if (q.withdrawn_at) Object.assign(q, { reason, requested_at: nowIso(), withdrawn_at: null });
-      return q.requested_at;
-    },
-    withdraw_account_closure() {
-      const p = me();
-      const q = p && db.account_closure_requests.find((r) => r.profile_id === p.id && !r.withdrawn_at);
-      if (q) q.withdrawn_at = nowIso();
+      db.listings = db.listings.filter((l) => l.user_id !== p.id);
+      db.profiles = db.profiles.filter((r) => r.id !== p.id);
       return null;
     },
     // Mirrors sql/119: the Operator's way to read messages with their writer, and how many wait for them.

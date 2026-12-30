@@ -1,3 +1,5 @@
+**Replaced the same day by `AGREED-2026-12-30-leave-at-once.md`: the member leaves alone, nobody confirms it.**
+
 # 30 Dec 2026: Close my account
 
 The owner asked: "Do we have a system for members to delete their account ... and what happens then?" There was none, while section 14 of the Terms says

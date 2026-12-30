@@ -234,23 +234,17 @@ test('a message between members offers Forward and Reply, and no Ignore; it says
   await expect(page.locator('#operator-mailbox-list')).not.toContainText('Ignore');
 });
 
-test('a person waiting for approval is listed with Approve and Reject, and a member who asked to close the account carries the mark in Users only (demo twin of checklist Items 5 and 206)', async ({ page }) => {
-  // The demo has nobody waiting and no request, so both are added to its example data as the page loads it.
+test('a person waiting for approval is listed with Approve and Reject (demo twin of checklist Item 5)', async ({ page }) => {
+  // The demo has nobody waiting, so one is added to its example data as the page loads it.
   await page.route('**/js/demo/seed.js*', async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: `${await response.text()}
-      { const t = window.DEMO_SEED.tables; const [asks, waits] = t.profiles.filter((p) => p.role === 'participant');
-        waits.status = 'pending'; waits.company = 'Waiting Metals'; asks.company = 'Closing Metals';
-        t.account_closure_requests.push({ profile_id: asks.id, reason: '<b>retiring</b>', requested_at: '2026-12-30T10:00:00Z', withdrawn_at: null }); }` });
+      { const t = window.DEMO_SEED.tables; const [waits] = t.profiles.filter((p) => p.role === 'participant');
+        waits.status = 'pending'; waits.company = 'Waiting Metals'; }` });
   });
   await enterConsole(page);
   await page.click('nav.tabs button[data-screen="approvals"]');
   const waiting = page.locator('#approvals-list .list-row', { hasText: 'Waiting Metals' });
   await expect(waiting.locator('[data-approve]')).toBeVisible();
   await expect(waiting.locator('[data-reject]')).toBeVisible();
-  await page.click('nav.tabs button[data-screen="users"]');
-  const row = page.locator('#users-list .list-row', { hasText: 'Closing Metals' });
-  await expect(row.locator('[data-closure]')).toContainText('Asked to close the account 30/12/2026');
-  await expect(row.locator('[data-closure]')).toContainText('Reason: <b>retiring</b>');
-  await expect(page.locator('#users-list [data-closure]'), 'nobody else carries the mark').toHaveCount(1);
 });

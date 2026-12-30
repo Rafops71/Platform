@@ -106,7 +106,7 @@ test.describe.serial('listing statements', () => {
     }
     await pickCommodity(page, OFFER.commodity);
     await expect(page.locator('#specification-star')).toBeVisible();
-    await expect(box).toHaveAttribute('placeholder', '');
+    await expect(box).toHaveAttribute('placeholder', 'For example: 62% Fe');   // its own example, not what gold left behind
     expect(await box.evaluate((e) => e.validity.valueMissing), 'required again for the others').toBe(true);
   });
 
