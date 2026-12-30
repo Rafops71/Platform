@@ -5,7 +5,7 @@
 - Mailbox step 2 (under the same BATCH GO): BUILT, local branch claude/writer-lock in /home/user/wt-close (sql/120, Item 205). Once step 1 is PUBLISHED:
   rebase on main, push, apply 120 live (apply-sql.yml), PR, merge.
 - CLOSE MY ACCOUNT: BUILT, local branch claude/close-account on top of writer-lock (sql/121, Items 206, 207). prepush 55/0, member demo 46/46, Operator demo 13/13.
-  Needs its OWN BATCH GO. The delete function is still off on live: ask him separately.
+  BATCH GO GIVEN 30 Dec ("BATCH GO close account"): after step 2 is merged and published. The delete function is still off on live: ask him separately.
 - Terms version: all texts approved (points 1-6 + closed file); to build next.
 
 ## MAILBOX BATCH: BATCH GO GIVEN 30 Dec; TWO STEPS, no outage
