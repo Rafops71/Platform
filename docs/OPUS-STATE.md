@@ -6,7 +6,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    check https://app.myplatform.trade/REVISION equals it, tell him.
 2a. PR 300 first run RED: my mistake (closureLine drawn in Approvals instead of Users), fixed, new head da7ae11, new Operator demo test; CI running. Its second opinion is
    read: nothing real. Item147 failed on the same run from a rare race (match notices without the lock of sql/082): fixed as sql/123 on claude/split-goods (goes with the
-   goods batch; Terms 4.1 therefore becomes sql/124). Split-goods holds sql/122 + 123, prepush 55/0; needs BATCH GO (asked).
+   goods batch; Terms 4.1 therefore becomes sql/124). Split-goods holds sql/122 + 123, prepush 55/0; BATCH GO GIVEN 30 Dec ("Batch go"), goes after PR 300 is merged and published.
 2. CLOSE MY ACCOUNT: sql/121 APPLIED LIVE, PR opened 30 Dec ~16:55 UTC (head f4e8bf0), watch, read second opinion, merge. (Lock: LIVE, main 144b903.) Old text:
    sql/121_close_my_account.sql live (apply-sql.yml, ref = the branch; waits behind a running main CI), check it, write the PR body like $S/pw/pr12.md
    (Items 206, 207; docs/AGREED-2026-12-30-close-my-account.md), open the PR, watch, read the second opinion, merge with the sha pinned, watch main, tell him.
