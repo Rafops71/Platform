@@ -1,5 +1,12 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## START HERE after the compact (30 Dec 2026, afternoon)
+- **CLOSED FILE: PR 296** (https://github.com/Rafops71/Platform/pull/296), branch claude/closed-file in /home/user/wt-pass, head c4e387f8349e78f20c6f08c4b53e89ffcd48e3f6, BATCH GO given. sql/118 is APPLIED LIVE and checked. When every check on that head is green (Item 203's browser test above all): merge with the sha pinned, watch main ($S/g1/watch.sh <sha>), tell him. Second opinion on the first head read: nothing to act on.
+- **CHATGPT READS THE TERMS (his wish):** he got the full text of Terms 4.0 to paste (the link shows ChatGPT an empty page: the text is filled in by script). He will paste its remarks: check EACH against the Terms and the decisions (docs/AGREED-2026-12-29-terms-operator-role.md), one point at a time, change nothing without his yes. Known already: s10 does not name the closed file's listings and unforwarded messages (one sentence, next Terms round).
+- **NEXT AFTER THAT, promised order:** trade council block 2 as a PICTURE (names of goods: Silver, Antimony, Iron Ore split), then block 3 as a picture (words on the form: "offer" said to a buyer, "Save Listing"), then the small repairs in one package.
+- Tonight's grid (31 Dec, about 09:30 UTC): look at Firefox, the dashboards pictures, the Terms pictures.
+- $S = /tmp/claude-0/s/689472387554/scratchpad. Email copies of deleted members stay (his earlier A was replaced by the closed file).
+
 ## AFTER THE COMPACT (30 Dec 2026): where we are
 - **RECOVERY LINK: DONE 30 Dec.** operator-recovery-link v6 LIVE (same hash as staging), 29/29 staging checks, live answers 401 without a token. Way back: $S/orl-old/index.ts (v5). Staging allow list got app.myplatform.trade/reset.html. The test script is only in the scratchpad ($S/orl-scan.js): could become a nightly test (needs BATCH GO).
 - PR 296 first full run: only my own Item203 browser test red (clicked before the page was ready); repaired, pushed.
