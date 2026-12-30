@@ -15,4 +15,4 @@ broker name or the person representing the company as well."
   has Reply only, the label "Answer to you", and no "Mark as read" button. Item 201 is rewritten. This replaces "Ignore asks for a reason" of 29 Dec;
   the database keeps the old state and log name, unused.
 - **No hidden code** ("make sure member dont get any glimpse of each others id"): the writer's random code no longer travels with a forwarded message;
-  the database refuses it to members. Built in two steps so that no Mailbox breaks: sql/119 and the page first, then the lock itself. This ends the point he parked on 19 Oct 2026 (HANDOFF, -2).
+  the database refuses it to members. Built in two steps so that no Mailbox breaks: sql/119 and the page first, then the lock itself (sql/120, Item 205). This ends the point he parked on 19 Oct 2026 (HANDOFF, -2).

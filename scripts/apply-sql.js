@@ -149,6 +149,7 @@ const DEFAULT_ORDER = [
   '117_blocked_members_shut_out.sql',
   '118_closed_file.sql',
   '119_operator_messages.sql',
+  '120_no_writer_code.sql',
   'seed_commodities.sql',
 ];
 

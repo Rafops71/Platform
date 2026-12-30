@@ -1584,7 +1584,7 @@ async function loadMailbox({ keep = false } = {}) {
 
   // Messages sent TO the member come from the table. Their own sent messages come only through my_sent_messages(), which
   // carries the neutral state "sent" or "replied" and never the Operator's own status (sql/088; owner, 8 Dec 2026).
-  // Who wrote a received message is not asked for: only a message of the member's own has a sender_id here.
+  // Who wrote a received message is not asked for, and the database refuses it (sql/120): only a message of the member's own has a sender_id here.
   const [received, sent, held] = await Promise.all([
     myplatform.from('messages').select('id,listing_id,subject,body,status,created_at').neq('status', 'denied').order('created_at', { ascending: false }),
     myplatform.rpc('my_sent_messages'),

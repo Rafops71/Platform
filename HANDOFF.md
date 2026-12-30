@@ -1076,8 +1076,9 @@ proof, in the same workflow run, and it creates nothing before the proof.
     were deliberately kept out of it. Whether the owner wants them somewhere
     private is open.
 
--2. **PARKED, by the owner, on 2026-10-19: the sender's id on a forwarded
-    message.** A member's mailbox receives each message's raw `sender_id`
+-2. **CLOSED 2026-12-30 (sql/120, Item 205; owner: "make sure member dont get any
+    glimpse of each others id").** Was PARKED on 2026-10-19: the sender's id on a
+    forwarded message. A member's mailbox receives each message's raw `sender_id`
     UUID. It is never printed - `js/app.js:769` uses it once to decide "From
     you" or "To you" and discards it - never emailed, and the profile behind
     it cannot be read (asserted by `sql/tests/01` T28). What a member who
