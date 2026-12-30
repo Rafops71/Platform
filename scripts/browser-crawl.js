@@ -44,7 +44,8 @@ let axeSource = null;
 
 function serve() {
   const proc = spawn(process.execPath, [path.join(__dirname, 'serve.js')], {
-    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1' }, stdio: 'ignore',
+    // SERVE_SUPABASE_URL: the page protections (_headers) name the live database; here the pages talk to staging, so its address must take that place.
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', SERVE_SUPABASE_URL: process.env.SUPABASE_URL || '' }, stdio: 'ignore',
   });
   return proc;
 }
@@ -60,6 +61,9 @@ async function waitForServer() {
 async function newPage(browser, label) {
   const context = await browser.newContext();
   const page = await context.newPage();
+  // axe goes in as an init script: the page protections refuse a script written into the page, and must keep doing so here too.
+  if (!axeSource) axeSource = await (await fetch(AXE)).text();
+  await page.addInitScript({ content: axeSource });
   await page.route('**/js/supabase-config.js', (route) =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: STAGING_CONFIG }));
   page.on('pageerror', (err) => findings.push(`${label}: script error on ${page.url()}: ${err.message}`));
@@ -79,11 +83,11 @@ async function newPage(browser, label) {
 }
 
 async function accessibility(page, where) {
-  if (!axeSource) axeSource = await (await fetch(AXE)).text();
-  await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(async () => {
+    // preload without 'cssom': axe would otherwise fetch the font stylesheet itself, which the page protections rightly refuse. Only its
+    // screen-orientation rule (experimental, off by default) needs that.
     // eslint-disable-next-line no-undef
-    const r = await axe.run(document, { resultTypes: ['violations'] });
+    const r = await axe.run(document, { resultTypes: ['violations'], preload: { assets: ['media'] } });
     return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, targets: v.nodes.map((n) => n.target.join(' ')).slice(0, 10) }));
   });
   for (const v of result) {
