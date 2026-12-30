@@ -9,7 +9,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    (Items 206, 207; docs/AGREED-2026-12-30-close-my-account.md), open the PR, watch, read the second opinion, merge with the sha pinned, watch main, tell him.
 3. TERMS 4.1: local branch claude/terms-4-1 (sql/122), ON HOLD until before the first members; collect later Terms changes in it; not pushed.
    It still stands on an older close-account commit (19164e8): rebase it onto main after step 2.
-4. NEXT PICTURE FOR HIM (promised, not made yet): names of goods, trade council block 2: Silver (bullion / dore), Antimony (ingots / concentrate),
+4. PICTURE SENT ($S/names/goods-names.png), waiting for his yes on the split; no live listing uses the three old names; not built: names of goods, trade council block 2: Silver (bullion / dore), Antimony (ingots / concentrate),
    Iron Ore (fines / lump / pellets / concentrate), in English, as the list on the listing form. Then block 3 (words on the form), one at a time.
 5. Later, his choice: switch on deleting members on live (needed to complete a close request). Nightly Security grid of 31 Dec: look at Firefox, dashboards, Terms pictures.
 
