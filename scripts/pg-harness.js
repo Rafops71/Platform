@@ -154,6 +154,8 @@ const SETUP = [
   'sql/119_operator_messages.sql',
   'sql/120_no_writer_code.sql',
   'sql/121_close_my_account.sql',
+  'sql/122_split_goods.sql',
+  'sql/123_match_notice_lock.sql',
   'sql/seed_commodities.sql',
 ];
 

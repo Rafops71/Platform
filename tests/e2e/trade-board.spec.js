@@ -37,9 +37,9 @@ test.describe('trade board', () => {
        returning reference_number`,
       [poster.profileId, type, commodity, incoterm, place, type === 'sell' ? 'producer' : null, type === 'sell' ? 'held' : null,
        extra.specification || null, extra.notes || null, extra.price || null, extra.price ? 'USD' : null, extra.price ? 'Metric tons' : null])).rows[0].reference_number;
-    ref.sellFob = await mk('sell', 'Antimony', 'FOB', 'Peru', { specification: 'Board spec 99%', notes: 'Board notes for the window', price: '9500' });
-    ref.sellCif = await mk('sell', 'Antimony', 'CIF', 'Chile');
-    ref.buyCif = await mk('buy', 'Antimony', 'CIF', 'Spain', { notes: 'Board request notes' });
+    ref.sellFob = await mk('sell', 'Antimony — Ingots', 'FOB', 'Peru', { specification: 'Board spec 99%', notes: 'Board notes for the window', price: '9500' });
+    ref.sellCif = await mk('sell', 'Antimony — Ingots', 'CIF', 'Chile');
+    ref.buyCif = await mk('buy', 'Antimony — Ingots', 'CIF', 'Spain', { notes: 'Board request notes' });
   });
 
   test.afterAll(async () => { await cleanup(); });
@@ -91,7 +91,7 @@ test.describe('trade board', () => {
     await expect(tradeRow(page, ref.buyCif)).toBeVisible();
 
     // The other filters narrow the one list: the incoterm filter takes the CIF offer and the CIF request out.
-    await page.selectOption('#browse-filter-commodity', 'Antimony');
+    await page.selectOption('#browse-filter-commodity', 'Antimony — Ingots');
     await page.click('#browse-refresh-btn');
     await page.selectOption('#browse-filter-incoterm', 'FOB');
     await page.click('#browse-refresh-btn');

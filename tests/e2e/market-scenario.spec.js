@@ -33,7 +33,7 @@ const SELLER_TWO = { first_name: 'Casimiro', last_name: 'Valdenhoek', company: '
 const BUYER_ONE  = { first_name: 'Ndidi',     last_name: 'Fairweather', company: 'Fairweather Trading BV', phone: '+32471556003' };
 const BUYER_TWO  = { first_name: 'Orsolya',   last_name: 'Kettlewick',  company: 'Kettlewick Resources', phone: '+32471556004' };
 
-const LISTING_ONE = { ref: 'SELL-MKT-0001', commodity: 'Iron Ore',    origin: 'Chile' };
+const LISTING_ONE = { ref: 'SELL-MKT-0001', commodity: 'Iron Ore — Fines',    origin: 'Chile' };
 const LISTING_TWO = { ref: 'SELL-MKT-0002', commodity: 'Zinc Ingots', origin: 'Peru'  };
 
 // Each message identifies its own deal, so a thread appearing in the wrong

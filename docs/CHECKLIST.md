@@ -235,6 +235,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 205 | A member is never sent the code of the member who wrote to them: the database refuses the writer of a message to everyone but the Operator | MUST NOT |
 | 206 | A member asks to close their account from their Profile and can withdraw the request; the request closes nothing by itself, and only the member and the Operator see it | MUST NOT |
 | 207 | When a member who asked for it is deleted, the closed file says first that the account was closed at their own request; for anyone else it says no such thing | MUST NOT |
+| 208 | Silver (Bullion, Doré), Antimony (Ingots, Concentrate) and Iron Ore (Fines, Lump, Pellets, Concentrate) are eight separate commodities; an offer of one is never matched with a request for another; and splitting them changed no listing | does |
 
 ## Open questions on this list
 

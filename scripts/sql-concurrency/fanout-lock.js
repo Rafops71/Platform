@@ -11,7 +11,7 @@
 // window is, not what happens in it. sql/082 adds `for key share` to the SELECT: the removal then WAITS for the insert instead of breaking it.
 //
 // THE NEGATIVE CONTROL. SQL_TEST_FANOUT_CONTROL=no-lock puts the pre-082 function (sql/002's text, no lock) in place first: the same assertions
-// must FAIL (the message is lost, nothing waits). scripts/check-fanout-control.js runs exactly that and requires it.
+// must FAIL (the message is lost, nothing waits). T5 is the same race in generate_matches_for_listing (sql/123); its control puts sql/108's text back. scripts/check-fanout-control.js runs exactly that and requires it.
 
 const ROUNDS = 6;
 const PAUSE_MS = 400;
@@ -21,6 +21,7 @@ const NAMES = [
   'T2 Item133 each Operator removal waited for the message insert (a lock wait the database shows) and then went through',
   'T3 Item133 two Operators removed at the same moment did not deadlock or refuse a message insert',
   'T4 Item133 a registration succeeded while an Operator was removed at the same moment',
+  'T5 Item133 a listing that finds a match was saved while an Operator was removed at the same moment',
 ];
 
 const OLD_FUNCTION = `
@@ -36,6 +37,7 @@ as $$
   where p.role = 'operator' and p.status = 'approved';
 $$;`;
 
+const sqlFile = (name) => require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'sql', name), 'utf8');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const uid = (kind, n) => `fa0e0000-000${kind}-400${kind}-800${kind}-${String(n).padStart(12, '0')}`;
 
@@ -76,10 +78,11 @@ async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } =
   const del = (client, id) => client.query('delete from auth.users where id = $1::uuid', [id]).then(() => 'deleted', (e) => 'ERR ' + e.message);
 
   try {
-    if (noLock) { await admin.query(OLD_FUNCTION); log.push('CONTROL: notify_operators as it was before sql/082 (no lock)'); }
+    if (noLock) { await admin.query(OLD_FUNCTION); await admin.query(sqlFile('revert/123_match_notice_lock_revert.sql')); log.push('CONTROL: notify_operators as it was before sql/082 and the matches as before sql/123 (no lock)'); }
     else {
       const locked = (await admin.query("select prosrc ~* 'for key share of p' as l from pg_proc where proname = 'notify_operators' and pronamespace = 'public'::regnamespace")).rows[0].l;
       if (!locked) throw new Error('the repository function has no key-share lock: sql/082 is not applied');
+      await admin.query(sqlFile('123_match_notice_lock.sql'));   // sql/tests/81 runs sql/108 again, which carries this function without the lock
       log.push('REPOSITORY: notify_operators with sql/082 (for key share on the Operator rows it notifies)');
     }
 
@@ -146,11 +149,29 @@ async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } =
     const regOk = rr[0] === 'OK' && rr[1] === 'deleted' && regWaiting >= 1;
     log.push(`registration while an Operator is removed: registration ${rr[0].slice(0, 70)} | removal ${rr[1]} | removal seen waiting on a lock: ${regWaiting}`);
 
+    // T5: a listing that meets a request. The function is called by itself, so that no other notice of the same insert holds the lock already.
+    const listing = async (type, ref) => (await admin.query(`insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, ${type === 'sell' ? 'origin' : 'destination'},
+        status, reference_number, held) values ($1, $2, 'Fanout metal', 10, 'Metric tons', 'FOB', 'Peru', 'available', $3, true) returning id`, [member, type, ref])).rows[0].id;
+    const [sell, buy] = [await listing('sell', 'SELL-FANOUT'), await listing('buy', 'BUY-FANOUT')];
+    await admin.query('alter table public.listings disable trigger user');
+    await admin.query('update public.listings set held = false where id = any($1::uuid[])', [[sell, buy]]);
+    await admin.query('alter table public.listings enable trigger user');
+    await operator(uid(6, 1), 'fanout-op-match@example.invalid');
+    const [m1, m2] = [await pg.newClient(), await pg.newClient()];
+    const match = m1.query('select public.generate_matches_for_listing($1)', [sell]).then(() => 'OK', (e) => 'ERR ' + e.message);
+    if (!(await insertIsPaused(admin))) log.push('match: the notice never reached the pause (10 s)');
+    const d5 = del(m2, uid(6, 1));
+    const matchWaiting = await lockWaiters(admin);
+    const mm = await Promise.all([match, d5]);
+    const matchOk = mm[0] === 'OK' && mm[1] === 'deleted' && matchWaiting >= 1;
+    log.push(`match while an Operator is removed: match ${mm[0].slice(0, 90)} | removal ${mm[1]} | removal seen waiting on a lock: ${matchWaiting}`);
+
     const results = [
       { name: NAMES[0], passed: saved === ROUNDS && refused === 0, detail: `${saved} of ${ROUNDS} saved, ${refused} refused by the foreign key` },
       { name: NAMES[1], passed: waited === ROUNDS && wentThrough === ROUNDS, detail: `${waited} of ${ROUNDS} waited, ${wentThrough} of ${ROUNDS} went through` },
       { name: NAMES[2], passed: twoOk, detail: `${two.map((x) => x.slice(0, 40)).join(' | ')} | ${waiting} removal(s) seen waiting (1 or more needed)` },
       { name: NAMES[3], passed: regOk, detail: `${rr.map((x) => x.slice(0, 40)).join(' | ')} | ${regWaiting} removal(s) seen waiting (1 or more needed)` },
+      { name: NAMES[4], passed: matchOk, detail: `${mm.map((x) => x.slice(0, 60)).join(' | ')} | ${matchWaiting} removal(s) seen waiting (1 or more needed)` },
     ];
     return { names: NAMES, results, log, stats: { rounds: ROUNDS, saved, refused, waited, wentThrough } };
   } finally {
@@ -159,12 +180,13 @@ async function run(pg, { control = process.env.SQL_TEST_FANOUT_CONTROL || '' } =
       'drop trigger if exists fanout_pause on public.notifications',
       'drop function if exists public.fanout_pause()',
       "delete from public.messages where body like 'fanout %'",
+      "delete from public.listings where reference_number in ('SELL-FANOUT', 'BUY-FANOUT')",
       ...made.users.map((id) => `delete from auth.users where id = '${id}'::uuid`),
       "delete from auth.users where email like 'fanout-%@example.invalid'",
       "delete from public.invitations where email like 'fanout-%@example.invalid'",
       'drop table if exists public.fanout_targets',
     ]) { try { await admin.query(sql); } catch { /* best effort: the throwaway database dies with the run */ } }
-    if (noLock) { try { await admin.query(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'sql', '082_notify_operators_lock.sql'), 'utf8')); } catch { /* as above */ } }
+    if (noLock) { try { await admin.query(sqlFile('082_notify_operators_lock.sql')); await admin.query(sqlFile('123_match_notice_lock.sql')); } catch { /* as above */ } }
   }
 }
 

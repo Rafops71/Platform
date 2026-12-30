@@ -27,7 +27,7 @@ test.describe('documents in the Trade Board window', () => {
       const r = (await query(
         `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, ${type === 'sell' ? 'origin' : 'destination'}, status,
            reference_number, poster_role, principal_kind, docs_seen, truth_confirmed_at, held)
-         values ($1, $2, 'Antimony', 120, 'Metric tons', 'FOB', $3, 'available', public.next_reference($2), 'principal', $4, $5, now(), false)
+         values ($1, $2, 'Antimony — Ingots', 120, 'Metric tons', 'FOB', $3, 'available', public.next_reference($2), 'principal', $4, $5, now(), false)
          returning id, reference_number`,
         [poster.profileId, type, place, type === 'sell' ? 'producer' : null, type === 'sell' ? 'held' : null])).rows[0];
       for (const [doc, ind] of ticks) {

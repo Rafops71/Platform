@@ -124,7 +124,7 @@
       specification: 'Mn 44% minimum, lump', price_conditions: 'Fixed price per ton',
       poster_role: 'broker', principal_kind: null, has_mandate: true,
       mandate_date: '2026-10-20', broker_via: 'Mandate from the producer', docs_seen: 'source_says' }),
-    L(12, { type: 'sell', commodity: 'Iron Ore', quantity: 50000, incoterm: 'CFR', origin: 'Australia',
+    L(12, { type: 'sell', commodity: 'Iron Ore — Fines', quantity: 50000, incoterm: 'CFR', origin: 'Australia',
       specification: '62% Fe fines', price_conditions: 'Index-linked', price_unit: 'Dry Metric Ton Units (DMTU)',
       poster_role: 'principal', principal_kind: 'producer' }),
   ];
@@ -273,10 +273,10 @@
   ];
 
   const commodityNames = [
-    'Aluminum Ingots — A7', 'Aluminum Ingots — A8', 'Antimony', 'Chrome Concentrate', 'Chrome Ore', 'Copper Cathodes — Grade A',
+    'Aluminum Ingots — A7', 'Aluminum Ingots — A8', 'Antimony — Concentrate', 'Antimony — Ingots', 'Chrome Concentrate', 'Chrome Ore', 'Copper Cathodes — Grade A',
     'Copper Concentrate', 'Crude Oil', 'EN590 Diesel', 'Ferrochrome — High Carbon', 'Ferrochrome — Low Carbon', 'HMS 1&2 (80:20)',
-    'Gold — Bullion', 'Gold — Doré', 'Hot Briquetted Iron (HBI)', 'Iron Ore', 'Jet A-1', 'Lead Concentrate', 'Lead Ingots', 'LNG',
-    'Manganese Concentrate', 'Manganese Ore', 'Palladium', 'Petroleum Coke — Calcined', 'Petroleum Coke — Fuel Grade', 'Platinum', 'Silver', 'Steel Billets',
+    'Gold — Bullion', 'Gold — Doré', 'Hot Briquetted Iron (HBI)', 'Iron Ore — Concentrate', 'Iron Ore — Fines', 'Iron Ore — Lump', 'Iron Ore — Pellets', 'Jet A-1', 'Lead Concentrate', 'Lead Ingots', 'LNG',
+    'Manganese Concentrate', 'Manganese Ore', 'Palladium', 'Petroleum Coke — Calcined', 'Petroleum Coke — Fuel Grade', 'Platinum', 'Silver — Bullion', 'Silver — Doré', 'Steel Billets',
     'Thermal Coal', 'Urea', 'Zinc Concentrate', 'Zinc Ingots',
   ];
   const commodities = commodityNames.map((name, i) => ({

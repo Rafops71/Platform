@@ -35,12 +35,12 @@ test.describe('my listings', () => {
        values ($1, $2, $3, 250, 'Metric tons', 'FOB', 'Peru', $4, public.next_reference($2), 'principal', $5, $6, now()${extra ? ", 'reference', 'LME', 'premium', 'amount', 120, 'USD', 'Metric tons'" : ''})
        returning reference_number`,
       [member.profileId, type, commodity, status, type === 'sell' ? 'producer' : null, type === 'sell' ? 'held' : null])).rows[0].reference_number;
-    ref.avail1 = await mk('sell', 'Antimony', 'available', 'ref');
+    ref.avail1 = await mk('sell', 'Antimony — Ingots', 'available', 'ref');
     ref.avail2 = await mk('buy', 'Zinc Ingots', 'available');
     ref.nego = await mk('sell', 'Tin Ingots', 'negotiation');
     ref.closed = await mk('sell', 'Lead Ingots', 'closed');
     ref.archived = await mk('sell', 'Nickel Ingots', 'archived');
-    await query(`insert into public.saved_searches (user_id, commodity) values ($1, 'Antimony')`, [member.profileId]);
+    await query(`insert into public.saved_searches (user_id, commodity) values ($1, 'Antimony — Ingots')`, [member.profileId]);
   });
 
   test.afterAll(async () => { await cleanup(); });
@@ -152,6 +152,6 @@ test.describe('my listings', () => {
     await page.click('#bell');
     await expect(page.locator('#screen-notifications h2').first()).toHaveText('My alerts');
     await expect(page.locator('#alerts-list .list-row')).toHaveCount(1, { timeout: 15_000 });
-    await expect(page.locator('#alerts-list')).toContainText('Antimony');
+    await expect(page.locator('#alerts-list')).toContainText('Antimony — Ingots');
   });
 });

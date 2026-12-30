@@ -118,7 +118,7 @@ test.describe('the screens', () => {
       [member.profileId, commodity, role, kind, role === 'broker' ? 'principal' : null, answer])).rows[0];
     const a = await mk('Copper Concentrate', 'principal', 'producer', 'held');
     const b = await mk('Zinc Ingots', 'broker', null, 'source_says');
-    const c = await mk('Antimony', 'principal', 'trader', 'yes');       // an OLDER principal answer
+    const c = await mk('Antimony — Ingots', 'principal', 'trader', 'yes');       // an OLDER principal answer
     refHeld = a.reference_number; refBroker = b.reference_number; refLegacy = c.reference_number; idLegacy = c.id;
   });
   test.afterAll(async () => { await cleanup(); });

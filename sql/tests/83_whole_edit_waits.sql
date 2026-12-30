@@ -41,7 +41,7 @@ declare v uuid;
 begin
   v := pg_temp.as83('a', format($q$with i as (insert into public.listings (user_id, reference_number, type, commodity, specification, quantity, unit, incoterm, origin,
       price_conditions, currency, price_unit, poster_role, principal_kind, docs_seen, readiness, truth_confirmed)
-    values (%L, 'x', 'sell', 'Iron Ore', 'Grade A', 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer', 'held', '{own_available}', true)
+    values (%L, 'x', 'sell', 'Iron Ore — Fines', 'Grade A', 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer', 'held', '{own_available}', true)
     returning id) select id::text from i$q$, (select pid from who83 where n = 'a')))::uuid;
   perform pg_temp.as83('a', format($q$insert into public.document_checklist (listing_id, doc_type, indicated) values (%1$L, 'Photos', true), (%1$L, 'Videos', false)$q$, v));
   perform public.listing_check_record(v, 'clear');
@@ -88,7 +88,7 @@ delete from act83;
 insert into act83 select 'l', pg_temp.live83();
 insert into act83 select 'when', truth_confirmed_at::text from public.listings where id = pg_temp.id83();
 insert into act83 select 'save', pg_temp.save83(pg_temp.id83(), pg_temp.edit83(), false, true);
-select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 9500 USD Metric tons 100 Iron Ore Grade A Photos' and (select truth_confirmed_at = (select r::timestamptz from act83 where k = 'when') and readiness = '{own_available}' and not held from public.listings where id = pg_temp.id83())
+select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 9500 USD Metric tons 100 Iron Ore — Fines Grade A Photos' and (select truth_confirmed_at = (select r::timestamptz from act83 where k = 'when') and readiness = '{own_available}' and not held from public.listings where id = pg_temp.id83())
             then 'PASS' else 'FAIL ' || (select string_agg(r, '; ') from act83) || pg_temp.shown83(pg_temp.id83()) end
   as "T4 Item190 while the edit waits everybody sees the whole old offer: price, currency, quantity, documents and date";
 select case when pg_temp.as83('a', format($q$select concat_ws(' ', e->'offer'->>'price_conditions', e->'offer'->>'currency', e->'offer'->>'quantity', e->'documents'->>'Photos', e->'documents'->>'Videos')
@@ -102,7 +102,7 @@ select case when pg_temp.as83('op', format($q$select concat_ws(' ', live_offer->
 select case when (select count(*) from public.activity_log where user_id = (select pid from who83 where n = 'a') and action = 'listing_edited' and details->>'listing_id' = pg_temp.id83()::text) = 1 then 'PASS' else 'FAIL' end
   as "T7 the member's edit is in the activity log once";
 insert into act83 select 'yes', coalesce(pg_temp.decide83(pg_temp.id83(), true), 'null');
-select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 8700 EUR Metric tons 50 Iron Ore Grade A Videos'
+select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 8700 EUR Metric tons 50 Iron Ore — Fines Grade A Videos'
              and (select truth_confirmed_at > (select r::timestamptz from act83 where k = 'when') and readiness = '{own_scheduled}' from public.listings where id = pg_temp.id83())
              and (select pending_offer is null and pending_documents is null and verdict = 'clear' from public.listing_checks where listing_id = pg_temp.id83()) then 'PASS'
             else 'FAIL ' || (select r from act83 where k = 'yes') || pg_temp.shown83(pg_temp.id83()) end
@@ -111,7 +111,7 @@ select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 8700 EUR Metric tons 5
 -- a refusal
 insert into act83 select 'r1', pg_temp.save83(pg_temp.id83(), $q$specification = 'Grade B', quantity = 7, currency = 'GBP'$q$, true, true);
 insert into act83 select 'r2', coalesce(pg_temp.decide83(pg_temp.id83(), false), 'null');
-select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 8700 EUR Metric tons 50 Iron Ore Grade A Videos' and pg_temp.as83('a', format('select state from public.my_listing_checks() where listing_id = %L', pg_temp.id83())) = 'refused'
+select case when pg_temp.shown83(pg_temp.id83()) = 'fixed 8700 EUR Metric tons 50 Iron Ore — Fines Grade A Videos' and pg_temp.as83('a', format('select state from public.my_listing_checks() where listing_id = %L', pg_temp.id83())) = 'refused'
              and pg_temp.as83('a', format('select public.my_pending_edit(%L)::text', pg_temp.id83())) is null then 'PASS' else 'FAIL ' || pg_temp.shown83(pg_temp.id83()) end
   as "T9 Item190 a refused edit leaves the whole old offer";
 
@@ -121,24 +121,24 @@ insert into act83 select 'ref', pg_temp.save83(pg_temp.id83(), $q$specification 
 select case when (select r from act83 where k = 'ref') = 'rows 1 rows 0' and pg_temp.shown83(pg_temp.id83()) like 'fixed 8700 EUR%' then 'PASS' else 'FAIL ' || (select r from act83 where k = 'ref') end
   as "T10 Item190 a fixed price can become a reference price, and waits";
 insert into act83 select 'refd', coalesce(pg_temp.decide83(pg_temp.id83(), true), 'null');
-select case when pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 50 Iron Ore Grade A Photos' then 'PASS' else 'FAIL ' || pg_temp.shown83(pg_temp.id83()) end
+select case when pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 50 Iron Ore — Fines Grade A Photos' then 'PASS' else 'FAIL ' || pg_temp.shown83(pg_temp.id83()) end
   as "T11 Item190 and is shown as one after the approval";
 
 -- an edit with nothing to read
 insert into act83 select 'q', pg_temp.save83(pg_temp.id83(), $q$specification = 'Grade A', quantity = 60$q$, true, true);
-select case when pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 60 Iron Ore Grade A Photos+Videos' and not exists (select 1 from public.listing_checks where listing_id = pg_temp.id83() and decided_at is null) then 'PASS'
+select case when pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 60 Iron Ore — Fines Grade A Photos+Videos' and not exists (select 1 from public.listing_checks where listing_id = pg_temp.id83() and decided_at is null) then 'PASS'
             else 'FAIL ' || pg_temp.shown83(pg_temp.id83()) end
   as "T12 Item190 a change of the quantity or the documents alone is live at once";
 
 -- taking a waiting edit back
 insert into act83 select 'u1', pg_temp.save83(pg_temp.id83(), $q$specification = 'Grade C', quantity = 1$q$, false, false);
 insert into act83 select 'u2', pg_temp.save83(pg_temp.id83(), $q$specification = 'Grade A', quantity = 60$q$, true, true);
-select case when not exists (select 1 from public.listing_checks where listing_id = pg_temp.id83()) and pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 60 Iron Ore Grade A Photos+Videos' then 'PASS' else 'FAIL' end
+select case when not exists (select 1 from public.listing_checks where listing_id = pg_temp.id83()) and pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 60 Iron Ore — Fines Grade A Photos+Videos' then 'PASS' else 'FAIL' end
   as "T13 Item190 saving the old offer again takes the waiting edit back";
 
 -- closing, renewing and a word of the member's own
 insert into act83 select 'w1', pg_temp.save83(pg_temp.id83(), $q$specification = 'Grade A', commodity = 'Ask for Bob', quantity = 5$q$, true, true);
-select case when pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 60 Iron Ore Grade A Photos+Videos' and (select 'Ask for Bob' = any(texts) from public.listing_check_texts(pg_temp.id83())) then 'PASS' else 'FAIL ' || coalesce(pg_temp.shown83(pg_temp.id83()), 'hidden') end
+select case when pg_temp.shown83(pg_temp.id83()) = 'reference LME 8 60 Iron Ore — Fines Grade A Photos+Videos' and (select 'Ask for Bob' = any(texts) from public.listing_check_texts(pg_temp.id83())) then 'PASS' else 'FAIL ' || coalesce(pg_temp.shown83(pg_temp.id83()), 'hidden') end
   as "T14 Item186 Item190 a word of the member's own waits to be read, and the old offer stays on show";
 insert into act83 select 'n1', pg_temp.as83('a', format('select public.renew_listing(%L)::text', pg_temp.id83()));
 insert into act83 select 'n2', pg_temp.as83('a', format($q$update public.listings set status = 'closed' where id = %L$q$, pg_temp.id83()));

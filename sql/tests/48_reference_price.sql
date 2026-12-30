@@ -126,7 +126,7 @@ select case when (select msg from t48_edit where label = 'no-tick') = 'Please co
             then 'PASS' else 'FAIL ' || (select string_agg(label || '=' || msg, '; ') from t48_edit) end
   as "T7 Item107 changing the price without confirming the offer again is refused; with the confirmation it is accepted";
 
-select case when (select count(*) from public.commodities where name in ('Gold — Bullion', 'Silver', 'Platinum', 'Palladium')) = 4
+select case when (select count(*) from public.commodities where name in ('Gold — Bullion', 'Silver — Bullion', 'Platinum', 'Palladium')) = 4
              and (select count(*) from public.commodities where name in ('Gold — Bullion', 'Gold — Doré')) = 2
             then 'PASS' else 'FAIL' end
   as "T8 Item108 Gold (bullion and dore), Silver, Platinum and Palladium are in the commodity list, once each";
@@ -137,7 +137,7 @@ select case when (select count(*) from json_object_keys(to_json((select l from p
             then 'PASS' else 'FAIL' end
   as "T9 AFTER THE REVERT the feed has its 21 columns again";
 select case when (select price_adjust from public.listings where reference_number = 'SELL-RP-R1') = 150
-             and (select count(*) from public.commodities where name in ('Gold — Bullion', 'Silver', 'Platinum', 'Palladium')) = 4
+             and (select count(*) from public.commodities where name in ('Gold — Bullion', 'Silver — Bullion', 'Platinum', 'Palladium')) = 4
              and exists (select 1 from pg_constraint where conname = 'listings_price_shape')
             then 'PASS' else 'FAIL' end
   as "T10 Item107 the revert keeps the columns, the constraint, the stored prices and the four commodities";

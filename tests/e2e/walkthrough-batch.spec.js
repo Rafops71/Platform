@@ -23,8 +23,8 @@ const WATCHER = { first_name: 'Olwenna', last_name: 'Fairbourne', company: 'Fair
 // Alphabetically that is Antimony, Iron, Zinc, so the three orders are all different.
 const POSTS = [
   { commodity: 'Zinc Ingots',    notes: 'sort test one' },
-  { commodity: 'Antimony', notes: 'sort test two' },
-  { commodity: 'Iron Ore',       notes: 'sort test three' },
+  { commodity: 'Antimony — Ingots', notes: 'sort test two' },
+  { commodity: 'Iron Ore — Fines',       notes: 'sort test three' },
 ];
 
 let operator, poster, watcher, rejected, suspended;
@@ -129,19 +129,19 @@ test.describe.serial('the walkthrough batch', () => {
     // Which of this test's three rows come first, read from the screen (other rows may exist; only these matter).
     // Rows are recognised by REFERENCE, read from the database for this test's own poster, never by commodity name:
     // other spec files running at the same moment on the other worker (and the leftovers of a cancelled run) also post
-    // Antimony, and a name match counted them (CI run 46221584652, attempt 1: two extra 'Antimony').
+    // Antimony, and a name match counted them (CI run 46221584652, attempt 1: two extra 'Antimony — Ingots').
     const { rows: ownRows } = await query('select reference_number, commodity from public.listings where user_id = $1', [poster.profileId]);
     const commodityOf = new Map(ownRows.map((r) => [r.reference_number, r.commodity]));
     const refsShown = () => page.locator('#browse-list .trade-row td[data-label="Ref. No."]').allTextContents();
     const mine = async () => (await refsShown()).map((t) => commodityOf.get(t.trim())).filter(Boolean);
     await expect(tradeRows(page).first()).toBeVisible({ timeout: 20_000 });
-    await expect.poll(mine, { timeout: 15_000 }).toEqual(['Iron Ore', 'Antimony', 'Zinc Ingots']);
+    await expect.poll(mine, { timeout: 15_000 }).toEqual(['Iron Ore — Fines', 'Antimony — Ingots', 'Zinc Ingots']);
 
     await page.selectOption('#browse-sort', 'oldest');
-    await expect.poll(mine, { timeout: 15_000 }).toEqual(['Zinc Ingots', 'Antimony', 'Iron Ore']);
+    await expect.poll(mine, { timeout: 15_000 }).toEqual(['Zinc Ingots', 'Antimony — Ingots', 'Iron Ore — Fines']);
 
     await page.selectOption('#browse-sort', 'commodity');
-    await expect.poll(mine, { timeout: 15_000 }).toEqual(['Antimony', 'Iron Ore', 'Zinc Ingots']);
+    await expect.poll(mine, { timeout: 15_000 }).toEqual(['Antimony — Ingots', 'Iron Ore — Fines', 'Zinc Ingots']);
     // The whole side shown is alphabetical by commodity, not only this test's rows (item 17's order).
     await expect.poll(async () => {
       // The commodity NAME only: the cell may also hold the documents line (docs/AGREED-2026-12-12-documents-on-board.md), which is not part of the order.
@@ -196,7 +196,7 @@ test.describe.serial('the walkthrough batch', () => {
     }
 
     // With a filter on: the same listings in every order, and the same number the filter alone gives.
-    await page.selectOption('#browse-filter-commodity', 'Iron Ore');
+    await page.selectOption('#browse-filter-commodity', 'Iron Ore — Fines');
     await page.click('#browse-refresh-btn');
     await page.selectOption('#browse-sort', 'newest');
     await expect.poll(async () => (await refs()).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);

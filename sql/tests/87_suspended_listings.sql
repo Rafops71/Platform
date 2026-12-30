@@ -44,7 +44,7 @@ end $$;
 -- One sell offer by a member; p_extra adds or replaces columns. Returns the id, or the refusal.
 create function pg_temp.post87(p_who text, p_extra jsonb default '{}') returns text language plpgsql as $$
 declare v jsonb := jsonb_build_object('user_id', (select pid from who87 where n = p_who), 'reference_number', 'x' || gen_random_uuid(), 'type', 'sell',
-  'commodity', 'Iron Ore', 'specification', 'Grade A', 'quantity', 10, 'unit', 'Metric tons', 'incoterm', 'FOB', 'origin', 'Chile',
+  'commodity', 'Iron Ore — Fines', 'specification', 'Grade A', 'quantity', 10, 'unit', 'Metric tons', 'incoterm', 'FOB', 'origin', 'Chile',
   'poster_role', 'principal', 'principal_kind', 'producer', 'docs_seen', 'held', 'truth_confirmed', true) || p_extra;
   cols text; vals text;
 begin
@@ -62,7 +62,7 @@ create function pg_temp.told87(p_key text) returns text language sql as $$
 create function pg_temp.set87(p_status text) returns text language sql as $$
   select pg_temp.as87('jun', format('update public.profiles set status = %L where id = %L', p_status, (select pid from who87 where n = 'a'))) $$;
 
-select pg_temp.as87('b', format('insert into public.saved_searches (user_id, commodity) values (%L, ''Iron Ore'')', (select pid from who87 where n = 'b')));
+select pg_temp.as87('b', format('insert into public.saved_searches (user_id, commodity) values (%L, ''Iron Ore — Fines'')', (select pid from who87 where n = 'b')));
 insert into act87 select 'l', pg_temp.post87('a');
 insert into act87 select 'h1', pg_temp.post87('a');
 insert into act87 select 'h2', pg_temp.post87('a');

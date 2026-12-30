@@ -67,7 +67,7 @@ begin
   perform set_config('test.uid', u::text, true);
   insert into public.listings (user_id, reference_number, type, commodity, specification, quantity, unit, incoterm, origin, price_conditions, currency, price_unit, poster_role,
       principal_kind, docs_seen, readiness, truth_confirmed)
-    values ((select id from public.profiles where user_id = u), 'x', 'sell', 'Iron Ore', 'Words of ' || p_n, 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons',
+    values ((select id from public.profiles where user_id = u), 'x', 'sell', 'Iron Ore — Fines', 'Words of ' || p_n, 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons',
       'principal', 'producer', 'held', '{own_available}', true) returning id into v;
   select text_hash into h from public.listing_check_texts(v);
   perform set_config('test.uid', '', true);

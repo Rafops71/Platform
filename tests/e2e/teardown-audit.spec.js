@@ -107,7 +107,7 @@ test('Item130 forgetRemovedListing removes the rows of a listing the page remove
 test('Item130 cleanup() removes every row of this run, and nothing that is not this run\'s', async () => {
   test.setTimeout(180_000);
   const stays = await insertListing(seller, 'Copper Concentrate');   // still there when teardown starts
-  const removed = await insertListing(buyer, 'Silver');
+  const removed = await insertListing(buyer, 'Silver — Bullion');
   await removeTestListing(removed);
   const message = (await query(
     `insert into public.messages (sender_id, listing_id, body, status) values ($1, $2, 'teardown audit message two', 'pending_review') returning id`,

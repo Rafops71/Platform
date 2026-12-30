@@ -9,7 +9,7 @@ const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures
 const { openScreen, signIn, showTradeSide } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
-const COMMODITY = 'Antimony';
+const COMMODITY = 'Antimony — Ingots';
 let watcher, other;
 
 test.beforeAll(async () => {

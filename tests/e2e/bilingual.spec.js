@@ -93,7 +93,7 @@ test.describe.serial('bilingual participant interface', () => {
     await expect(page.locator('#unit option[value="Metric tons"]')).toHaveText('Toneladas métricas');
 
     await page.check('input[name="type"][value="sell"]');
-    await pickCommodity(page, 'Antimony');
+    await pickCommodity(page, 'Antimony — Ingots');
     await page.fill('#quantity', '750');
     await page.selectOption('#unit', 'Metric tons');
     await page.selectOption('#incoterm', 'FOB');
