@@ -4,7 +4,7 @@
 $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newest first; where older notes below differ, this wins.
 1. Mailbox (PR 298) LIVE. Lock on the writer's code (PR 299) merged, main 144b90311bf72f6a297a13886c0ee239bfe3a31a: wait for its main CI ($S/g1/watch.sh <sha>),
    check https://app.myplatform.trade/REVISION equals it, tell him.
-2. CLOSE MY ACCOUNT, BATCH GO GIVEN: local branch claude/close-account (head f4e8bf0, on main 144b903, prepush 55/0 in $S/pw/prepush-close.log). Then: push the branch, apply
+2. CLOSE MY ACCOUNT: sql/121 APPLIED LIVE, PR opened 30 Dec ~16:55 UTC (head f4e8bf0), watch, read second opinion, merge. (Lock: LIVE, main 144b903.) Old text:
    sql/121_close_my_account.sql live (apply-sql.yml, ref = the branch; waits behind a running main CI), check it, write the PR body like $S/pw/pr12.md
    (Items 206, 207; docs/AGREED-2026-12-30-close-my-account.md), open the PR, watch, read the second opinion, merge with the sha pinned, watch main, tell him.
 3. TERMS 4.1: local branch claude/terms-4-1 (sql/122), ON HOLD until before the first members; collect later Terms changes in it; not pushed.
