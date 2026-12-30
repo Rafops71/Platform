@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## 30 Dec 2026, afternoon: Mailbox batch BUILT, waits for BATCH GO
+- Owner: "Build without both": no Ignore, no "Mark as read". Branch claude/mailbox-names (local, /home/user/wt-pass, NOT pushed): From/To + box (Item 204),
+  no Ignore, answers to the Operator only Reply with label "Answer to you" and not counted (Item 201 rewritten), writer's code refused to members (sql/119, Item 205).
+- prepush 55/0, Operator demo 13/13, member demo 45/45. Browser tests of Items 201, 204, 205 run only in CI.
+- LIVE ORDER: once sql/119 is on live, the OLD published page (select *) cannot open the Mailbox until the new page is published (main CI, about 45 min).
+  So: green PR first, then sql/119 on live, merge straight after. Tell him.
+- After it: Terms point 2 (firmer sentence), then points 3-6.
+
 ## NAMES IN THE OPERATOR MAILBOX: APPROVED 30 Dec (his words: "As the operator, I'm supposed to see who we are talking to ... company name or the broker name or the person")
 BUILT, local branch claude/mailbox-names (/home/user/wt-pass, from main 45f0c0e), NOT pushed, NOT live, needs BATCH GO. From/To on every message and in the Forward window, names on Matches; Item 204; docs/AGREED-2026-12-30-mailbox-names.md. Prepush 55/0 (before the last small operator.html change: run again), Operator demo 13/13. item204 browser test not run yet (needs the DB key, only in CI).
 His rule 30 Dec: "the names of the members should be visible only to operators of course, make sure member dont get any glimpse of each others id". Checked on live policies: a member can read only their own profile and listings; Browse function returns no owner. ONE known trace: a forwarded message carries the writer's sender_id (random code) in the browser data, never on screen (HANDOFF point -2, parked by him 19 Oct). PUT TO HIM, WAITING: close it too (plan: received messages through a function without sender_id, messages_select for Operators only; needs a migration, 119).
