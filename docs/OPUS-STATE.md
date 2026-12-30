@@ -1,5 +1,13 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## STATE 30 Dec evening
+- Mailbox step 1: PR 298 MERGED, main 560e88e6; main CI running, then published.
+- Mailbox step 2 (under the same BATCH GO): BUILT, local branch claude/writer-lock in /home/user/wt-close (sql/120, Item 205). Once step 1 is PUBLISHED:
+  rebase on main, push, apply 120 live (apply-sql.yml), PR, merge.
+- CLOSE MY ACCOUNT: BUILT, local branch claude/close-account on top of writer-lock (sql/121, Items 206, 207). prepush 55/0, member demo 46/46, Operator demo 13/13.
+  Needs its OWN BATCH GO. The delete function is still off on live: ask him separately.
+- Terms version: all texts approved (points 1-6 + closed file); to build next.
+
 ## MAILBOX BATCH: BATCH GO GIVEN 30 Dec; TWO STEPS, no outage
 - Step 1: branch claude/mailbox-names, sql/119_operator_messages.sql (adds only) applied live, then its PR (body $S/pw/pr11.md), merge when green, publish.
 - Step 2, AFTER step 1 is published: the lock (writer's code refused, Item 205). Full text is on local branch claude/no-writer-code in /home/user/wt-pass
