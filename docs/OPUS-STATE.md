@@ -2,7 +2,8 @@
 
 ## NAMES IN THE OPERATOR MAILBOX: APPROVED 30 Dec (his words: "As the operator, I'm supposed to see who we are talking to ... company name or the broker name or the person")
 BUILT, local branch claude/mailbox-names (/home/user/wt-pass, from main 45f0c0e), NOT pushed, NOT live, needs BATCH GO. From/To on every message and in the Forward window, names on Matches; Item 204; docs/AGREED-2026-12-30-mailbox-names.md. Prepush 55/0 (before the last small operator.html change: run again), Operator demo 13/13. item204 browser test not run yet (needs the DB key, only in CI).
-NEXT QUESTION to him: the Ignore button (below); build into the same branch, then BATCH GO.
+His rule 30 Dec: "the names of the members should be visible only to operators of course, make sure member dont get any glimpse of each others id". Checked on live policies: a member can read only their own profile and listings; Browse function returns no owner. ONE known trace: a forwarded message carries the writer's sender_id (random code) in the browser data, never on screen (HANDOFF point -2, parked by him 19 Oct). PUT TO HIM, WAITING: close it too (plan: received messages through a function without sender_id, messages_select for Operators only; needs a migration, 119).
+THEN: the Ignore button (below); build into the same branch, then BATCH GO.
 
 ## IGNORE BUTTON (30 Dec, his remark: "why would I ignore a message from one member to another member? That doesn't make sense")
 Put to him with a picture, WAITING: remove Ignore from messages between members (left: Forward, Reply, and Ask member to rewrite inside the Forward window). A member's answer to the Operator's own message: only Reply + "Mark as read" (new name, replaces Ignore there).
