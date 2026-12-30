@@ -1877,6 +1877,7 @@ function dealSelect(id, field, current) {
 async function loadDeals() {
   const fresh = renderToken('op:loadDeals');
   loadKeptMessages();
+  loadClosedFiles();
   const container = document.getElementById('deals-list');
   container.innerHTML = '<p class="empty-state">Loading…</p>';
   const { data, error } = await myplatform.from('deals').select('*').order('opened_at', { ascending: false });
@@ -1963,6 +1964,29 @@ async function loadKeptMessages() {
         ${k.subject ? `<p><strong>${escapeHtml(k.subject)}</strong></p>` : ''}
         <p style="white-space:pre-wrap;">${escapeHtml(k.body)}</p>
         ${k.translation ? `<div class="list-row-meta">Translation sent with it:</div><p style="white-space:pre-wrap;">${escapeHtml(k.translation)}</p>` : ''}
+      </div>`).join('');
+}
+
+/** sql/118: the closed file of each deleted member. Only the admin seat may read them; with none to show the card stays away. */
+async function loadClosedFiles() {
+  const fresh = renderToken('op:loadClosedFiles');
+  const card = document.getElementById('closed-files-card');
+  const { data, error } = await myplatform.from('closed_files').select('*').order('deleted_at', { ascending: false });
+  if (!fresh()) return;
+  if (error) console.error('[myplatform] closed files', error.message);
+  card.classList.toggle('hidden', !error && !(data || []).length);
+  const part = (title, rows) => rows.length ? `<details><summary>${escapeHtml(title)} (${rows.length})</summary>${rows.join('')}</details>` : '';
+  document.getElementById('closed-files-list').innerHTML = error
+    ? `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`
+    : data.map(f => `
+      <div class="list-row" data-closed-file="${escapeHtml(f.profile_id)}">
+        <div class="list-row-top"><span class="list-row-title">${escapeHtml(f.name)}${f.company ? ` (${escapeHtml(f.company)})` : ''}</span></div>
+        <div class="list-row-meta">${escapeHtml([f.email, f.country].filter(Boolean).join(' · '))}</div>
+        <div class="list-row-meta">registered ${escapeHtml(formatDate(f.registered_at))} · deleted ${escapeHtml(formatDateTime(f.deleted_at))}</div>
+        <p style="white-space:pre-wrap;"><strong>Reason:</strong> ${escapeHtml(f.reason)}</p>
+        ${part('Listings', f.listings.map(l => `<div class="list-row-meta" style="margin-top:8px;"><strong>${escapeHtml(l.reference_number)} · ${escapeHtml(l.commodity)}</strong></div>${listingReadHtml(l, false)}`))}
+        ${part('Messages never forwarded', f.messages.map(m => `<div class="list-row-meta" style="margin-top:8px;">${escapeHtml([m.listing_ref || 'No listing', m.commodity].filter(Boolean).join(' · '))} · written ${escapeHtml(formatDateTime(m.written_at))}</div>${m.subject ? `<p><strong>${escapeHtml(m.subject)}</strong></p>` : ''}<p style="white-space:pre-wrap;">${escapeHtml(m.body)}</p>`))}
+        ${part('Deal files', f.deals.map(d => `<div class="list-row-meta">${escapeHtml(d.listing_ref)} · ${escapeHtml(d.side)} · opened ${escapeHtml(formatDate(d.opened_at))}</div>`))}
       </div>`).join('');
 }
 

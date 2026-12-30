@@ -189,6 +189,12 @@ async function main() {
   check('nothing of theirs is left: listings, messages, notices, alerts, forwards', Object.values(left).every((n) => n === 0), left);
   const kept = (await must('kept', http(`/rest/v1/kept_messages?select=body&or=(sender_id.eq.${D.profileId},receiver_id.eq.${D.profileId})`))).map((k) => k.body).sort();
   check('the two forwarded messages are kept, the one never forwarded is not', JSON.stringify(kept) === JSON.stringify(workD.kept), kept);
+  const [file] = await must('closed file', http(`/rest/v1/closed_files?select=*&profile_id=eq.${D.profileId}`));
+  check('Item203 the closed file has the reason, who deleted them, their listing in full and the message never forwarded',
+    file && file.reason === reason && file.deleted_by === admin.profileId && file.email === D.email && file.listings.length === 1 && file.listings[0].id === workD.listing
+    && file.listings[0].specification === 'as agreed' && file.messages.length === 1 && file.messages[0].body === `${TAG} never forwarded from ${D.label}`, file);
+  check('Item203 the admin reads the file; no stand-in and no member does', await rowsSeenBy(admin, `/rest/v1/closed_files?select=profile_id&profile_id=eq.${D.profileId}`) === 1
+    && await rowsSeenBy(senior, '/rest/v1/closed_files?select=profile_id') === 0 && await rowsSeenBy(N, '/rest/v1/closed_files?select=profile_id') === 0);
   const m3 = (await mails(D)).slice(dMails);
   check('one email, with the reason, was queued before the address was gone', m3.length === 1 && m3[0].body_text.includes(reason), m3);
   check('one log line, in the admin\'s name', JSON.stringify(await logged(D, 'member_deleted')) === JSON.stringify([admin.profileId]), await logged(D, 'member_deleted'));
@@ -203,13 +209,15 @@ async function main() {
 async function sweep() {
   for (const p of people) {
     await http(`/rest/v1/kept_messages?or=(sender_id.eq.${p.profileId},receiver_id.eq.${p.profileId})`, { method: 'DELETE' });
+    await http(`/rest/v1/closed_files?profile_id=eq.${p.profileId}`, { method: 'DELETE' });
     await http(`/rest/v1/activity_log?details->>profile=eq.${p.profileId}`, { method: 'DELETE' });
   }
   await cleanup();
   for (const p of people) await http(`/rest/v1/kept_messages?or=(sender_id.eq.${p.profileId},receiver_id.eq.${p.profileId})`, { method: 'DELETE' });
+  await http(`/rest/v1/closed_files?email=like.${TAG}*`, { method: 'DELETE' });
   await http(`/rest/v1/email_outbox?to_email=like.${TAG}*`, { method: 'DELETE' });
   const rest = [];
-  for (const [t, q] of [['profiles', `email=like.${TAG}*`], ['email_outbox', `to_email=like.${TAG}*`], ['kept_messages', `body=like.${TAG}*`], ['invitations', `email=like.${TAG}*`]]) {
+  for (const [t, q] of [['profiles', `email=like.${TAG}*`], ['email_outbox', `to_email=like.${TAG}*`], ['kept_messages', `body=like.${TAG}*`], ['closed_files', `email=like.${TAG}*`], ['invitations', `email=like.${TAG}*`]]) {
     const n = (await must(t, http(`/rest/v1/${t}?select=*&${q}`))).length;
     if (n) rest.push(`${t}: ${n}`);
   }
