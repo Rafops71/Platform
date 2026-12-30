@@ -2,7 +2,7 @@
 
 ## AFTER THE COMPACT (30 Dec 2026): where we are
 - LIVE, all green: Terms 4.0, Ignore with a reason, backup fix, stronger publishing guard (PRs 290 to 293, main aa5ed98).
-- HE CHOSE A ("Lock it at once", 30 Dec): being built. The question was: "Shall I lock an open page at once?" A = lock at once (recommended), B = leave it. (Suspended, or on hold by a senior: up to an hour the open page still reads own rows and may remove the own listing.) If A: database rules change, Items, sql/117.
+- HE CHOSE A ("Lock it at once", 30 Dec): BUILT, second local commit on claude/test-delete-restore (sql/117, sql/tests/90, Item 202, tests/e2e/item202-open-page-locked.spec.js NOT yet run: needs CI). All database tests and prepush 55/0 green; applied on STAGING only; scan 53/53 there. On BATCH GO: apply 117 live from the branch (apply-sql.yml), PR, merge; then a second PR with the Terms pictures after the night run. The question was: "Shall I lock an open page at once?" A = lock at once (recommended), B = leave it. (Suspended, or on hold by a senior: up to an hour the open page still reads own rows and may remove the own listing.) If A: database rules change, Items, sql/117.
 - READY, needs BATCH GO: branch claude/test-delete-restore, LOCAL commit in /home/user/wt-pass, not pushed; add the new Terms pictures from the night run (Security grid artifact "pictures").
 - Staging keys for hand runs: Management API api-keys of pqxlfgvjoowawzgoszna; never write them in the repo.
 - After that, one at a time: the owner's choices and minor points further down.
