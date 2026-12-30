@@ -196,6 +196,8 @@ the same commit.
 - **Explain before asking (his words, 29 Dec 2026):** "when you explain to me, I get and understand everything and I agree with
   everything." Before starting or asking: say where the job comes from (did he ask for it, or did Claude find it), what it is with an
   everyday comparison, and what is live and what is not. One subject per message. Something Claude found itself waits its turn.
+- **No members yet (his words, 30 Dec 2026):** "you do realise we have no members yet,our app isnt finished". Do not ask him about e-mails to
+  members, notice periods or downtime as if members were waiting. Finish the app first; collect Terms changes and publish them in one version later.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every

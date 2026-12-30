@@ -7,7 +7,7 @@
 - CLOSE MY ACCOUNT: BUILT, local branch claude/close-account on top of writer-lock (sql/121, Items 206, 207). prepush 55/0, member demo 46/46, Operator demo 13/13.
   BATCH GO GIVEN 30 Dec ("BATCH GO close account"): after step 2 is merged and published. The delete function is still off on live: ask him separately.
 - TERMS 4.1: BUILT, local branch claude/terms-4-1 on top of close-account in /home/user/wt-close (sql/122, tests/95, docs/AGREED-2026-12-30-terms-4-1.md), database tests pass.
-  Broker sentence moved to the end of its paragraph (told him). WAITING for his yes on the e-mail summary (terms/changes/4.1.en.txt), then its own BATCH GO.
+  Broker sentence moved to the end of its paragraph (told him). ON HOLD: he said "we have no members yet, our app isnt finished" (30 Dec): do not ask about the e-mail summary; keep 4.1 ready, collect later changes in it, publish once before the first members (his BATCH GO).
   A changed summary means: npm run terms:seed again. Branches are stacked: rebase each on main after the one before it is squash-merged.
 
 ## MAILBOX BATCH: BATCH GO GIVEN 30 Dec; TWO STEPS, no outage
