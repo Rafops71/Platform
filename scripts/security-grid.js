@@ -47,6 +47,9 @@ const EXPECTED = {
   // anon has no grant; a member holds the select grant but the policy returns
   // them no rows. Nobody else may touch it.
   candidate_recommendations: { operator: ['read'] },
+  // The closed file of a deleted member, and the reason noted for it (sql/118). The file: the admin seat only. The reason: nobody.
+  closed_file_reasons: {},
+  closed_files:        {},
   deal_history:        { operator: ['read'] },
   deals:               { operator: ['read', 'change'] },
   document_checklist:  { operator: ['read', 'write'] },   // moderation

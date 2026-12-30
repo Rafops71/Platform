@@ -138,6 +138,7 @@ const SUITES = [
   'sql/tests/88_terms_4_0.sql',
   'sql/tests/89_ignore_reason.sql',
   'sql/tests/90_blocked_members_shut_out.sql',
+  'sql/tests/91_closed_file.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
