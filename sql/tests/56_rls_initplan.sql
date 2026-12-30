@@ -192,14 +192,14 @@ select case when (select count(*) from t56_old o join pg_policies p on p.scheman
                    and (coalesce(qual,'') || coalesce(with_check,'')) ~ '\( SELECT (public\.|auth\.)?(is_operator|current_profile_id|is_approved_participant|uid)\(\) AS') = 0
              and (select count(*) from (select tablename, policyname, cmd, roles::text, permissive from pg_policies where schemaname = 'public'
                                          except select * from t56_shape) x) = 0
-             and (select count(*) from pg_policies where schemaname = 'public') = 46
+             and (select count(*) from pg_policies where schemaname = 'public') = 47
             then 'PASS' else 'FAIL' end
-  as "T2a the revert restores the old text of all 43 policies word for word and changes nothing else about the 46";
+  as "T2a the revert restores the old text of all 43 policies word for word and changes nothing else about the 47";
 
 -- apply 084 again
 \i sql/084_rls_initplan.sql
 select case when (select count(*) from t56_new_text n join pg_policies p on p.schemaname = 'public' and p.tablename = n.tbl and p.policyname = n.pol
-                   and p.qual is not distinct from n.q and p.with_check is not distinct from n.c) = 46
+                   and p.qual is not distinct from n.q and p.with_check is not distinct from n.c) = 47
              and (select count(*) from (select tablename, policyname, cmd, roles::text, permissive from pg_policies where schemaname = 'public'
                                          except select * from t56_shape) x) = 0
             then 'PASS' else 'FAIL' end

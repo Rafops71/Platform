@@ -152,6 +152,7 @@ async function fill(c) {
     // 4. the safety check notices what is missing
     const verify = (db) => sh(path.join(PG_BIN, 'psql'), [url(db), '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(__dirname, 'verify-new-project.sql')]);
     for (const [label, sql] of [['row protection switched off', 'alter table public.messages disable row level security'], ['the members\' privileges missing', 'revoke select on public.listings from authenticated'],
+      ['the writer of a message readable by members', 'grant select on public.messages to authenticated'],
       ['the email queue open to members', 'grant select on public.email_outbox to authenticated'], ['the registration trigger missing', 'drop trigger on_auth_user_created on auth.users'],
       ['a timer missing', "create schema cron; create table cron.job (jobname text, active boolean); insert into cron.job values ('send-emails', true)"]]) {
       await on('postgres', async (c) => { await c.query('drop database if exists bad'); await c.query('create database bad template built'); });

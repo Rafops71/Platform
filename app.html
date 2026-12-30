@@ -591,6 +591,13 @@
         <button type="submit" class="btn btn-secondary" style="margin-top:12px;" data-i18n="profile.updatePassword">Update Password</button>
       </form>
     </div>
+
+    <!-- A request to the Operator, not a delete: nothing closes by itself (owner, 30 Dec 2026; sql/121; Item 206). -->
+    <div class="card" id="close-account-card">
+      <h3 data-i18n="close.title">Close my account</h3>
+      <p class="text-muted" id="close-account-text"></p>
+      <button type="button" class="btn btn-secondary" id="close-account-btn"></button>
+    </div>
   </section>
 
 </main>
@@ -600,6 +607,26 @@
 <footer class="app-footer">
   <a href="terms.html" target="_blank" rel="noopener" id="footer-terms-link" data-i18n="app.footer.terms">Terms &amp; Conditions</a>
 </footer>
+
+<!-- Close my account: what happens, before the request is sent -->
+<div id="close-account-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="close-account-title" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:900;overflow-y:auto;">
+  <div class="card" style="max-width:520px;margin:50px auto;">
+    <h2 class="mt-0" id="close-account-title" data-i18n="close.title">Close my account</h2>
+    <p data-i18n="close.intro">Your request is sent to the Operator, who confirms it. Until then your account stays open and you can withdraw the request.</p>
+    <p><strong data-i18n="close.when">When your account is closed:</strong></p>
+    <ul style="padding-left:20px;margin:6px 0 14px;line-height:1.6;">
+      <li data-i18n="close.point1">You can no longer sign in, and your listings are removed.</li>
+      <li data-i18n="close.point2">The records described in section 10 of the Terms are kept.</li>
+      <li data-i18n="close.point3">Commission obligations under section 8 of the Terms continue.</li>
+    </ul>
+    <label for="close-account-reason" data-i18n="close.reason">Reason (optional)</label>
+    <textarea id="close-account-reason" maxlength="500"></textarea>
+    <div class="row" style="margin-top:14px;">
+      <button type="button" class="btn btn-danger" id="close-account-send" data-i18n="close.send">Send Request</button>
+      <button type="button" class="btn btn-secondary" id="close-account-cancel" data-i18n="common.cancel">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <!-- Contact / message modal -->
 <div id="contact-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:900;">
