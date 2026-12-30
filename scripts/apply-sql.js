@@ -153,6 +153,7 @@ const DEFAULT_ORDER = [
   '121_close_my_account.sql',
   '122_split_goods.sql',
   '123_match_notice_lock.sql',
+  '124_leave_at_once.sql',
   'seed_commodities.sql',
 ];
 

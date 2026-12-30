@@ -17,7 +17,8 @@ alter table auth.users add column if not exists encrypted_password text;
 -- from a session GUC so tests can switch identities.
 create or replace function auth.uid() returns uuid
 language sql stable as $$
-  select nullif(current_setting('test.uid', true), '')::uuid;
+  -- '{}' = a function has put the caller's claims aside for this transaction (sql/124); on Supabase auth.uid() is then null too.
+  select case when current_setting('request.jwt.claims', true) = '{}' then null else nullif(current_setting('test.uid', true), '')::uuid end;
 $$;
 
 do $$ begin

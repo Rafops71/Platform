@@ -1061,17 +1061,18 @@ test('Aluminum A7 is posted with an empty grade, and gold keeps its purity when 
   await expect(page.locator('#specification')).toBeHidden();
 });
 
-test('a member asks to close the account, sees the date, and withdraws the request (demo twin of checklist Item 206)', async ({ page }) => {
+test('a member closes the account: Cancel closes nothing, then it is gone at once (demo twin of checklist Item 206)', async ({ page }) => {
   await enter(page);
   await page.evaluate(() => showScreen('profile'));
-  const button = page.locator('#close-account-btn');
-  await button.click();
-  await page.fill('#close-account-reason', 'Retiring');
-  await page.click('#close-account-send');
-  await expect(button).toHaveText('Withdraw Request');
-  await expect(page.locator('#close-account-text')).toContainText('Request sent on');
+  const modal = page.locator('#close-account-modal');
+  await page.click('#close-account-btn');
+  await expect(modal).toContainText('Your account is closed immediately. This cannot be undone.');
+  await page.click('#close-account-cancel');
+  await expect(modal).toBeHidden();
+  await expect(page.locator('#close-account-btn')).toBeVisible();
   await page.evaluate(() => setLang('es'));
-  await expect(button).toHaveText('Retirar solicitud');
-  await button.click();
-  await expect(button).toHaveText('Cerrar mi cuenta');
+  await page.click('#close-account-btn');
+  await expect(modal).toContainText('Su cuenta se cerrará de inmediato.');
+  await page.click('#close-account-send');
+  await page.waitForURL(/closed=1/);
 });

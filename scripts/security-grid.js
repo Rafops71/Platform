@@ -49,7 +49,7 @@ const EXPECTED = {
   candidate_recommendations: { operator: ['read'] },
   // The closed file of a deleted member, and the reason noted for it (sql/118). The file: the admin seat only. The reason: nobody.
   closed_file_reasons: {},
-  // A member's request to close their account (sql/121): their own and the Operators' to read; written through two functions only.
+  // The note of a member closing their account (sql/121, 124): their own and the Operators' to read; written by close_my_account() only.
   account_closure_requests: { operator: ['read'] },
   closed_files:        {},
   deal_history:        { operator: ['read'] },

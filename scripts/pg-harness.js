@@ -156,6 +156,7 @@ const SETUP = [
   'sql/121_close_my_account.sql',
   'sql/122_split_goods.sql',
   'sql/123_match_notice_lock.sql',
+  'sql/124_leave_at_once.sql',
   'sql/seed_commodities.sql',
 ];
 

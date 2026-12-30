@@ -566,13 +566,6 @@ function memberFactsLine(p) {
   return `<div class="list-row-meta" data-member-facts>Job title: ${escapeHtml(p.job_title || 'Not stated')} · Signing as: ${capacity} · Language: ${language}</div>`;
 }
 
-/** The mark on a member who asked to close their account; nothing without a request. */
-function closureLine(q) {
-  if (!q) return '';
-  const deals = q.openDeals === null ? 'open deals: could not be read' : q.openDeals === 0 ? 'no open deals' : `${q.openDeals} open deal${q.openDeals === 1 ? '' : 's'}`;
-  return `<div class="list-row-meta" data-closure><span class="badge badge-amber">Asked to close the account</span> ${formatDate(q.requested_at)} · ${deals}${q.reason ? ` · Reason: ${escapeHtml(q.reason)}` : ''}</div>`;
-}
-
 /** Fill the commodity filter dropdown from the Operator-managed list. */
 async function populateCommodityFilter() {
   const fresh = renderToken('op:populateCommodityFilter');
@@ -1079,18 +1072,6 @@ async function loadUsers() {
   if (!fresh()) return;
   const isAdminCaller = callerRank === 3;
 
-  // Who asked to close their account, and how many of their deals are still open (sql/121, Item 206).
-  const { data: asked, error: askedError } = await myplatform.from('account_closure_requests').select('profile_id,reason,requested_at').is('withdrawn_at', null);
-  if (!fresh()) return;
-  if (askedError) showError(errorMessage(askedError));
-  const closures = new Map((asked || []).map(q => [q.profile_id, q]));
-  if (closures.size) {
-    const { data: deals, error: dealsError } = await myplatform.from('deals').select('owner_id,counterparty_id').neq('stage', 'closed');
-    if (!fresh()) return;
-    if (dealsError) showError(errorMessage(dealsError));
-    closures.forEach((q, id) => { q.openDeals = dealsError ? null : deals.filter(d => d.owner_id === id || d.counterparty_id === id).length; });
-  }
-
   container.innerHTML = '';
   data.forEach(p => {
     const row = document.createElement('div');
@@ -1103,7 +1084,6 @@ async function loadUsers() {
       <div class="list-row-meta">${escapeHtml(p.email)} · ${escapeHtml(p.company || 'No company')} · ${escapeHtml(p.country)}</div>
       ${p.status === 'removed' && isAdminCaller ? '<div class="list-row-meta">Removed by a stand-in. Kept 30 days; only you can restore.</div>' + (p.removed_reason ? `<div class="list-row-meta">Reason given: ${escapeHtml(p.removed_reason)}</div>` : '') : ''}
       ${memberFactsLine(p)}
-      ${closureLine(closures.get(p.id))}
       <div class="row" style="margin-top:4px;">
         ${p.status === 'removed' ? '' : `
         ${p.status !== 'approved' ? `<button class="btn btn-primary btn-small" data-approve="${p.id}">Approve</button>` : ''}
@@ -1124,7 +1104,7 @@ async function loadUsers() {
   container.querySelectorAll('[data-demote]').forEach(b => b.addEventListener('click', () => setUserRole(b.dataset.demote, 'participant')));
   container.querySelectorAll('[data-recovery]').forEach(b => b.addEventListener('click', () => makeRecoveryLink(b, b.dataset.recovery)));
   container.querySelectorAll('[data-restore]').forEach(b => b.addEventListener('click', () => makeRestore(b, b.dataset.restore)));
-  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => openDeleteBox(b, b.dataset.delete, closures.has(b.dataset.delete))));
+  container.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => openDeleteBox(b, b.dataset.delete)));
 }
 
 // ------------------------------------------- RECOVERY LINK FOR A MEMBER ----
@@ -1224,7 +1204,7 @@ async function makeRestore(button, profileId) {
 // Every delete needs a reason, and the member gets it by e-mail. The server
 // (delete-member) and the database check who may delete; the page only asks.
 
-function openDeleteBox(button, profileId, askedByMember) {
+function openDeleteBox(button, profileId) {
   const row = button.closest('.list-row');
   const existing = row.querySelector('.delete-box');
   if (existing) { existing.remove(); return; }
@@ -1239,8 +1219,6 @@ function openDeleteBox(button, profileId, askedByMember) {
   textarea.maxLength = 500;
   textarea.rows = 3;
   textarea.required = true;
-  // The e-mail reads "Your access to MyPlatform has ended because: ...", in the member's language.
-  if (askedByMember) textarea.value = ALL_PROFILES_BY_ID[profileId]?.language === 'es' ? 'usted solicitó el cierre de su cuenta' : 'you asked us to close your account';
 
   const actions = document.createElement('div');
   actions.className = 'row';
