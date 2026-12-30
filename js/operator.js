@@ -305,7 +305,6 @@ async function loadApprovals() {
       </div>
       <div class="list-row-meta">${escapeHtml(p.email)} · ${escapeHtml(p.company || 'No company')} · ${escapeHtml(p.country)} · ${escapeHtml(p.phone)}</div>
       ${memberFactsLine(p)}
-      ${closureLine(closures.get(p.id))}
       <div class="list-row-meta">Registered ${formatDateTime(p.created_at)}</div>
       <div class="row" style="margin-top:4px;">
         <button class="btn btn-primary btn-small" data-approve="${p.id}">Approve</button>
@@ -1104,6 +1103,7 @@ async function loadUsers() {
       <div class="list-row-meta">${escapeHtml(p.email)} · ${escapeHtml(p.company || 'No company')} · ${escapeHtml(p.country)}</div>
       ${p.status === 'removed' && isAdminCaller ? '<div class="list-row-meta">Removed by a stand-in. Kept 30 days; only you can restore.</div>' + (p.removed_reason ? `<div class="list-row-meta">Reason given: ${escapeHtml(p.removed_reason)}</div>` : '') : ''}
       ${memberFactsLine(p)}
+      ${closureLine(closures.get(p.id))}
       <div class="row" style="margin-top:4px;">
         ${p.status === 'removed' ? '' : `
         ${p.status !== 'approved' ? `<button class="btn btn-primary btn-small" data-approve="${p.id}">Approve</button>` : ''}
