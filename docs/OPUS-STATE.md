@@ -4,6 +4,8 @@
 $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newest first; where older notes below differ, this wins.
 1. Mailbox (PR 298) LIVE. Lock on the writer's code (PR 299) merged, main 144b90311bf72f6a297a13886c0ee239bfe3a31a: wait for its main CI ($S/g1/watch.sh <sha>),
    check https://app.myplatform.trade/REVISION equals it, tell him.
+2y. CLOSE MY ACCOUNT LIVE (main 11314605, all green, button on the live page). GOODS: sql/122 + 123 APPLIED LIVE and checked (36 names), PR opened from claude/split-goods
+   (head 4794fb2): watch, second opinion, merge, watch main, tell him. Asking him now: switch on deleting on live (delete-member + restore-member).
 2z. PR 300 MERGED, main 113146052ef8a58ec988a91e0cce7dd82e05dbe0: main CI running; tell him when live. Second opinion read: nothing real. THEN goods batch (branch claude/split-goods, rebased):
    push, apply 122 AND 123 live ONLY AFTER main CI has finished (its browser tests still pick the old names), PR, merge when green.
    GREY EXAMPLES: he saw quality-box.png and said "Keep" (30 Dec): stays, branch claude/grade-examples, needs BATCH GO with the next points. Grade for Copper Cathodes, Jet A-1, EN590, HMS:
