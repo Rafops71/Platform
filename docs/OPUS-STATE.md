@@ -1,8 +1,8 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
 ## STATE 30 Dec evening
-- Mailbox step 1: PR 298 MERGED, main 560e88e6; main CI running, then published.
-- Mailbox step 2 (under the same BATCH GO): BUILT, local branch claude/writer-lock in /home/user/wt-close (sql/120, Item 205). Once step 1 is PUBLISHED:
+- Mailbox step 1: LIVE (PR 298, main 560e88e6, all green).
+- Mailbox step 2: PR 299 open (claude/writer-lock, head f089cc6), sql/120 APPLIED LIVE and checked; merge when green. Old text:
   rebase on main, push, apply 120 live (apply-sql.yml), PR, merge.
 - CLOSE MY ACCOUNT: BUILT, local branch claude/close-account on top of writer-lock (sql/121, Items 206, 207). prepush 55/0, member demo 46/46, Operator demo 13/13.
   BATCH GO GIVEN 30 Dec ("BATCH GO close account"): after step 2 is merged and published. The delete function is still off on live: ask him separately.
