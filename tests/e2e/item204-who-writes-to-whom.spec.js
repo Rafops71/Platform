@@ -19,8 +19,8 @@ test.beforeAll(async () => {
   // A company with HTML in it: what a member typed must be shown, never run.
   await query(`update public.profiles set first_name = 'Olga', last_name = 'Owner', company = 'Owner <b>Metals</b>' where id = $1`, [owner.profileId]);
   await query(`update public.profiles set first_name = 'Sven', last_name = 'Sender', company = 'Sender Trading' where id = $1`, [sender.profileId]);
-  ownerLabel = 'Olga Owner (Owner <b>Metals</b>)';
-  senderLabel = 'Sven Sender (Sender Trading)';
+  ownerLabel = 'Owner <b>Metals</b> · Olga Owner · Seller';
+  senderLabel = 'Sender Trading · Sven Sender · Buyer';
   const listing = async (who, type, role) => (await query(
     `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, destination, status, reference_number, poster_role)
      values ($1, $2, 'Copper Cathodes', 100, 'Metric tons', 'FOB', 'Chile', 'Rotterdam', 'available', public.next_reference($2), $3) returning id, reference_number`,

@@ -385,14 +385,18 @@ function posterDetail(l) {
   return parts.join(' · ');
 }
 
-/** Who the Operator is dealing with: the person, the company, and the role stated on the listing when it is theirs
- *  (owner, 30 Dec 2026; Item 204). Console only: a member never sees another member's name. An Operator is never named. */
+/** Who the Operator is dealing with: company, name, seller or buyer, and the position stated on the listing when it is theirs, in the
+ *  platform's own words (owner, 30 Dec 2026; Item 204). Console only: a member never sees another member's name. An Operator is never named. */
 function partyLabel(person, listing) {
   if (!person) return 'name not available';
   if (person.role === 'operator') return 'the Operator';
-  const role = listing && listing.user_id === person.id
-    ? (listing.poster_role === 'principal' && PRINCIPAL_KIND_LABELS[listing.principal_kind]) || POSTER_ROLE_LABELS[listing.poster_role] : '';
-  return `${personName(person)}${person.company ? ` (${person.company})` : ''}${role ? ` · ${role}` : ''}`;
+  const parts = [person.company, personName(person)];
+  if (listing) {
+    const owns = listing.user_id === person.id;
+    parts.push((listing.type === 'sell') === owns ? 'Seller' : 'Buyer');
+    if (owns) parts.push(listing.poster_role ? POSTER_ROLE_LABELS[listing.poster_role] + (listing.principal_kind ? ` (${PRINCIPAL_KIND_LABELS[listing.principal_kind]})` : '') : 'position not stated');
+  }
+  return parts.filter(Boolean).join(' · ');
 }
 
 /** The profiles behind a list of ids, as a Map. A failed read leaves the names out rather than the messages. */
@@ -1431,7 +1435,7 @@ async function loadOperatorMailbox() {
   const listingIds = [...new Set(data.map(m => m.listing_id).filter(Boolean))];
   for (const part of chunked(listingIds)) {
     const { data: ls, error: lErr } = await myplatform
-      .from('listings').select('id,reference_number,user_id,poster_role,principal_kind').in('id', part);
+      .from('listings').select('id,reference_number,type,user_id,poster_role,principal_kind').in('id', part);
     if (!fresh()) return;
     if (lErr) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(lErr))}</p>`; return; }
     (ls || []).forEach(l => listingById.set(l.id, l));
