@@ -15,7 +15,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
 4. GOODS NAMES: he said "Split all three" (30 Dec). BUILT, local branch claude/split-goods on top of close-account (sql/122_split_goods.sql, tests/95, Item 208,
    docs/AGREED-2026-12-30-split-goods.md), prepush 55/0 ($S/pw/prepush-split.log), member demo 46/46. Needs its own BATCH GO; goes out after close account.
    TERMS 4.1 must be RENUMBERED when rebased: sql/122 -> 124, tests/95 -> 96, SEED_FILE_NUMBERS, sql/NEXT.
-   Next question for him: grey example text in the quality box (council block 2), then block 3.
+   ASKED 30 Dec (pictures $S/names/form.png + examples.png; list in $S/names/q.js): grey example text per commodity, waiting. After it: grade optional for Copper Cathodes Grade A, Jet A-1, HMS, EN590 (LNG has no example yet); then block 3.
 5. Later, his choice: switch on deleting members on live (needed to complete a close request). Nightly Security grid of 31 Dec: look at Firefox, dashboards, Terms pictures.
 
 ## STATE 30 Dec evening
