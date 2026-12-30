@@ -2,7 +2,7 @@
 
 ## STATE 30 Dec evening
 - Mailbox step 1: LIVE (PR 298, main 560e88e6, all green).
-- Mailbox step 2: PR 299 open (claude/writer-lock, head f089cc6), sql/120 APPLIED LIVE and checked; merge when green. Old text:
+- Mailbox step 2: PR 299 MERGED, main 144b9031, main CI running. NEXT: apply 121 live from claude/close-account, PR (body $S/pw/pr13.md), merge when green. Old text:
   rebase on main, push, apply 120 live (apply-sql.yml), PR, merge.
 - CLOSE MY ACCOUNT: BUILT, local branch claude/close-account on top of writer-lock (sql/121, Items 206, 207). prepush 55/0, member demo 46/46, Operator demo 13/13.
   BATCH GO GIVEN 30 Dec ("BATCH GO close account"): after step 2 is merged and published. The delete function is still off on live: ask him separately.
