@@ -228,10 +228,11 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 198 | No page of the app runs a script that is not our own, and no other website can show a page of the app inside its own | MUST NOT |
 | 199 | One tick box, whose words follow the chosen role and Sell or Buy, must be ticked before a listing is published; no role chosen, no box; a change of role or type clears the tick | does |
 | 200 | A broker or mandated intermediary who ticks no document is not asked about documents, and other members read "No supporting documentation stated" | does |
-| 201 | The Operator cannot ignore a member's message without choosing a reason; the reason is kept in the Operator-only log, and the sender still sees only "Sent to the Operator" | MUST NOT |
+| 201 | The Operator cannot put a member's message away unanswered: the Mailbox has no Ignore button; a message for another member offers Forward and Reply, a member's answer to the Operator offers Reply alone, says "Answer to you" and is not counted as waiting | MUST NOT |
 | 202 | A member who is suspended or on hold while a page is still open reads, changes and removes nothing any more from that moment, not even their own listing; after reinstatement everything is theirs again | MUST NOT |
 | 203 | When a member is deleted, a closed file keeps who they were, the reason, who deleted them and when, their listings in full, their messages that were never forwarded and which deal files were theirs; if it cannot be written the member is not deleted; only the admin account can read it and nobody can change it | does |
 | 204 | The Operator sees on every message in the Mailbox, and in the Forward window, who wrote it and who it is for (person, company, and the role stated on the listing), and on every match the member behind each listing; the members still never see each other's name | does |
+| 205 | A member is never sent the code of the member who wrote to them: the database refuses the writer of a message to everyone but the Operator | MUST NOT |
 
 ## Open questions on this list
 

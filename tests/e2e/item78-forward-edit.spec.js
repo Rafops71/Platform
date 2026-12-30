@@ -114,7 +114,7 @@ test('Item78 a message with contact details is red, cannot be forwarded, and the
   await openScreen(page, 'mailbox');
   const denied = page.locator('#operator-mailbox-list .list-row', { hasText: ORIGINAL });
   await expect(denied.locator('.badge')).toHaveText('Denied');
-  await expect(denied.locator('[data-forward], [data-reply], [data-ignore]')).toHaveCount(0);
+  await expect(denied.locator('[data-forward], [data-reply]')).toHaveCount(0);
 
   // The Operator-only log holds the original body.
   const { rows: logged } = await query(

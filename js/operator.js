@@ -46,7 +46,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireCommodities();
   wireForwardModal();
   wireReplyModal();
-  wireIgnoreModal();
   populateStatusFilter();
 
   // The overview is the landing screen, and its approvals count is the same
@@ -213,12 +212,12 @@ async function loadAnalytics() {
 // operator did not already have.
 
 /** The five counts, in tile order. `where` receives the table query and
- *  narrows it to the rows that represent outstanding work. */
+ *  narrows it to the rows that represent outstanding work; `rpc` names a
+ *  function that returns the count instead. */
 const OVERVIEW_TILES = [
   { id: 'approvals',    screen: 'approvals',    table: 'profiles',
     where: (q) => q.eq('status', 'pending') },
-  { id: 'messages',     screen: 'mailbox',      table: 'messages',
-    where: (q) => q.eq('status', 'pending_review') },
+  { id: 'messages',     screen: 'mailbox',      rpc: 'operator_messages_waiting' },
   { id: 'matches',      screen: 'matches',      table: 'matches',
     where: (q) => q.eq('status', 'new') },
   { id: 'stale',        screen: 'listings',     table: 'listings',
@@ -249,6 +248,10 @@ async function loadOverview() {
   refreshListingsDot();
   const fresh = renderToken('op:loadOverview');
   const results = await Promise.all(OVERVIEW_TILES.map(async (tile) => {
+    if (tile.rpc) {
+      const { data, error } = await myplatform.rpc(tile.rpc);
+      return { tile, count: data, error };
+    }
     const { count, error } = await tile.where(
       myplatform.from(tile.table).select('id', { count: 'exact', head: true })
     );
@@ -1420,7 +1423,7 @@ async function loadOperatorMailbox() {
   // so it is left alone deliberately rather than half-done here. The same is
   // true of loadMailbox() in js/app.js and loadActivityLog() below, which at
   // least caps itself at 200.
-  const { data, error } = await myplatform.from('messages').select('*').order('created_at', { ascending: false });
+  const { data, error } = await myplatform.rpc('operator_messages');   // newest first; the only way to read who wrote a message (sql/119)
   if (!fresh()) return;
   if (error) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(error))}</p>`; return; }
   if (!data.length) { container.innerHTML = '<p class="empty-state">No messages yet.</p>'; return; }
@@ -1469,22 +1472,28 @@ async function loadOperatorMailbox() {
     const from = partyLabel(people.get(m.sender_id), listing);
     const to = targetId ? partyLabel(people.get(targetId), listing) : 'not known: the message has no listing';
 
+    // Two outcomes only (owner, 30 Dec 2026): a message for another member is forwarded or its writer hears from the Operator. An answer to the
+    // Operator's own message has nobody to go to and nothing waiting: Reply only, and a label that says so.
+    const waiting = m.status === 'pending_review' || m.status === 'on_hold';
+    const target = people.get(targetId);
+    const forOperator = !!target && target.role === 'operator';
+    const canForward = !!targetId && !forOperator;
+
     const row = document.createElement('div');
     row.className = 'list-row';
     row.innerHTML = `
       <div class="list-row-top">
         <span class="list-row-title">Re: ${escapeHtml(refLabel)}</span>
-        <span class="badge badge-grey">${statusLabel(m.status)}</span>
+        <span class="badge ${waiting && forOperator ? 'badge-blue' : 'badge-grey'}">${waiting && forOperator ? 'Answer to you' : statusLabel(m.status)}</span>
       </div>
       <div data-parties><strong>From:</strong> ${escapeHtml(from)}<br><strong>To:</strong> ${escapeHtml(to)}</div>
       <div data-message-body style="background:#fff;border:2px solid #7f9dbf;border-radius:8px;padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(m.body)}</div>
       ${translateControlHtml()}
       <div class="list-row-meta">${formatDateTime(m.created_at)}</div>
-      ${m.status === 'pending_review' || m.status === 'on_hold' ? `
+      ${waiting ? `
         <div class="row" style="margin-top:4px;">
-          <button class="btn btn-primary btn-small" data-forward="${m.id}" data-listing="${m.listing_id || ''}" data-owner="${targetId || ''}" data-sender="${m.sender_id}" data-target-kind="${targetKind}" data-from="${escapeHtml(from)}" data-to="${escapeHtml(to)}" data-ref="${escapeHtml(refLabel)}">${targetKind === 'sender' ? 'Forward Reply' : 'Forward to Owner'}</button>
+          ${canForward ? `<button class="btn btn-primary btn-small" data-forward="${m.id}" data-listing="${m.listing_id || ''}" data-owner="${targetId || ''}" data-sender="${m.sender_id}" data-target-kind="${targetKind}" data-from="${escapeHtml(from)}" data-to="${escapeHtml(to)}" data-ref="${escapeHtml(refLabel)}">${targetKind === 'sender' ? 'Forward Reply' : 'Forward to Owner'}</button>` : ''}
           <button class="btn btn-secondary btn-small" data-reply="${m.id}" data-sender="${m.sender_id}" data-listing2="${m.listing_id || ''}">Reply</button>
-          <button class="btn btn-danger btn-small" data-ignore="${m.id}" data-forwardable="${targetId ? 1 : ''}">Ignore</button>
         </div>` : ''}
     `;
     container.appendChild(row);
@@ -1501,7 +1510,6 @@ async function loadOperatorMailbox() {
       b.addEventListener('click', () => openForwardModal(b));
     });
     row.querySelectorAll('[data-reply]').forEach(b => b.addEventListener('click', () => openReplyModal(b)));
-    row.querySelectorAll('[data-ignore]').forEach(b => b.addEventListener('click', () => openIgnoreModal(b, m)));
   }
 }
 
@@ -1783,50 +1791,6 @@ async function askMemberToRewriteNow() {
   document.getElementById('forward-modal').classList.add('hidden');
   showSuccess('Reply sent.');
   loadOperatorMailbox();
-}
-
-// ----------------------------------------------------------- IGNORE ----
-// Section 7 of the Terms names the only reasons for which a message may be withheld, so ignoring one asks for the reason and
-// keeps it in the Operator-only activity log (owner, 29 Dec 2026; sql/116; Item 201). The sender is told nothing (Item 138).
-let IGNORE_TARGET = null;
-
-function wireIgnoreModal() {
-  const reason = document.getElementById('ignore-reason');
-  reason.addEventListener('change', () => { document.getElementById('ignore-confirm-btn').disabled = !reason.value; });
-  document.getElementById('ignore-cancel-btn').addEventListener('click', () => document.getElementById('ignore-modal').classList.add('hidden'));
-  document.getElementById('ignore-confirm-btn').addEventListener('click', confirmIgnore);
-}
-
-function openIgnoreModal(btn, message) {
-  IGNORE_TARGET = message;
-  document.getElementById('ignore-body').textContent = message.body;
-  document.getElementById('ignore-reason').value = '';
-  document.getElementById('ignore-confirm-btn').disabled = true;
-  // A message meant for another member cannot be put away as "written to the Operator only".
-  const only = document.querySelector('#ignore-reason option[value="operator_only"]');
-  only.hidden = only.disabled = !!btn.dataset.forwardable;
-  document.getElementById('ignore-modal').classList.remove('hidden');
-}
-
-async function confirmIgnore() {
-  const m = IGNORE_TARGET;
-  const reason = document.getElementById('ignore-reason').value;
-  if (!reason) { showError('Choose the reason first.'); return; }
-  await withButtonBusy('ignore-confirm-btn', 'Saving…', async () => {
-    const { error } = await myplatform.from('messages').update({ status: 'ignored' }).eq('id', m.id);
-    if (error) { showError(errorMessage(error)); return; }
-    const { error: e2 } = await myplatform.rpc('record_activity', {
-      p_action: 'message_ignored', p_details: { message_id: m.id, from_user_id: m.sender_id, original_body: m.body, reason },
-    });
-    // Without its reason on record the message is not ignored: it goes back to where it was.
-    if (e2) {
-      await myplatform.from('messages').update({ status: m.status }).eq('id', m.id);
-      showError(errorMessage(e2)); return;
-    }
-    document.getElementById('ignore-modal').classList.add('hidden');
-    showSuccess('Message ignored. The reason is saved.');
-    loadOperatorMailbox();
-  });
 }
 
 function wireReplyModal() {

@@ -683,6 +683,17 @@ const myplatform = (function () {
     operator_listings_to_check() { return []; },
     operator_checks_waiting() { return []; },
     // Mirrors sql/088: the caller's own sent messages, denied ones left out, with only 'sent' or 'replied'.
+    // Mirrors sql/119: the Operator's way to read messages with their writer, and how many wait for them.
+    operator_messages() {
+      requireOperator();
+      return db.messages.map((m) => ({ ...m })).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    },
+    operator_messages_waiting() {
+      requireOperator();
+      const operators = new Set(db.profiles.filter((p) => p.role === 'operator').map((p) => p.id));
+      const answersOperator = (m) => db.messages.some((q) => q.id === m.in_reply_to && operators.has(q.sender_id));
+      return db.messages.filter((m) => m.status === 'pending_review' && !answersOperator(m)).length;
+    },
     my_sent_messages() {
       const p = me();
       if (!p) return [];
