@@ -7,3 +7,4 @@ broker name or the person representing the company as well."
   listing is theirs (Producer, Trader, Broker, Mandated intermediary). The Forward window shows the same two lines. Item 204.
 - Matches had the same gap (found by Claude): the member behind each of the two listings is now named.
 - Operator console only. Members still never see each other's name. An Operator is written as "the Operator", never by name.
+- Each message stands in its own white box, apart from the names and the buttons (his ask, same day).

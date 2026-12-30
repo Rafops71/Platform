@@ -1475,7 +1475,7 @@ async function loadOperatorMailbox() {
         <span class="badge badge-grey">${statusLabel(m.status)}</span>
       </div>
       <div data-parties><strong>From:</strong> ${escapeHtml(from)}<br><strong>To:</strong> ${escapeHtml(to)}</div>
-      <div style="margin-top:4px;">${escapeHtml(m.body)}</div>
+      <div data-message-body style="background:#fff;border:1px solid #c9d6e6;border-radius:8px;padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(m.body)}</div>
       ${translateControlHtml()}
       <div class="list-row-meta">${formatDateTime(m.created_at)}</div>
       ${m.status === 'pending_review' || m.status === 'on_hold' ? `
