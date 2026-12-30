@@ -14,7 +14,7 @@ He asked (30 Dec) to see A to B and B to A. Checked: the Mailbox list does not s
 The Ignore question (picture 2 of the first set) is still unanswered: ask it again AFTER this one.
 Terms point 2 waits for this: with Ignore gone the sentence can be firmer than "may invite".
 
-## PR 296 (closed file) MERGED 30 Dec, main 45f0c0e0565ebf7beb86c278faff9669e460adea; 203 of 203, Safari green. Watching main; when green tell him it is LIVE. Second opinion on the final head: nothing real.
+## PR 296 (closed file) MERGED 30 Dec, main 45f0c0e0565ebf7beb86c278faff9669e460adea; 203 of 203, Safari green. Main green and published 30 Dec: LIVE (check the REVISION). Second opinion on the final head: nothing real.
 
 ## CHATGPT'S REMARKS ON TERMS 4.0 (30 Dec 2026), checked against the live text; one point at a time, nothing changed yet
 RIGHT, to put to him one by one: (1) s7 "false statements" has no exception for the good-faith broker of s5; (2) s7 contact details: say the sender may be invited to submit a replacement (the app already has that reply; do NOT promise a reply in every case, "Ignore" tells the sender nothing); (3) s9 confidentiality too strict: no exception for advisers, banks, staff, nor (own find) for the principal a broker works for; (4) s10 does not name Cloudflare (hosting, translations, AI listing check); (5) s10 states no legal basis per purpose (UK GDPR art 13(1)(c), read on legislation.gov.uk 30 Dec); (6) s8/s10 after introduction: wording only, decision of 2 Dec stands (parties talk directly, Operator kept included).
