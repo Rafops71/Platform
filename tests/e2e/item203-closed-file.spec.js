@@ -30,6 +30,7 @@ test('Item203 the closed file shows who, the reason, the listing and the message
 
   await page.route('**/rest/v1/closed_files*', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: [FILE], headers: { 'access-control-allow-origin': '*' } }) : r.continue()));
   await page.reload();
+  await expect(page.locator('#user-name'), 'the buttons work only once the name is shown (helpers/session.js, signIn)').not.toBeEmpty({ timeout: 15_000 });
   await openScreen(page, 'deals');
   await expect(card).toBeVisible({ timeout: 15_000 });
   await expect(card).toContainText('Grid <b>Name</b> (Firm 203)');
