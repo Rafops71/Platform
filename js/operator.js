@@ -385,6 +385,27 @@ function posterDetail(l) {
   return parts.join(' · ');
 }
 
+/** Who the Operator is dealing with: the person, the company, and the role stated on the listing when it is theirs
+ *  (owner, 30 Dec 2026; Item 204). Console only: a member never sees another member's name. An Operator is never named. */
+function partyLabel(person, listing) {
+  if (!person) return 'name not available';
+  if (person.role === 'operator') return 'the Operator';
+  const role = listing && listing.user_id === person.id
+    ? (listing.poster_role === 'principal' && PRINCIPAL_KIND_LABELS[listing.principal_kind]) || POSTER_ROLE_LABELS[listing.poster_role] : '';
+  return `${personName(person)}${person.company ? ` (${person.company})` : ''}${role ? ` · ${role}` : ''}`;
+}
+
+/** The profiles behind a list of ids, as a Map. A failed read leaves the names out rather than the messages. */
+async function peopleById(ids) {
+  const people = new Map();
+  for (const part of chunked([...new Set(ids.filter(Boolean))])) {
+    const { data, error } = await myplatform.from('profiles').select('id,first_name,last_name,company,email,role').in('id', part);
+    if (error) console.error('[myplatform] names', error.message);
+    (data || []).forEach(p => people.set(p.id, p));
+  }
+  return people;
+}
+
 // ---------------------------------------------------------------- READ A LISTING ----
 // The Operator reads what a member reads in Browse (owner, 19 Nov 2026, docs/AGREED-2026-11-19-batch2.md point 1):
 // the same fields, the price line built the same way, and the same Translate control the Mailbox uses.
@@ -1402,17 +1423,6 @@ async function loadOperatorMailbox() {
   // round trip: the operator's own query above already returned every row.
   const senderOf = new Map(data.map(m => [m.id, m.sender_id]));
 
-  // Names for the forward modal. One query for every profile the mailbox
-  // might forward to, rather than one per message.
-  const targetIds = new Set();
-  for (const m of data) if (m.in_reply_to && senderOf.has(m.in_reply_to)) targetIds.add(senderOf.get(m.in_reply_to));
-  if (targetIds.size) {
-    const { data: profs } = await myplatform.from('profiles')
-      .select('id,first_name,last_name').in('id', [...targetIds]);
-    if (!fresh()) return;
-    (profs || []).forEach(p => ALL_PROFILES_BY_ID[p.id] = p);
-  }
-
   // Reference number and owner for every listing named in the mailbox,
   // batched. This needs user_id as well as reference_number, so it cannot use
   // referenceNumbersFor(). Chunked for the same reason that helper is — the
@@ -1421,11 +1431,15 @@ async function loadOperatorMailbox() {
   const listingIds = [...new Set(data.map(m => m.listing_id).filter(Boolean))];
   for (const part of chunked(listingIds)) {
     const { data: ls, error: lErr } = await myplatform
-      .from('listings').select('id,reference_number,user_id').in('id', part);
+      .from('listings').select('id,reference_number,user_id,poster_role,principal_kind').in('id', part);
     if (!fresh()) return;
     if (lErr) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(lErr))}</p>`; return; }
     (ls || []).forEach(l => listingById.set(l.id, l));
   }
+
+  // Everybody who wrote a message or may receive one: the writers, and the owners of the listings.
+  const people = await peopleById([...data.map(m => m.sender_id), ...[...listingById.values()].map(l => l.user_id)]);
+  if (!fresh()) return;
 
   container.innerHTML = '';
   for (const m of data) {
@@ -1445,9 +1459,9 @@ async function loadOperatorMailbox() {
       targetId = senderOf.get(m.in_reply_to);
       targetKind = 'sender';
     }
-    const targetProfile = targetId ? ALL_PROFILES_BY_ID[targetId] : null;
-    const targetName = targetProfile
-      ? personName(targetProfile) : null;
+    const listing = listingById.get(m.listing_id);
+    const from = partyLabel(people.get(m.sender_id), listing);
+    const to = targetId ? partyLabel(people.get(targetId), listing) : 'not known: the message has no listing';
 
     const row = document.createElement('div');
     row.className = 'list-row';
@@ -1456,12 +1470,13 @@ async function loadOperatorMailbox() {
         <span class="list-row-title">Re: ${escapeHtml(refLabel)}</span>
         <span class="badge badge-grey">${statusLabel(m.status)}</span>
       </div>
-      <div>${escapeHtml(m.body)}</div>
+      <div data-parties><strong>From:</strong> ${escapeHtml(from)}<br><strong>To:</strong> ${escapeHtml(to)}</div>
+      <div style="margin-top:4px;">${escapeHtml(m.body)}</div>
       ${translateControlHtml()}
       <div class="list-row-meta">${formatDateTime(m.created_at)}</div>
       ${m.status === 'pending_review' || m.status === 'on_hold' ? `
         <div class="row" style="margin-top:4px;">
-          <button class="btn btn-primary btn-small" data-forward="${m.id}" data-listing="${m.listing_id || ''}" data-owner="${targetId || ''}" data-sender="${m.sender_id}" data-target-kind="${targetKind}" data-target-name="${escapeHtml(targetName || '')}" data-ref="${escapeHtml(refLabel)}">${targetKind === 'sender' ? 'Forward Reply' : 'Forward to Owner'}</button>
+          <button class="btn btn-primary btn-small" data-forward="${m.id}" data-listing="${m.listing_id || ''}" data-owner="${targetId || ''}" data-sender="${m.sender_id}" data-target-kind="${targetKind}" data-from="${escapeHtml(from)}" data-to="${escapeHtml(to)}" data-ref="${escapeHtml(refLabel)}">${targetKind === 'sender' ? 'Forward Reply' : 'Forward to Owner'}</button>
           <button class="btn btn-secondary btn-small" data-reply="${m.id}" data-sender="${m.sender_id}" data-listing2="${m.listing_id || ''}">Reply</button>
           <button class="btn btn-danger btn-small" data-ignore="${m.id}" data-forwardable="${targetId ? 1 : ''}">Ignore</button>
         </div>` : ''}
@@ -1598,11 +1613,11 @@ function openForwardModal(btn) {
   document.getElementById('forward-edit').value = FORWARD_TARGET.originalBody;
   renderForwardEditor();
 
-  const who = btn.dataset.targetName || 'the recipient';
-  document.getElementById('forward-target-info').textContent =
-    btn.dataset.targetKind === 'sender'
-      ? `Forwarding this reply to ${who}, who wrote the message it answers (${FORWARD_TARGET.refLabel}).`
-      : `Forwarding to the owner of ${FORWARD_TARGET.refLabel}.`;
+  document.getElementById('forward-target-info').innerHTML =
+    `<strong>From:</strong> ${escapeHtml(btn.dataset.from)}<br><strong>To:</strong> ${escapeHtml(btn.dataset.to)}<br>`
+    + escapeHtml(btn.dataset.targetKind === 'sender'
+      ? `This is the answer to their message about ${FORWARD_TARGET.refLabel}.`
+      : `They are the owner of ${FORWARD_TARGET.refLabel}.`);
   document.getElementById('forward-modal').classList.remove('hidden');
 }
 
@@ -2063,11 +2078,13 @@ async function loadMatches() {
   const sideIds = [...new Set(data.flatMap(m => [m.listing_a_id, m.listing_b_id]).filter(Boolean))];
   for (const part of chunked(sideIds)) {
     const { data: ls, error: sErr } = await myplatform
-      .from('listings').select('id,reference_number,commodity,type').in('id', part);
+      .from('listings').select('id,reference_number,commodity,type,user_id,poster_role,principal_kind').in('id', part);
     if (!fresh()) return;
     if (sErr) { container.innerHTML = `<p class="empty-state">${escapeHtml(errorMessage(sErr))}</p>`; return; }
     (ls || []).forEach(l => sideById.set(l.id, l));
   }
+  const people = await peopleById([...sideById.values()].map(l => l.user_id));
+  if (!fresh()) return;
 
   container.innerHTML = '';
   let shown = 0;
@@ -2084,6 +2101,7 @@ async function loadMatches() {
         <span class="list-row-title">${escapeHtml(a.reference_number)} ↔ ${escapeHtml(b.reference_number)}</span>
         <span class="badge ${m.score === 'high' ? 'badge-green' : m.score === 'medium' ? 'badge-amber' : 'badge-grey'}">${m.score}</span>
       </div>
+      <div data-parties>${[a, b].map(l => `<strong>${escapeHtml(l.reference_number)}:</strong> ${escapeHtml(partyLabel(people.get(l.user_id), l))}`).join('<br>')}</div>
       <div class="list-row-meta">${escapeHtml(a.commodity)} · ${formatDate(m.created_at)}</div>
       <div class="row" style="margin-top:4px;">
         <button class="btn btn-secondary btn-small" data-read-match="${m.id}">Read</button>

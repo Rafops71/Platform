@@ -118,7 +118,10 @@ single place this system has been wrong before:
   owner**. The button reads *Forward to Owner*.
 - **A reply** goes to **whoever wrote the message it answers** — which is *not*
   the listing owner, because on a reply the owner is the one replying. The
-  button reads *Forward Reply* and the modal names the recipient.
+  button reads *Forward Reply*.
+
+Every message shows **From** and **To** (person, company, role on the listing),
+and so does the Forward window. Only you see those names.
 
 The platform refuses to forward a message back to its own author, and refuses
 when there is nobody to forward to. If you see either error, stop and read the
