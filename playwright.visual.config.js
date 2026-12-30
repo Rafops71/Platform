@@ -41,7 +41,8 @@ module.exports = defineConfig({
   webServer: {
     command: `node scripts/serve.js`,
     url: `http://127.0.0.1:${PORT}/index.html`,
-    env: { PORT: String(PORT), HOST: '127.0.0.1' },
+    // SERVE_SUPABASE_URL: the page protections (_headers) name the live database; the dashboards here talk to staging.
+    env: { PORT: String(PORT), HOST: '127.0.0.1', SERVE_SUPABASE_URL: process.env.SUPABASE_URL || '' },
     reuseExistingServer: false,
     timeout: 30_000,
   },
