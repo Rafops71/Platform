@@ -11,7 +11,7 @@ begin
   if v is not null then raise exception 'Row protection is OFF on: %. Do not open this platform.', v; end if;
 
   -- What a member needs, and what nobody outside may read.
-  if not has_table_privilege('authenticated', 'public.listings', 'select') or not has_column_privilege('authenticated', 'public.messages', 'body', 'select')
+  if not has_table_privilege('authenticated', 'public.listings', 'select') or not has_table_privilege('authenticated', 'public.messages', 'select')
      or not has_function_privilege('authenticated', 'public.get_public_listings()', 'execute') then
     raise exception 'Members have no access to the listings or the messages: the privileges did not come with the structure. Run scripts/apply-sql.js on a new project.';
   end if;

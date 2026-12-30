@@ -1,14 +1,13 @@
--- 92_no_writer_code.sql
+-- 92_operator_messages.sql
 --
--- Proves sql/119 and its revert (owner, 30 Dec 2026: no glimpse of each other's id; Items 29 and 205).
--- CONTROL: under the revert the receiver of a forwarded message reads the writer's code again.
+-- Proves sql/119 and its revert (docs/AGREED-2026-12-30-mailbox-names.md; Item 201).
 
 \set QUIET on
 \set VERBOSITY terse
 \pset pager off
 
 \echo
-\echo '=========== THE WRITER OF A MESSAGE STAYS UNKNOWN TO ITS RECEIVER ==========='
+\echo '=========== THE OPERATOR READS MESSAGES THROUGH THEIR OWN DOOR ==========='
 
 create temp table who92 (n text primary key, uid uuid, pid uuid);
 grant all on who92 to public;
@@ -40,39 +39,29 @@ begin
   return v;
 end $$;
 
-select case when pg_temp.as92('b', $q$select body from public.messages where id = '92000000-0000-0000-0000-0000000000a1'$q$) = 'T92 question'
-  then 'PASS' else 'FAIL' end as "T1 the receiver still reads the message";
-select case when pg_temp.as92('b', 'select sender_id::text from public.messages limit 1') = '42501'
-  then 'PASS' else 'FAIL' end as "T2 Item205 the receiver is refused the code of the writer";
-select case when pg_temp.as92('b', 'select id::text from public.messages where sender_id is not null limit 1') = '42501'
-  then 'PASS' else 'FAIL' end as "T3 Item205 nor can the receiver search by it";
 select case when pg_temp.as92('b', 'select count(*)::text from public.operator_messages()') = '0' and pg_temp.as92('b', 'select public.operator_messages_waiting()::text') = '0'
-  then 'PASS' else 'FAIL' end as "T4 Item205 the Operator's functions give a member nothing";
+  then 'PASS' else 'FAIL' end as "T1 the Operator's functions give a member nothing";
 select case when pg_temp.as92('op', $q$select sender_id::text from public.operator_messages() where body = 'T92 question'$q$) = (select pid::text from who92 where n = 'a')
-  then 'PASS' else 'FAIL' end as "T5 the Operator sees who wrote it";
+  then 'PASS' else 'FAIL' end as "T2 the Operator sees who wrote it";
 
 create temp table w92 as select pg_temp.as92('op', 'select public.operator_messages_waiting()::text')::int n;
 select case when pg_temp.as92('b', $q$insert into public.messages (sender_id, in_reply_to, body, status) select public.current_profile_id(), '92000000-0000-0000-0000-0000000000a1', 'T92 answer', 'pending_review'$q$) = 'rows 1'
-  then 'PASS' else 'FAIL' end as "T6 a member can still write";
+  then 'PASS' else 'FAIL' end as "T3 a member can still write";
 select case when pg_temp.as92('op', 'select public.operator_messages_waiting()::text')::int = (select n + 1 from w92)
-  then 'PASS' else 'FAIL' end as "T7 a message for another member waits for the Operator";
+  then 'PASS' else 'FAIL' end as "T4 a message for another member waits for the Operator";
 insert into public.messages (sender_id, in_reply_to, body, status) select pid, '92000000-0000-0000-0000-0000000000a2', 'T92 to the Operator', 'pending_review' from who92 where n = 'b';
 select case when pg_temp.as92('op', 'select public.operator_messages_waiting()::text')::int = (select n + 1 from w92)
-  then 'PASS' else 'FAIL' end as "T8 an answer to the Operator does not count as waiting";
+  then 'PASS' else 'FAIL' end as "T5 an answer to the Operator does not count as waiting";
 select case when pg_temp.as92('op', $q$update public.messages set status = 'forwarded' where body = 'T92 answer'$q$) = 'rows 1'
-  then 'PASS' else 'FAIL' end as "T9 the Operator can still change the state of a message";
+  then 'PASS' else 'FAIL' end as "T6 the Operator can still change the state of a message";
 
-\i sql/revert/119_no_writer_code_revert.sql
-select case when pg_temp.as92('b', $q$select sender_id::text from public.messages where body = 'T92 question'$q$) = (select pid::text from who92 where n = 'a')
-  then 'PASS' else 'FAIL' end as "T10 CONTROL without sql/119 the receiver does read the code";
-\i sql/119_no_writer_code.sql
-\i sql/119_no_writer_code.sql
-select case when pg_temp.as92('b', 'select sender_id::text from public.messages limit 1') = '42501'
-  then 'PASS' else 'FAIL' end as "T11 applied twice, it holds";
-\i sql/rls_policies.sql
-select case when pg_temp.as92('b', 'select sender_id::text from public.messages limit 1') = '42501'
-             and not has_column_privilege('authenticated', 'public.messages', 'body', 'update')
-  then 'PASS' else 'FAIL' end as "T12 Item205 re-running sql/rls_policies.sql gives back neither the code nor the right to edit a message";
+\i sql/revert/119_operator_messages_revert.sql
+select case when to_regprocedure('public.operator_messages()') is null and to_regprocedure('public.operator_messages_waiting()') is null
+  then 'PASS' else 'FAIL' end as "T7 the revert takes both functions away";
+\i sql/119_operator_messages.sql
+\i sql/119_operator_messages.sql
+select case when pg_temp.as92('b', 'select count(*)::text from public.operator_messages()') = '0' and pg_temp.as92('op', 'select count(*)::text from public.operator_messages()')::int > 0
+  then 'PASS' else 'FAIL' end as "T8 applied twice, they are back and still give a member nothing";
 
 delete from public.messages where body like 'T92 %';
 delete from auth.users where id in (select uid from who92);

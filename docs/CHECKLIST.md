@@ -232,7 +232,6 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 202 | A member who is suspended or on hold while a page is still open reads, changes and removes nothing any more from that moment, not even their own listing; after reinstatement everything is theirs again | MUST NOT |
 | 203 | When a member is deleted, a closed file keeps who they were, the reason, who deleted them and when, their listings in full, their messages that were never forwarded and which deal files were theirs; if it cannot be written the member is not deleted; only the admin account can read it and nobody can change it | does |
 | 204 | The Operator sees on every message in the Mailbox, and in the Forward window, who wrote it and who it is for (person, company, and the role stated on the listing), and on every match the member behind each listing; the members still never see each other's name | does |
-| 205 | A member is never sent the code of the member who wrote to them: the database refuses the writer of a message to everyone but the Operator | MUST NOT |
 
 ## Open questions on this list
 

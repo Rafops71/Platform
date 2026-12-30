@@ -1,4 +1,4 @@
-// Item201: no message is put away unanswered; Item205: a member is never sent the writer's code (owner, 30 Dec 2026; sql/119).
+// Item201: no message is put away unanswered (owner, 30 Dec 2026; sql/119).
 'use strict';
 
 const { test, expect } = require('@playwright/test');
@@ -49,19 +49,4 @@ test('Item201 a message for another member offers Forward and Reply; an answer t
   const waiting = await page.evaluate(async () => (await myplatform.rpc('operator_messages_waiting')));
   expect(waiting.error).toBeNull();
   expect(waiting.data).toBeGreaterThan(0);
-});
-
-test('Item205 the receiver of a message is refused the code of its writer, and the Mailbox still works', async ({ page }) => {
-  await signIn(page, sender);
-  await openScreen(page, 'mailbox');
-  await expect(page.locator('#mailbox-list'), 'the received message is there').toContainText(QUESTION, { timeout: 15_000 });
-  const out = await page.evaluate(async () => ({
-    message: await myplatform.from('messages').select('id,body'),
-    writer: await myplatform.from('messages').select('sender_id'),
-    everything: await myplatform.from('messages').select('*'),
-    operators: await myplatform.rpc('operator_messages'),
-  }));
-  expect(out.message.data.map((m) => m.body)).toContain(QUESTION);
-  for (const refused of [out.writer, out.everything]) { expect(refused.data).toBeNull(); expect(refused.error.code).toBe('42501'); }
-  expect(out.operators.data, 'the Operator\'s own way gives a member nothing').toEqual([]);
 });

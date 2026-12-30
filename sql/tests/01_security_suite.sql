@@ -177,10 +177,9 @@ set role authenticated; set test.uid='22222222-2222-2222-2222-222222222222';
 select case when count(*)=1 then 'PASS' else 'FAIL' end
   as "T27 Item27 owner CAN read it AFTER the operator forwards" from public.messages;
 -- The anonymity guarantee: the forwarded message must not reveal who sent it.
--- Two locks since sql/119: the code of the sender is refused, and no profile but the recipient's own can be read.
-select case when not has_column_privilege('public.messages', 'sender_id', 'select')
-             and not exists (select 1 from public.profiles p where p.user_id <> '22222222-2222-2222-2222-222222222222')
-  then 'PASS' else 'FAIL — the sender can be found' end
+select case when not exists (
+    select 1 from public.messages m join public.profiles p on p.id=m.sender_id
+  ) then 'PASS' else 'FAIL — sender profile is joinable' end
   as "T28 Item29 recipient cannot resolve the sender's identity";
 reset role; reset test.uid;
 

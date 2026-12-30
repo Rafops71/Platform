@@ -151,7 +151,7 @@ const SETUP = [
   'sql/116_ignore_reason.sql',
   'sql/117_blocked_members_shut_out.sql',
   'sql/118_closed_file.sql',
-  'sql/119_no_writer_code.sql',
+  'sql/119_operator_messages.sql',
   'sql/seed_commodities.sql',
 ];
 
