@@ -6,7 +6,8 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    check https://app.myplatform.trade/REVISION equals it, tell him.
 2z. PR 300 MERGED, main 113146052ef8a58ec988a91e0cce7dd82e05dbe0: main CI running; tell him when live. Second opinion read: nothing real. THEN goods batch (branch claude/split-goods, rebased):
    push, apply 122 AND 123 live ONLY AFTER main CI has finished (its browser tests still pick the old names), PR, merge when green.
-   GREY EXAMPLES: he saw quality-box.png and said "Keep" (30 Dec): stays, branch claude/grade-examples, needs BATCH GO with the next points. ASKED NOW: grade optional for Copper Cathodes Grade A, Jet A-1, EN590, HMS (recommended yes); then LNG example, then block 3.
+   GREY EXAMPLES: he saw quality-box.png and said "Keep" (30 Dec): stays, branch claude/grade-examples, needs BATCH GO with the next points. Grade for Copper Cathodes, Jet A-1, EN590, HMS:
+   "keep them required" (30 Dec). NO MORE QUESTIONS on small form details: LNG example, council block 3 and the small repairs are PARKED until he asks.
 2a. PR 300 first run RED: my mistake (closureLine drawn in Approvals instead of Users), fixed, new head da7ae11, new Operator demo test; CI running. Its second opinion is
    read: nothing real. Item147 failed on the same run from a rare race (match notices without the lock of sql/082): fixed as sql/123 on claude/split-goods (goes with the
    goods batch; Terms 4.1 therefore becomes sql/124). Split-goods holds sql/122 + 123, prepush 55/0; BATCH GO GIVEN 30 Dec ("Batch go"), goes after PR 300 is merged and published.
