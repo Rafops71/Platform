@@ -155,6 +155,7 @@ const DEFAULT_ORDER = [
   '123_match_notice_lock.sql',
   '124_leave_at_once.sql',
   '125_amounts_are_not_phones.sql',
+  '126_terms_4_1.sql',
   'seed_commodities.sql',
 ];
 

@@ -158,6 +158,7 @@ const SETUP = [
   'sql/123_match_notice_lock.sql',
   'sql/124_leave_at_once.sql',
   'sql/125_amounts_are_not_phones.sql',
+  'sql/126_terms_4_1.sql',
   'sql/seed_commodities.sql',
 ];
 

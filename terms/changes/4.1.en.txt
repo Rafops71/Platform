@@ -1,0 +1,7 @@
+What changed in Terms 4.1:
+- Section 7 now says that a mandated intermediary or broker who passes on a statement of their source in good faith does not breach the rule on false statements.
+- Section 7 now says that the Operator will tell the sender why a message was withheld because of contact details, and invite a revised message.
+- Section 8 now says how the parties communicate after an introduction: directly, provided that they include the Operator.
+- Section 9 now says with whom you may share confidential information, such as your own employees, advisers and banks, or the principal or source you represent.
+- Section 10 now names Cloudflare, the legal basis for using your data, further rights you have, and the closed file kept when an account is deleted.
+Nothing else has changed.

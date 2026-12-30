@@ -1,0 +1,7 @@
+Qué ha cambiado en los Términos 4.1:
+- La sección 7 indica ahora que el intermediario con mandato o corredor que transmite de buena fe una declaración de su fuente no infringe la norma sobre declaraciones falsas.
+- La sección 7 indica ahora que el Operador comunicará al remitente por qué se retuvo un mensaje a causa de datos de contacto y le invitará a enviar un mensaje corregido.
+- La sección 8 indica ahora cómo se comunican las partes tras una presentación: directamente, siempre que incluyan al Operador.
+- La sección 9 indica ahora con quién puede usted compartir información confidencial, como sus propios empleados, asesores y bancos, o el principal o la fuente a quien represente.
+- La sección 10 menciona ahora a Cloudflare, la base jurídica del uso de sus datos, otros derechos que le asisten y el expediente cerrado que se conserva cuando se elimina una cuenta.
+No ha cambiado nada más.

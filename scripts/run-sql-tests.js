@@ -145,6 +145,7 @@ const SUITES = [
   'sql/tests/95_split_goods.sql',
   'sql/tests/96_leave_at_once.sql',
   'sql/tests/97_amounts_are_not_phones.sql',
+  'sql/tests/98_terms_4_1.sql',
 ];
 
 // Suites that need SEVERAL sessions at the same moment, which a .sql file on one connection cannot do (a race between two sessions). Each is a
