@@ -735,7 +735,8 @@ grant select, insert, update, delete on public.commodities to authenticated;
 grant select, insert, update, delete on public.listings to authenticated;
 grant select, insert, update, delete on public.document_checklist to authenticated;
 grant select, insert, update on public.document_requests to authenticated;
-grant select, insert, update on public.messages to authenticated;
+-- Not sender_id (sql/120), and of an existing message only the state may change (sql/101): re-running this file must not undo either.
+grant select (id, listing_id, subject, body, status, created_at), insert, update (status) on public.messages to authenticated;
 grant select, insert on public.message_forward_log to authenticated;
 grant select on public.activity_log to authenticated;   -- no INSERT (sql/030, sql/071)
 grant select, update on public.matches to authenticated;

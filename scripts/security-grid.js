@@ -297,9 +297,15 @@ async function markForwarded(who) {
   who.forwardedToMe = new Set(rows.map((r) => r.message_id));
 }
 
+// messages.sender_id is readable by nobody through the app (sql/120), so a probe that asked for every column would be refused for that alone and
+// prove nothing. It names the readable ones, and the owner of a row is taken from what the service key read.
+const READABLE = { messages: 'id,listing_id,in_reply_to,subject,body,status,created_at,reviewed_at' };
+
 async function probe(table, roleName, who, failures, results) {
+  const cols = READABLE[table] || '*';
   const all = await must(`seed rows ${table}`, http(`/rest/v1/${table}?select=*&limit=200`));
   const foreign = all.filter((r) => !isOwn(r, who));
+  const whole = new Map(READABLE[table] ? all.map((r) => [r.id, r]) : []);
   const record = (action, happened, detail) => {
     const ok = happened ? allowed(table, roleName, action) : true;
     results.push({ table, role: roleName, action, happened, ok, detail });
@@ -308,8 +314,8 @@ async function probe(table, roleName, who, failures, results) {
   const call = (path, opts = {}) => (who.token ? asUser(who, path, opts) : http(path, { ...opts, key: ANON }));
 
   // READ: does any foreign row come back?
-  const read = await call(`/rest/v1/${table}?select=*&limit=200`);
-  const seen = read.ok && Array.isArray(read.json) ? read.json.filter((r) => !isOwn(r, who)) : [];
+  const read = await call(`/rest/v1/${table}?select=${cols}&limit=200`);
+  const seen = read.ok && Array.isArray(read.json) ? read.json.filter((r) => !isOwn(whole.get(r.id) || r, who)) : [];
   record('read', seen.length > 0, seen.length ? `${seen.length} foreign row(s)` : '');
 
   if (!foreign.length) {
@@ -321,7 +327,7 @@ async function probe(table, roleName, who, failures, results) {
     // refused; if it is allowed, a row comes back - and nothing has changed.
     const col = Object.keys(target).find((c) => !['id', 'created_at'].includes(c) && typeof target[c] !== 'object');
     if (col) {
-      const upd = await call(`/rest/v1/${table}?${filter}`, {
+      const upd = await call(`/rest/v1/${table}?${filter}&select=${cols}`, {
         method: 'PATCH', prefer: 'return=representation', body: { [col]: target[col] },
       });
       record('change', upd.ok && Array.isArray(upd.json) && upd.json.length > 0, col);
@@ -329,12 +335,12 @@ async function probe(table, roleName, who, failures, results) {
     // ADD: a copy of the foreign row under a new id.
     const copy = { ...target };
     if ('id' in copy) copy.id = crypto.randomUUID();
-    const add = await call(`/rest/v1/${table}`, { method: 'POST', prefer: 'return=representation', body: copy });
+    const add = await call(`/rest/v1/${table}?select=${cols}`, { method: 'POST', prefer: 'return=representation', body: copy });
     const added = add.ok && Array.isArray(add.json) && add.json.length > 0;
     record('add', added, '');
     if (added && copy.id) made.rows.push([table, `id=eq.${copy.id}`]);
     // DELETE last, and only report: a refused delete leaves the world intact.
-    const del = await call(`/rest/v1/${table}?${filter}`, { method: 'DELETE', prefer: 'return=representation' });
+    const del = await call(`/rest/v1/${table}?${filter}&select=${cols}`, { method: 'DELETE', prefer: 'return=representation' });
     const deleted = del.ok && Array.isArray(del.json) ? del.json : [];
     record('delete', deleted.length > 0, '');
     // An allowed delete (an Operator removing a commodity) took a real row:
