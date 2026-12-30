@@ -94,8 +94,8 @@ are the ones that need chasing.
 **Mailbox** is where the brokering happens. It holds every message on the
 platform. Rows marked **pending review** are the ones needing you.
 
-For each pending message you have three actions: **Forward**, **Reply**,
-**Ignore**.
+For each pending message you have two actions: **Forward** and **Reply**. A message
+that breaks a rule goes back with **Ask member to rewrite**, in the Forward window.
 
 ### Before forwarding — read the body
 
@@ -118,7 +118,10 @@ single place this system has been wrong before:
   owner**. The button reads *Forward to Owner*.
 - **A reply** goes to **whoever wrote the message it answers** — which is *not*
   the listing owner, because on a reply the owner is the one replying. The
-  button reads *Forward Reply* and the modal names the recipient.
+  button reads *Forward Reply*.
+
+Every message shows **From** and **To** (person, company, role on the listing),
+and so does the Forward window. Only you see those names.
 
 The platform refuses to forward a message back to its own author, and refuses
 when there is nobody to forward to. If you see either error, stop and read the
@@ -135,9 +138,9 @@ follows.
   to explain a delay, or to decline. Your reply is threaded onto the message it
   answers and is marked handled — it will not come back into the queue as if it
   were a new enquiry.
-- **Ignore** marks a message handled without sending anything. It asks for the
-  reason first (section 7 of the Terms names the only ones) and keeps it in the
-  Activity Log. It is not a bin: the message stays in the log.
+- A member's answer to a message you wrote yourself says **Answer to you** and has
+  **Reply** only. If there is nothing to say back, you leave it: it is not counted
+  as waiting. There is no Ignore button (owner, 30 Dec 2026).
 
 ### Timing
 

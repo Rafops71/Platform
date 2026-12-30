@@ -178,7 +178,7 @@ test.describe.serial('in-platform mailbox: browse -> contact -> forward -> reply
     // Awaiting a decision, so all three actions are offered.
     await expect(row.locator('[data-forward]')).toBeVisible();
     await expect(row.locator('[data-reply]')).toBeVisible();
-    await expect(row.locator('[data-ignore]')).toBeVisible();
+    await expect(row.locator('[data-ignore]'), 'no Ignore since 30 Dec 2026 (Item 201)').toHaveCount(0);
   });
 
   // ---- 4 ----------------------------------------------------------------

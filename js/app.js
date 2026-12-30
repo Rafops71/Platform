@@ -1584,8 +1584,9 @@ async function loadMailbox({ keep = false } = {}) {
 
   // Messages sent TO the member come from the table. Their own sent messages come only through my_sent_messages(), which
   // carries the neutral state "sent" or "replied" and never the Operator's own status (sql/088; owner, 8 Dec 2026).
+  // Who wrote a received message is not asked for: only a message of the member's own has a sender_id here.
   const [received, sent, held] = await Promise.all([
-    myplatform.from('messages').select('*').neq('status', 'denied').order('created_at', { ascending: false }),
+    myplatform.from('messages').select('id,listing_id,subject,body,status,created_at').neq('status', 'denied').order('created_at', { ascending: false }),
     myplatform.rpc('my_sent_messages'),
     myplatform.rpc('my_held_message_stubs'),
   ]);
@@ -1596,7 +1597,7 @@ async function loadMailbox({ keep = false } = {}) {
   // Messages forwarded here whose sender is on hold: a placeholder only. If they cannot be read, the list loads without them.
   const heldStubs = error ? [] : (held.data || []).map(s => ({ id: s.id, listing_id: s.listing_id, created_at: s.created_at, status: 'forwarded', subject: null, body: t('mailbox.heldPlaceholder'), sender_id: null, held: true }));
   const messages = error ? [] : [
-    ...(received.data || []).filter(m => !sentIds.has(m.id) && m.sender_id !== CURRENT_PROFILE.id),
+    ...(received.data || []).filter(m => !sentIds.has(m.id)),
     ...(sent.data || []).map(m => ({ ...m, sender_id: CURRENT_PROFILE.id })),
     ...heldStubs,
   ].sort((x, y) => (x.created_at < y.created_at ? 1 : -1));

@@ -45,7 +45,7 @@ test.describe('mailbox shows only neutral states for sent messages', () => {
   test('Item138 the database interface returns none of the member\'s own sent rows from the messages table, and no status from the function', async ({ page }) => {
     await signIn(page, member, 'app.html');
     const out = await page.evaluate(async () => {
-      const t = await myplatform.from('messages').select('*');
+      const t = await myplatform.from('messages').select('id,status,body');
       const f = await myplatform.rpc('my_sent_messages');
       return { tableRows: (t.data || []).length, tableError: !!t.error, fn: f.data || [], fnError: !!f.error };
     });

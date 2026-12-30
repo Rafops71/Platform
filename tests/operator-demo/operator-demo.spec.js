@@ -224,20 +224,12 @@ test('a message with contact details shows them in red, cannot be forwarded, and
     'the original is marked denied and never delivered').toContainText(/denied/i, { timeout: 10_000 });
 });
 
-test('Ignore asks for a reason first; Cancel changes nothing (demo twin of checklist Item 201)', async ({ page }) => {
-  await page.goto('/index.html');
-  await page.locator('#demo-enter button').click();
-  await page.waitForURL('**/operator.html');
-  await expect(page.locator('#user-name')).not.toBeEmpty();
+test('a message between members offers Forward and Reply, and no Ignore; it says who writes to whom (demo twin of checklist Items 201 and 204)', async ({ page }) => {
+  await enterConsole(page);
   await page.click('nav.tabs button[data-screen="mailbox"]');
   const row = page.locator('#operator-mailbox-list .list-row', { hasText: 'zinc content' });
-  await row.locator('[data-ignore]').click();
-  await expect(page.locator('#ignore-confirm-btn')).toBeDisabled();
-  await page.click('#ignore-cancel-btn');
-  await expect(row.locator('[data-ignore]')).toBeVisible();
-  await row.locator('[data-ignore]').click();
-  await page.selectOption('#ignore-reason', 'respect');
-  await page.click('#ignore-confirm-btn');
-  await expect(row.locator('.badge')).toHaveText('Ignored');
-  await expect(row.locator('[data-ignore]')).toHaveCount(0);
+  await expect(row.locator('[data-parties]')).toContainText('From: Northvale Commodities (Pty) Ltd · Sam Okafor');
+  await expect(row.locator('[data-parties]')).toContainText('To: Harbour Ridge Trading Ltd · Alex Morgan');
+  await expect(row.locator('.row button')).toHaveText(['Translate', 'Forward to Owner', 'Reply']);
+  await expect(page.locator('#operator-mailbox-list')).not.toContainText('Ignore');
 });
