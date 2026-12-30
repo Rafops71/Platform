@@ -55,7 +55,7 @@ async function fill(c) {
   await c.query('select public.test_sign_approved()');
   const as = async (n, sql, args) => { await c.query("select set_config('test.uid', $1, false)", [n ? `99000000-0000-4000-8000-00000000000${n}` : '']); return sql ? c.query(sql, args) : null; };
   const listing = (await as(2, `insert into public.listings (user_id, reference_number, type, commodity, specification, quantity, unit, incoterm, origin, price_conditions, currency, price_unit,
-      poster_role, principal_kind, docs_seen, readiness, truth_confirmed) values ($1, 'x', 'sell', 'Iron Ore', $2, 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer',
+      poster_role, principal_kind, docs_seen, readiness, truth_confirmed) values ($1, 'x', 'sell', 'Iron Ore — Fines', $2, 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer',
       'held', '{own_available}', true) returning id`, [a, `Words ${SENTINEL}`])).rows[0].id;
   await as(3, "insert into public.messages (sender_id, listing_id, subject, body) values ($1, $2, 'Question', $3)", [b, listing, `Hello ${SENTINEL}`]);
   await as(0);
@@ -118,7 +118,7 @@ async function fill(c) {
     check('a member reads their own listing, and the other the question they asked', own.join() === '1,1', own.join(' | '));
     check('another member does not see who posted, and nobody reads the email queue', (await asMember(3, 'select count(*)::int from public.listings')) === 0 && /refused: permission denied/.test(await asMember(3, 'select count(*) from public.email_outbox')));
     const next = await on('p1', async (c) => { const p = (await c.query("select id from public.profiles where email = 'b@restore.example'")).rows[0].id; await c.query("select set_config('test.uid', '99000000-0000-4000-8000-000000000003', false)");
-      return (await c.query("insert into public.listings (user_id, reference_number, type, commodity, specification, quantity, unit, incoterm, origin, price_conditions, currency, price_unit, poster_role, principal_kind, docs_seen, readiness, truth_confirmed) values ($1, 'x', 'sell', 'Iron Ore', 'New', 5, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer', 'held', '{own_available}', true) returning reference_number", [p])).rows[0].reference_number; });
+      return (await c.query("insert into public.listings (user_id, reference_number, type, commodity, specification, quantity, unit, incoterm, origin, price_conditions, currency, price_unit, poster_role, principal_kind, docs_seen, readiness, truth_confirmed) values ($1, 'x', 'sell', 'Iron Ore — Fines', 'New', 5, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer', 'held', '{own_available}', true) returning reference_number", [p])).rows[0].reference_number; });
     check('a new listing after the restore gets the next number, not one that exists', (await one('p1', `select count(*)::int from public.listings where reference_number = '${next}'`)) === 1 && next !== (await one('old', 'select reference_number from public.listings')), next);
 
     // 3. refusals; each leaves the database as it was

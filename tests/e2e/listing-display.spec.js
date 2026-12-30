@@ -156,7 +156,7 @@ test.describe('listing display', () => {
     await page.check('input[name="type"][value="buy"]');
     await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I purchase as the contracting party');
     // The start-up finishes: the commodity list is there, and the page has had its translations applied.
-    await expect.poll(async () => (await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value))).includes('Antimony'),
+    await expect.poll(async () => (await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value))).includes('Antimony — Ingots'),
       { timeout: 20_000 }).toBe(true);
     await waitForListSettled(page, '#my-listings-list');
     await expect(page.locator('#poster_role option[value="principal"]')).toHaveText('Principal - I purchase as the contracting party');

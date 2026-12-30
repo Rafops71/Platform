@@ -33,7 +33,7 @@ test.describe('commodity names', () => {
          poster_role, principal_kind, docs_seen, truth_confirmed_at)
        values ($1, 'sell', $2, 10, 'Metric tons', 'FOB', 'Peru', 'available', public.next_reference('sell'), 'principal', 'producer', 'held', now())
        returning reference_number`, [poster.profileId, commodity])).rows[0].reference_number;
-    ref.known = await mk('Antimony');
+    ref.known = await mk('Antimony — Ingots');
     ref.other = await mk(OTHER);
   });
 
@@ -44,21 +44,21 @@ test.describe('commodity names', () => {
     await openScreen(page, 'browse');
     await expect(tradeRow(page, ref.known)).toBeVisible({ timeout: 20_000 });
     await waitForListSettled(page, '#browse-list');
-    await expect(tradeRow(page, ref.known).locator('td[data-label="Commodity"] [data-commodity-name]')).toHaveText('Antimony');
+    await expect(tradeRow(page, ref.known).locator('td[data-label="Commodity"] [data-commodity-name]')).toHaveText('Antimony — Ingots');
     await expect(tradeRow(page, ref.other).locator('td[data-label="Commodity"] [data-commodity-name]')).toHaveText(OTHER);
 
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await expect(tradeRow(page, ref.known).locator('[data-commodity-name]')).toContainText(['Antimonio'], { timeout: 15_000 });
     await expect(tradeRow(page, ref.other).locator('[data-commodity-name]'), 'a typed commodity is shown as typed').toHaveText(OTHER);
     const win = await openTradeRow(page, ref.known);
-    await expect(win.locator('h2')).toContainText('Antimonio');
+    await expect(win.locator('h2')).toContainText('Antimonio — Lingotes');
     await expect(win.locator('h2')).not.toContainText('Antimony');
     await closeTradeDetail(page);
 
     // The filter shows the Spanish name and filters on the English value underneath.
-    const option = page.locator('#browse-filter-commodity option[value="Antimony"]');
-    await expect(option).toHaveText('Antimonio');
-    await page.selectOption('#browse-filter-commodity', 'Antimony');
+    const option = page.locator('#browse-filter-commodity option[value="Antimony — Ingots"]');
+    await expect(option).toHaveText('Antimonio — Lingotes');
+    await page.selectOption('#browse-filter-commodity', 'Antimony — Ingots');
     await page.click('#browse-refresh-btn');
     await expect(tradeRow(page, ref.known)).toBeVisible({ timeout: 15_000 });
     await expect(tradeRow(page, ref.other), 'the filter holds the English name underneath').toHaveCount(0);
@@ -68,7 +68,7 @@ test.describe('commodity names', () => {
   test('Item127 the poster sees the fixed Spanish name in My Listings too', async ({ page }) => {
     await signIn(page, poster, 'app.html');
     await expect(myRow(page, ref.known)).toBeVisible({ timeout: 20_000 });
-    await expect(myRow(page, ref.known).locator('td[data-label="Commodity"]')).toContainText('Antimony');
+    await expect(myRow(page, ref.known).locator('td[data-label="Commodity"]')).toContainText('Antimony — Ingots');
     await page.click('#lang-toggle .lang-btn >> nth=1');
     await expect(myRow(page, ref.known).locator('td[data-label]').nth(2)).toContainText('Antimonio', { timeout: 15_000 });
     await expect(myRow(page, ref.other).locator('td[data-label]').nth(2)).toContainText(OTHER);

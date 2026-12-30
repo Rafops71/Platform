@@ -12,7 +12,7 @@ const { query } = require('../../scripts/db');
 
 const WAIT_LINE = 'Your listing is pending approval.';
 const RED_LINE = 'Contact details are not allowed. The Operator connects you.';
-const OFFER = { commodity: 'Iron Ore', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
+const OFFER = { commodity: 'Iron Ore — Fines', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
 let poster, reader, operator;
 
 test.beforeAll(async () => {
@@ -129,7 +129,7 @@ test.describe.serial('the AI listing check', () => {
     await signIn(page, poster, 'app.html');
     await noAnswer(page);
     await openScreen(page, 'my-listings');
-    await page.locator('.my-row', { hasText: 'Iron Ore' }).first().locator('.row-menu-btn').click();
+    await page.locator('.my-row', { hasText: 'Iron Ore — Fines' }).first().locator('.row-menu-btn').click();
     await page.locator('[data-edit]').first().click();
     await page.fill('#specification', SPEC2);
     await page.check('#truth-confirm');
@@ -145,7 +145,7 @@ test.describe.serial('the AI listing check', () => {
       `select price_conditions || ' ' || currency || ' ' || quantity as line from public.get_public_listings() where id = $1`, [id])).rows[0].line;
     const openEdit = async () => {
       await openScreen(page, 'my-listings');
-      await page.locator('.my-row', { hasText: 'Iron Ore' }).first().locator('.row-menu-btn').click();
+      await page.locator('.my-row', { hasText: 'Iron Ore — Fines' }).first().locator('.row-menu-btn').click();
       await page.locator('[data-edit]').first().click();
       await expect(page.locator('#screen-new-listing')).toBeVisible();
     };

@@ -8,7 +8,7 @@ const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures
 const { signIn, openScreen, pickCommodity } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
-const OFFER = { commodity: 'Iron Ore', quantity: '280', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
+const OFFER = { commodity: 'Iron Ore — Fines', quantity: '280', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
 const SPEC_A = 'Refuse confirm lot A';
 const SPEC_B = 'Refuse confirm lot B';
 let poster, operator;

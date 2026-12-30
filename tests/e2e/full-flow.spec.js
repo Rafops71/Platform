@@ -29,7 +29,7 @@ const POSTER = {
 };
 
 const LISTING = {
-  commodity: 'Antimony',
+  commodity: 'Antimony — Ingots',
   quantity: '1200',
   unit: 'Metric tons',
   specification: 'Sb 99.65% ingot',

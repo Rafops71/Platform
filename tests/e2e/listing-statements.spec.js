@@ -10,7 +10,7 @@ const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures
 const { signIn, signOut, openScreen, submitListing, pickCommodity, openTradeRow, closeTradeDetail } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
-const OFFER = { commodity: 'Iron Ore', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
+const OFFER = { commodity: 'Iron Ore — Fines', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
 
 let poster, reader, operator;
 

@@ -115,7 +115,7 @@ test.describe('the screen', () => {
     // A listing whose only free text is a bare price: nothing to translate.
     const b = await query(
       `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number, price_conditions, currency, price_unit)
-       values ($1, 'sell', 'Antimony', 5, 'Metric tons', 'FOB', 'Peru', 'available', public.next_reference('sell'), '9100', 'USD', 'Metric tons')
+       values ($1, 'sell', 'Antimony — Ingots', 5, 'Metric tons', 'FOB', 'Peru', 'available', public.next_reference('sell'), '9100', 'USD', 'Metric tons')
        returning reference_number`, [poster.profileId]);
     refPriceOnly = b.rows[0].reference_number;
   });

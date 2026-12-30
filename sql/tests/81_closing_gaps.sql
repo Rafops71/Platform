@@ -48,7 +48,7 @@ end $$;
 -- One sell offer by a member; p_extra adds or replaces columns. Returns the id, or the refusal.
 create function pg_temp.post81(p_who text, p_extra jsonb default '{}') returns text language plpgsql as $$
 declare v jsonb := jsonb_build_object('user_id', (select pid from who81 where n = p_who), 'reference_number', 'x' || gen_random_uuid(), 'type', 'sell',
-  'commodity', 'Iron Ore', 'specification', 'Grade A', 'quantity', 10, 'unit', 'Metric tons', 'incoterm', 'FOB', 'origin', 'Chile',
+  'commodity', 'Iron Ore — Fines', 'specification', 'Grade A', 'quantity', 10, 'unit', 'Metric tons', 'incoterm', 'FOB', 'origin', 'Chile',
   'poster_role', 'principal', 'principal_kind', 'producer', 'docs_seen', 'held', 'truth_confirmed', true) || p_extra;
   cols text; vals text;
 begin
@@ -190,7 +190,7 @@ insert into act81 select 'e5', pg_temp.edit81((select r from act81 where k = 'l'
 select case when not pg_temp.seen81((select r from act81 where k = 'l')) and (select 'Ask for Bob' = any(texts) from public.listing_check_texts((select r from act81 where k = 'l')::uuid)) then 'PASS' else 'FAIL' end
   as "T21 Item186 a word of the member's own on a live listing takes it back to waiting until it is read";
 insert into act81 select 'ref5', public.listing_check_record((select r from act81 where k = 'l')::uuid, 'contact', pg_temp.hash81((select r from act81 where k = 'l')));
-insert into act81 select 'e6', pg_temp.edit81((select r from act81 where k = 'l'), $q$commodity = 'Iron Ore'$q$);
+insert into act81 select 'e6', pg_temp.edit81((select r from act81 where k = 'l'), $q$commodity = 'Iron Ore — Fines'$q$);
 select case when (select r from act81 where k = 'ref5') = 'refused' and (select decided_at is null from public.listing_checks where listing_id::text = (select r from act81 where k = 'l')) then 'PASS' else 'FAIL' end
   as "T22 Item186 a refused listing that is corrected is read again";
 

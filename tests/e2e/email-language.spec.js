@@ -18,7 +18,7 @@ const { openScreen, signIn, submitListing, pickCommodity } = require('./helpers/
 const { query } = require('../../scripts/db');
 
 const LISTING = {
-  commodity: 'Antimony',
+  commodity: 'Antimony — Ingots',
   quantity: '640',
   unit: 'Metric tons',
   specification: 'Sb 99.65% ingot',
@@ -146,7 +146,7 @@ test.describe.serial('notification emails follow the recipient language', () => 
 
     const mail = await listingMail(operator.email);
     expect(mail, 'no email was queued for the operator').toBeTruthy();
-    expect(mail.subject).toBe(`A listing is waiting for your approval: ${listingRef}, Antimony`);   // sql/109: sent when it starts to wait
+    expect(mail.subject).toBe(`A listing is waiting for your approval: ${listingRef}, Antimony — Ingots`);   // sql/109: sent when it starts to wait
     expect(mail.body_text).toContain('Sign in to the Operator console');
   });
 

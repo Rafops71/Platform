@@ -43,7 +43,7 @@ const ENQUIRER_ID = {
 };
 
 const LISTING = {
-  commodity: 'Antimony',
+  commodity: 'Antimony — Ingots',
   quantity: '900',
   unit: 'Metric tons',
   specification: 'Sb 99.80% ingot',

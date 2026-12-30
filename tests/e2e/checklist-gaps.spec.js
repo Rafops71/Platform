@@ -31,7 +31,7 @@ const { query } = require('../../scripts/db');
 const ALPHA = { first_name: 'Quenvarro', last_name: 'Dalmeshi', company: 'Brightmoor Alloys BV', phone: '+32471555111' };
 const BETA  = { first_name: 'Sevrinta',  last_name: 'Okondwe',  company: 'Larkfield Ores SPRL',  phone: '+32471555222' };
 
-const MINE   = { commodity: 'Iron Ore',    quantity: '250', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile', notes: 'E2E gaps: my own listing' };
+const MINE   = { commodity: 'Iron Ore — Fines',    quantity: '250', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile', notes: 'E2E gaps: my own listing' };
 const THEIRS = { commodity: 'Zinc Ingots', quantity: '180', unit: 'Metric tons', incoterm: 'CIF', origin: 'Peru',  notes: 'E2E gaps: somebody else' };
 
 
@@ -216,7 +216,7 @@ test.describe.serial('the functions no browser test covered', () => {
     // The results, not the whole screen. #browse-filter-commodity is itself
     // inside #screen-browse and carries an <option> for every commodity the
     // platform trades, Iron Ore included — so asserting the screen does not
-    // contain "Iron Ore" could never pass, and asserting that it does contain
+    // contain "Iron Ore — Fines" could never pass, and asserting that it does contain
     // "Zinc Ingots" passed off the dropdown without a single result being
     // rendered. Both assertions were about the filter, not the listings.
     const results = page.locator('#browse-list');

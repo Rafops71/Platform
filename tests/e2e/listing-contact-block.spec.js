@@ -7,7 +7,7 @@ const { createAccount, cleanup, assertConfigured } = require('./helpers/fixtures
 const { signIn, openScreen, pickCommodity } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
-const OFFER = { commodity: 'Iron Ore', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
+const OFFER = { commodity: 'Iron Ore — Fines', quantity: '310', unit: 'Metric tons', incoterm: 'FOB', origin: 'Chile' };
 const RED_LINE = 'Contact details are not allowed. The Operator connects you.';
 const FIELDS = [
   ['specification', 'Grade 62, write to zq-spec-7731@example.com'],

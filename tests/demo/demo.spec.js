@@ -638,7 +638,7 @@ test.describe('demo build', () => {
     await clickNav(page, 'Post a Listing');
     await page.check('input[name="type"][value="sell"]');
     const commodities = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
-    for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver', 'Platinum', 'Palladium']) expect(commodities, name).toContain(name);
+    for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver — Bullion', 'Platinum', 'Palladium']) expect(commodities, name).toContain(name);
     for (const food of ['Wheat', 'Sugar', 'Soybeans']) expect(commodities, `${food} is not offered`).not.toContain(food);
     for (const id of ['unit', 'price_unit']) {
       expect(await page.locator(`#${id} option`).evaluateAll((os) => os.map((o) => o.value)), `#${id}`).not.toContain('Bushels');
@@ -987,7 +987,7 @@ test('an offer or a request cannot be posted without its Specification / Grade, 
   await enter(page);
   await fillBuyRequest(page);
   await page.selectOption('#poster_role', 'principal');
-  await page.selectOption('#commodity-select', 'Iron Ore');
+  await page.selectOption('#commodity-select', 'Iron Ore — Fines');
   await page.check('#truth-confirm');
   const box = page.locator('#specification');
   await expect(page.locator('#specification-label')).toHaveText('Specification / Grade *');
@@ -1022,11 +1022,11 @@ test('an offer or a request cannot be posted without its Specification / Grade, 
   await expect(box).toBeVisible();
   await expect(box).toHaveAttribute('placeholder', 'Write the purity, for example: 99.5% or 99.99%');
   expect(await box.evaluate((e) => e.validity.valueMissing), 'another purity must be written').toBe(true);
-  await pick('Silver');
+  await pick('Silver — Bullion');
   await expect(purity).toBeHidden();
   expect((await box.getAttribute('placeholder')) || '', 'no hint for the others').toBe('');
   const names = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
-  for (const old of ['Aluminum Ingots — A7/A8', 'Gold', 'Petroleum Coke', 'Ferrochrome']) expect(names, `${old} is split`).not.toContain(old);
+  for (const old of ['Aluminum Ingots — A7/A8', 'Gold', 'Petroleum Coke', 'Ferrochrome', 'Silver', 'Antimony', 'Iron Ore']) expect(names, `${old} is split`).not.toContain(old);
   await box.fill('99.99%');
   await page.click('#listing-submit-btn');
   await expect(page.locator('#screen-my-listings'), 'with a grade it is posted').toBeVisible({ timeout: 10_000 });

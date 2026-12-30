@@ -107,7 +107,7 @@ test.describe('the page asks once per save, and the save never depends on it', (
     await signIn(page, poster, 'app.html');
     await openScreen(page, 'new-listing');
     await page.check('input[name="type"][value="sell"]');
-    await pickCommodity(page, 'Iron Ore');
+    await pickCommodity(page, 'Iron Ore — Fines');
     await page.fill('#quantity', '77');
     await page.selectOption('#unit', 'Metric tons');
     await page.selectOption('#incoterm', 'FOB');

@@ -44,7 +44,7 @@ end $$;
 -- One sell offer by a member; p_extra adds or replaces columns. Returns the id, or the refusal.
 create function pg_temp.post90(p_who text, p_extra jsonb default '{}') returns text language plpgsql as $$
 declare v jsonb := jsonb_build_object('user_id', (select pid from who90 where n = p_who), 'reference_number', 'x' || gen_random_uuid(), 'type', 'sell',
-  'commodity', 'Iron Ore', 'specification', 'Grade A', 'quantity', 10, 'unit', 'Metric tons', 'incoterm', 'FOB', 'origin', 'Chile',
+  'commodity', 'Iron Ore — Fines', 'specification', 'Grade A', 'quantity', 10, 'unit', 'Metric tons', 'incoterm', 'FOB', 'origin', 'Chile',
   'poster_role', 'principal', 'principal_kind', 'producer', 'docs_seen', 'held', 'truth_confirmed', true) || p_extra;
   cols text; vals text;
 begin
@@ -80,7 +80,7 @@ create function pg_temp.pid90(p text) returns uuid language sql as $$ select pid
 
 insert into act90 select 'l', pg_temp.post90('a');
 update public.listings set held = false where id = (select r::uuid from act90 where k = 'l');
-insert into public.saved_searches (user_id, commodity) values (pg_temp.pid90('a'), 'Iron Ore');
+insert into public.saved_searches (user_id, commodity) values (pg_temp.pid90('a'), 'Iron Ore — Fines');
 insert into public.notifications (user_id, type, message) values (pg_temp.pid90('a'), 'saved_search_match', 'note90');
 insert into act90 select 'm1', pg_temp.as90('a', format('insert into public.messages (sender_id, listing_id, body) values (%L, %L, ''sent90'')', pg_temp.pid90('a'), r)) from act90 where k = 'l';
 insert into act90 select 'm2', pg_temp.as90('b', format('insert into public.messages (sender_id, listing_id, body) values (%L, %L, ''got90'')', pg_temp.pid90('b'), r)) from act90 where k = 'l';

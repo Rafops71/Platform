@@ -26,7 +26,7 @@ const REFERENCES = ['LME', 'LBMA (gold)', 'Brent', 'WTI', 'Shanghai exchange (SH
 async function startListing(page, notes) {
   await openScreen(page, 'new-listing');
   await page.check('input[name="type"][value="sell"]');
-  await pickCommodity(page, 'Antimony');
+  await pickCommodity(page, 'Antimony — Ingots');
   await page.fill('#quantity', '10');
   await page.selectOption('#unit', 'Metric tons');
   await page.selectOption('#incoterm', 'FOB');
@@ -73,7 +73,7 @@ test.describe('reference prices', () => {
       .toEqual(['Premium', 'Discount']);
     await expect(page.locator('input[name="price_adjust_kind"]:checked')).toHaveCount(0);
     // Choosing a commodity suggests nothing (item 13).
-    await pickCommodity(page, 'Antimony');
+    await pickCommodity(page, 'Antimony — Ingots');
     await expect(page.locator('#price_reference')).toBeVisible();
     await expect(page.locator('#price_reference')).toHaveValue('');
     await expect(page.locator('#unit')).toHaveValue('');
@@ -258,7 +258,7 @@ test.describe('reference prices', () => {
     await expect.poll(async () => (await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value))).includes('Gold — Bullion'),
       { timeout: 20_000 }).toBe(true);
     const values = await page.locator('#commodity-select option').evaluateAll((os) => os.map((o) => o.value));
-    for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver', 'Platinum', 'Palladium']) {
+    for (const name of ['Gold — Bullion', 'Gold — Doré', 'Silver — Bullion', 'Platinum', 'Palladium']) {
       expect(values.filter((v) => v === name), name).toHaveLength(1);
     }
   });
@@ -267,7 +267,7 @@ test.describe('reference prices', () => {
     const { rows } = await query(
       `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, status, reference_number,
          price_conditions, currency, price_unit, poster_role, principal_kind, docs_seen, truth_confirmed_at)
-       values ($1, 'sell', 'Antimony', 10, 'Bushels', 'FOB', 'Peru', 'available', public.next_reference('sell'),
+       values ($1, 'sell', 'Antimony — Ingots', 10, 'Bushels', 'FOB', 'Peru', 'available', public.next_reference('sell'),
                '12', 'USD', 'Bushels', 'principal', 'producer', 'held', now()) returning reference_number`, [poster.profileId]);
     ref.bushels = rows[0].reference_number;
     await signIn(page, reader, 'app.html');

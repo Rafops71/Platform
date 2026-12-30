@@ -24,7 +24,7 @@ test.beforeAll(async () => {
   listingRef = `SELL-E2E-DEAL-${Date.now()}`;
   const { rows: [l] } = await query(
     `insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number)
-     values ($1, 'sell', 'Iron Ore', 'FOB', 'Chile', $2) returning id`, [owner.profileId, listingRef]);
+     values ($1, 'sell', 'Iron Ore — Fines', 'FOB', 'Chile', $2) returning id`, [owner.profileId, listingRef]);
   const { rows: [m] } = await query(
     `insert into public.messages (sender_id, listing_id, subject, body)
      values ($1, $2, 'Price?', 'E2E deal enquiry') returning id`, [buyer.profileId, l.id]);

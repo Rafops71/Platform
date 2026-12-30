@@ -38,7 +38,7 @@ end $$;
 create function pg_temp.new85(p_spec text) returns uuid language sql as $$
   select pg_temp.as85('a', format($q$with i as (insert into public.listings (user_id, reference_number, type, commodity, specification, quantity, unit, incoterm, origin,
       price_conditions, currency, price_unit, poster_role, principal_kind, docs_seen, readiness, truth_confirmed)
-    values (%L, 'x', 'sell', 'Iron Ore', %L, 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer', 'held', '{own_available}', true)
+    values (%L, 'x', 'sell', 'Iron Ore — Fines', %L, 100, 'Metric tons', 'FOB', 'Chile', '9500', 'USD', 'Metric tons', 'principal', 'producer', 'held', '{own_available}', true)
     returning id) select id::text from i$q$, (select pid from who85 where n = 'a'), p_spec))::uuid $$;
 create function pg_temp.id85(p_k text) returns uuid language sql as $$ select r::uuid from act85 where k = p_k $$;
 create function pg_temp.hash85(p_id uuid) returns text language sql as $$ select text_hash from public.listing_check_texts(p_id) $$;
