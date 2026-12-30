@@ -3,6 +3,8 @@
 ## IGNORE BUTTON (30 Dec, his remark: "why would I ignore a message from one member to another member? That doesn't make sense")
 Put to him with a picture, WAITING: remove Ignore from messages between members (left: Forward, Reply, and Ask member to rewrite inside the Forward window). A member's answer to the Operator's own message: only Reply + "Mark as read" (new name, replaces Ignore there).
 Found while making the picture: on such an answer the console today offers "Forward Reply" (to the Operator himself) and hides the reason "written to the Operator only" (targetId = the Operator, js/operator.js loadOperatorMailbox). Fix in the same build. Item 201 and the SOP change with it.
+He asked (30 Dec) to see A to B and B to A. Checked: the Mailbox list does not say who wrote a message or who it is for; only the Forward window names the receiver, and only on a reply. PUT TO HIM with picture 3, WAITING: a line "From: name (company) -> To: name (company)" on every Mailbox message, Operator only. In the same build: the Forward window's fixed first sentence ("to the owner of the listing") is wrong on a reply.
+The Ignore question (picture 2 of the first set) is still unanswered: ask it again AFTER this one.
 Terms point 2 waits for this: with Ignore gone the sentence can be firmer than "may invite".
 
 ## PR 296 (closed file) MERGED 30 Dec, main 45f0c0e0565ebf7beb86c278faff9669e460adea; 203 of 203, Safari green. Watching main; when green tell him it is LIVE. Second opinion on the final head: nothing real.
