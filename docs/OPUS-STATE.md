@@ -1,5 +1,18 @@
 # Opus (owner-facing) state, 17 Nov 2026
 
+## START HERE after the compact (30 Dec 2026, evening)
+$S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newest first; where older notes below differ, this wins.
+1. Mailbox (PR 298) LIVE. Lock on the writer's code (PR 299) merged, main 144b90311bf72f6a297a13886c0ee239bfe3a31a: wait for its main CI ($S/g1/watch.sh <sha>),
+   check https://app.myplatform.trade/REVISION equals it, tell him.
+2. CLOSE MY ACCOUNT, BATCH GO GIVEN: local branch claude/close-account (head f4e8bf0, on main 144b903, prepush 55/0 in $S/pw/prepush-close.log). Then: push the branch, apply
+   sql/121_close_my_account.sql live (apply-sql.yml, ref = the branch; waits behind a running main CI), check it, write the PR body like $S/pw/pr12.md
+   (Items 206, 207; docs/AGREED-2026-12-30-close-my-account.md), open the PR, watch, read the second opinion, merge with the sha pinned, watch main, tell him.
+3. TERMS 4.1: local branch claude/terms-4-1 (sql/122), ON HOLD until before the first members; collect later Terms changes in it; not pushed.
+   It still stands on an older close-account commit (19164e8): rebase it onto main after step 2.
+4. NEXT PICTURE FOR HIM (promised, not made yet): names of goods, trade council block 2: Silver (bullion / dore), Antimony (ingots / concentrate),
+   Iron Ore (fines / lump / pellets / concentrate), in English, as the list on the listing form. Then block 3 (words on the form), one at a time.
+5. Later, his choice: switch on deleting members on live (needed to complete a close request). Nightly Security grid of 31 Dec: look at Firefox, dashboards, Terms pictures.
+
 ## STATE 30 Dec evening
 - Mailbox step 1: LIVE (PR 298, main 560e88e6, all green).
 - Mailbox step 2: PR 299 MERGED, main 144b9031, main CI running. NEXT: apply 121 live from claude/close-account, PR (body $S/pw/pr13.md), merge when green. Old text:
