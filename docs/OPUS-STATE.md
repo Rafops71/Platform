@@ -6,6 +6,10 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    check https://app.myplatform.trade/REVISION equals it, tell him.
 2y. CLOSE MY ACCOUNT LIVE (main 11314605, all green, button on the live page). GOODS: sql/122 + 123 APPLIED LIVE and checked (36 names), PR opened from claude/split-goods
    (head 4794fb2): watch, second opinion, merge, watch main, tell him. Asking him now: switch on deleting on live (delete-member + restore-member).
+2w. BUILT, NOT LIVE: close at once. Branch claude/leave-at-once in wt-close (local, on top of grade-examples, on top of split-goods/PR 301). sql/124 close_my_account() (plain
+   database function, NO edge function needed). Prepush 55/0, member demo 46, Operator demo 14, trial on staging as a signed-in member (rolled back) worked. Waits for his BATCH GO, which
+   also carries the grey examples. Then: rebase onto main after 301 merges, push, apply sql/124 live (additive except it drops the two request functions main's Item206 browser test uses:
+   apply only when no main CI is running), open PR, merge when green. Second opinion of 301 read: nothing real. Terms 4.1 becomes sql/125, tests/97.
 2x. CLOSE MY ACCOUNT MUST CHANGE (30 Dec, he was angry; rule in CLAUDE.md): the member closes it alone, at once, no approval. The live version still says "the Operator, who confirms it":
    WRONG. Rebuild: window -> "Close my account" -> signed out, sign-in and listings gone, closed file kept, Operator only informed. New edge function for the member's own account
    (delete-member is Operator only). Picture $S/close/leave.png being shown; then build, test on staging, BATCH GO.
