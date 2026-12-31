@@ -6,7 +6,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 ## A. Broken (a repair is prepared on branch claude/council-second-round, local only; stopped 31 Dec, waits for his answer per point)
 
 1. reply reaches the member it was written for — **A, repair it (31 Dec)**
-2. document ticks stay with their own listing — *open*
+2. document ticks stay with their own listing — **A, repair it (31 Dec)**
 3. a corrected listing that was refused comes back to the Operator — *open*
 4. a closed listing stays closed — *open*
 5. an answer belongs to a message the member received — *open*
