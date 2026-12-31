@@ -1205,3 +1205,31 @@ test('a price typed as 9.500 is shown as 9.500 and never as 9.5 (demo twin of ch
   expect(await line('12.5', 'en')).toBe('12.5 USD');
   expect(await line('0.125', 'en')).toBe('0.125 USD');
 });
+
+test('Close and Remove ask first; without a yes nothing changes, and a closed listing has no way back (demo twin of checklist Item 220)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  const open = page.locator('#my-listings-list .my-row', { has: page.locator('[data-menu-close]') }).first();
+  await expect(open).toBeVisible();
+  const row = page.locator(`#my-listings-list .my-row[data-ref="${await open.getAttribute('data-ref')}"]`);
+  const before = await row.locator('td[data-label="Status"]').textContent();
+  const asked = [];
+  let answer = false;
+  page.on('dialog', async (d) => { asked.push(d.message()); if (answer) await d.accept(); else await d.dismiss(); });
+  const press = async (item) => {
+    await page.click('nav.tabs button[data-screen="browse"]');
+    await page.click('nav.tabs button[data-screen="my-listings"]');
+    await expect(row.locator('.row-menu-list')).toBeHidden();
+    await row.locator('.row-menu-btn').click();
+    await row.locator(item).click();
+  };
+  await press('[data-menu-close]');
+  await press('[data-remove]');
+  expect(asked).toEqual(['Are you sure you want to close this listing? This cannot be undone.', 'Are you sure you want to remove this listing? This cannot be undone.']);
+  await expect(row.locator('td[data-label="Status"]')).toHaveText(before);
+  answer = true;
+  await press('[data-menu-close]');
+  await expect(row.locator('td[data-label="Status"]')).toHaveText('Closed');
+  await row.locator('.row-menu-btn').click();
+  expect(await row.locator('.row-menu-list button').allTextContents(), 'no way back').toEqual(['Edit', 'Remove']);
+});

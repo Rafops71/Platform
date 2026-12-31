@@ -127,6 +127,7 @@ test.describe.serial('stale listing renewal', () => {
     const ref = await insertListing(owner.profileId, 'E2E Renewal Closing', 40);
 
     await signIn(page, owner);
+    page.once('dialog', (dialog) => dialog.accept());   // Close asks first (Item 220)
     await rowFor(page, ref).locator('[data-close]').click();
     await expect(page.locator('.toast-success')).toBeVisible({ timeout: 15_000 });
 

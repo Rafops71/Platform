@@ -516,6 +516,7 @@ async function renewListing(id) {
  *  - a counterparty who was talking to this listing should still be able to see
  *  what it was. */
 async function closeListing(id) {
+  if (!confirm(t('listings.confirmClose'))) return;   // permanent, like Remove (owner, 31 Dec 2026; Item 220)
   const { error } = await myplatform.from('listings').update({ status: 'closed' }).eq('id', id);
   if (error) { showError(errorMessage(error)); return; }
   showSuccess(t('listings.closed'));

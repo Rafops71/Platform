@@ -13,7 +13,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const { createAccount, cleanup, forgetRemovedListing, assertConfigured } = require('./helpers/fixtures');
+const { createAccount, cleanup, forgetRemovedListing, removeTestListing, assertConfigured } = require('./helpers/fixtures');
 const { signIn, openScreen, showMyTab, myRow, pressRowAction } = require('./helpers/session');
 const { query } = require('../../scripts/db');
 
@@ -129,6 +129,7 @@ test.describe('my listings', () => {
     await openScreen(page, 'my-listings');
 
     // Close: the listing is closed, not deleted, and moves from its tab to Closed.
+    page.once('dialog', (dialog) => dialog.accept());
     await pressRowAction(myRow(page, ref.nego), 'close');
     await expect.poll(async () => (await query('select status from public.listings where reference_number = $1', [ref.nego])).rows[0].status, { timeout: 15_000 }).toBe('closed');
     await expect(page.locator('.my-tab[data-my-tab="negotiation"]')).toHaveText('Negotiation (0)', { timeout: 15_000 });
@@ -142,6 +143,34 @@ test.describe('my listings', () => {
     await forgetRemovedListing(archivedId);   // the page removed it, so its own activity line is removed here (docs/AGREED-2026-12-06-live-test-cleanup.md)
     await expect(myRow(page, ref.archived)).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator('.my-tab[data-my-tab="all"]')).toHaveText('All (4)');
+  });
+
+  test('Item220 Close and Remove ask first: "no" changes nothing, "yes" closes for good, and a closed listing has no way back @checklist', async ({ page }) => {
+    const { rows: [l] } = await query(
+      `insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number, status)
+       values ($1, 'sell', 'Copper', 'FOB', 'Chile', public.next_reference('sell'), 'available') returning id, reference_number`, [member.profileId]);
+    const status = async () => (await query('select status from public.listings where id = $1', [l.id])).rows[0]?.status;
+    await signIn(page, member, 'app.html');
+    const row = myRow(page, l.reference_number);
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    const asked = [];
+    let answer = false;
+    page.on('dialog', async (d) => { asked.push(d.message()); if (answer) await d.accept(); else await d.dismiss(); });
+    await pressRowAction(row, 'close');
+    await page.reload();
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await pressRowAction(row, 'remove');
+    expect(asked).toEqual(['Are you sure you want to close this listing? This cannot be undone.', 'Are you sure you want to remove this listing? This cannot be undone.']);
+    await page.reload();
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    expect(await status(), '"no" twice: still there and open').toBe('available');
+    answer = true;
+    await pressRowAction(row, 'close');
+    await expect.poll(status, { timeout: 15_000 }).toBe('closed');
+    await expect(row.locator('td[data-label="Status"]')).toHaveText('Closed', { timeout: 15_000 });
+    await row.locator('.row-menu-btn').click();
+    expect(await row.locator('.row-menu-list button').allTextContents(), 'no way back').toEqual(['Edit', 'Remove']);
+    await removeTestListing(l.id);
   });
 
   test('Item120 the alerts are under the bell, and My Listings has only its four tabs', async ({ page }) => {
