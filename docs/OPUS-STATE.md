@@ -24,6 +24,9 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
   Close and Remove ask "Are you sure you want to close/remove this listing? This cannot be undone.", permanent, NO reopen (his words 31 Dec): Item 220, LOCAL branch
   claude/ask-before-close on top of claude/clean-edit-form (rebase onto main after the squash merge). prepush 56/0, demo 53. Waits for its own BATCH GO. Permanence is in the
   page only: the database still lets an owner set closed back to available by a hand-made call.
+  Nightly Security grid 31 Dec (run 52939905272): red for 2 outdated tests, no app fault: email-scan did not know the template operator_member_left; the phone picture of the
+  Operator Mailbox still had "forward, reply or ignore". Both repaired on claude/ask-before-close, proven only by the next night run (1 Jan, about 09:30 UTC). Identity scan,
+  Firefox crawl, delete/restore, Terms pictures, crowd: all pass.
 - **2u (31 Dec, 03:10 UTC). PR 304 LIVE** (main 7b4b057, green, REVISION checked). sql/125 applied live; PR 305 LIVE (main 0d33dc8, all green, REVISION checked 04:28 UTC). **Amounts are not phone numbers:** owner said "Build the fix" and "Batch go".
   Branch claude/amounts-not-phones, head e14da27, sql/125 + tests/97, Item 213; prepush 56/0, demos 48 and 15 pass. The live database step (apply-sql run 52885287063)
   waits in the queue behind the main run. NEXT: when it is done, open the PR (body in scratchpad pw/pr18.md), green -> second opinion -> merge -> check live -> tell him.
