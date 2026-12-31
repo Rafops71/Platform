@@ -1412,3 +1412,6 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 - First round: only Item145's afterAll failed, "deadlock detected" on staging: two test clean-ups deleting the same notifications. Fixed with one advisory lock in tests/e2e/helpers/fixtures.js (proved on a throwaway database). First second opinion: nothing acted on.
 - NEXT: when EVERY check on that head is green, merge with the sha pinned (standing permission), wait for main's CI, check live operator.html has id="listings-dot" and js/operator.js equals main, read the last second opinion, THEN TELL HIM THE RED DOT IS LIVE (he asked for this twice).
 - After that, one at a time: "Prepare the AI" stage 1 (opinion only, never decides; ask before switching on), group 2 (price/currency mix first), group 3 (own copy of the supabase script), owner's choices. Still ask him once to press play on his iPhone at www.myplatform.trade. His message of this morning was cut off at "And".
+
+
+**31 Dec, later:** PR 306 merged as ee620f3 (main run being watched). Council repairs stopped on his order: branch claude/council-second-round in /home/user/wt-c2, local, commits 8417e00 and bd3e3e2; prepush 56/56; one member demo test (Item 220 twin) still red, cause not looked at; staging put back. Now going through docs/COUNCIL-ONE-BY-ONE.md with him, starting at 1. Terms 4.1 on hold.

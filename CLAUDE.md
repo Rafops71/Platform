@@ -208,6 +208,10 @@ the same commit.
   new words or buttons that members see, or a major point to discuss.
   His words again the same day: "fix what's broken, you don't have to come to me. Unless what you fix is broken, but it changes something fundamental, then
   you come to me." And: "if I turn the wheel to the right, it doesn't go to the right. Should I fix it?" - that is how such questions sound to him.
+- **Report first, then act (his words, 31 Dec 2026):** "you were supposed to come to me with report,not start repairing". When he asks for an
+  opinion or a report, bring it to him before changing anything. For the council's second round the rule "faults are fixed, not asked about" does NOT
+  apply: "go through every single thing that they said ... one by one, and see if I want to modify or amend according to their recommendations."
+  The numbered list and his answers: `docs/COUNCIL-ONE-BY-ONE.md`.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every

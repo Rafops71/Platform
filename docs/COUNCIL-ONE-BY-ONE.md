@@ -1,0 +1,73 @@
+# Council, second round: every point, one by one with the owner
+
+Started 31 Dec 2026. Ask one per message, plain words, an example, choices with a recommendation. Write his answer behind the point at once.
+
+
+## A. Broken (a repair is prepared on branch claude/council-second-round, local only; stopped 31 Dec, waits for his answer per point)
+
+1. reply reaches the member it was written for — *open*
+2. document ticks stay with their own listing — *open*
+3. a corrected listing that was refused comes back to the Operator — *open*
+4. a closed listing stays closed — *open*
+5. an answer belongs to a message the member received — *open*
+6. the email log shows no addresses (and: delete 15 old logs, needs his yes) — *open*
+7. waiting alert emails go when the alert is stopped — *open*
+8. urgent emails before alert emails; one member cannot use up the day's emails — *open*
+9. a suspended member changes nothing any more — *open*
+10. a candidate's invitation goes after twelve months too — *open*
+11. the same quality written differently matches — *open*
+12. a stand-in cannot tell on hold from deleted — *open*
+13. the old approval route is closed — *open*
+14. texts of at most 10,000 characters — *open*
+15. small window faults (keyboard, Cancel while closing an account, second message lost, slow Edit, Scorecard on iPhone, expired invitation Resend, old unit lost) — *open*
+16. the bell in the member's language; "the Operator" everywhere — *open*
+17. checks and guards (publishing, backup, live check, restore member) — *open*
+18. the closed file also keeps an edit that was not approved — *open*
+
+## B. Terms (4.1 on hold until these are answered)
+
+19. existing business relations stay free after an introduction — *open*
+20. a broker's own commission in the price is not an alteration — *open*
+21. correct or close a listing that is no longer available — *open*
+22. no dealing outside before an introduction — *open*
+23. no going behind the broker to his principal or source — *open*
+24. tell the Operator when a deal is concluded or dropped — *open*
+25. documents copied to the Operator are not checked — *open*
+26. approval of a listing is not a quality check — *open*
+27. translations: the original text prevails — *open*
+28. closing an account, and what continues afterwards — *open*
+29. the invitation names the member who recommended — *open*
+30. English text prevails; Spanish section 14 — *open*
+31. section 2 does not limit the rights in section 10 — *open*
+32. who may send documents after an introduction — *open*
+
+## C. Words
+
+33. definition of Principal for back-to-back traders — *open*
+34. "viewed all the documents ticked" — *open*
+35. "may lead to suspension" — *open*
+36. Help answer 14 — *open*
+37. "Documents stated by listing member" — *open*
+38. "Listing submitted for approval." — *open*
+39. "All listings" / "Only Sell Offers with documents stated" — *open*
+40. "Member" instead of "Participant" in Profile — *open*
+41. address in the rejection email — *open*
+42. "close" instead of "remove" in the 30-day reminder — *open*
+43. five small sentences — *open*
+
+## D. How the app works
+
+44. hide the 14 document boxes for a Buy Request — *open*
+45. one button to confirm "Stop emails for this alert" — *open*
+46. stop every alert that matched that listing — *open*
+47. at most a number of alert emails a day — *open*
+48. MMBtu as a unit — *open*
+49. dry metric tons as a unit — *open*
+50. "Other commodities" in filter and alerts — *open*
+51. currency and unit required with a number — *open*
+52. examples in five required quality boxes — *open*
+53. how long sent emails are kept — *open*
+54. daily look at emails that did not arrive — *open*
+55. hint under the alert's quality box — *open*
+56. a Reply takes the message off the list (his decision of 30 Dec; coder 3 disagrees) — *open*
+57. small leftovers (old language after a switch, status drop-down, size of the demos, demo without listings to check) — *open*
