@@ -28,7 +28,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 
 19. existing business relations stay free after an introduction — **A, add to section 8: "This does not apply to business which you can show was already under way with that counterparty before the introduction." (31 Dec)**
 20. a broker's own commission in the price is not an alteration — **YES, add to section 5 (31 Dec): "A price may include the commission of the mandated intermediary or broker who posts it, provided that the person they act for has agreed. This is not an alteration of information. If another Participant asks whether a price includes a commission, the answer must be truthful."** No duty to tell the Operator (his point: there is no place to do so).
-21. correct or close a listing that is no longer available — *open*
+21. correct or close a listing that is no longer available — **A, add to section 7 (31 Dec): "If you learn that your listing is no longer available or no longer correct, you must correct or close it promptly."**
 22. no dealing outside before an introduction — *open*
 23. no going behind the broker to his principal or source — *open*
 24. tell the Operator when a deal is concluded or dropped — *open*
