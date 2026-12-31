@@ -236,6 +236,10 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 206 | A member closes their own account from their Profile, at once and without anybody's approval: the sign-in and the listings are gone, and Cancel closes nothing; nobody can close somebody else's account this way | does |
 | 207 | The closed file of a member who closed their own account says so first, with their reason if they gave one; for anyone else it says no such thing | MUST NOT |
 | 208 | Silver (Bullion, Doré), Antimony (Ingots, Concentrate) and Iron Ore (Fines, Lump, Pellets, Concentrate) are eight separate commodities; an offer of one is never matched with a request for another; and splitting them changed no listing | does |
+| 209 | Saving one deal file keeps what the Operator has typed and not yet saved in the other deal files | does |
+| 210 | After asking for a password link, a member can open the form again and correct the address | does |
+| 211 | The commodity chosen on the Trade Board stays chosen when the member changes the language | does |
+| 212 | Escape closes the message window and sends nothing; what was typed is still there when it is opened again for the same listing, and never for another | MUST NOT |
 
 ## Open questions on this list
 

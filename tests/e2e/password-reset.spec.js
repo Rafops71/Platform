@@ -226,6 +226,25 @@ test.describe.serial('forgetting a password', () => {
     await expect(page.locator('#forgot-email')).toHaveValue(member.email);
   });
 
+  test('Item210 after a link is asked for, the form opens again and the address can be corrected', async ({ page }) => {
+    await page.route('**/auth/v1/recover**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*' } }) : r.continue()));   // sends no mail
+    await page.goto('/index.html');
+    await page.click('#forgot-link');
+    for (const address of ['typing-mistaek@example.invalid', 'typing-mistake@example.invalid']) {
+      await page.fill('#forgot-email', address);
+      const [asked] = await Promise.all([page.waitForRequest((q) => q.url().includes('/auth/v1/recover') && q.method() === 'POST'), page.click('#forgot-send-btn')]);
+      expect(asked.postDataJSON().email).toBe(address);
+      await expect(page.locator('#forgot-done')).toBeVisible();
+      await expect(page.locator('#forgot-form')).toBeHidden();
+      await page.click('#forgot-link');
+      await expect(page.locator('#forgot-form')).toBeVisible();
+      await expect(page.locator('#forgot-done')).toBeHidden();
+      await expect(page.locator('#forgot-email'), 'the address is there to correct').toHaveValue(address);
+      await expect(page.locator('#forgot-send-btn')).toBeEnabled();
+      await expect(page.locator('#forgot-send-btn')).toHaveText('Send the link');
+    }
+  });
+
   test('Item55 the answer is the same for an address with an account and one without', async ({ page }) => {
     // THE PROHIBITION. Two requests, one real address and one invented, and
     // the words on screen must be identical. Anything that differs - the text,

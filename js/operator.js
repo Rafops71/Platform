@@ -1859,6 +1859,26 @@ function dealSelect(id, field, current) {
     <select data-deal-field="${field}" data-deal="${id}"><option value="">Not recorded</option>${opts}</select></label>`;
 }
 
+/** What is typed in the deal files and not saved yet: field element's "deal|field" -> value. Saving one file draws the whole list again,
+ *  and what stood unsaved in the others is put back (Item 209). */
+const UNSAVED_DEALS = new Map();
+const dealFieldKey = (el) => `${el.dataset.deal}|${el.dataset.dealField}`;
+
+function rememberUnsavedDeals(savedId, sent) {
+  document.querySelectorAll('#deals-list [data-deal-field]').forEach(el => {
+    const before = el.dataset.deal === savedId ? (sent[el.dataset.dealField] ?? '')
+      : el.tagName === 'SELECT' ? ([...el.options].find(o => o.defaultSelected) || el.options[0]).value : el.defaultValue;
+    if (el.value.trim() !== before.trim()) UNSAVED_DEALS.set(dealFieldKey(el), el.value);
+  });
+}
+
+function putBackUnsavedDeals() {
+  document.querySelectorAll('#deals-list [data-deal-field]').forEach(el => {
+    if (UNSAVED_DEALS.has(dealFieldKey(el))) el.value = UNSAVED_DEALS.get(dealFieldKey(el));
+  });
+  UNSAVED_DEALS.clear();
+}
+
 async function loadDeals() {
   const fresh = renderToken('op:loadDeals');
   loadKeptMessages();
@@ -1912,6 +1932,7 @@ async function loadDeals() {
     `;
     container.appendChild(row);
   }
+  putBackUnsavedDeals();
   container.querySelectorAll('[data-read-deal]').forEach(b => {
     const d = data.find(x => x.id === b.dataset.readDeal);
     b.addEventListener('click', () => toggleCardRead(b, b.closest('.list-row'), 'data-deal-read', async () => {
@@ -1981,10 +2002,12 @@ async function saveDeal(id) {
     const v = el.value.trim();
     patch[el.dataset.dealField] = v === '' ? null : v;
   });
+  const sent = { ...patch };
   if (!patch.stage) delete patch.stage;
   const { error } = await myplatform.from('deals').update(patch).eq('id', id);
   if (error) { showError(errorMessage(error)); return; }
   showSuccess('Deal file saved.');
+  rememberUnsavedDeals(id, sent);
   loadDeals();
 }
 

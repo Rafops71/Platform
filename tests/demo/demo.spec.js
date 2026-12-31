@@ -1076,3 +1076,33 @@ test('a member closes the account: Cancel closes nothing, then it is gone at onc
   await page.click('#close-account-send');
   await page.waitForURL(/closed=1/);
 });
+
+test('a language change keeps the commodity chosen on the Trade Board, and Escape closes the message window without losing the text (demo twin of checklist Items 211 and 212)', async ({ page }) => {
+  await enter(page);
+  await page.evaluate(() => showScreen('browse'));
+  const filter = page.locator('#browse-filter-commodity');
+  const row = page.locator('#browse-list .trade-row');
+  await expect(row.first()).toBeVisible();
+  const name = await page.evaluate(() => { const names = [...document.querySelectorAll('#browse-list .trade-row [data-commodity-name]')].map((e) => e.textContent); return names.find((n) => COMMODITIES.some((c) => c.name === n)); });
+  await filter.selectOption(name);
+  await page.evaluate(() => setLang('es'));
+  await expect(filter.locator('option').first()).toContainText('Todas');
+  await expect(filter).toHaveValue(name);
+  await page.evaluate(() => setLang('en'));
+  await expect(filter.locator('option').first()).toContainText('All');
+  await filter.selectOption('');
+  await page.click('#browse-refresh-btn');
+  await expect.poll(() => row.count(), 'the whole board is back').toBeGreaterThan(2);
+  const refs = await page.evaluate(async () => { const mine = new Set((await myplatform.from('listings').select('*').eq('user_id', CURRENT_PROFILE.id)).data.map((l) => l.reference_number)); return [...document.querySelectorAll('#browse-list .trade-row')].map((r) => r.dataset.ref).filter((r) => !mine.has(r)); });
+  const box = page.locator('#contact-body');
+  const open = async (ref) => { await page.locator(`#browse-list .trade-row[data-ref="${ref}"]`).click(); await page.locator('#listing-modal [data-contact]').click(); await expect(box).toBeVisible(); };
+  await open(refs[0]);
+  await box.fill('half a message');
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await open(refs[0]);
+  await expect(box).toHaveValue('half a message');
+  await page.keyboard.press('Escape');
+  await open(refs[1]);
+  await expect(box, 'never carried over to another listing').toHaveValue('');
+});
