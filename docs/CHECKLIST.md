@@ -243,6 +243,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 213 | An amount or a date in a listing or a message is not taken for a phone number: "10000-15000 MT per month" and "Shipment 15.01.2027 - 28.02.2027" are saved and can be forwarded, while a phone number next to one is still refused | MUST NOT |
 | 214 | A tick or an answer left in one listing never stands in another listing the member opens to edit after it | MUST NOT |
 | 215 | When a listing's document ticks cannot be read, the edit form does not open with empty boxes: it stays shut and says "Could not load listing.", and the ticks are kept | MUST NOT |
+| 216 | When a listing's document ticks cannot be saved, the member is not told "Listing saved.": the form says "Your document selection was not saved. Please press Save Listing again." and stays filled in, and pressing it again never makes a second listing | MUST NOT |
 
 ## Open questions on this list
 

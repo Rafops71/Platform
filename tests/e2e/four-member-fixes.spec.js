@@ -4,7 +4,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX } = require('./helpers/fixtures');
-const { signIn, openScreen, pagePattern } = require('./helpers/session');
+const { signIn, openScreen, pagePattern, pickCommodity } = require('./helpers/session');
 const { query, connect } = require('../../scripts/db');
 
 let member, unsigned, operator, listingId;
@@ -187,4 +187,41 @@ test('Item215 when the document ticks cannot be read, the edit form stays shut a
   await expect(page.locator('#doc-checklist input[value="Photographs"]'), 'the tick is back once the read works').toBeChecked();
   const { rows } = await query(`select indicated from public.document_checklist where listing_id = $1 and doc_type = 'Photographs'`, [id]);
   expect(rows[0].indicated).toBe(true);
+});
+
+test('Item216 when the document ticks cannot be saved, the form says so and stays filled in, and pressing Save Listing again keeps one listing with its ticks @checklist', async ({ page }) => {
+  const mine = async () => (await query(
+    `select l.id, exists (select 1 from public.document_checklist d where d.listing_id = l.id and d.doc_type = 'Photographs' and d.indicated) ticked
+       from public.listings l where l.user_id = $1 and l.quantity = 2160`, [member.profileId])).rows;
+  await signIn(page, member, 'app.html');
+  await openScreen(page, 'new-listing');
+  await page.check('input[name="type"][value="sell"]');
+  await pickCommodity(page, 'Iron Ore — Fines');
+  await page.fill('#specification', '62% Fe');
+  await page.fill('#quantity', '2160');
+  await page.selectOption('#unit', 'Metric tons');
+  await page.selectOption('#incoterm', 'FOB');
+  await page.selectOption('#location', 'Chile');
+  await page.selectOption('#poster_role', 'principal');
+  await page.selectOption('#principal_kind', 'producer');
+  await page.check('#doc-checklist input[value="Photographs"]');
+  await page.selectOption('#docs_held', 'held');
+  await page.check('#truth-confirm');
+
+  const saving = (url) => url.pathname.endsWith('/document_checklist');
+  const broken = (route) => (route.request().method() === 'POST'
+    ? route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"broken on purpose"}' }) : route.continue());
+  await page.route(saving, broken);
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('Your document selection was not saved. Please press Save Listing again.', { timeout: 20_000 });
+  await expect(page.locator('.toast-success')).toHaveCount(0);
+  await expect(page.locator('#screen-new-listing')).toBeVisible();
+  await expect(page.locator('#doc-checklist input[value="Photographs"]')).toBeChecked();
+  const first = await mine();
+  expect(first, 'CONTROL: the listing is in, its tick is not').toEqual([{ id: expect.any(String), ticked: false }]);
+
+  await page.unroute(saving, broken);
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
+  expect(await mine(), 'the same one listing, now with its tick').toEqual([{ id: first[0].id, ticked: true }]);
 });

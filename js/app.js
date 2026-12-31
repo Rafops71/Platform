@@ -1013,12 +1013,21 @@ async function submitListingForm(e) {
   const { error: checklistError } = await myplatform
     .from('document_checklist')
     .upsert(rows, { onConflict: 'listing_id,doc_type' });
-  if (checklistError) console.error('Checklist save failed:', checklistError);
 
   // The listing is saved. Its text is translated and stored in the background: not awaited, not shown, and never able to fail the save.
   if (hasTranslatableText(payload)) requestTranslationOnSave(listingId);
   // The AI check runs in the background too: the listing is saved and held (or its edit is waiting) until it answers.
   requestCheckOnSave(listingId);
+
+  // The listing is in, its document ticks are not (Item 216). The form stays as it was filled in, and from here on it edits this listing:
+  // pressing Save Listing again changes it and never posts a second one.
+  if (checklistError) {
+    console.error('Checklist save failed:', checklistError);
+    EDITING_LISTING_ID = listingId;
+    showError(t('form.documentsNotSaved'));
+    btn.disabled = false; btn.textContent = t('form.saveListing');
+    return;
+  }
 
   showSuccess(t('listings.saved'));
   resetListingForm();

@@ -1165,3 +1165,34 @@ test('when the document ticks cannot be read, the edit form stays shut and says 
   await page.evaluate(async (x) => { myplatform.from = window.realFrom; await editListing(x); }, id);
   await expect(page.locator('#doc-checklist input[value="Photographs"]')).toBeChecked();
 });
+
+test('when the document ticks cannot be saved, the form says so and stays filled in; saving again keeps one listing with its ticks (demo twin of checklist Item 216)', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.check('input[name="type"][value="sell"]');
+  await page.fill('#quantity', '2160');
+  await page.selectOption('#incoterm', 'FOB');
+  await page.selectOption('#poster_role', 'principal');
+  await page.selectOption('#principal_kind', 'producer');
+  await page.check('#doc-checklist input[value="Photographs"]');
+  await page.selectOption('#docs_held', 'held');
+  await page.check('#truth-confirm');
+  const mine = () => page.evaluate(async () => {
+    const own = (await window.realFrom.call(myplatform, 'listings').select('*').eq('user_id', CURRENT_PROFILE.id)).data.filter((l) => Number(l.quantity) === 2160);
+    const ticks = own.length ? (await window.realFrom.call(myplatform, 'document_checklist').select('*').eq('listing_id', own[0].id)).data : [];
+    return { listings: own.length, ticked: ticks.some((d) => d.doc_type === 'Photographs' && d.indicated) };
+  });
+  await page.evaluate(() => {
+    window.realFrom = myplatform.from;
+    myplatform.from = (table) => table === 'document_checklist' ? { upsert: async () => ({ error: { message: 'broken on purpose' } }) } : window.realFrom.call(myplatform, table);
+  });
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('Your document selection was not saved. Please press Save Listing again.');
+  await expect(page.locator('#screen-new-listing')).toBeVisible();
+  await expect(page.locator('#doc-checklist input[value="Photographs"]')).toBeChecked();
+  expect(await mine()).toEqual({ listings: 1, ticked: false });
+  await page.evaluate(() => { myplatform.from = window.realFrom; });
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+  expect(await mine()).toEqual({ listings: 1, ticked: true });
+});
