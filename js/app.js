@@ -582,12 +582,14 @@ async function loadCommodities() {
   // commodities actually exist on listings (added via "Other").
   const browseFilter = document.getElementById('browse-filter-commodity');
   if (browseFilter) {
+    const chosenFilter = browseFilter.value;   // kept over a language change (Item 211)
     browseFilter.innerHTML = `<option value="">${escapeHtml(t('browse.allCommodities'))}</option>`;
     COMMODITIES.forEach(c => {
       const opt = document.createElement('option');
       opt.value = c.name; opt.textContent = commodityLabel(c.name);
       browseFilter.appendChild(opt);
     });
+    if (Array.from(browseFilter.options).some(o => o.value === chosenFilter)) browseFilter.value = chosenFilter;
   }
 
   // My alerts offers the same curated list. What was chosen stays chosen when the list is drawn again (a language change).
@@ -1784,16 +1786,21 @@ async function markMessageRead(id) {
 
 // ---------------------------------------------------------- CONTACT ----
 function wireContactModal() {
-  document.getElementById('contact-cancel-btn').addEventListener('click', closeContactModal);
+  const modal = document.getElementById('contact-modal');
+  document.getElementById('contact-cancel-btn').addEventListener('click', () => { closeContactModal(); CONTACT_TARGET = null; });
+  // Escape closes this window like the others, but it is easily pressed by mistake: what was typed is still there when the same window is
+  // opened again (Item 212). Cancel and a sent message leave nothing behind.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeContactModal(); });
   document.getElementById('contact-send-btn').addEventListener('click', sendContactMessage);
 }
 
 /** `inReplyTo` is the message being answered, or null for an opening enquiry
  *  from the browse screen. */
 function openContactModal(listingId, refLabel, inReplyTo = null) {
+  const same = CONTACT_TARGET && CONTACT_TARGET.listingId === listingId && CONTACT_TARGET.inReplyTo === inReplyTo;
   CONTACT_TARGET = { listingId, referenceNumber: refLabel, inReplyTo };
   document.getElementById('contact-title').textContent = t('contact.title', { ref: refLabel });
-  document.getElementById('contact-body').value = '';
+  if (!same) document.getElementById('contact-body').value = '';
   document.getElementById('contact-modal').classList.remove('hidden');
 }
 function closeContactModal() { document.getElementById('contact-modal').classList.add('hidden'); }
@@ -1814,6 +1821,7 @@ async function sendContactMessageNow() {
   if (error) { showError(errorMessage(error)); return; }
   showSuccess(t('contact.sent'));
   closeContactModal();
+  CONTACT_TARGET = null;
   if (document.getElementById('screen-mailbox').classList.contains('active')) loadMailbox({ keep: true });
 }
 

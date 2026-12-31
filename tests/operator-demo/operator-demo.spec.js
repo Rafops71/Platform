@@ -248,3 +248,23 @@ test('a person waiting for approval is listed with Approve and Reject (demo twin
   await expect(waiting.locator('[data-approve]')).toBeVisible();
   await expect(waiting.locator('[data-reject]')).toBeVisible();
 });
+
+test('saving one deal file keeps what is typed in another (demo twin of checklist Item 209)', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="deals"]');
+  const row = (id) => page.locator(`[data-deal-row="${id}"]`);
+  await expect(page.locator('[data-deal-row]').first()).toBeVisible();
+  const [a, b] = await page.locator('[data-deal-row]').evaluateAll((els) => els.map((e) => e.dataset.dealRow));
+  await row(b).locator('[data-deal-field="note"]').fill('typed in B, not saved');
+  await row(b).locator('[data-deal-field="commission_signed_on"]').fill('2026-12-05');
+  await row(a).locator('[data-deal-field="note"]').fill('saved in A');
+  const old = await page.locator(`[data-save-deal="${a}"]`).elementHandle();
+  await row(a).locator('[data-save-deal]').click();
+  await page.waitForFunction((el) => !el.isConnected, old);
+  await expect(row(b).locator('[data-deal-field="note"]')).toHaveValue('typed in B, not saved');
+  await expect(row(b).locator('[data-deal-field="commission_signed_on"]')).toHaveValue('2026-12-05');
+  await expect(row(a).locator('[data-deal-field="note"]')).toHaveValue('saved in A');
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  await page.click('nav.tabs button[data-screen="deals"]');
+  await expect(row(a).locator('[data-deal-field="note"]'), 'A was really saved').toHaveValue('saved in A');
+});

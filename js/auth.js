@@ -322,6 +322,12 @@ function wireForgotPassword() {
   link.addEventListener('click', (e) => {
     e.preventDefault();
     panel.classList.remove('hidden');
+    // After a link was asked for, the same press opens the form again: an address with a typing mistake can be corrected (Item 210).
+    form.classList.remove('hidden');
+    done.classList.add('hidden');
+    const send = document.getElementById('forgot-send-btn');
+    send.disabled = false;
+    send.textContent = t('reset.send');
     // Carry across whatever they already typed: somebody who has just failed
     // to sign in has their address in the box above, and asking for it twice
     // is the kind of small rudeness that makes people give up.
