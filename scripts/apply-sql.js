@@ -154,6 +154,7 @@ const DEFAULT_ORDER = [
   '122_split_goods.sql',
   '123_match_notice_lock.sql',
   '124_leave_at_once.sql',
+  '125_amounts_are_not_phones.sql',
   'seed_commodities.sql',
 ];
 

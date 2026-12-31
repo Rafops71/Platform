@@ -69,4 +69,20 @@ test.describe.serial('contact details in a listing', () => {
     await expect(page.locator('#screen-my-listings')).toBeVisible();
     expect(await rowsFor(poster)).toBe(1);
   });
+
+  test('Item213 a phone number next to an amount is refused; the same offer with only the amount and the dates is saved @checklist', async ({ page }) => {
+    const before = await rowsFor(poster);
+    await signIn(page, poster, 'app.html');
+    await fillOffer(page);
+    await page.fill('#specification', 'Grade 62, 10000-15000 MT per month');
+    await page.fill('#notes', '10000-15000 MT, ring 0475 12 77 31 56');
+    await page.click('#listing-submit-btn');
+    await expect(page.locator('.toast-error').last()).toContainText(RED_LINE);
+    expect(await rowsFor(poster), 'a listing with a phone number was saved').toBe(before);
+
+    await page.fill('#notes', 'Shipment 15.01.2027 - 28.02.2027');
+    await page.click('#listing-submit-btn');
+    await expect(page.locator('#screen-my-listings')).toBeVisible();
+    expect(await rowsFor(poster)).toBe(before + 1);
+  });
 });

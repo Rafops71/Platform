@@ -176,3 +176,26 @@ test('Item78 a message that breaks the rule on respectful communication is sent 
     expect(rows[0]).toEqual({ status: 'denied', delivered: 0, reason: 'respect' });
   }
 });
+
+test('Item213 a message with an amount and dates can be forwarded; with a phone number next to them it cannot @checklist', async ({ page }) => {
+  const honest = 'E2E item213: we can take 10000-15000 MT per month, shipment 15.01.2027 - 28.02.2027.';
+  const hidden = 'E2E item213: we can take 10000-15000 MT per month, ring 0471 578 99 92.';
+  for (const body of [honest, hidden]) {
+    await query(
+      `insert into public.messages (sender_id, listing_id, body, status)
+       values ($1, (select id from public.listings where reference_number = $2), $3, 'pending_review')`,
+      [buyer.profileId, listingRef, body]
+    );
+  }
+  await signIn(page, operator, 'operator.html');
+  await openScreen(page, 'mailbox');
+
+  await page.locator('#operator-mailbox-list .list-row', { hasText: hidden }).locator('[data-forward]').click();
+  await expect(page.locator('#forward-preview mark.contact-flag')).toHaveText(['0471 578 99 92']);
+  await expect(page.locator('#forward-confirm-btn')).toBeDisabled();
+  await page.click('#forward-cancel-btn');
+
+  await page.locator('#operator-mailbox-list .list-row', { hasText: honest }).locator('[data-forward]').click();
+  await expect(page.locator('#forward-preview mark.contact-flag')).toHaveCount(0);
+  await expect(page.locator('#forward-confirm-btn')).toBeEnabled();
+});
