@@ -56,8 +56,19 @@ async function connect() {
   return client;
 }
 
-/** Run one query against a fresh connection and close it again. */
+/** Run one query against a fresh connection and close it again. If the server ends the connection (57P01), once more on a new one: Supabase's
+ *  pooler closes an idle pool every few minutes, and on 30 Dec 2026 it did so while a test was connecting. PostgreSQL rolls back the
+ *  statement it cut off, so nothing is done twice. Any other error, and a second cut, is the caller's. */
 async function query(sql, params = []) {
+  try {
+    return await queryOnce(sql, params);
+  } catch (e) {
+    if (e.code !== '57P01') throw e;
+    return queryOnce(sql, params);
+  }
+}
+
+async function queryOnce(sql, params) {
   const client = await connect();
   try {
     return await client.query(sql, params);
