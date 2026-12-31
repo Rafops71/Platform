@@ -1419,3 +1419,6 @@ STRESS TEST still to do: part 2 (staging with many members at once; not while CI
 **31 Dec, main run of ee620f3 FAILED, nothing published (live still 0d33dc8):** only Item 221. Cause: the test before it (Item 217) ends while its last language save is on its way, so the profile stays Spanish and the next test opens in Spanish: a fault in the test, not the app. Fix: restoreEnglish() after Items 217, 221, 222, on branch claude/item221-language-left-behind (worktree /home/user/wt-lang, local) and in wt-c2. Needs his BATCH GO, then PR (Item 221), merge, publish. The run was not restarted.
 
 **BATCH GO 31 Dec for the test repair:** https://github.com/Rafops71/Platform/pull/308, head 826c0bbed7c88ebe68ff2f11fe281ceb15e8957d. Green -> read second opinion, merge (sha pinned), watch main, check REVISION, tell him the pop-ups and Post Listing are live.
+
+PR 308 first run: machine 2 red (8 failed on sign-in, 49 skipped). Cause: from 15:03:34 UTC no browser request of that one GitHub machine (IP ...185) reached staging, while its test program did and the other machines signed in normally: environment, not app or test. One re-run of the failed jobs is the fix.
+Point 23 answered B. In examples never say the Operator/he introduces anyone.
