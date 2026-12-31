@@ -202,6 +202,10 @@ the same commit.
   to us to agree for them to leave. They voluntarily leave." Closing an account never waits for the Operator's approval; the Operator is only informed.
 - **No nitty-gritty questions (his words, 30 Dec 2026):** "you're starting to get me on my nerves with all the nitty-gritty of these things. We can
   change these in the future, but for the moment, these are pretty solid stuff." Ask him only about things that matter for finishing the app; park small wording and form details in the notes.
+- **Faults are fixed, not asked about (his words, 31 Dec 2026):** "If you need to change things, then you ask me. But improvements in the little stuff
+  that I have no say. What would I say about these ticks?" Something that plainly does not work as it should is repaired, tested and collected without a
+  question or an explanation per fault; he gets one short list at the end and one BATCH GO. Ask only when something really changes: what the app does,
+  new words or buttons that members see, or a major point to discuss.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every
