@@ -8,4 +8,4 @@ listings said and their messages that were never forwarded were lost with them. 
 - Only the admin account reads it (Deals page, "Closed files of deleted members"). Nobody can change or remove it.
 - The copies of the e-mails sent to a deleted member stay as they are, for now.
 - Not in the file: a listing the member had already removed themselves, and an account removed by hand in the database without a reason.
-- delete-member stays switched off on the live site until he says otherwise.
+- delete-member stayed switched off on the live site until he said otherwise: on since 31 Dec 2026 ("BATCH GO"), with restore-member.
