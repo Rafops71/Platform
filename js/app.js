@@ -892,7 +892,9 @@ async function editListing(id) {
   if (waitingError) { showError(t('listings.loadFailed')); return; }
   const listing = { ...published, ...(waiting ? waiting.offer : {}) };
 
-  const { data: checklist } = await myplatform.from('document_checklist').select('*').eq('listing_id', id);
+  // Without the ticks the form stays shut too: it would open with none, and saving would store that (Item 215).
+  const { data: checklist, error: checklistError } = await myplatform.from('document_checklist').select('*').eq('listing_id', id);
+  if (checklistError) { showError(t('listings.loadFailed')); return; }
   const selected = {};
   (checklist || []).forEach(c => { if (c.indicated) selected[c.doc_type] = true; });
   Object.entries(waiting ? waiting.documents : {}).forEach(([doc, ticked]) => { selected[doc] = ticked; });

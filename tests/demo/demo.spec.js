@@ -1147,3 +1147,21 @@ test('a tick left in one listing does not stand in the next listing opened to ed
   await edit(ticked);
   await expect(box).toBeChecked();
 });
+
+test('when the document ticks cannot be read, the edit form stays shut and says so (demo twin of checklist Item 215)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  const id = await page.evaluate(async () => {
+    const own = (await myplatform.from('listings').select('id').eq('user_id', CURRENT_PROFILE.id).eq('status', 'available')).data[0].id;
+    await myplatform.from('document_checklist').upsert([{ listing_id: own, doc_type: 'Photographs', indicated: true }], { onConflict: 'listing_id,doc_type' });
+    window.realFrom = myplatform.from;
+    myplatform.from = (table) => table === 'document_checklist'
+      ? { select: () => ({ eq: async () => ({ data: null, error: { message: 'broken on purpose' } }) }) } : window.realFrom.call(myplatform, table);
+    await editListing(own);
+    return own;
+  });
+  await expect(page.locator('.toast-error').last()).toContainText('Could not load listing.');
+  await expect(page.locator('#screen-new-listing')).toBeHidden();
+  await page.evaluate(async (x) => { myplatform.from = window.realFrom; await editListing(x); }, id);
+  await expect(page.locator('#doc-checklist input[value="Photographs"]')).toBeChecked();
+});

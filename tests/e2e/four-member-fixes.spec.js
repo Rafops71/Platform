@@ -159,3 +159,32 @@ test('Item214 a tick left in one listing does not stand in the next listing open
   await edit(ticked);
   await expect(box, 'and its own tick is still there').toBeChecked();
 });
+
+test('Item215 when the document ticks cannot be read, the edit form stays shut and says so, and the ticks are kept @checklist', async ({ page }) => {
+  const id = (await query(
+    `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, specification, status, reference_number)
+     values ($1, 'sell', 'Copper', 100, 'Metric tons', 'FOB', 'Chile', 'Grade A', 'available', public.next_reference('sell')) returning id`, [member.profileId])).rows[0].id;
+  await query(`insert into public.document_checklist (listing_id, doc_type, indicated) values ($1, 'Photographs', true)
+               on conflict (listing_id, doc_type) do update set indicated = true`, [id]);
+  await signIn(page, member, 'app.html');
+  const edit = async () => {
+    await openScreen(page, 'my-listings');
+    await page.locator('.my-row', { has: page.locator(`[data-edit="${id}"]`) }).locator('.row-menu-btn').click();
+    await page.locator(`[data-edit="${id}"]`).click();
+  };
+  await openScreen(page, 'my-listings');
+  await expect(page.locator(`[data-edit="${id}"]`)).toHaveCount(1);
+  // Only the form's own read fails (it asks for one listing: listing_id=eq.); the list on My Listings asks for many (in.) and still works.
+  const broken = (url) => url.pathname.endsWith('/document_checklist') && (url.searchParams.get('listing_id') || '').startsWith('eq.');
+  await page.route(broken, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"broken on purpose"}' }));
+  await edit();
+  await expect(page.locator('.toast-error').last()).toContainText('Could not load listing.', { timeout: 20_000 });
+  await expect(page.locator('#screen-new-listing')).toBeHidden();
+  expect(await page.evaluate(() => EDITING_LISTING_ID)).toBeNull();
+
+  await page.unroute(broken);
+  await edit();
+  await expect(page.locator('#doc-checklist input[value="Photographs"]'), 'the tick is back once the read works').toBeChecked();
+  const { rows } = await query(`select indicated from public.document_checklist where listing_id = $1 and doc_type = 'Photographs'`, [id]);
+  expect(rows[0].indicated).toBe(true);
+});
