@@ -21,7 +21,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
   (price "9.500" shown as typed), 218 (typed text in a deal file survives a look at another page), 219 (saving a deal file sends only what changed). All three fail on the
   old code. prepush 56/0, member demo 52, Operator demo 17 pass. The e2e tests of 214-219 have not run yet (CI, after BATCH GO).
   BATCH GO given for 214-219: PR 306 (head 94a1f3f), CI watched; merge when all green, then watch main and /REVISION.
-  Close and Remove ask "Are you sure you want to close/remove this listing? This cannot be undone.", permanent, NO reopen (his words 31 Dec): Item 220, LOCAL branch
+  Close and Remove ask "Please confirm that you want to close/remove this listing permanently." (his choice, 3 for both), permanent, NO reopen (his words 31 Dec): Item 220, LOCAL branch
   claude/ask-before-close on top of claude/clean-edit-form (rebase onto main after the squash merge). prepush 56/0, demo 53. Waits for its own BATCH GO. Permanence is in the
   page only: the database still lets an owner set closed back to available by a hand-made call.
   Nightly Security grid 31 Dec (run 52939905272): red for 2 outdated tests, no app fault: email-scan did not know the template operator_member_left; the phone picture of the
