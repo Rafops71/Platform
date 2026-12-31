@@ -1120,3 +1120,30 @@ test('a language change keeps the commodity chosen on the Trade Board, and Escap
   await open(refs[1]);
   await expect(box, 'never carried over to another listing').toHaveValue('');
 });
+
+test('a tick left in one listing does not stand in the next listing opened to edit, nor in what is saved (demo twin of checklist Item 214)', async ({ page }) => {
+  await enter(page);
+  const [ticked, plain] = await page.evaluate(async () => {
+    const own = (await myplatform.from('listings').select('*').eq('user_id', CURRENT_PROFILE.id).eq('type', 'sell')).data.filter((l) => l.status === 'available').slice(0, 2);
+    for (const [i, l] of own.entries()) await myplatform.from('listings').update({ poster_role: 'principal', principal_kind: 'producer', docs_seen: 'held', readiness: i ? null : ['own_available'] }).eq('id', l.id);
+    return own.map((l) => l.id);
+  });
+  expect(plain, 'the demo member has two offers').toBeTruthy();
+  const box = page.locator('#readiness-row input[value="own_available"]');
+  const edit = async (id) => {
+    await page.click('nav.tabs button[data-screen="my-listings"]');
+    await page.evaluate((x) => editListing(x), id);
+    await expect(box).toBeVisible();
+  };
+  await edit(ticked);
+  await expect(box, 'CONTROL: the first listing shows its own tick').toBeChecked();
+  await edit(plain);
+  await expect(page.locator('#readiness-row input:checked')).toHaveCount(0);
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+  const saved = await page.evaluate(async (id) => (await myplatform.from('listings').select('readiness').eq('id', id).maybeSingle()).data.readiness, plain);
+  expect(saved, 'nothing was said about the second listing').toBeNull();
+  await edit(ticked);
+  await expect(box).toBeChecked();
+});

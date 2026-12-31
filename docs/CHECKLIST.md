@@ -241,6 +241,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 211 | The commodity chosen on the Trade Board stays chosen when the member changes the language | does |
 | 212 | Escape closes the message window and sends nothing; what was typed is still there when it is opened again for the same listing, and never for another | MUST NOT |
 | 213 | An amount or a date in a listing or a message is not taken for a phone number: "10000-15000 MT per month" and "Shipment 15.01.2027 - 28.02.2027" are saved and can be forwarded, while a phone number next to one is still refused | MUST NOT |
+| 214 | A tick or an answer left in one listing never stands in another listing the member opens to edit after it | MUST NOT |
 
 ## Open questions on this list
 

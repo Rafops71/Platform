@@ -897,6 +897,8 @@ async function editListing(id) {
   (checklist || []).forEach(c => { if (c.indicated) selected[c.doc_type] = true; });
   Object.entries(waiting ? waiting.documents : {}).forEach(([doc, ticked]) => { selected[doc] = ticked; });
 
+  // A clean form first: a tick or an answer left from another listing must not stand in this one (Item 214).
+  resetListingForm();
   EDITING_LISTING_ID = id;
   document.getElementById('listing-form-title').textContent = t('form.editListing', { ref: listing.reference_number });
   document.querySelector(`input[name="type"][value="${listing.type}"]`).checked = true;

@@ -135,3 +135,27 @@ test('Item194 the 30-day reminder leaves a renewed listing alone and does not ma
     await client.end();
   }
 });
+
+test('Item214 a tick left in one listing does not stand in the next listing opened to edit @checklist', async ({ page }) => {
+  const add = async (readiness) => (await query(
+    `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, specification, status, reference_number, poster_role, principal_kind, readiness)
+     values ($1, 'sell', 'Copper', 100, 'Metric tons', 'FOB', 'Chile', 'Grade A', 'available', public.next_reference('sell'), 'principal', 'producer', $2) returning id`,
+    [member.profileId, readiness])).rows[0].id;
+  const ticked = await add(['own_available']);
+  const plain = await add(null);
+  await signIn(page, member, 'app.html');
+  const edit = async (id) => {
+    await openScreen(page, 'my-listings');
+    await page.locator('.my-row', { has: page.locator(`[data-edit="${id}"]`) }).locator('.row-menu-btn').click();
+    await page.locator(`[data-edit="${id}"]`).click();
+    await expect.poll(() => page.evaluate(() => EDITING_LISTING_ID)).toBe(id);
+    await expect(page.locator('#readiness-row')).toBeVisible();
+  };
+  const box = page.locator('#readiness-row input[value="own_available"]');
+  await edit(ticked);
+  await expect(box, 'CONTROL: the first listing shows its own tick').toBeChecked();
+  await edit(plain);
+  await expect(page.locator('#readiness-row input:checked'), 'the tick came along to another listing').toHaveCount(0);
+  await edit(ticked);
+  await expect(box, 'and its own tick is still there').toBeChecked();
+});
