@@ -20,7 +20,10 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
   NEW RULE (CLAUDE.md "Faults are fixed, not asked about"): repair plain faults without asking; one list, one BATCH GO. Repaired under it, same branch: Item 217
   (price "9.500" shown as typed), 218 (typed text in a deal file survives a look at another page), 219 (saving a deal file sends only what changed). All three fail on the
   old code. prepush 56/0, member demo 52, Operator demo 17 pass. The e2e tests of 214-219 have not run yet (CI, after BATCH GO).
-  Left for him, a real change of function: Close on My Listings asks nothing and a closed listing cannot be reopened.
+  BATCH GO given for 214-219: PR 306 (head 94a1f3f), CI watched; merge when all green, then watch main and /REVISION.
+  Close and Remove ask "Are you sure you want to close/remove this listing? This cannot be undone.", permanent, NO reopen (his words 31 Dec): Item 220, LOCAL branch
+  claude/ask-before-close on top of claude/clean-edit-form (rebase onto main after the squash merge). prepush 56/0, demo 53. Waits for its own BATCH GO. Permanence is in the
+  page only: the database still lets an owner set closed back to available by a hand-made call.
 - **2u (31 Dec, 03:10 UTC). PR 304 LIVE** (main 7b4b057, green, REVISION checked). sql/125 applied live; PR 305 LIVE (main 0d33dc8, all green, REVISION checked 04:28 UTC). **Amounts are not phone numbers:** owner said "Build the fix" and "Batch go".
   Branch claude/amounts-not-phones, head e14da27, sql/125 + tests/97, Item 213; prepush 56/0, demos 48 and 15 pass. The live database step (apply-sql run 52885287063)
   waits in the queue behind the main run. NEXT: when it is done, open the PR (body in scratchpad pw/pr18.md), green -> second opinion -> merge -> check live -> tell him.
