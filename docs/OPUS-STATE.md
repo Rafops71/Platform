@@ -1424,3 +1424,5 @@ PR 308 first run: machine 2 red (8 failed on sign-in, 49 skipped). Cause: from 1
 Point 23 answered B. In examples never say the Operator/he introduces anyone.
 
 PR 308 merged as 10ae9ee3421a3ae5ac9c8b3373664f0718af06d0 (222 of 222). Watching main; then check REVISION and tell him live. He is asking ChatGPT about the two-agreement idea; wait for its answer before point 24.
+
+LIVE 31 Dec: 10ae9ee3421a3ae5ac9c8b3373664f0718af06d0 published, REVISION matches, 222 of 222 on main. Open: his ChatGPT answer on the commission agreements; then point 24.
