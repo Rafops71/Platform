@@ -23,6 +23,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
   NEW RULE (CLAUDE.md "Faults are fixed, not asked about"): repair plain faults without asking; one list, one BATCH GO. Repaired under it, same branch: Item 217
   (price "9.500" shown as typed), 218 (typed text in a deal file survives a look at another page), 219 (saving a deal file sends only what changed). All three fail on the
   old code. prepush 56/0, member demo 52, Operator demo 17 pass. The e2e tests of 214-219 have not run yet (CI, after BATCH GO).
+  PR 306 head now 2bd66c6: run on b289ca8 failed only on Item220's own test (reload lands on Home; fixed, app fine); second opinion of b289ca8 read, nothing valid.
   BATCH GO given for 214-219: PR 306 (head 94a1f3f), CI watched; merge when all green, then watch main and /REVISION.
   Close and Remove ask "Please confirm that you want to close/remove this listing permanently." (his choice, 3 for both), permanent, NO reopen (his words 31 Dec): Item 220, LOCAL branch
   claude/ask-before-close on top of claude/clean-edit-form (rebase onto main after the squash merge). prepush 56/0, demo 53. BATCH GO given 31 Dec; added to PR 306 (one run for all). Permanence is in the
