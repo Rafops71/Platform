@@ -14,6 +14,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    (3) editListing ignores a failed read of the documents: form opens with none ticked, saving wipes them. (4) price is a free text: "9.500" typed the Spanish way shows as 9.5.
    (5) Close on My Listings asks nothing and a member cannot reopen. NOT PROVEN YET: a failed save of the documents says "saved"; leaving the Deals page loses unsaved text (script $S/pw/hunt2.js needs the demo entry step);
    has_mandate / mandate date left over between edits. Checked and fine: register form keeps its text on a language change; no commodity name inside another.
+- **Mailboxes info@ and operator@myplatform.trade: AFTER NEW YEAR (his words, 31 Dec: not used or checked for months, "when I've got time and space").** Do not raise before; no test mails sent. Then: test mail to each, find which mailboxes exist.
 - **TERMS 4.1: BATCH GO GIVEN 31 Dec.** Built as sql/126, tests/98, branch claude/terms-4-1-live head 3e69f8f (pushed, stacked on e2d2241; prepush 56/0, member demo 55). The old claude/terms-4-1 (aaa2417) is
   online too since today; before today it was only local. ORDER: PR 306 merged AND its main run green and published; only then apply 126 on live (apply-sql.yml), rebase onto main (git rebase --onto origin/main e2d2241),
   open the PR (names docs/AGREED-2026-12-30-terms-4-1.md, prepush in $S/pw/prepush-t41.log), merge on green. Not earlier: the main run tests the live site, whose page still shows 4.0.
