@@ -71,3 +71,9 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 55. hint under the alert's quality box — *open*
 56. a Reply takes the message off the list (his decision of 30 Dec; coder 3 disagrees) — *open*
 57. small leftovers (old language after a switch, status drop-down, size of the demos, demo without listings to check) — *open*
+
+## His own new question (31 Dec): who signs when brokers stand in between?
+His words: "do we sign with Tom or do we sign with the source of Tom? ... if two brokers work together, I don't know how to manage that then."
+Found: decided 1 Nov and 2 Dec: one document per deal (commission agreement with the NCNDA in it), signed by both parties before the introduction. Terms s8: agreed in writing with "the paying party". Nothing says who signs when a party is a broker. A source who is not a member has signed nothing. The deal file has one date box, no names. The document itself is not in the repository.
+Also his correction: say "the platform introduces two parties", never "you introduce".
+Offered: A everyone in the chain signs one document / B only the brokers / C only the principals. - *open; comes before point 24; if A, look at point 23 again.*
