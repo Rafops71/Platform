@@ -8,7 +8,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 1. reply reaches the member it was written for — **A, repair it (31 Dec)**
 2. document ticks stay with their own listing — **A, repair it (31 Dec)**
 3. a corrected listing that was refused comes back to the Operator — **A, repair it (31 Dec)**
-4. a closed listing stays closed — *open*
+4. a closed listing stays closed — **A, repair it, and no Edit button on a closed listing (31 Dec)**
 5. an answer belongs to a message the member received — *open*
 6. the email log shows no addresses (and: delete 15 old logs, needs his yes) — *open*
 7. waiting alert emails go when the alert is stopped — *open*
