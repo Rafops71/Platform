@@ -6,9 +6,8 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    check https://app.myplatform.trade/REVISION equals it, tell him.
 2y. CLOSE MY ACCOUNT LIVE (main 11314605, all green, button on the live page). GOODS: sql/122 + 123 APPLIED LIVE and checked (36 names), PR opened from claude/split-goods
    (head 4794fb2): watch, second opinion, merge, watch main, tell him. Asking him now: switch on deleting on live (delete-member + restore-member).
-2u. OPERATOR'S DELETE BUTTON (30 Dec, "Prepare Delete button"): PREPARED, NOT ON LIVE. delete-member + restore-member put on staging as hosted functions, removed (404), put back,
-   delete-restore-scan.js --deployed 55/0, removed again. Live has all database parts, secrets and the purge job. On his BATCH GO: $S/g1/deploy.sh coarclhafggkakmpggfh <fn> for both,
-   probe only with refused calls (no sign-in 401), never delete a live account; undo = DELETE /v1/projects/<ref>/functions/<slug>. Then fix the "NOT deployed on live" comments and HANDOFF.
+2u. OPERATOR'S DELETE + RESTORE: ON LIVE since 31 Dec (BATCH GO), both v1; refused calls checked (401), nothing deleted, never used on live yet. Undo = DELETE /v1/projects/<ref>/functions/<slug>.
+   LOCAL branch claude/delete-live-notes in wt-close: papers corrected + scripts/db.js query() connects again once on 57P01; not pushed, goes with the next batch (needs BATCH GO).
 2v. ALL LIVE: goods names (9ec3cb84), close at once + grey examples (PR 302, main 529a3790, re-run all green, REVISION and the live page checked). Lasting test fix to propose: scripts/db.js query() connects again once on 57P01. Terms 4.1 on hold (sql/125, tests/97).
 2w. BUILT, NOT LIVE: close at once. Branch claude/leave-at-once in wt-close (local, on top of grade-examples, on top of split-goods/PR 301). sql/124 close_my_account() (plain
    database function, NO edge function needed). Prepush 55/0, member demo 46, Operator demo 14, trial on staging as a signed-in member (rolled back) worked. BATCH GO GIVEN 30 Dec evening ("BATCH GO"), which
