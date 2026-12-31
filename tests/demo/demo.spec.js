@@ -863,7 +863,7 @@ test('the listing form refuses an offer more than two steps from the principal, 
   await page.selectOption('#poster_role', 'principal');
   await page.uncheck('#truth-confirm');
   await page.click('#listing-submit-btn');
-  await expect(page.locator('.toast-error').last()).toContainText('Please confirm that this offer is true', { timeout: 10_000 });
+  await expect(page.locator('.toast-error').last()).toContainText('Please confirm that this request is genuine', { timeout: 10_000 });
   await expect(page.locator('#screen-new-listing')).toBeVisible();
 });
 
@@ -1232,4 +1232,29 @@ test('Close and Remove ask first; without a yes nothing changes, and a closed li
   await expect(row.locator('td[data-label="Status"]')).toHaveText('Closed');
   await row.locator('.row-menu-btn').click();
   expect(await row.locator('.row-menu-list button').allTextContents(), 'no way back').toEqual(['Edit', 'Remove']);
+});
+
+test('a buyer is asked about a request, never an offer, also after a language change (demo twin of checklist Item 221)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  const question = page.locator('#listing-form legend span[data-i18n^="stmt.role.q"]');
+  const label = page.locator('label[for="poster_role"]');
+  await page.check('input[name="type"][value="sell"]');
+  await expect(question).toHaveText('What is your role in this offer?');
+  await page.check('input[name="type"][value="buy"]');
+  await expect(question).toHaveText('What is your role in this request?');
+  await expect(label).toHaveText('What is your role in this request?');
+  await page.evaluate(() => setLang('es'));
+  await expect(question).toHaveText('¿Cuál es su función en esta solicitud?');
+  await page.evaluate(() => setLang('en'));
+  await expect(question).toHaveText('What is your role in this request?');
+  const said = () => page.evaluate(() => t(readListingStatements().errorKey));
+  expect(await said()).toBe('Please say what your role is in this request.');
+  await page.selectOption('#poster_role', 'broker');
+  await page.selectOption('#broker_via', 'further');
+  expect(await said()).toBe('MyPlatform accepts requests no more than two steps from the principal. Please post only requests within that distance.');
+  await page.selectOption('#broker_via', 'principal');
+  expect(await said()).toBe('Please confirm that this request is genuine before publishing it.');
+  await page.check('input[name="type"][value="sell"]');
+  await expect(question, 'a seller still makes an offer').toHaveText('What is your role in this offer?');
 });

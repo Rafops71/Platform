@@ -78,7 +78,7 @@ test.describe.serial('bilingual participant interface', () => {
     await expect(page.locator('label[for="specification"] [data-i18n]')).toHaveText('Especificación / Grado');
     await expect(page.locator('label[for="notes"]')).toHaveText('Observaciones');
     await expect(page.locator('#listing-form legend[data-i18n="form.documentsYouHave"]')).toHaveText('Documentación disponible');
-    await expect(page.locator('#listing-form legend span[data-i18n="stmt.role"]')).toHaveText('¿Cuál es su función en esta oferta?');
+    await expect(page.locator('#listing-form legend span[data-i18n="stmt.role.qSell"]')).toHaveText('¿Cuál es su función en esta oferta?');
     await expect(page.locator('#doc-checklist')).toContainText('Certificado de análisis (COA)');
     await expect(page.locator('#doc-checklist')).toContainText('Documentación KYC');
   });

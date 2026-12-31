@@ -242,3 +242,28 @@ test('Item217 a price typed as 9.500 is shown as 9.500 and never as 9.5 @checkli
   await page.evaluate(() => setLang('en'));
   expect(await page.evaluate(() => ['9500', '9500.5', '0.125', '12.5'].map(formatPrice)), 'other prices look as before').toEqual(['9,500', '9,500.5', '0.125', '12.5']);
 });
+
+test('Item221 a buyer is asked about a request, never an offer, also after a language change @checklist', async ({ page }) => {
+  await signIn(page, member, 'app.html');
+  await openScreen(page, 'new-listing');
+  const question = page.locator('#listing-form legend span[data-i18n^="stmt.role.q"]');
+  const label = page.locator('label[for="poster_role"]');
+  await page.check('input[name="type"][value="sell"]');
+  await expect(question).toHaveText('What is your role in this offer?');
+  await page.check('input[name="type"][value="buy"]');
+  await expect(question).toHaveText('What is your role in this request?');
+  await expect(label).toHaveText('What is your role in this request?');
+  await page.evaluate(() => setLang('es'));
+  await expect(question).toHaveText('¿Cuál es su función en esta solicitud?');
+  await page.evaluate(() => setLang('en'));
+  await expect(question).toHaveText('What is your role in this request?');
+  const said = () => page.evaluate(() => t(readListingStatements().errorKey));
+  expect(await said()).toBe('Please say what your role is in this request.');
+  await page.selectOption('#poster_role', 'broker');
+  await page.selectOption('#broker_via', 'further');
+  expect(await said()).toBe('MyPlatform accepts requests no more than two steps from the principal. Please post only requests within that distance.');
+  await page.selectOption('#broker_via', 'principal');
+  expect(await said()).toBe('Please confirm that this request is genuine before publishing it.');
+  await page.check('input[name="type"][value="sell"]');
+  await expect(question, 'a seller still makes an offer').toHaveText('What is your role in this offer?');
+});

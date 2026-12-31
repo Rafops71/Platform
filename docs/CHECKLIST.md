@@ -248,6 +248,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 218 | What an Operator typed in a deal file and did not save is still there after a look at another page | does |
 | 219 | Saving a deal file sends only what was changed in it: a newer note written from another seat is not overwritten | MUST NOT |
 | 220 | Close and Remove on My Listings ask for a confirmation first: without a yes nothing changes, and a closed listing has no way back | MUST NOT |
+| 221 | A buyer filling in the listing form is spoken to about a request, never an offer: the role question and the messages under it follow Sell or Buy, also after a language change | MUST NOT |
 
 ## Open questions on this list
 

@@ -718,6 +718,11 @@ function showRoleQuestions() {
   // The Principal option reads differently for a buyer (the seller's wording is unchanged).
   document.querySelector('#poster_role option[value="principal"]').textContent =
     t(document.querySelector('input[name="type"]:checked')?.value === 'buy' ? 'stmt.role.principalBuy' : 'stmt.role.principal');
+  // A buyer makes a request, not an offer (Item 221). The key goes on the element too, so a language change keeps the right one.
+  document.querySelectorAll('[data-i18n^="stmt.role.q"]').forEach(el => {
+    el.dataset.i18n = document.querySelector('input[name="type"]:checked')?.value === 'buy' ? 'stmt.role.qBuy' : 'stmt.role.qSell';
+    el.textContent = t(el.dataset.i18n);
+  });
   document.getElementById('kind-row').classList.toggle('hidden', !(role === 'principal' && isSell));
   showReadinessTicks(role, isSell);
   document.getElementById('mandate-row').classList.toggle('hidden', role !== 'mandated');
@@ -787,14 +792,15 @@ function readListingStatements() {
   const docsSeen = role === 'principal' ? document.getElementById('docs_held').value
     : (anyDocumentTicked() ? document.getElementById('docs_seen').value : 'no');
   const isSell = document.querySelector('input[name="type"]:checked')?.value === 'sell';
-  if (!role) return { errorKey: 'stmt.err.role' };
+  const isBuy = document.querySelector('input[name="type"]:checked')?.value === 'buy';
+  if (!role) return { errorKey: isBuy ? 'stmt.err.roleBuy' : 'stmt.err.role' };
   if (kindShown && !kind) return { errorKey: 'stmt.err.kind' };
   if (role === 'mandated' && mandate !== 'yes') return { errorKey: 'stmt.err.noMandate' };
   if (role === 'mandated' && !mandateDate) return { errorKey: 'stmt.err.mandateDate' };
-  if (role === 'broker' && via === 'further') return { errorKey: 'stmt.err.tooFar' };
+  if (role === 'broker' && via === 'further') return { errorKey: isBuy ? 'stmt.err.tooFarBuy' : 'stmt.err.tooFar' };
   if (role === 'broker' && !via) return { errorKey: 'stmt.err.via' };
   if (isSell && !docsSeen) return { errorKey: 'stmt.err.docs' };
-  if (!document.getElementById('truth-confirm').checked) return { errorKey: 'stmt.err.truth' };
+  if (!document.getElementById('truth-confirm').checked) return { errorKey: isBuy ? 'stmt.err.truthBuy' : 'stmt.err.truth' };
   const ticked = [...document.querySelectorAll('#readiness-row input[name="readiness"]:checked')].map(i => i.value);
   return { values: {
     poster_role: role,
