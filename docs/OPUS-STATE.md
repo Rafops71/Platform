@@ -14,6 +14,9 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    (3) editListing ignores a failed read of the documents: form opens with none ticked, saving wipes them. (4) price is a free text: "9.500" typed the Spanish way shows as 9.5.
    (5) Close on My Listings asks nothing and a member cannot reopen. NOT PROVEN YET: a failed save of the documents says "saved"; leaving the Deals page loses unsaved text (script $S/pw/hunt2.js needs the demo entry step);
    has_mandate / mandate date left over between edits. Checked and fine: register form keeps its text on a language change; no commodity name inside another.
+- **NOW (31 Dec, 12:30 UTC): PR 306, head e2d2241, carries Items 214 to 222** (BATCH GO for 221/222 given 31 Dec). Watch, second opinion, merge on green, watch main, /REVISION, tell him.
+  NEW TOOL: scratchpad shim/run.sh runs e2e specs from here on STAGING (`bash $S/shim/run.sh <file> -g "ItemNN"`): database through the management API, about 1 minute. Use it before every push. More than
+  one worker hits the API's request limit. After it is live: ask BATCH GO for Terms 4.1.
 - **2v+ (31 Dec). BUYER'S WORDS (Item 221):** his words "If someone does a buy request, it's not an offer". BUILT, LOCAL branch claude/buy-request-words in wt-close on top of
   claude/clean-edit-form (rebase onto main after PR 306), NOT PUSHED, no BATCH GO. Item 222 too ("Use Post Listing"): button "Post Listing" for a new listing,
   "Save Listing" when editing. prepush 56/0, demo 55 pass.
