@@ -14,6 +14,10 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    (3) editListing ignores a failed read of the documents: form opens with none ticked, saving wipes them. (4) price is a free text: "9.500" typed the Spanish way shows as 9.5.
    (5) Close on My Listings asks nothing and a member cannot reopen. NOT PROVEN YET: a failed save of the documents says "saved"; leaving the Deals page loses unsaved text (script $S/pw/hunt2.js needs the demo entry step);
    has_mandate / mandate date left over between edits. Checked and fine: register form keeps its text on a language change; no commodity name inside another.
+- **2u (31 Dec, about 02:25 UTC). PR 304 MERGED** (main 7b4b057); its main run then publishes. **Amounts are not phone numbers:** owner said "Build the fix" and "Batch go".
+  Branch claude/amounts-not-phones, head e14da27, sql/125 + tests/97, Item 213; prepush 56/0, demos 48 and 15 pass. The live database step (apply-sql run 52885287063)
+  waits in the queue behind the main run. NEXT: when it is done, open the PR (body in scratchpad pw/pr18.md), green -> second opinion -> merge -> check live -> tell him.
+  Terms 4.1 now renumbers to sql/126, tests/98. Next fault to explain to him afterwards: the documents ticks of one listing stay ticked when another is edited.
 2t. FOUR FAULTS ("Fix all four", 31 Dec): BUILT, local branch claude/four-faults in wt-close (Items 209 to 212, no SQL), prepush 55/0, demos green, tests fail on the old code. BATCH GO GIVEN 31 Dec, PR opened:
    push, PR (body like $S/pw/pr16.md, docs/AGREED-2026-12-31-four-faults.md), watch, second opinion, merge, watch main.
 2u. OPERATOR'S DELETE + RESTORE: ON LIVE since 31 Dec (BATCH GO), both v1; refused calls checked (401), nothing deleted, never used on live yet. Undo = DELETE /v1/projects/<ref>/functions/<slug>.
