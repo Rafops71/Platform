@@ -23,7 +23,8 @@ const SCRIPT = path.join(__dirname, 'restore-to-new-project.sh');
 const SENTINEL = 'LEAKCHECK-5e21';
 const PASS = 'fake-passphrase-for-the-rehearsal';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'restore-new-'));
-const PORT = 55000 + Math.floor(Math.random() * 900);
+// Below 32768: from there on Linux hands ports to outgoing connections, and a browser suite running alongside took ours (31 Dec 2026).
+const PORT = 21000 + Math.floor(Math.random() * 900);
 const url = (db) => `postgresql://postgres@127.0.0.1:${PORT}/${db}`;
 let failed = 0;
 const said = [];
