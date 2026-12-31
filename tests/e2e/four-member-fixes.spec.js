@@ -4,7 +4,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { createAccount, cleanup, assertConfigured, RUN_PREFIX } = require('./helpers/fixtures');
-const { signIn, openScreen, pagePattern, pickCommodity } = require('./helpers/session');
+const { signIn, openScreen, pagePattern, pickCommodity, restoreEnglish } = require('./helpers/session');
 const { query, connect } = require('../../scripts/db');
 
 let member, unsigned, operator, listingId;
@@ -241,6 +241,8 @@ test('Item217 a price typed as 9.500 is shown as 9.500 and never as 9.5 @checkli
   }
   await page.evaluate(() => setLang('en'));
   expect(await page.evaluate(() => ['9500', '9500.5', '0.125', '12.5'].map(formatPrice)), 'other prices look as before').toEqual(['9,500', '9,500.5', '0.125', '12.5']);
+  // The language of the last press is still on its way to the profile when the test ends; the next test would open in Spanish.
+  await restoreEnglish(page, member.profileId);
 });
 
 test('Item221 a buyer is asked about a request, never an offer, also after a language change @checklist', async ({ page }) => {
@@ -266,6 +268,7 @@ test('Item221 a buyer is asked about a request, never an offer, also after a lan
   expect(await said()).toBe('Please confirm that this request is genuine before publishing it.');
   await page.check('input[name="type"][value="sell"]');
   await expect(question, 'a seller still makes an offer').toHaveText('What is your role in this offer?');
+  await restoreEnglish(page, member.profileId);
 });
 
 test('Item222 the button says Post Listing for a new listing and Save Listing for a change to one @checklist', async ({ page }) => {
@@ -295,4 +298,5 @@ test('Item222 the button says Post Listing for a new listing and Save Listing fo
   await page.click('nav.tabs button[data-screen="my-listings"]');
   await page.click('nav.tabs button[data-screen="new-listing"]');
   await expect(button, 'a new listing again').toHaveText('Post Listing');
+  await restoreEnglish(page, member.profileId);
 });
