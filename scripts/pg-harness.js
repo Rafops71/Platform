@@ -157,6 +157,7 @@ const SETUP = [
   'sql/122_split_goods.sql',
   'sql/123_match_notice_lock.sql',
   'sql/124_leave_at_once.sql',
+  'sql/125_amounts_are_not_phones.sql',
   'sql/seed_commodities.sql',
 ];
 

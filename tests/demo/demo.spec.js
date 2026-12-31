@@ -884,6 +884,20 @@ test('the listing form refuses a contact detail in the specification, price cond
   await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
 });
 
+test('an amount and dates are not taken for a phone number, and a phone number next to one is still refused (demo twin of checklist Item 213)', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.selectOption('#poster_role', 'principal');
+  await page.check('#truth-confirm');
+  await page.fill('#specification', '10000-15000 MT per month');
+  await page.fill('#notes', '10000-15000 MT, ring 0475 12 34 56 78');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('Contact details are not allowed. The Operator connects you.', { timeout: 10_000 });
+  await page.fill('#notes', 'Shipment 15.01.2027 - 28.02.2027');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+});
+
 test('My enquiries lists each listing the member contacted with one of two states, and no Operator decision (demo twin of checklist Item 137)', async ({ page }) => {
   await enter(page);
   await page.click('nav.tabs button[data-screen="mailbox"]');

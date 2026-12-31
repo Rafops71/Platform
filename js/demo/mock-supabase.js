@@ -36,15 +36,67 @@ const myplatform = (function () {
   const nowIso = () => new Date().toISOString();
   const err = (message, code) => ({ message, code: code || null, details: null, hint: null });
 
-  // sql/086: a listing's free text may not hold a contact detail. The same three patterns as the database (and js/operator.js findContacts);
+  // sql/086 and sql/125: a listing's free text may not hold a contact detail. The same three patterns as the database (and js/operator.js findContacts);
   // a phone number counts from 10 digits. On an update only a field that changed is looked at.
   const CONTACT_FIELDS = ['specification', 'price_conditions', 'notes'];
   function hasContactDetails(text) {
     if (!text) return false;
     if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(text)) return true;
     if (/(?:https?:\/\/|www\.)\S+/i.test(text)) return true;
-    return (text.match(/(?:\+|\b00)?\d[\d\s().-]{6,}\d/g) || []).some((m) => m.replace(/\D/g, '').length >= 10);
+    return findPhones(text).length > 0;
   }
+  const MIN_PHONE_DIGITS = 10;
+  // A copy of the block in js/operator.js; scripts/check-contact-numbers.js fails when the two differ.
+  // >>> contact-numbers
+  const ISO_DATE = /\d{4}-\d{2}-\d{2}/g;
+  const DATE_DAY = '(?:0?[1-9]|[12]\\d|3[01])', DATE_MONTH = '(?:0?[1-9]|1[0-2])', DATE_YEAR = '20[2-4]\\d';
+  const WRITTEN_DATES = [
+    // 15.01.2027, 15-01-2027, and with the start of a range before it: 15-20.01.2027, 15.01 - 28.02.2027
+    new RegExp(`(^|\\D)(?:${DATE_DAY}(?:[./-]${DATE_MONTH})?\\s*-\\s*)?${DATE_DAY}[./-]${DATE_MONTH}[./-]${DATE_YEAR}(?!\\d)`, 'g'),
+    new RegExp(`(^|\\D)${DATE_MONTH}[./-]${DATE_YEAR}\\s*-\\s*${DATE_MONTH}[./-]${DATE_YEAR}(?!\\d)`, 'g'),                                    // 01.2027 - 03.2027
+    new RegExp(`(^|\\D)${DATE_DAY}[./]${DATE_MONTH}[./](?:2[6-9]|3\\d)\\s*-\\s*${DATE_DAY}[./]${DATE_MONTH}[./](?:2[6-9]|3\\d)(?!\\d)`, 'g'),  // 15.01.27 - 28.02.27
+  ];
+  const AMOUNT = '(?:[1-9]\\d{0,2}(?:[ .]\\d{3}){1,2}|[1-9]\\d{0,8})(?:\\.\\d{1,2})?';
+  const AMOUNT_CHAIN = new RegExp(`^${AMOUNT}(?:\\s*-\\s*${AMOUNT}){0,3}$`);
+  const MONEY = /(?:usd|eur|gbp|us\$|[$€£])\s*$/i;
+  const UNIT_AFTER = /^\s*(?:metric\s+)?(?:mt|m\/t|m3|m³|cbm|tm|t|tons?|tonnes?|toneladas?|kgs?|kilos?|kilograms?|kilogramos?|g|grams?|gramos?|lbs?|bbls?|barrels?|barriles|barril|l|litres?|liters?|litros?|gal|gallons?|galones|oz|ounces?|onzas?|mmbtu|units?|unidades|bags?|sacos?|drums?|teus?|containers?|contenedores|usd|eur|gbp)(?![a-z0-9])|^\s*[$€£]/i;
+
+  /** True when a run of digits is an amount or a range of amounts: "10000-15000" before MT, never a number that starts with + or 0. */
+  function isAmount(run, before, after) {
+    if (!AMOUNT_CHAIN.test(run)) return false;
+    const parts = run.split('-').map((p) => {
+      const cents = p.trim().match(/^(.*)\.(\d{1,2})$/);
+      return { whole: Number((cents ? cents[1] : p).replace(/\D/g, '')), cents: Boolean(cents) };
+    });
+    // A range goes up, not more than twentyfold, and has no small loose groups: 212-555-1234 is a phone number whatever word follows it.
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i].whole < 1000 && !parts[i].cents) return false;
+      if (i && (parts[i].whole < parts[i - 1].whole || parts[i].whole > parts[0].whole * 20)) return false;
+    }
+    return UNIT_AFTER.test(after) || MONEY.test(before) || parts.every((p) => p.whole % 1000 === 0);
+  }
+
+  /** The places in the text that read as a phone number: [{ start, end }]. */
+  function findPhones(text) {
+    const blank = (s) => ' '.repeat(s.length);
+    const phone = () => /(?:\+|\b00)?\d[\d\s().-]{6,}\d/g;
+    const digits = (s) => s.replace(/\D/g, '').length;
+    const hits = [];
+    // A number that starts with + or 00 is a phone number before anything else is taken out of it.
+    let rest = text.replace(ISO_DATE, blank);
+    rest = rest.replace(phone(), (run, at) => {
+      if (!/^(?:\+|00)/.test(run) || digits(run) < MIN_PHONE_DIGITS) return run;
+      hits.push({ start: at, end: at + run.length });
+      return blank(run);
+    });
+    WRITTEN_DATES.forEach((re) => { rest = rest.replace(re, (all, lead) => lead + blank(all.slice(lead.length))); });
+    for (const m of rest.matchAll(phone())) {
+      const end = m.index + m[0].length;
+      if (digits(m[0]) >= MIN_PHONE_DIGITS && !isAmount(m[0], rest.slice(0, m.index), rest.slice(end))) hits.push({ start: m.index, end });
+    }
+    return hits;
+  }
+  // <<< contact-numbers
   function contactRefusal(newRow, oldRow) {
     const bad = CONTACT_FIELDS.some((f) => (!oldRow || newRow[f] !== oldRow[f]) && hasContactDetails(newRow[f]));
     return bad ? err('Contact details are not allowed. The Operator connects you.', 'CD001') : null;
