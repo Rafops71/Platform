@@ -21,7 +21,7 @@ const { TAG, buildWorld, account, cleanup, http, asUser, must, releaseListing, g
 const KEYS = ['invitation', 'registration_submitted', 'registration_approved', 'registration_rejected', 'alert_match', 'terms_receipt'];
 // English only: the Operator side is English only (owner's rule).
 // new_listing goes only to the Operator since sql/099; its Spanish template is unused.
-const ENGLISH_ONLY_KEYS = ['operator_new_message', 'new_listing', 'listing_waiting'];
+const ENGLISH_ONLY_KEYS = ['operator_new_message', 'new_listing', 'listing_waiting', 'operator_member_left'];
 // Templates whose email cannot be made to happen here without touching real
 // state: terms_changed fires only when a Terms version is published, and only
 // to approved non-test members; invitation_recommended is written when an
