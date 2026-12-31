@@ -244,6 +244,9 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 214 | A tick or an answer left in one listing never stands in another listing the member opens to edit after it | MUST NOT |
 | 215 | When a listing's document ticks cannot be read, the edit form does not open with empty boxes: it stays shut and says "Could not load listing.", and the ticks are kept | MUST NOT |
 | 216 | When a listing's document ticks cannot be saved, the member is not told "Listing saved.": the form says "Your document selection was not saved. Please press Save Listing again." and stays filled in, and pressing it again never makes a second listing | MUST NOT |
+| 217 | A price typed as "9.500" is shown as "9.500", never as "9.5" | MUST NOT |
+| 218 | What an Operator typed in a deal file and did not save is still there after a look at another page | does |
+| 219 | Saving a deal file sends only what was changed in it: a newer note written from another seat is not overwritten | MUST NOT |
 
 ## Open questions on this list
 

@@ -225,3 +225,20 @@ test('Item216 when the document ticks cannot be saved, the form says so and stay
   await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 20_000 });
   expect(await mine(), 'the same one listing, now with its tick').toEqual([{ id: first[0].id, ticked: true }]);
 });
+
+test('Item217 a price typed as 9.500 is shown as 9.500 and never as 9.5 @checklist', async ({ page }) => {
+  const { rows: [l] } = await query(
+    `insert into public.listings (user_id, type, commodity, quantity, unit, incoterm, origin, specification, price_type, price_conditions, currency, price_unit, status, reference_number)
+     values ($1, 'sell', 'Copper', 217, 'Metric tons', 'FOB', 'Chile', 'Grade A', 'fixed', '9.500', 'USD', 'Metric tons', 'available', public.next_reference('sell')) returning reference_number`, [member.profileId]);
+  await signIn(page, member, 'app.html');
+  await openScreen(page, 'browse');
+  for (const lang of ['en', 'es']) {
+    await page.evaluate((x) => setLang(x), lang);
+    await openScreen(page, 'browse');
+    await page.locator(`#browse-list .trade-row[data-ref="${l.reference_number}"]`).click({ timeout: 15_000 });
+    await expect(page.locator('#listing-modal [data-text-field="price_conditions"]')).toContainText('9.500 USD');
+    await page.keyboard.press('Escape');
+  }
+  await page.evaluate(() => setLang('en'));
+  expect(await page.evaluate(() => ['9500', '9500.5', '0.125', '12.5'].map(formatPrice)), 'other prices look as before').toEqual(['9,500', '9,500.5', '0.125', '12.5']);
+});

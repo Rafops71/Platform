@@ -1,4 +1,4 @@
-// Items 209, 211 and 212 (owner, 31 Dec 2026: "Fix all four"): what somebody has typed or chosen is not lost. Item 210 is in password-reset.spec.js.
+// Items 209, 211, 212, 218 and 219 (owner, 31 Dec 2026): what somebody has typed or chosen is not lost. Item 210 is in password-reset.spec.js.
 'use strict';
 
 const { test, expect } = require('@playwright/test');
@@ -82,4 +82,31 @@ test('Item212 Escape closes the message window, sends nothing, and keeps the tex
   await open(refs[1]);
   await expect(box, 'Cancel leaves nothing behind').toHaveValue('');
   expect(await sent(), 'nothing was sent').toBe(before);
+});
+
+test('Item218 what is typed in a deal file is still there after a look at another page', async ({ page }) => {
+  await signIn(page, operator, 'operator.html');
+  await openScreen(page, 'deals');
+  const note = page.locator(`[data-deal-row="${deals[1]}"] [data-deal-field="note"]`);
+  await note.fill('typed, then away');
+  const old = await note.elementHandle();
+  await openScreen(page, 'mailbox');
+  await openScreen(page, 'deals');
+  await page.waitForFunction((el) => !el.isConnected, old);   // the list was drawn again
+  await expect(note).toHaveValue('typed, then away', { timeout: 15_000 });
+  expect((await query('select note from public.deals where id = $1', [deals[1]])).rows[0].note, 'nothing was saved by leaving').toBeNull();
+});
+
+test('Item219 saving a deal file sends only what was changed: a newer note of another seat is not overwritten', async ({ page }) => {
+  await signIn(page, operator, 'operator.html');
+  await openScreen(page, 'deals');
+  const row = page.locator(`[data-deal-row="${deals[1]}"]`);
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  await query('update public.deals set note = $1 where id = $2', ['newer note of another seat', deals[1]]);
+  await expect(row.locator('[data-deal-field="note"]'), 'CONTROL: this page still shows the old note').toHaveValue('');
+  await row.locator('[data-deal-field="stage"]').selectOption('agreed');
+  await row.locator('[data-save-deal]').click();
+  await expect(page.locator(`[data-deal-stage="${deals[1]}"]`)).toHaveText('Agreed', { timeout: 15_000 });
+  await expect(row.locator('[data-deal-field="note"]')).toHaveValue('newer note of another seat');
+  expect((await query('select note, stage from public.deals where id = $1', [deals[1]])).rows[0]).toEqual({ note: 'newer note of another seat', stage: 'agreed' });
 });

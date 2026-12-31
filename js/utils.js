@@ -48,6 +48,12 @@ function formatNumber(value) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(n);
 }
 
+/** A price as the member typed it when it can be read two ways: "9.500" is nine thousand five hundred in Spanish and 9.5 to a computer (Item 217). */
+function formatPrice(value) {
+  const typed = String(value ?? '').trim();
+  return /^[1-9]\d{0,2}\.\d{3}$/.test(typed) ? typed : formatNumber(value);
+}
+
 /** Simple toast notification, top of screen, auto-dismisses. */
 function showToast(message, kind = 'info') {
   let container = document.getElementById('toast-container');

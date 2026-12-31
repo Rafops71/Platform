@@ -477,7 +477,7 @@ function priceLine(l, text) {
     if (l.price_adjust_kind === 'percent') return `${referenceLabel(l.price_reference)} ${sign} ${n}%`;
     return `${referenceLabel(l.price_reference)} ${sign} ${n}${l.currency ? ` ${l.currency}` : ''}${l.price_unit ? ` ${per} ${priceUnitWord(l.price_unit)}` : ''}`;
   }
-  let out = text !== undefined ? text : (formatNumber(l.price_conditions) || l.price_conditions || '');
+  let out = text !== undefined ? text : (formatPrice(l.price_conditions) || l.price_conditions || '');
   if (l.currency) out += ` ${l.currency}`;
   if (l.price_unit) out += ` ${per} ${priceUnitWord(l.price_unit)}`;
   return out;

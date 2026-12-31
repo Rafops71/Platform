@@ -1196,3 +1196,12 @@ test('when the document ticks cannot be saved, the form says so and stays filled
   await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
   expect(await mine()).toEqual({ listings: 1, ticked: true });
 });
+
+test('a price typed as 9.500 is shown as 9.500 and never as 9.5 (demo twin of checklist Item 217)', async ({ page }) => {
+  await enter(page);
+  const line = (price, lang) => page.evaluate(([p, l]) => { setLang(l); return priceLine({ price_type: 'fixed', price_conditions: p, currency: 'USD' }); }, [price, lang]);
+  for (const lang of ['es', 'en']) expect(await line('9.500', lang)).toBe('9.500 USD');
+  expect(await line('9500', 'en'), 'other prices look as before').toBe('9,500 USD');
+  expect(await line('12.5', 'en')).toBe('12.5 USD');
+  expect(await line('0.125', 'en')).toBe('0.125 USD');
+});
