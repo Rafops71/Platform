@@ -206,6 +206,8 @@ the same commit.
   that I have no say. What would I say about these ticks?" Something that plainly does not work as it should is repaired, tested and collected without a
   question or an explanation per fault; he gets one short list at the end and one BATCH GO. Ask only when something really changes: what the app does,
   new words or buttons that members see, or a major point to discuss.
+  His words again the same day: "fix what's broken, you don't have to come to me. Unless what you fix is broken, but it changes something fundamental, then
+  you come to me." And: "if I turn the wheel to the right, it doesn't go to the right. Should I fix it?" - that is how such questions sound to him.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every
