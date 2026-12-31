@@ -157,11 +157,13 @@ test.describe('my listings', () => {
     let answer = false;
     page.on('dialog', async (d) => { asked.push(d.message()); if (answer) await d.accept(); else await d.dismiss(); });
     await pressRowAction(row, 'close');
-    await page.reload();
+    await page.reload();   // a reload opens Home
+    await openScreen(page, 'my-listings');
     await expect(row).toBeVisible({ timeout: 20_000 });
     await pressRowAction(row, 'remove');
     expect(asked).toEqual(['Please confirm that you want to close this listing permanently.', 'Please confirm that you want to remove this listing permanently.']);
-    await page.reload();
+    await page.reload();   // a reload opens Home
+    await openScreen(page, 'my-listings');
     await expect(row).toBeVisible({ timeout: 20_000 });
     expect(await status(), '"no" twice: still there and open').toBe('available');
     answer = true;
