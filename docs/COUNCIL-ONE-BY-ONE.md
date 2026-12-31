@@ -9,20 +9,20 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 2. document ticks stay with their own listing — **A, repair it (31 Dec)**
 3. a corrected listing that was refused comes back to the Operator — **A, repair it (31 Dec)**
 4. a closed listing stays closed — **A, repair it, and no Edit button on a closed listing (31 Dec)**
-5. an answer belongs to a message the member received — *open*
-6. the email log shows no addresses (and: delete 15 old logs, needs his yes) — *open*
-7. waiting alert emails go when the alert is stopped — *open*
-8. urgent emails before alert emails; one member cannot use up the day's emails — *open*
-9. a suspended member changes nothing any more — *open*
-10. a candidate's invitation goes after twelve months too — *open*
-11. the same quality written differently matches — *open*
-12. a stand-in cannot tell on hold from deleted — *open*
-13. the old approval route is closed — *open*
-14. texts of at most 10,000 characters — *open*
-15. small window faults (keyboard, Cancel while closing an account, second message lost, slow Edit, Scorecard on iPhone, expired invitation Resend, old unit lost) — *open*
-16. the bell in the member's language; "the Operator" everywhere — *open*
-17. checks and guards (publishing, backup, live check, restore member) — *open*
-18. the closed file also keeps an edit that was not approved — *open*
+5. an answer belongs to a message the member received — **Claude repairs it, thinks twice (his words, 31 Dec)**
+6. the email log shows no addresses (and: delete 15 old logs, needs his yes) — **Claude repairs it, thinks twice (his words, 31 Dec)**; deleting the 15 old logs still needs his yes
+7. waiting alert emails go when the alert is stopped — **Claude repairs it, thinks twice (his words, 31 Dec)**
+8. urgent emails before alert emails; one member cannot use up the day's emails — **Claude repairs it, thinks twice (his words, 31 Dec)**
+9. a suspended member changes nothing any more — **Claude repairs it, thinks twice (his words, 31 Dec)**
+10. a candidate's invitation goes after twelve months too — **Claude repairs it, thinks twice (his words, 31 Dec)**
+11. the same quality written differently matches — **Claude repairs it, thinks twice (his words, 31 Dec)**
+12. a stand-in cannot tell on hold from deleted — **Claude repairs it, thinks twice (his words, 31 Dec)**
+13. the old approval route is closed — **Claude repairs it, thinks twice (his words, 31 Dec)**
+14. texts of at most 10,000 characters — **Claude repairs it, thinks twice (his words, 31 Dec)**
+15. small window faults (keyboard, Cancel while closing an account, second message lost, slow Edit, Scorecard on iPhone, expired invitation Resend, old unit lost) — **Claude repairs it, thinks twice (his words, 31 Dec)**
+16. the bell in the member's language; "the Operator" everywhere — **Claude repairs it, thinks twice (his words, 31 Dec)**
+17. checks and guards (publishing, backup, live check, restore member) — **Claude repairs it, thinks twice (his words, 31 Dec)**
+18. the closed file also keeps an edit that was not approved — **Claude repairs it, thinks twice (his words, 31 Dec)**
 
 ## B. Terms (4.1 on hold until these are answered)
 

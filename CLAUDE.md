@@ -212,6 +212,10 @@ the same commit.
   opinion or a report, bring it to him before changing anything. For the council's second round the rule "faults are fixed, not asked about" does NOT
   apply: "go through every single thing that they said ... one by one, and see if I want to modify or amend according to their recommendations."
   The numbered list and his answers: `docs/COUNCIL-ONE-BY-ONE.md`.
+- **Tiny logical repairs are Claude's (his words, 31 Dec 2026, later the same day; narrows the rule above):** "simple linking and ticking and
+  database questions that are logical and tiny they dont need my approval,they are yours to fix but i want you to internally think twice how to do it".
+  So: think each one through twice, repair, test, tell him in one short list. Still ask him, one by one: Terms, words and buttons members see, a
+  change in what the app does, and anything that deletes data.
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every
