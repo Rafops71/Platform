@@ -26,7 +26,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 
 ## B. Terms (4.1 on hold until these are answered)
 
-19. existing business relations stay free after an introduction — *open*
+19. existing business relations stay free after an introduction — **A, add to section 8: "This does not apply to business which you can show was already under way with that counterparty before the introduction." (31 Dec)**
 20. a broker's own commission in the price is not an alteration — *open*
 21. correct or close a listing that is no longer available — *open*
 22. no dealing outside before an introduction — *open*
