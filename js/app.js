@@ -710,6 +710,14 @@ function statementsDateLine(l) {
   return t(isStatementDateOld(l.truth_confirmed_at) ? 'stmt.browse.notReconfirmed' : 'stmt.browse.stated', { date });
 }
 
+/** A new listing is posted, a change to one that exists is saved (owner, 31 Dec 2026, Item 222). The key goes on the button, so a
+ *  language change keeps the right word. */
+function labelListingButton() {
+  const btn = document.getElementById('listing-submit-btn');
+  btn.dataset.i18n = EDITING_LISTING_ID ? 'form.saveListing' : 'form.postListing';
+  btn.textContent = t(btn.dataset.i18n);
+}
+
 /** The mandate question for a mandated intermediary, the chain question for
  *  a broker, Producer-or-Trader for a principal on a Sell offer only. */
 function showRoleQuestions() {
@@ -819,6 +827,7 @@ function readListingStatements() {
 
 function resetListingForm() {
   EDITING_LISTING_ID = null;
+  labelListingButton();
   LISTING_FORM_READY = true;
   document.getElementById('listing-form-title').textContent = t('form.newListing');
   document.getElementById('listing-form').reset();
@@ -909,6 +918,7 @@ async function editListing(id) {
   // A clean form first: a tick or an answer left from another listing must not stand in this one (Item 214).
   resetListingForm();
   EDITING_LISTING_ID = id;
+  labelListingButton();
   document.getElementById('listing-form-title').textContent = t('form.editListing', { ref: listing.reference_number });
   document.querySelector(`input[name="type"][value="${listing.type}"]`).checked = true;
   document.getElementById('location-label').textContent = listing.type === 'sell' ? t('form.origin') : t('form.destination');
@@ -967,17 +977,17 @@ async function submitListingForm(e) {
   btn.disabled = true; btn.textContent = t('common.saving');
 
   const typeInput = document.querySelector('input[name="type"]:checked');
-  if (!typeInput) { showError(t('form.chooseType')); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+  if (!typeInput) { showError(t('form.chooseType')); btn.disabled = false; labelListingButton(); return; }
   const type = typeInput.value;
 
   const commoditySelect = document.getElementById('commodity-select').value;
   const commodity = commoditySelect === '__other__'
     ? document.getElementById('commodity-other').value.trim()
     : commoditySelect;
-  if (!commodity) { showError(t('form.chooseCommodity')); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+  if (!commodity) { showError(t('form.chooseCommodity')); btn.disabled = false; labelListingButton(); return; }
 
   const statements = readListingStatements();
-  if (statements.errorKey) { showError(t(statements.errorKey)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+  if (statements.errorKey) { showError(t(statements.errorKey)); btn.disabled = false; labelListingButton(); return; }
 
   const location = document.getElementById('location').value.trim();
 
@@ -1001,16 +1011,16 @@ async function submitListingForm(e) {
 
   if (listingId) {
     const { error } = await myplatform.from('listings').update(payload).eq('id', listingId);
-    if (error) { showError(errorMessage(error)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+    if (error) { showError(errorMessage(error)); btn.disabled = false; labelListingButton(); return; }
   } else {
     const { data: refData, error: refError } = await myplatform.rpc('next_reference', { p_type: type });
-    if (refError) { showError(errorMessage(refError)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+    if (refError) { showError(errorMessage(refError)); btn.disabled = false; labelListingButton(); return; }
 
     const { data: inserted, error } = await myplatform
       .from('listings')
       .insert({ ...payload, user_id: CURRENT_PROFILE.id, reference_number: refData })
       .select('id').single();
-    if (error) { showError(errorMessage(error)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+    if (error) { showError(errorMessage(error)); btn.disabled = false; labelListingButton(); return; }
     listingId = inserted.id;
   }
 
@@ -1032,14 +1042,14 @@ async function submitListingForm(e) {
     console.error('Checklist save failed:', checklistError);
     EDITING_LISTING_ID = listingId;
     showError(t('form.documentsNotSaved'));
-    btn.disabled = false; btn.textContent = t('form.saveListing');
+    btn.disabled = false; labelListingButton();
     return;
   }
 
   showSuccess(t('listings.saved'));
   resetListingForm();
   showScreen('my-listings');
-  btn.disabled = false; btn.textContent = t('form.saveListing');
+  btn.disabled = false; labelListingButton();
 }
 
 // -------------------------------------------------------------- BROWSE ----

@@ -267,3 +267,32 @@ test('Item221 a buyer is asked about a request, never an offer, also after a lan
   await page.check('input[name="type"][value="sell"]');
   await expect(question, 'a seller still makes an offer').toHaveText('What is your role in this offer?');
 });
+
+test('Item222 the button says Post Listing for a new listing and Save Listing for a change to one @checklist', async ({ page }) => {
+  const { rows: [l] } = await query(
+    `insert into public.listings (user_id, type, commodity, incoterm, origin, reference_number, status)
+     values ($1, 'sell', 'Copper', 'FOB', 'Chile', public.next_reference('sell'), 'available') returning reference_number`, [member.profileId]);
+  await signIn(page, member, 'app.html');
+  await openScreen(page, 'new-listing');
+  const button = page.locator('#listing-submit-btn');
+  await expect(button).toHaveText('Post Listing');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Publicar');
+  await page.evaluate(() => setLang('en'));
+  await page.evaluate(() => { document.getElementById('listing-form').noValidate = true; });
+  await button.click();
+  await expect(page.locator('.toast-error').last()).toBeVisible();
+  await expect(button, 'after a refused try it still posts').toHaveText('Post Listing');
+  await openScreen(page, 'my-listings');
+  const row = page.locator('#my-listings-list tbody.my-row', { hasText: l.reference_number });
+  await row.locator('.row-menu-btn').click({ timeout: 20_000 });
+  await row.locator('[data-edit]').click();
+  await expect(button).toHaveText('Save Listing');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Guardar publicación');
+  await page.evaluate(() => setLang('en'));
+  await expect(button).toHaveText('Save Listing');
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  await expect(button, 'a new listing again').toHaveText('Post Listing');
+});

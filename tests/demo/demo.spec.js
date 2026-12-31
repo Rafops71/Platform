@@ -1258,3 +1258,29 @@ test('a buyer is asked about a request, never an offer, also after a language ch
   await page.check('input[name="type"][value="sell"]');
   await expect(question, 'a seller still makes an offer').toHaveText('What is your role in this offer?');
 });
+
+test('the button says Post Listing for a new listing and Save Listing for a change to one (demo twin of checklist Item 222)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  const button = page.locator('#listing-submit-btn');
+  await expect(button).toHaveText('Post Listing');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Publicar');
+  await page.evaluate(() => setLang('en'));
+  await page.evaluate(() => { document.getElementById('listing-form').noValidate = true; });
+  await button.click();
+  await expect(page.locator('.toast-error').last()).toBeVisible();
+  await expect(button, 'after a refused try it still posts').toHaveText('Post Listing');
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  const row = page.locator('#my-listings-list .my-row', { has: page.locator('[data-edit]') }).first();
+  await row.locator('.row-menu-btn').click();
+  await row.locator('[data-edit]').click();
+  await expect(button).toHaveText('Save Listing');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Guardar publicación');
+  await page.evaluate(() => setLang('en'));
+  await expect(button).toHaveText('Save Listing');
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  await expect(button, 'a new listing again').toHaveText('Post Listing');
+});
