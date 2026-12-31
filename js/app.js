@@ -477,7 +477,7 @@ function priceLine(l, text) {
     if (l.price_adjust_kind === 'percent') return `${referenceLabel(l.price_reference)} ${sign} ${n}%`;
     return `${referenceLabel(l.price_reference)} ${sign} ${n}${l.currency ? ` ${l.currency}` : ''}${l.price_unit ? ` ${per} ${priceUnitWord(l.price_unit)}` : ''}`;
   }
-  let out = text !== undefined ? text : (formatNumber(l.price_conditions) || l.price_conditions || '');
+  let out = text !== undefined ? text : (formatPrice(l.price_conditions) || l.price_conditions || '');
   if (l.currency) out += ` ${l.currency}`;
   if (l.price_unit) out += ` ${per} ${priceUnitWord(l.price_unit)}`;
   return out;
@@ -516,6 +516,7 @@ async function renewListing(id) {
  *  - a counterparty who was talking to this listing should still be able to see
  *  what it was. */
 async function closeListing(id) {
+  if (!confirm(t('listings.confirmClose'))) return;   // permanent, like Remove (owner, 31 Dec 2026; Item 220)
   const { error } = await myplatform.from('listings').update({ status: 'closed' }).eq('id', id);
   if (error) { showError(errorMessage(error)); return; }
   showSuccess(t('listings.closed'));
@@ -709,6 +710,14 @@ function statementsDateLine(l) {
   return t(isStatementDateOld(l.truth_confirmed_at) ? 'stmt.browse.notReconfirmed' : 'stmt.browse.stated', { date });
 }
 
+/** A new listing is posted, a change to one that exists is saved (owner, 31 Dec 2026, Item 222). The key goes on the button, so a
+ *  language change keeps the right word. */
+function labelListingButton() {
+  const btn = document.getElementById('listing-submit-btn');
+  btn.dataset.i18n = EDITING_LISTING_ID ? 'form.saveListing' : 'form.postListing';
+  btn.textContent = t(btn.dataset.i18n);
+}
+
 /** The mandate question for a mandated intermediary, the chain question for
  *  a broker, Producer-or-Trader for a principal on a Sell offer only. */
 function showRoleQuestions() {
@@ -717,6 +726,11 @@ function showRoleQuestions() {
   // The Principal option reads differently for a buyer (the seller's wording is unchanged).
   document.querySelector('#poster_role option[value="principal"]').textContent =
     t(document.querySelector('input[name="type"]:checked')?.value === 'buy' ? 'stmt.role.principalBuy' : 'stmt.role.principal');
+  // A buyer makes a request, not an offer (Item 221). The key goes on the element too, so a language change keeps the right one.
+  document.querySelectorAll('[data-i18n^="stmt.role.q"]').forEach(el => {
+    el.dataset.i18n = document.querySelector('input[name="type"]:checked')?.value === 'buy' ? 'stmt.role.qBuy' : 'stmt.role.qSell';
+    el.textContent = t(el.dataset.i18n);
+  });
   document.getElementById('kind-row').classList.toggle('hidden', !(role === 'principal' && isSell));
   showReadinessTicks(role, isSell);
   document.getElementById('mandate-row').classList.toggle('hidden', role !== 'mandated');
@@ -786,14 +800,15 @@ function readListingStatements() {
   const docsSeen = role === 'principal' ? document.getElementById('docs_held').value
     : (anyDocumentTicked() ? document.getElementById('docs_seen').value : 'no');
   const isSell = document.querySelector('input[name="type"]:checked')?.value === 'sell';
-  if (!role) return { errorKey: 'stmt.err.role' };
+  const isBuy = document.querySelector('input[name="type"]:checked')?.value === 'buy';
+  if (!role) return { errorKey: isBuy ? 'stmt.err.roleBuy' : 'stmt.err.role' };
   if (kindShown && !kind) return { errorKey: 'stmt.err.kind' };
   if (role === 'mandated' && mandate !== 'yes') return { errorKey: 'stmt.err.noMandate' };
   if (role === 'mandated' && !mandateDate) return { errorKey: 'stmt.err.mandateDate' };
-  if (role === 'broker' && via === 'further') return { errorKey: 'stmt.err.tooFar' };
+  if (role === 'broker' && via === 'further') return { errorKey: isBuy ? 'stmt.err.tooFarBuy' : 'stmt.err.tooFar' };
   if (role === 'broker' && !via) return { errorKey: 'stmt.err.via' };
   if (isSell && !docsSeen) return { errorKey: 'stmt.err.docs' };
-  if (!document.getElementById('truth-confirm').checked) return { errorKey: 'stmt.err.truth' };
+  if (!document.getElementById('truth-confirm').checked) return { errorKey: isBuy ? 'stmt.err.truthBuy' : 'stmt.err.truth' };
   const ticked = [...document.querySelectorAll('#readiness-row input[name="readiness"]:checked')].map(i => i.value);
   return { values: {
     poster_role: role,
@@ -812,6 +827,7 @@ function readListingStatements() {
 
 function resetListingForm() {
   EDITING_LISTING_ID = null;
+  labelListingButton();
   LISTING_FORM_READY = true;
   document.getElementById('listing-form-title').textContent = t('form.newListing');
   document.getElementById('listing-form').reset();
@@ -892,12 +908,17 @@ async function editListing(id) {
   if (waitingError) { showError(t('listings.loadFailed')); return; }
   const listing = { ...published, ...(waiting ? waiting.offer : {}) };
 
-  const { data: checklist } = await myplatform.from('document_checklist').select('*').eq('listing_id', id);
+  // Without the ticks the form stays shut too: it would open with none, and saving would store that (Item 215).
+  const { data: checklist, error: checklistError } = await myplatform.from('document_checklist').select('*').eq('listing_id', id);
+  if (checklistError) { showError(t('listings.loadFailed')); return; }
   const selected = {};
   (checklist || []).forEach(c => { if (c.indicated) selected[c.doc_type] = true; });
   Object.entries(waiting ? waiting.documents : {}).forEach(([doc, ticked]) => { selected[doc] = ticked; });
 
+  // A clean form first: a tick or an answer left from another listing must not stand in this one (Item 214).
+  resetListingForm();
   EDITING_LISTING_ID = id;
+  labelListingButton();
   document.getElementById('listing-form-title').textContent = t('form.editListing', { ref: listing.reference_number });
   document.querySelector(`input[name="type"][value="${listing.type}"]`).checked = true;
   document.getElementById('location-label').textContent = listing.type === 'sell' ? t('form.origin') : t('form.destination');
@@ -956,17 +977,17 @@ async function submitListingForm(e) {
   btn.disabled = true; btn.textContent = t('common.saving');
 
   const typeInput = document.querySelector('input[name="type"]:checked');
-  if (!typeInput) { showError(t('form.chooseType')); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+  if (!typeInput) { showError(t('form.chooseType')); btn.disabled = false; labelListingButton(); return; }
   const type = typeInput.value;
 
   const commoditySelect = document.getElementById('commodity-select').value;
   const commodity = commoditySelect === '__other__'
     ? document.getElementById('commodity-other').value.trim()
     : commoditySelect;
-  if (!commodity) { showError(t('form.chooseCommodity')); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+  if (!commodity) { showError(t('form.chooseCommodity')); btn.disabled = false; labelListingButton(); return; }
 
   const statements = readListingStatements();
-  if (statements.errorKey) { showError(t(statements.errorKey)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+  if (statements.errorKey) { showError(t(statements.errorKey)); btn.disabled = false; labelListingButton(); return; }
 
   const location = document.getElementById('location').value.trim();
 
@@ -990,16 +1011,16 @@ async function submitListingForm(e) {
 
   if (listingId) {
     const { error } = await myplatform.from('listings').update(payload).eq('id', listingId);
-    if (error) { showError(errorMessage(error)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+    if (error) { showError(errorMessage(error)); btn.disabled = false; labelListingButton(); return; }
   } else {
     const { data: refData, error: refError } = await myplatform.rpc('next_reference', { p_type: type });
-    if (refError) { showError(errorMessage(refError)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+    if (refError) { showError(errorMessage(refError)); btn.disabled = false; labelListingButton(); return; }
 
     const { data: inserted, error } = await myplatform
       .from('listings')
       .insert({ ...payload, user_id: CURRENT_PROFILE.id, reference_number: refData })
       .select('id').single();
-    if (error) { showError(errorMessage(error)); btn.disabled = false; btn.textContent = t('form.saveListing'); return; }
+    if (error) { showError(errorMessage(error)); btn.disabled = false; labelListingButton(); return; }
     listingId = inserted.id;
   }
 
@@ -1009,17 +1030,26 @@ async function submitListingForm(e) {
   const { error: checklistError } = await myplatform
     .from('document_checklist')
     .upsert(rows, { onConflict: 'listing_id,doc_type' });
-  if (checklistError) console.error('Checklist save failed:', checklistError);
 
   // The listing is saved. Its text is translated and stored in the background: not awaited, not shown, and never able to fail the save.
   if (hasTranslatableText(payload)) requestTranslationOnSave(listingId);
   // The AI check runs in the background too: the listing is saved and held (or its edit is waiting) until it answers.
   requestCheckOnSave(listingId);
 
+  // The listing is in, its document ticks are not (Item 216). The form stays as it was filled in, and from here on it edits this listing:
+  // pressing Save Listing again changes it and never posts a second one.
+  if (checklistError) {
+    console.error('Checklist save failed:', checklistError);
+    EDITING_LISTING_ID = listingId;
+    showError(t('form.documentsNotSaved'));
+    btn.disabled = false; labelListingButton();
+    return;
+  }
+
   showSuccess(t('listings.saved'));
   resetListingForm();
   showScreen('my-listings');
-  btn.disabled = false; btn.textContent = t('form.saveListing');
+  btn.disabled = false; labelListingButton();
 }
 
 // -------------------------------------------------------------- BROWSE ----

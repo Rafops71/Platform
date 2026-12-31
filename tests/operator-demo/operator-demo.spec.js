@@ -268,3 +268,29 @@ test('saving one deal file keeps what is typed in another (demo twin of checklis
   await page.click('nav.tabs button[data-screen="deals"]');
   await expect(row(a).locator('[data-deal-field="note"]'), 'A was really saved').toHaveValue('saved in A');
 });
+
+test('what is typed in a deal file is still there after a look at another page (demo twin of checklist Item 218)', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="deals"]');
+  const note = page.locator('#deals-list [data-deal-field="note"]').first();
+  await note.fill('typed, not saved');
+  const old = await note.elementHandle();
+  await page.click('nav.tabs button[data-screen="mailbox"]');
+  await page.click('nav.tabs button[data-screen="deals"]');
+  await page.waitForFunction((el) => !el.isConnected, old);
+  await expect(note).toHaveValue('typed, not saved');
+});
+
+test('saving a deal file sends only what was changed, so a newer note of another seat stays (demo twin of checklist Item 219)', async ({ page }) => {
+  await enterConsole(page);
+  await page.click('nav.tabs button[data-screen="deals"]');
+  await expect(page.locator('[data-deal-row]').first()).toBeVisible();
+  const id = await page.locator('[data-deal-row]').first().getAttribute('data-deal-row');
+  const row = page.locator(`[data-deal-row="${id}"]`);
+  await page.evaluate((x) => myplatform.from('deals').update({ note: 'newer note of another seat' }).eq('id', x), id);
+  await expect(row.locator('[data-deal-field="note"]'), 'CONTROL: this page still shows the old note').not.toHaveValue('newer note of another seat');
+  await row.locator('[data-deal-field="commission_signed_on"]').fill('2026-12-01');
+  await row.locator('[data-save-deal]').click();
+  await expect(row.locator('[data-deal-field="note"]')).toHaveValue('newer note of another seat');
+  await expect(row.locator('[data-deal-field="commission_signed_on"]')).toHaveValue('2026-12-01');
+});

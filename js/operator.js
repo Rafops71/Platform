@@ -443,7 +443,7 @@ function operatorPriceLine(l) {
     if (l.price_adjust_kind === 'percent') return `${l.price_reference} ${sign} ${n}%`;
     return `${l.price_reference} ${sign} ${n}${l.currency ? ` ${l.currency}` : ''}${l.price_unit ? ` per ${priceUnitWord(l.price_unit)}` : ''}`;
   }
-  let out = formatNumber(l.price_conditions) || l.price_conditions || '';
+  let out = formatPrice(l.price_conditions) || l.price_conditions || '';
   if (l.currency) out += ` ${l.currency}`;
   if (l.price_unit) out += ` per ${priceUnitWord(l.price_unit)}`;
   return out;
@@ -1914,10 +1914,16 @@ function dealSelect(id, field, current) {
 const UNSAVED_DEALS = new Map();
 const dealFieldKey = (el) => `${el.dataset.deal}|${el.dataset.dealField}`;
 
-function rememberUnsavedDeals(savedId, sent) {
+/** What the field held when the list was drawn. */
+function dealFieldBefore(el) {
+  return el.tagName === 'SELECT' ? ([...el.options].find(o => o.defaultSelected) || el.options[0]).value : el.defaultValue;
+}
+
+/** Everything typed and not saved, kept while the list is drawn again: after a save, and after a look at another page (Items 209 and 218). */
+function rememberUnsavedDeals(savedId, sent = {}) {
   document.querySelectorAll('#deals-list [data-deal-field]').forEach(el => {
-    const before = el.dataset.deal === savedId ? (sent[el.dataset.dealField] ?? '')
-      : el.tagName === 'SELECT' ? ([...el.options].find(o => o.defaultSelected) || el.options[0]).value : el.defaultValue;
+    const field = el.dataset.dealField;
+    const before = el.dataset.deal === savedId && field in sent ? (sent[field] ?? '') : dealFieldBefore(el);
     if (el.value.trim() !== before.trim()) UNSAVED_DEALS.set(dealFieldKey(el), el.value);
   });
 }
@@ -1929,7 +1935,8 @@ function putBackUnsavedDeals() {
   UNSAVED_DEALS.clear();
 }
 
-async function loadDeals() {
+async function loadDeals(savedId, sent) {
+  rememberUnsavedDeals(savedId, sent);
   const fresh = renderToken('op:loadDeals');
   loadKeptMessages();
   loadClosedFiles();
@@ -2047,18 +2054,18 @@ async function loadClosedFiles() {
 }
 
 async function saveDeal(id) {
+  // Only what was changed here: the rest may have been changed from another seat since this page was drawn (Item 219).
   const patch = {};
   document.querySelectorAll(`[data-deal="${id}"]`).forEach(el => {
     const v = el.value.trim();
-    patch[el.dataset.dealField] = v === '' ? null : v;
+    if (v !== dealFieldBefore(el).trim()) patch[el.dataset.dealField] = v === '' ? null : v;
   });
-  const sent = { ...patch };
-  if (!patch.stage) delete patch.stage;
-  const { error } = await myplatform.from('deals').update(patch).eq('id', id);
-  if (error) { showError(errorMessage(error)); return; }
+  if (Object.keys(patch).length) {
+    const { error } = await myplatform.from('deals').update(patch).eq('id', id);
+    if (error) { showError(errorMessage(error)); return; }
+  }
   showSuccess('Deal file saved.');
-  rememberUnsavedDeals(id, sent);
-  loadDeals();
+  loadDeals(id, patch);
 }
 
 async function showDealHistory(id) {

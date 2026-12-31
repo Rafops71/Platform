@@ -86,6 +86,7 @@ test.describe('a second tab that has fallen behind', () => {
       await expect(second.locator('[data-renew]').first()).toBeVisible({ timeout: 20_000 });
 
       // The first tab closes the listing. The second tab still shows it open.
+      first.once('dialog', (dialog) => dialog.accept());   // Close asks first (Item 220)
       await first.locator(`[data-close]`).first().click();
       await expect(first.locator('.toast-success')).toBeVisible({ timeout: 20_000 });
 

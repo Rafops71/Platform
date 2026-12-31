@@ -863,7 +863,7 @@ test('the listing form refuses an offer more than two steps from the principal, 
   await page.selectOption('#poster_role', 'principal');
   await page.uncheck('#truth-confirm');
   await page.click('#listing-submit-btn');
-  await expect(page.locator('.toast-error').last()).toContainText('Please confirm that this offer is true', { timeout: 10_000 });
+  await expect(page.locator('.toast-error').last()).toContainText('Please confirm that this request is genuine', { timeout: 10_000 });
   await expect(page.locator('#screen-new-listing')).toBeVisible();
 });
 
@@ -1119,4 +1119,168 @@ test('a language change keeps the commodity chosen on the Trade Board, and Escap
   await page.keyboard.press('Escape');
   await open(refs[1]);
   await expect(box, 'never carried over to another listing').toHaveValue('');
+});
+
+test('a tick left in one listing does not stand in the next listing opened to edit, nor in what is saved (demo twin of checklist Item 214)', async ({ page }) => {
+  await enter(page);
+  const [ticked, plain] = await page.evaluate(async () => {
+    const own = (await myplatform.from('listings').select('*').eq('user_id', CURRENT_PROFILE.id).eq('type', 'sell')).data.filter((l) => l.status === 'available').slice(0, 2);
+    for (const [i, l] of own.entries()) await myplatform.from('listings').update({ poster_role: 'principal', principal_kind: 'producer', docs_seen: 'held', readiness: i ? null : ['own_available'] }).eq('id', l.id);
+    return own.map((l) => l.id);
+  });
+  expect(plain, 'the demo member has two offers').toBeTruthy();
+  const box = page.locator('#readiness-row input[value="own_available"]');
+  const edit = async (id) => {
+    await page.click('nav.tabs button[data-screen="my-listings"]');
+    await page.evaluate((x) => editListing(x), id);
+    await expect(box).toBeVisible();
+  };
+  await edit(ticked);
+  await expect(box, 'CONTROL: the first listing shows its own tick').toBeChecked();
+  await edit(plain);
+  await expect(page.locator('#readiness-row input:checked')).toHaveCount(0);
+  await page.check('#truth-confirm');
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+  const saved = await page.evaluate(async (id) => (await myplatform.from('listings').select('readiness').eq('id', id).maybeSingle()).data.readiness, plain);
+  expect(saved, 'nothing was said about the second listing').toBeNull();
+  await edit(ticked);
+  await expect(box).toBeChecked();
+});
+
+test('when the document ticks cannot be read, the edit form stays shut and says so (demo twin of checklist Item 215)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  const id = await page.evaluate(async () => {
+    const own = (await myplatform.from('listings').select('id').eq('user_id', CURRENT_PROFILE.id).eq('status', 'available')).data[0].id;
+    await myplatform.from('document_checklist').upsert([{ listing_id: own, doc_type: 'Photographs', indicated: true }], { onConflict: 'listing_id,doc_type' });
+    window.realFrom = myplatform.from;
+    myplatform.from = (table) => table === 'document_checklist'
+      ? { select: () => ({ eq: async () => ({ data: null, error: { message: 'broken on purpose' } }) }) } : window.realFrom.call(myplatform, table);
+    await editListing(own);
+    return own;
+  });
+  await expect(page.locator('.toast-error').last()).toContainText('Could not load listing.');
+  await expect(page.locator('#screen-new-listing')).toBeHidden();
+  await page.evaluate(async (x) => { myplatform.from = window.realFrom; await editListing(x); }, id);
+  await expect(page.locator('#doc-checklist input[value="Photographs"]')).toBeChecked();
+});
+
+test('when the document ticks cannot be saved, the form says so and stays filled in; saving again keeps one listing with its ticks (demo twin of checklist Item 216)', async ({ page }) => {
+  await enter(page);
+  await fillBuyRequest(page);
+  await page.check('input[name="type"][value="sell"]');
+  await page.fill('#quantity', '2160');
+  await page.selectOption('#incoterm', 'FOB');
+  await page.selectOption('#poster_role', 'principal');
+  await page.selectOption('#principal_kind', 'producer');
+  await page.check('#doc-checklist input[value="Photographs"]');
+  await page.selectOption('#docs_held', 'held');
+  await page.check('#truth-confirm');
+  const mine = () => page.evaluate(async () => {
+    const own = (await window.realFrom.call(myplatform, 'listings').select('*').eq('user_id', CURRENT_PROFILE.id)).data.filter((l) => Number(l.quantity) === 2160);
+    const ticks = own.length ? (await window.realFrom.call(myplatform, 'document_checklist').select('*').eq('listing_id', own[0].id)).data : [];
+    return { listings: own.length, ticked: ticks.some((d) => d.doc_type === 'Photographs' && d.indicated) };
+  });
+  await page.evaluate(() => {
+    window.realFrom = myplatform.from;
+    myplatform.from = (table) => table === 'document_checklist' ? { upsert: async () => ({ error: { message: 'broken on purpose' } }) } : window.realFrom.call(myplatform, table);
+  });
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('.toast-error').last()).toContainText('Your document selection was not saved. Please press Save Listing again.');
+  await expect(page.locator('#screen-new-listing')).toBeVisible();
+  await expect(page.locator('#doc-checklist input[value="Photographs"]')).toBeChecked();
+  expect(await mine()).toEqual({ listings: 1, ticked: false });
+  await page.evaluate(() => { myplatform.from = window.realFrom; });
+  await page.click('#listing-submit-btn');
+  await expect(page.locator('#screen-my-listings')).toBeVisible({ timeout: 10_000 });
+  expect(await mine()).toEqual({ listings: 1, ticked: true });
+});
+
+test('a price typed as 9.500 is shown as 9.500 and never as 9.5 (demo twin of checklist Item 217)', async ({ page }) => {
+  await enter(page);
+  const line = (price, lang) => page.evaluate(([p, l]) => { setLang(l); return priceLine({ price_type: 'fixed', price_conditions: p, currency: 'USD' }); }, [price, lang]);
+  for (const lang of ['es', 'en']) expect(await line('9.500', lang)).toBe('9.500 USD');
+  expect(await line('9500', 'en'), 'other prices look as before').toBe('9,500 USD');
+  expect(await line('12.5', 'en')).toBe('12.5 USD');
+  expect(await line('0.125', 'en')).toBe('0.125 USD');
+});
+
+test('Close and Remove ask first; without a yes nothing changes, and a closed listing has no way back (demo twin of checklist Item 220)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  const open = page.locator('#my-listings-list .my-row', { has: page.locator('[data-menu-close]') }).first();
+  await expect(open).toBeVisible();
+  const row = page.locator(`#my-listings-list .my-row[data-ref="${await open.getAttribute('data-ref')}"]`);
+  const before = await row.locator('td[data-label="Status"]').textContent();
+  const asked = [];
+  let answer = false;
+  page.on('dialog', async (d) => { asked.push(d.message()); if (answer) await d.accept(); else await d.dismiss(); });
+  const press = async (item) => {
+    await page.click('nav.tabs button[data-screen="browse"]');
+    await page.click('nav.tabs button[data-screen="my-listings"]');
+    await expect(row.locator('.row-menu-list')).toBeHidden();
+    await row.locator('.row-menu-btn').click();
+    await row.locator(item).click();
+  };
+  await press('[data-menu-close]');
+  await press('[data-remove]');
+  expect(asked).toEqual(['Please confirm that you want to close this listing permanently.', 'Please confirm that you want to remove this listing permanently.']);
+  await expect(row.locator('td[data-label="Status"]')).toHaveText(before);
+  answer = true;
+  await press('[data-menu-close]');
+  await expect(row.locator('td[data-label="Status"]')).toHaveText('Closed');
+  await row.locator('.row-menu-btn').click();
+  expect(await row.locator('.row-menu-list button').allTextContents(), 'no way back').toEqual(['Edit', 'Remove']);
+});
+
+test('a buyer is asked about a request, never an offer, also after a language change (demo twin of checklist Item 221)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  const question = page.locator('#listing-form legend span[data-i18n^="stmt.role.q"]');
+  const label = page.locator('label[for="poster_role"]');
+  await page.check('input[name="type"][value="sell"]');
+  await expect(question).toHaveText('What is your role in this offer?');
+  await page.check('input[name="type"][value="buy"]');
+  await expect(question).toHaveText('What is your role in this request?');
+  await expect(label).toHaveText('What is your role in this request?');
+  await page.evaluate(() => setLang('es'));
+  await expect(question).toHaveText('¿Cuál es su función en esta solicitud?');
+  await page.evaluate(() => setLang('en'));
+  await expect(question).toHaveText('What is your role in this request?');
+  const said = () => page.evaluate(() => t(readListingStatements().errorKey));
+  expect(await said()).toBe('Please say what your role is in this request.');
+  await page.selectOption('#poster_role', 'broker');
+  await page.selectOption('#broker_via', 'further');
+  expect(await said()).toBe('MyPlatform accepts requests no more than two steps from the principal. Please post only requests within that distance.');
+  await page.selectOption('#broker_via', 'principal');
+  expect(await said()).toBe('Please confirm that this request is genuine before publishing it.');
+  await page.check('input[name="type"][value="sell"]');
+  await expect(question, 'a seller still makes an offer').toHaveText('What is your role in this offer?');
+});
+
+test('the button says Post Listing for a new listing and Save Listing for a change to one (demo twin of checklist Item 222)', async ({ page }) => {
+  await enter(page);
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  const button = page.locator('#listing-submit-btn');
+  await expect(button).toHaveText('Post Listing');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Publicar');
+  await page.evaluate(() => setLang('en'));
+  await page.evaluate(() => { document.getElementById('listing-form').noValidate = true; });
+  await button.click();
+  await expect(page.locator('.toast-error').last()).toBeVisible();
+  await expect(button, 'after a refused try it still posts').toHaveText('Post Listing');
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  const row = page.locator('#my-listings-list .my-row', { has: page.locator('[data-edit]') }).first();
+  await row.locator('.row-menu-btn').click();
+  await row.locator('[data-edit]').click();
+  await expect(button).toHaveText('Save Listing');
+  await page.evaluate(() => setLang('es'));
+  await expect(button).toHaveText('Guardar publicación');
+  await page.evaluate(() => setLang('en'));
+  await expect(button).toHaveText('Save Listing');
+  await page.click('nav.tabs button[data-screen="my-listings"]');
+  await page.click('nav.tabs button[data-screen="new-listing"]');
+  await expect(button, 'a new listing again').toHaveText('Post Listing');
 });

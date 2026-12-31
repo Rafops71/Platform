@@ -241,6 +241,15 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 211 | The commodity chosen on the Trade Board stays chosen when the member changes the language | does |
 | 212 | Escape closes the message window and sends nothing; what was typed is still there when it is opened again for the same listing, and never for another | MUST NOT |
 | 213 | An amount or a date in a listing or a message is not taken for a phone number: "10000-15000 MT per month" and "Shipment 15.01.2027 - 28.02.2027" are saved and can be forwarded, while a phone number next to one is still refused | MUST NOT |
+| 214 | A tick or an answer left in one listing never stands in another listing the member opens to edit after it | MUST NOT |
+| 215 | When a listing's document ticks cannot be read, the edit form does not open with empty boxes: it stays shut and says "Could not load listing.", and the ticks are kept | MUST NOT |
+| 216 | When a listing's document ticks cannot be saved, the member is not told "Listing saved.": the form says "Your document selection was not saved. Please press Save Listing again." and stays filled in, and pressing it again never makes a second listing | MUST NOT |
+| 217 | A price typed as "9.500" is shown as "9.500", never as "9.5" | MUST NOT |
+| 218 | What an Operator typed in a deal file and did not save is still there after a look at another page | does |
+| 219 | Saving a deal file sends only what was changed in it: a newer note written from another seat is not overwritten | MUST NOT |
+| 220 | Close and Remove on My Listings ask for a confirmation first: without a yes nothing changes, and a closed listing has no way back | MUST NOT |
+| 221 | A buyer filling in the listing form is spoken to about a request, never an offer: the role question and the messages under it follow Sell or Buy, also after a language change | MUST NOT |
+| 222 | The button under the listing form says "Post Listing" for a new listing and "Save Listing" for a change to an existing one, also after a language change | does |
 
 ## Open questions on this list
 

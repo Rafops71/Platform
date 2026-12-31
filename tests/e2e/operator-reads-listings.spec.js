@@ -77,7 +77,9 @@ test.describe('parity: what Browse shows and what the Operator can read', () => 
   test('Item89 the Read panel builds the price the way Browse does, and offers Translate on text that has words and not on a bare number', () => {
     const op = read('js/operator.js');
     const price = fn(op, 'operatorPriceLine');
-    expect(price).toContain('formatNumber(l.price_conditions)');
+    // The same words in both, so the Operator and the member read the same price (formatPrice since Item 217).
+    expect(price).toContain('formatPrice(l.price_conditions)');
+    expect(fn(read('js/app.js'), 'priceLine')).toContain('formatPrice(l.price_conditions)');
     expect(price).toContain('l.currency');
     expect(price).toContain('l.price_unit');
     expect(fn(op, 'readHasWords')).toContain('\\p{L}');
