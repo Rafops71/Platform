@@ -1225,7 +1225,7 @@ test('Close and Remove ask first; without a yes nothing changes, and a closed li
   };
   await press('[data-menu-close]');
   await press('[data-remove]');
-  expect(asked).toEqual(['Are you sure you want to close this listing? This cannot be undone.', 'Are you sure you want to remove this listing? This cannot be undone.']);
+  expect(asked).toEqual(['Please confirm that you want to close this listing permanently.', 'Please confirm that you want to remove this listing permanently.']);
   await expect(row.locator('td[data-label="Status"]')).toHaveText(before);
   answer = true;
   await press('[data-menu-close]');

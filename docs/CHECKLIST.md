@@ -247,7 +247,7 @@ the suite: this platform's product is controlled disclosure, so proving a thing
 | 217 | A price typed as "9.500" is shown as "9.500", never as "9.5" | MUST NOT |
 | 218 | What an Operator typed in a deal file and did not save is still there after a look at another page | does |
 | 219 | Saving a deal file sends only what was changed in it: a newer note written from another seat is not overwritten | MUST NOT |
-| 220 | Close and Remove on My Listings ask "Are you sure…" first: without a yes nothing changes, and a closed listing has no way back | MUST NOT |
+| 220 | Close and Remove on My Listings ask for a confirmation first: without a yes nothing changes, and a closed listing has no way back | MUST NOT |
 
 ## Open questions on this list
 

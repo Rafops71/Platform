@@ -160,7 +160,7 @@ test.describe('my listings', () => {
     await page.reload();
     await expect(row).toBeVisible({ timeout: 20_000 });
     await pressRowAction(row, 'remove');
-    expect(asked).toEqual(['Are you sure you want to close this listing? This cannot be undone.', 'Are you sure you want to remove this listing? This cannot be undone.']);
+    expect(asked).toEqual(['Please confirm that you want to close this listing permanently.', 'Please confirm that you want to remove this listing permanently.']);
     await page.reload();
     await expect(row).toBeVisible({ timeout: 20_000 });
     expect(await status(), '"no" twice: still there and open').toBe('available');
