@@ -8,6 +8,12 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    (head 4794fb2): watch, second opinion, merge, watch main, tell him. Asking him now: switch on deleting on live (delete-member + restore-member).
 2s. HE CHOSE "Keep looking" (31 Dec): hunt for faults screen by screen (read js/app.js, auth.js, reset.js, operator.js as a user; prove each in the demo), then ONE list, serious first, plain words.
    He is tired of surprises: say what was and was NOT checked. The four faults were there from day one of each feature (oversight, looked up 31 Dec).
+   HUNT 31 Dec (all four member/Operator scripts read once; nothing changed, nothing asked yet). PROVEN:
+   (1) text_has_contact_details (sql/089, LIVE, also findContacts in operator.js) takes amounts for a phone number: "10000-15000 MT per month", "1 000 000 - 2 000 000 barrels",
+       "15.01.2027 - 28.02.2027" are REFUSED in a listing and cannot be forwarded in a message. Most important. (2) editListing: readiness ticks of listing A stay ticked in listing B.
+   (3) editListing ignores a failed read of the documents: form opens with none ticked, saving wipes them. (4) price is a free text: "9.500" typed the Spanish way shows as 9.5.
+   (5) Close on My Listings asks nothing and a member cannot reopen. NOT PROVEN YET: a failed save of the documents says "saved"; leaving the Deals page loses unsaved text (script $S/pw/hunt2.js needs the demo entry step);
+   has_mandate / mandate date left over between edits. Checked and fine: register form keeps its text on a language change; no commodity name inside another.
 2t. FOUR FAULTS ("Fix all four", 31 Dec): BUILT, local branch claude/four-faults in wt-close (Items 209 to 212, no SQL), prepush 55/0, demos green, tests fail on the old code. BATCH GO GIVEN 31 Dec, PR opened:
    push, PR (body like $S/pw/pr16.md, docs/AGREED-2026-12-31-four-faults.md), watch, second opinion, merge, watch main.
 2u. OPERATOR'S DELETE + RESTORE: ON LIVE since 31 Dec (BATCH GO), both v1; refused calls checked (401), nothing deleted, never used on live yet. Undo = DELETE /v1/projects/<ref>/functions/<slug>.
