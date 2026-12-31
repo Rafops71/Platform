@@ -6,7 +6,7 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    check https://app.myplatform.trade/REVISION equals it, tell him.
 2y. CLOSE MY ACCOUNT LIVE (main 11314605, all green, button on the live page). GOODS: sql/122 + 123 APPLIED LIVE and checked (36 names), PR opened from claude/split-goods
    (head 4794fb2): watch, second opinion, merge, watch main, tell him. Asking him now: switch on deleting on live (delete-member + restore-member).
-2t. FOUR FAULTS ("Fix all four", 31 Dec): BUILT, local branch claude/four-faults in wt-close (Items 209 to 212, no SQL), prepush 55/0, demos green, tests fail on the old code. Waits for his BATCH GO:
+2t. FOUR FAULTS ("Fix all four", 31 Dec): BUILT, local branch claude/four-faults in wt-close (Items 209 to 212, no SQL), prepush 55/0, demos green, tests fail on the old code. BATCH GO GIVEN 31 Dec, PR opened:
    push, PR (body like $S/pw/pr16.md, docs/AGREED-2026-12-31-four-faults.md), watch, second opinion, merge, watch main.
 2u. OPERATOR'S DELETE + RESTORE: ON LIVE since 31 Dec (BATCH GO), both v1; refused calls checked (401), nothing deleted, never used on live yet. Undo = DELETE /v1/projects/<ref>/functions/<slug>.
    LOCAL branch claude/delete-live-notes in wt-close: papers corrected + scripts/db.js query() connects again once on 57P01; PR 303 LIVE, main af54a2da; second opinion: retry could repeat a statement in theory, only tests use query(), left as is.
