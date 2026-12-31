@@ -16,7 +16,8 @@ $S = /tmp/claude-0/s/689472387554/scratchpad. Worktree /home/user/wt-close. Newe
    has_mandate / mandate date left over between edits. Checked and fine: register form keeps its text on a language change; no commodity name inside another.
 - **2v (31 Dec, about 05:00 UTC). CLEAN EDIT FORM (Item 214):** owner said "Build the fix". BUILT, LOCAL branch claude/clean-edit-form in wt-close, NOT PUSHED: no BATCH GO yet.
   Item 215 on the same branch ("Build the fix"): form stays shut when the document ticks cannot be read. prepush 56/0, demo 50 pass, both new tests fail on the old code.
-  Faults still to explain, one by one: failed SAVE of the ticks still says "Listing saved." (seen in the code, js/app.js submitListingForm); "9.500" becomes 9.5; Close without
+  Item 216 too ("Agree, build the fix", sentence approved, Spanish read back): failed save of the ticks is said and the form stays. prepush 56/0, demo 51 pass (log prepush-216).
+  Faults still to explain, one by one: "9.500" becomes 9.5; Close without
   a question and no way to reopen; then the unproven ones. Further fixes go in this same batch.
 - **2u (31 Dec, 03:10 UTC). PR 304 LIVE** (main 7b4b057, green, REVISION checked). sql/125 applied live; PR 305 LIVE (main 0d33dc8, all green, REVISION checked 04:28 UTC). **Amounts are not phone numbers:** owner said "Build the fix" and "Batch go".
   Branch claude/amounts-not-phones, head e14da27, sql/125 + tests/97, Item 213; prepush 56/0, demos 48 and 15 pass. The live database step (apply-sql run 52885287063)
