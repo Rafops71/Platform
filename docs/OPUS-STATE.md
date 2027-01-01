@@ -1439,3 +1439,5 @@ made by gen/m3/mv.py (log gen/m3/log; output truck1/train1/truck2/train2.mp4). H
 nothing goes into the film until he says they are good.
 Truck clip sent: gen/m3/truck-clip.mp4 (gen/m3/fin.py: softer colours, driver in windscreen shade). Train: first run hit the 2-hour
 limit in its last step; gen/m3/dec.py train1 finishes it from the saved work (log gen/m3/dec.log, about 1 minute per chunk, 27 chunks).
+Train clip sent: gen/m3/train-clip.mp4 (gen/m3/trf.py: invented letters removed from the locomotive, softer colours). All three
+clips are now with him; WAITING for his verdict before they go into the film (EN + ES, voice line "by road and by rail", music).
