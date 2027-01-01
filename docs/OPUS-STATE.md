@@ -1445,3 +1445,7 @@ clips are now with him; WAITING for his verdict before they go into the film (EN
 Measured (gen/m3/meas.py): locomotive and the gravel beside it move the same, so the train stands still and only the camera moves.
 Truck measured the same way: truck and road move in opposite directions, so it drives. Lesson: measure motion BEFORE sending a clip;
 stills are not enough. Proposed: straight track, still camera beside it, wagons pass by. Waiting for his yes.
+**New train clip made and sent (he said yes to the straight-track scene, "come back to me with a good and desired outcome"):**
+gen/t4/train-new.mp4, 100 frames, script gen/t4/roll.py, picture gen/t4/side1.png. Still camera, straight track, wagons slide along
+the real track geometry at 50 km/h. Measured: hills, gravel and grass stand still, containers move. WAITING for his verdict on all
+three: gen/m3/truck-clip.mp4, gen/t4/train-new.mp4, gen/m3/arrival-clip.mp4. The old gen/m3/train-clip.mp4 is rejected.
