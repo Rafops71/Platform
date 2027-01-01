@@ -1426,3 +1426,5 @@ Point 23 answered B. In examples never say the Operator/he introduces anyone.
 PR 308 merged as 10ae9ee3421a3ae5ac9c8b3373664f0718af06d0 (222 of 222). Watching main; then check REVISION and tell him live. He is asking ChatGPT about the two-agreement idea; wait for its answer before point 24.
 
 LIVE 31 Dec: 10ae9ee3421a3ae5ac9c8b3373664f0718af06d0 published, REVISION matches, 222 of 222 on main. Open: his ChatGPT answer on the commission agreements; then point 24.
+
+Commission structure ON HOLD at his request (1 Jan 2027); do not raise it. Terms 4.1 wait for it. Next council point he can take: 25.
