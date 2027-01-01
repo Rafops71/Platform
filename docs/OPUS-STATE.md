@@ -1428,3 +1428,5 @@ PR 308 merged as 10ae9ee3421a3ae5ac9c8b3373664f0718af06d0 (222 of 222). Watching
 LIVE 31 Dec: 10ae9ee3421a3ae5ac9c8b3373664f0718af06d0 published, REVISION matches, 222 of 222 on main. Open: his ChatGPT answer on the commission agreements; then point 24.
 
 Commission structure ON HOLD at his request (1 Jan 2027); do not raise it. Terms 4.1 wait for it. Next council point he can take: 25.
+
+**1 Jan 2027, FILM IDEA (his):** add a container truck and a long container train, driving, to the approved final film (scratchpad f11/MyPlatform-film-1080p.mp4, 179.55 s, film11.py). Gap found: mine trucks 5.75-9.7 s, then straight to the port at 9.7 s. Proposed to him: about 7 s between them (truck 3 s, train 4 s), new words "by road and by rail,", EN and ES, same real-life 3D look. Waiting for his yes; nothing made. Council point 27 (translations) is asked and still open.
