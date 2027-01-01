@@ -1441,3 +1441,7 @@ Truck clip sent: gen/m3/truck-clip.mp4 (gen/m3/fin.py: softer colours, driver in
 limit in its last step; gen/m3/dec.py train1 finishes it from the saved work (log gen/m3/dec.log, about 1 minute per chunk, 27 chunks).
 Train clip sent: gen/m3/train-clip.mp4 (gen/m3/trf.py: invented letters removed from the locomotive, softer colours). All three
 clips are now with him; WAITING for his verdict before they go into the film (EN + ES, voice line "by road and by rail", music).
+**Train clip REJECTED by him (1 Jan):** "U-shaped rail line ... the train kind of moves with nothing moving ... no physical reality."
+Measured (gen/m3/meas.py): locomotive and the gravel beside it move the same, so the train stands still and only the camera moves.
+Truck measured the same way: truck and road move in opposite directions, so it drives. Lesson: measure motion BEFORE sending a clip;
+stills are not enough. Proposed: straight track, still camera beside it, wagons pass by. Waiting for his yes.
