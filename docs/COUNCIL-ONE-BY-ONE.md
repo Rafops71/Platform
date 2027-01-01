@@ -32,7 +32,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 22. no dealing outside before an introduction — **A, add to section 8 (31 Dec): "The same applies where you learn the identity of another Participant through the Platform before an introduction is made, by whatever means. You must not deal with that Participant on that opportunity without the Operator."** (Existing business stays free: point 19.)
 23. no going behind the broker to his principal or source — **B, Terms stay as they are (31 Dec, his words: "I introduce nothing to no one. People get introduced to each other. And if the sources of brokers decide to undercut them, I cannot do nothing about that. That's between the broker and their sources.")**
 24. tell the Operator when a deal is concluded or dropped — *open*
-25. documents copied to the Operator are not checked — *open*
+25. documents copied to the Operator are not checked — **his words (1 Jan 2027): "we do not receive any documents for vetting and for verifications. It's not the same as being part of an email chain."** Sentence proposed from it, waiting for his yes: "The Operator does not request or receive documents for vetting or verification. Being copied into emails between the parties does not change this: the Operator does not check any document that arrives in that way."
 26. approval of a listing is not a quality check — *open*
 27. translations: the original text prevails — *open*
 28. closing an account, and what continues afterwards — *open*
