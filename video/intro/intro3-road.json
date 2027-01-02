@@ -1,0 +1,24 @@
+{
+ "note": "2 Jan 2027: the opening again with 'by road and by rail', for the truck and train scenes.",
+ "parts": [
+  [
+   "A private marketplace for physical commodities.",
+   "By invitation only."
+  ],
+  [
+   "Every day, commodities leave their place of origin, by road and by rail, bound for a buyer somewhere in the world.",
+   "They cross the oceans from South America, Africa and Australia, to China, Europe and beyond.",
+   "Behind every cargo, a seller and a buyer had to find each other first."
+  ],
+  [
+   "MyPlatform helps the two sides find each other."
+  ]
+ ],
+ "requests": [
+  [
+   0,
+   1,
+   2
+  ]
+ ]
+}

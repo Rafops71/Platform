@@ -1,0 +1,27 @@
+{
+ "note": "2 Jan 2027: Spanish opening with the truck and train words.",
+ "language": "es",
+ "parts": [
+  [
+   "Un mercado privado de materias primas físicas.",
+   "Solo por invitación."
+  ],
+  [
+   "Cada día, las materias primas salen de su lugar de origen, por carretera y por ferrocarril, rumbo a un comprador en algún lugar del mundo."
+  ],
+  [
+   "Cruzan los océanos desde Sudamérica, África y Australia, hacia China, Europa y otros destinos."
+  ],
+  [
+   "Detrás de cada cargamento, un vendedor y un comprador tuvieron que encontrarse primero."
+  ]
+ ],
+ "requests": [
+  [
+   0,
+   1,
+   2,
+   3
+  ]
+ ]
+}
