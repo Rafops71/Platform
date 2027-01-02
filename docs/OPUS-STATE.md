@@ -1449,3 +1449,8 @@ stills are not enough. Proposed: straight track, still camera beside it, wagons 
 gen/t4/train-new.mp4, 100 frames, script gen/t4/roll.py, picture gen/t4/side1.png. Still camera, straight track, wagons slide along
 the real track geometry at 50 km/h. Measured: hills, gravel and grass stand still, containers move. WAITING for his verdict on all
 three: gen/m3/truck-clip.mp4, gen/t4/train-new.mp4, gen/m3/arrival-clip.mp4. The old gen/m3/train-clip.mp4 is rejected.
+
+**2 Jan: side-view train (t4/train-new.mp4) REJECTED too.** His words: "You're supposed to have the train driving up to you and past
+you, and your view is 1 o'clock. The rail track is 1 o'clock of your view, and the train is passing to your right hand side, and you see
+the containers on the wagons." New clip: gen/t5/train-come.mp4 (5.5 s, 132 frames, script gen/t5/come.py; pictures bare1, come1, pass1,
+hi_*). Movement measured on the finished file. Waiting for his verdict. Lesson: describe the camera position back to him BEFORE building.
