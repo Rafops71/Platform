@@ -37,7 +37,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 27. translations: the original text prevails — **A, add (2 Jan 2027): "Translations are made automatically and may contain errors. The original text prevails."**
 28. closing an account, and what continues afterwards — **A, add (2 Jan 2027): "You may close your account at any time. When your access ends, for whatever reason, your listings are removed or hidden. Sections 8, 9, 10, 11, 12 and 15, and the duty not to use or disclose Contact Details, continue to apply."** With it: a suspended or waiting member can close their own account too (close_my_account allows only approved today; they need a place to do it, since sign-in is blocked for them)
 29. the invitation names the member who recommended — **A, add to section 10 after the introduction passage (2 Jan 2027): "Separately, if you recommend a candidate who is then invited, the invitation gives that candidate your name."**
-30. English text prevails; Spanish section 14 — *open*
+30. English text prevails; Spanish section 14 — **A, add to section 15 (2 Jan 2027): "If the English and Spanish texts differ, the English text prevails."** Mine: remove "en cualquier momento" from Spanish section 14
 31. section 2 does not limit the rights in section 10 — *open*
 32. who may send documents after an introduction — *open*
 
