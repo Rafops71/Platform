@@ -1479,3 +1479,7 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
 - Truck and arrival clips checked the same way; two faults found and fixed by me: truck wheels were frozen (now spin, small jerks
   smoothed) = gen/t9/truck-2.mp4; container hung half a metre under the crane frame (now locked on) = gen/t9/arrival-2.mp4.
   Both sent, waiting for his verdict. After that: put all three into the film (EN + ES).
+- **He approved truck and crane: "Both are good" (2 Jan 2027).** All three are now in the film, EN and ES, 190.46 s:
+  scratchpad f12/MyPlatform-film-v2-EN-1080p.mp4 and -ES- (scripts: branch claude/intro-films-2026-12-19, video/intro/road).
+  New words "by road and by rail," (new Algieba take). Mine 5.75, truck 9.7, train 12.6, port 16.9, ocean 19.9, crane 27.7, rest +10.91 s.
+  Waiting for his verdict on the whole film; then BATCH GO for the demo (and make the phone versions).
