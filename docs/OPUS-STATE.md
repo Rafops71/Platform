@@ -1464,3 +1464,9 @@ He also asked about the tools Ponytail and Graphify: advised Ponytail maybe late
 **2 Jan: he chose picture A.** Video made and sent: gen/t6/train-harbour.mp4 (5.5 s, 1920x1080, silent). Renderer gen/t6/come.py (made by
 mk.py from t5), ground plate gen/t6/plate0.png. Measured: harbour still, containers keep moving, no jumps. Waiting for his verdict; also still
 waiting: truck clip and arrival clip. Nothing goes into the film before he says yes to all three.
+
+## 2 Jan 2027: harbour train clip, improved version sent
+- He chose "picture A", then said "Improve it" about the first harbour clip.
+- New clip: scratchpad gen/t7/train-harbour-2.mp4 (5.5 s, 1920x1080, silent). Weathered containers, renewed stones,
+  sharper harbour with a ship, crane lowering a container, slow push forward. Measured: containers move to the last frame.
+- Wheels: darker and blurred, they do not visibly turn (told him). Waiting for his verdict; truck and arrival clips also wait.
