@@ -36,7 +36,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 26. approval of a listing is not a quality check — **A, add to section 4 (1 Jan 2027): "Approval of a listing means only that it may appear on the Trade Board. It is not a check or endorsement of the offer."** (plus "for Contact Details" after "checking listings" in section 10)
 27. translations: the original text prevails — **A, add (2 Jan 2027): "Translations are made automatically and may contain errors. The original text prevails."**
 28. closing an account, and what continues afterwards — **A, add (2 Jan 2027): "You may close your account at any time. When your access ends, for whatever reason, your listings are removed or hidden. Sections 8, 9, 10, 11, 12 and 15, and the duty not to use or disclose Contact Details, continue to apply."** With it: a suspended or waiting member can close their own account too (close_my_account allows only approved today; they need a place to do it, since sign-in is blocked for them)
-29. the invitation names the member who recommended — *open*
+29. the invitation names the member who recommended — **A, add to section 10 after the introduction passage (2 Jan 2027): "Separately, if you recommend a candidate who is then invited, the invitation gives that candidate your name."**
 30. English text prevails; Spanish section 14 — *open*
 31. section 2 does not limit the rights in section 10 — *open*
 32. who may send documents after an introduction — *open*
