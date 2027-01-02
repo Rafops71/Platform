@@ -102,3 +102,9 @@ Point 24 waits.
 **Point 33, his words (2 Jan 2027):** "A producer is not a trader ... If someone produces, they're not a trading company. A producer takes the raw material and
 refines it or processes them. A trader buys a product and sells a product. ... after principal, they've got to choose either producer or trader." So the
 council's one-sentence mix is REJECTED. Asked: first line just "Principal" (then Producer / Trader, as today), or leave everything.
+
+**Point 36, his reason (2 Jan 2027), applies wherever brokers are described:** he counts on brokers and mandate holders to do "a minimum of due diligence,
+something small" before they propose anything: "this guy is legit and that guy is legit ... but they've not done any due diligence, yet they come and propose
+to me". "Maybe the client is real, but is the trade or the proposal real?" "Somewhere along the line, either in the terms or in the help page, we should have
+done that little hint of asking brokers to have done a little bit of research with their client." "The broker is only as strong as his proposals."
+(He avoids the word vet; "we are curating the quality of brokers".)
