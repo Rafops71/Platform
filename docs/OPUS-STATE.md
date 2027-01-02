@@ -1470,3 +1470,8 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
 - New clip: scratchpad gen/t7/train-harbour-2.mp4 (5.5 s, 1920x1080, silent). Weathered containers, renewed stones,
   sharper harbour with a ship, crane lowering a container, slow push forward. Measured: containers move to the last frame.
 - Wheels: darker and blurred, they do not visibly turn (told him). Waiting for his verdict; truck and arrival clips also wait.
+- His verdict on that clip: the back of the train "floats in the air"; "do better with the mechanics and the physics". Cause: train drawn
+  to a different vanishing point than the rails, and the rails in the picture were slightly bent. Fixed in scratchpad gen/t8
+  (rails.py straightens, come.py uses real sizes): t8/train-on-rails.mp4, bottom of train on the rail within ~2 px front to back.
+  LESSON: for every clip check the far end zoomed in, and that vehicles stand on their rail/road at every distance.
+  Same check still to do on the truck and arrival clips.
