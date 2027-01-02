@@ -1460,3 +1460,7 @@ His order: "show me pictures before, and then we will do the video, okay?"** NO 
 (a bit from above) and harbour-B.png (higher). Method for the video: same as gen/t5/come.py (roof now visible: outline by angle, not slope).
 To tidy: broken rail on the empty left track, litter between tracks.
 He also asked about the tools Ponytail and Graphify: advised Ponytail maybe later as a trial, Graphify no. Nothing installed. His decision.
+
+**2 Jan: he chose picture A.** Video made and sent: gen/t6/train-harbour.mp4 (5.5 s, 1920x1080, silent). Renderer gen/t6/come.py (made by
+mk.py from t5), ground plate gen/t6/plate0.png. Measured: harbour still, containers keep moving, no jumps. Waiting for his verdict; also still
+waiting: truck clip and arrival clip. Nothing goes into the film before he says yes to all three.
