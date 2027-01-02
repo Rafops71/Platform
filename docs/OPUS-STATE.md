@@ -1493,3 +1493,7 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
   first." New film untouched (320 pieces compared equal). Complete copy of the old film (306 files) in scratchpad hls/out, temporary place; can be put
   back. ASKED: leave it erased or put it back. Old films in repo films/ (91 MB) NOT touched. No film council ("No need").
   List after this: council points 27-57, held subjects (commission, 24, 25), Terms, then one BATCH GO.
+- **2 Jan 2027, his clear YES to erase all four old films.** Online one stays erased. Repo films/ removed in wt-c2 (local, next BATCH GO).
+  Full-quality EN and ES of the new film sent to him. Checked live: new film plays EN and ES on the demo and on https://www.myplatform.trade;
+  the registration page uses the same store, shown only with a valid invitation (not played there). FOUND: myplatform.trade WITHOUT www has no
+  address record, so it does not open; told him; wait for his word.
