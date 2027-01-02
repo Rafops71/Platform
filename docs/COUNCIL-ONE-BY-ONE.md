@@ -46,7 +46,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 33. definition of Principal for back-to-back traders — **KEEP THE ORIGINAL, change nothing (2 Jan 2027): "Let's keep the original one. Don't change a thing."** Do not bring it up again
 34. "viewed all the documents ticked" — **A, new answers (2 Jan 2027): "Yes, I have viewed all the documents ticked" / "No, my source advised me of some or all of them"**
 35. "may lead to suspension" — **A, "may lead to" in all four declarations (2 Jan 2027)**
-36. Help answer 14 — *open*
+36. Help answer 14 — **A, in both places (2 Jan 2027).** Help 14 begins: "Each member is responsible for what they state, as set out in section 5 of the Terms." then, in Help AND in Terms section 5: "Before posting, a mandated intermediary or broker is expected to make reasonable enquiries of their own, both about the person they act for and about the offer or request itself." Section 5 last sentence becomes: "A mandated intermediary or broker who has made such enquiries and passes on, in good faith, a statement of their source that proves to be false does not breach these Terms by doing so."
 37. "Documents stated by listing member" — *open*
 38. "Listing submitted for approval." — *open*
 39. "All listings" / "Only Sell Offers with documents stated" — *open*
