@@ -1483,3 +1483,9 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
   scratchpad f12/MyPlatform-film-v2-EN-1080p.mp4 and -ES- (scripts: branch claude/intro-films-2026-12-19, video/intro/road).
   New words "by road and by rail," (new Algieba take). Mine 5.75, truck 9.7, train 12.6, port 16.9, ocean 19.9, crane 27.7, rest +10.91 s.
   Waiting for his verdict on the whole film; then BATCH GO for the demo (and make the phone versions).
+- **"New film is good" (2 Jan 2027). His order: replace the old videos on the demo. DONE, live:** films host edition `jan` (320 pieces compared
+  equal; played on https://myplatform-demo.pages.dev EN big screen and ES phone, no stops). Same host feeds the front page and the registration
+  page, so those show it too. Worker change + README committed LOCAL in wt-c2 (not pushed; goes with the next BATCH GO).
+- **Old films:** he said "delete the older videos. No need to keep them", then asked for the list first. List given: online old film EN 223 MB + ES
+  232 MB (KV keys NOT under en/jan/ or es/jan/, listed in scratchpad f12/kv-old.json); repo films/ trailer 43, walkthrough 23, member 25 MB
+  (repo part needs a pull request). NOTHING deleted yet; waiting for his yes. Fallback copy of the old film: scratchpad hls/out.
