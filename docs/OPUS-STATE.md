@@ -1475,3 +1475,7 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
   (rails.py straightens, come.py uses real sizes): t8/train-on-rails.mp4, bottom of train on the rail within ~2 px front to back.
   LESSON: for every clip check the far end zoomed in, and that vehicles stand on their rail/road at every distance.
   Same check still to do on the truck and arrival clips.
+- **He approved the train: "Train is good"** = scratchpad gen/t8/train-on-rails.mp4.
+- Truck and arrival clips checked the same way; two faults found and fixed by me: truck wheels were frozen (now spin, small jerks
+  smoothed) = gen/t9/truck-2.mp4; container hung half a metre under the crane frame (now locked on) = gen/t9/arrival-2.mp4.
+  Both sent, waiting for his verdict. After that: put all three into the film (EN + ES).
