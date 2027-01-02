@@ -39,7 +39,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 29. the invitation names the member who recommended — **A, add to section 10 after the introduction passage (2 Jan 2027): "Separately, if you recommend a candidate who is then invited, the invitation gives that candidate your name."**
 30. English text prevails; Spanish section 14 — **A, add to section 15 (2 Jan 2027): "If the English and Spanish texts differ, the English text prevails."** Mine: remove "en cualquier momento" from Spanish section 14
 31. section 2 does not limit the rights in section 10 — **A, add to section 2 (2 Jan 2027): "This does not limit your rights under section 10."**
-32. who may send documents after an introduction — *open*
+32. who may send documents after an introduction — **ON HOLD with the broker/commission subject (2 Jan 2027, "Keep it for later").** Options told: as the council says, or mandated intermediary only
 
 ## C. Words
 
