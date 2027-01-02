@@ -1500,3 +1500,4 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
 - **Address without www, looked into (2 Jan 2027), nothing changed.** myplatform.trade has no address record at Spaceship (www and app have). Cloudflare Pages
   requires moving the whole domain's nameservers to Cloudflare for the bare name (would touch mail too). Spaceship DNS has ALIAS records (API doc); its help
   pages on redirects refuse automated reading (403); no Spaceship key in this session (API answers 401). Advice given: wait for the final .com name. His choice open.
+- **Address without www: his answer "Leave it for the .com" (2 Jan 2027).** Set up both (with and without www) from day one with the final name. Next: point 27 asked again.
