@@ -216,6 +216,9 @@ the same commit.
   database questions that are logical and tiny they dont need my approval,they are yours to fix but i want you to internally think twice how to do it".
   So: think each one through twice, repair, test, tell him in one short list. Still ask him, one by one: Terms, words and buttons members see, a
   change in what the app does, and anything that deletes data.
+- **Erasing always needs his clear yes first (his words, 2 Jan 2027):** "I told you to ask me permission first." An earlier order, or "before you
+  erase them", is not that yes. When a question about erasing is open, wait for his answer to exactly that question. (Claude erased the old online
+  film while he was still asking what the question was.)
 - **One block at a time.** He reads on a 13-inch screen and cannot hold a long
   list. Give one block; wait for his answer; then the next. Format each block
   as **asked → you answered → my feedback**. Give no feedback until every
