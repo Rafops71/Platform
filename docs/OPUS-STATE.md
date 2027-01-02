@@ -1454,3 +1454,9 @@ three: gen/m3/truck-clip.mp4, gen/t4/train-new.mp4, gen/m3/arrival-clip.mp4. The
 you, and your view is 1 o'clock. The rail track is 1 o'clock of your view, and the train is passing to your right hand side, and you see
 the containers on the wagons." New clip: gen/t5/train-come.mp4 (5.5 s, 132 frames, script gen/t5/come.py; pictures bare1, come1, pass1,
 hi_*). Movement measured on the finished file. Waiting for his verdict. Lesson: describe the camera position back to him BEFORE building.
+
+**2 Jan, later: he says train-come.mp4 is "way better", but wants it a little more from above and with a harbour / industrial background.
+His order: "show me pictures before, and then we will do the video, okay?"** NO video before he picks a picture. Sent: gen/t6/harbour-A.png
+(a bit from above) and harbour-B.png (higher). Method for the video: same as gen/t5/come.py (roof now visible: outline by angle, not slope).
+To tidy: broken rail on the empty left track, litter between tracks.
+He also asked about the tools Ponytail and Graphify: advised Ponytail maybe later as a trial, Graphify no. Nothing installed. His decision.
