@@ -50,7 +50,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 37. "Documents stated by listing member" — **A, use it (2 Jan 2027)**
 38. message after posting — **"Listing submitted for publication." for a new listing; the line while it waits: "Your listing is pending publication." (2 Jan 2027, "For publication").** A change keeps "Listing saved." Help 7 follows ("submitted for publication again")
 38b. (found while answering him) a refused listing always shows "Contact details are not allowed. The Operator connects you.", whatever the Operator's reason (checkNote, err.contactDetails; no-reason rule of 8 Dec 2026) — **A, new line (2 Jan 2027):** "Your listing was not accepted for publication. Please check that it contains no contact details and that the information is complete and correct. You may then edit it and submit it again." The instant block in the form keeps the old line; no reason is given (8 Dec rule stays). Items 141, 142, 145 wording follows
-39. "All listings" / "Only Sell Offers with documents stated" — *open*
+39. "All listings" / "Only Sell Offers with documents stated" — **A, use them (2 Jan 2027)**
 40. "Member" instead of "Participant" in Profile — *open*
 41. address in the rejection email — *open*
 42. "close" instead of "remove" in the 30-day reminder — *open*
