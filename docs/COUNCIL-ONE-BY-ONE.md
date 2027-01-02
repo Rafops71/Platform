@@ -43,7 +43,7 @@ Started 31 Dec 2026. Ask one per message, plain words, an example, choices with 
 
 ## C. Words
 
-33. definition of Principal for back-to-back traders — *open*
+33. definition of Principal for back-to-back traders — **KEEP THE ORIGINAL, change nothing (2 Jan 2027): "Let's keep the original one. Don't change a thing."** Do not bring it up again
 34. "viewed all the documents ticked" — *open*
 35. "may lead to suspension" — *open*
 36. Help answer 14 — *open*
