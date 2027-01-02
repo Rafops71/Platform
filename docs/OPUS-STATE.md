@@ -1497,3 +1497,6 @@ waiting: truck clip and arrival clip. Nothing goes into the film before he says 
   Full-quality EN and ES of the new film sent to him. Checked live: new film plays EN and ES on the demo and on https://www.myplatform.trade;
   the registration page uses the same store, shown only with a valid invitation (not played there). FOUND: myplatform.trade WITHOUT www has no
   address record, so it does not open; told him; wait for his word.
+- **Address without www, looked into (2 Jan 2027), nothing changed.** myplatform.trade has no address record at Spaceship (www and app have). Cloudflare Pages
+  requires moving the whole domain's nameservers to Cloudflare for the bare name (would touch mail too). Spaceship DNS has ALIAS records (API doc); its help
+  pages on redirects refuse automated reading (403); no Spaceship key in this session (API answers 401). Advice given: wait for the final .com name. His choice open.
